@@ -16,3 +16,26 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local GSD framework & planning files (kept local, excluded from remote repo)
+.gsd/
+.agent/
+.agents/
+.gemini/
+adapters/
+docs/
+GSD-STYLE.md
+PROJECT_RULES.md
+model_capabilities.yaml
+scripts/search_repo.*
+scripts/setup_search.*
+scripts/validate-agents.*
+scripts/validate-all.*
+scripts/validate-encoding.*
+scripts/validate-skills.*
+scripts/validate-templates.*
+scripts/validate-workflows.*
