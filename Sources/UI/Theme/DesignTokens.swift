@@ -116,19 +116,15 @@ extension TrackUsageMode {
 // MARK: - Hex Color Helpers & Vehicle Accent Palette
 
 extension Color {
-    private static let defaultHexRed: Double = 10.0 / 255.0
-    private static let defaultHexGreen: Double = 132.0 / 255.0
-    private static let defaultHexBlue: Double = 1.0
-
     /// Parses `#RRGGBB`, `RRGGBB`, or `#RRGGBBAA` hex strings into an sRGB SwiftUI `Color`,
     /// falling back to `fallback` when the string is malformed.
     init(
         hex: String,
         fallback: Color = Color(
             .sRGB,
-            red: defaultHexRed,
-            green: defaultHexGreen,
-            blue: defaultHexBlue,
+            red: 10.0 / 255.0,
+            green: 132.0 / 255.0,
+            blue: 1.0,
             opacity: 1.0
         )
     ) {
@@ -237,19 +233,13 @@ enum VehicleAccentPalette: Sendable {
 @MainActor
 extension View {
     /// Applies iOS 26 Liquid Glass capsule styling for floating controls, pills, and studio overlays.
-    @ViewBuilder
     func overstintGlassPill(tint: Color? = nil, interactive: Bool = false) -> some View {
-        let baseGlass: Glass = if let tint {
-            .regular.tint(tint)
-        } else {
-            .regular
-        }
+        let baseGlass: Glass = tint.map { .regular.tint($0) } ?? .regular
         let configuredGlass = interactive ? baseGlass.interactive() : baseGlass
-        self.glassEffect(configuredGlass, in: Capsule())
+        return self.glassEffect(configuredGlass, in: Capsule())
     }
 
     /// Applies a clean grouped card surface with a subtle hairline border for dense scrolling lists and forms.
-    @ViewBuilder
     func overstintSurfaceCard(cornerRadius: CGFloat = OverstintSpacing.cardCornerRadius) -> some View {
         self
             .background(
