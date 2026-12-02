@@ -487,6 +487,1104 @@
         }
       }
     },
+    "component.action.pause" : {
+      "comment" : "Action button to pause wear tracking for a component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Tracking"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti in Pausa"
+          }
+        }
+      }
+    },
+    "component.action.resume" : {
+      "comment" : "Action button to resume wear tracking for a component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Tracking"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprendi Monitoraggio"
+          }
+        }
+      }
+    },
+    "component.config.category" : {
+      "comment" : "Picker label for component category",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoria"
+          }
+        }
+      }
+    },
+    "component.config.is_active" : {
+      "comment" : "Toggle label indicating whether component is active",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Component Active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componente Attivo"
+          }
+        }
+      }
+    },
+    "component.config.is_active_hint" : {
+      "comment" : "Footer hint explaining inactive component behavior",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive components remain in your history without triggering dashboard alerts."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I componenti disattivati restano nello storico senza generare avvisi nella panoramica."
+          }
+        }
+      }
+    },
+    "component.config.months_format" : {
+      "comment" : "Time interval format in months on component detail",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mesi"
+          }
+        }
+      }
+    },
+    "component.config.name" : {
+      "comment" : "Field label for component name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Component Name"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome Componente"
+          }
+        }
+      }
+    },
+    "component.config.name_placeholder" : {
+      "comment" : "Placeholder for component name input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Engine Oil & Filter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Olio Motore e Filtro"
+          }
+        }
+      }
+    },
+    "component.config.section" : {
+      "comment" : "Section header for component trigger and interval settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration & Intervals"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurazione e Intervalli"
+          }
+        }
+      }
+    },
+    "component.config.time_interval" : {
+      "comment" : "Stepper label for component time interval in months",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Interval"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo Temporale"
+          }
+        }
+      }
+    },
+    "component.config.time_interval_toggle" : {
+      "comment" : "Toggle label enabling optional calendar time interval",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar Interval"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenza a Tempo"
+          }
+        }
+      }
+    },
+    "component.config.trigger_mode" : {
+      "comment" : "Picker label for component wear trigger mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trigger Mode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità Scadenza"
+          }
+        }
+      }
+    },
+    "component.config.usage_interval" : {
+      "comment" : "Field label for component usage interval",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Interval"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo Utilizzo"
+          }
+        }
+      }
+    },
+    "component.config.usage_interval_placeholder" : {
+      "comment" : "Placeholder for optional numeric usage interval",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzionale"
+          }
+        }
+      }
+    },
+    "component.config.warning_threshold" : {
+      "comment" : "Slider label for component warning threshold percentage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warning Threshold"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soglia Avviso"
+          }
+        }
+      }
+    },
+    "component.cost_history.empty_message" : {
+      "comment" : "Empty state explanation for component Last Cost Paid history",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates automatically whenever you log a service that resets this component."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si aggiorna automaticamente quando registri un intervento che azzera questo componente."
+          }
+        }
+      }
+    },
+    "component.cost_history.empty_title" : {
+      "comment" : "Empty state title for component Last Cost Paid history",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No service cost recorded yet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun costo registrato finora"
+          }
+        }
+      }
+    },
+    "component.cost_history.labor_label" : {
+      "comment" : "Label for labor cost split in service cost history",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labor"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manodopera"
+          }
+        }
+      }
+    },
+    "component.cost_history.latest_badge" : {
+      "comment" : "Badge title highlighting the most recent service cost paid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Cost Paid"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimo Costo Pagato"
+          }
+        }
+      }
+    },
+    "component.cost_history.parts_label" : {
+      "comment" : "Label for parts cost split in service cost history",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricambi"
+          }
+        }
+      }
+    },
+    "component.cost_history.prior_services" : {
+      "comment" : "Subheader listing earlier service logs for this component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Services"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interventi Precedenti"
+          }
+        }
+      }
+    },
+    "component.cost_history.section" : {
+      "comment" : "Section header for automatic Last Cost Paid history",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Cost Paid & History"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimo Costo Pagato e Storico"
+          }
+        }
+      }
+    },
+    "component.save_error.message" : {
+      "comment" : "Alert body when saving component edits fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try saving your component changes again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova a salvare le modifiche al componente."
+          }
+        }
+      }
+    },
+    "component.save_error.title" : {
+      "comment" : "Alert title when saving component edits fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could Not Save Component"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile Salvare il Componente"
+          }
+        }
+      }
+    },
+    "component.specs.copied" : {
+      "comment" : "Confirmation label after copying part number or technical spec",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiato"
+          }
+        }
+      }
+    },
+    "component.specs.copy" : {
+      "comment" : "Button label to copy part number or technical spec",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
+          }
+        }
+      }
+    },
+    "component.specs.invalid_url_hint" : {
+      "comment" : "Helper hint shown when purchase URL lacks http/https host",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid http:// or https:// URL to open this link."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un URL valido con http:// o https:// per aprire il link."
+          }
+        }
+      }
+    },
+    "component.specs.open_link" : {
+      "comment" : "Link button label to open component purchase URL",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Purchase Link"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Link Acquisto"
+          }
+        }
+      }
+    },
+    "component.specs.part_number" : {
+      "comment" : "Field label for OEM or aftermarket part number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part Number"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice Ricambio"
+          }
+        }
+      }
+    },
+    "component.specs.part_number_placeholder" : {
+      "comment" : "Placeholder for component part number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. HF204 / 11427721779"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. HF204 / 11427721779"
+          }
+        }
+      }
+    },
+    "component.specs.purchase_url" : {
+      "comment" : "Field label for spare part purchase link",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase Link"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Acquisto"
+          }
+        }
+      }
+    },
+    "component.specs.purchase_url_placeholder" : {
+      "comment" : "Placeholder for spare part purchase URL",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://example.com"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://esempio.it"
+          }
+        }
+      }
+    },
+    "component.specs.section" : {
+      "comment" : "Section header for technical specs, part numbers, and purchase URL",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technical Specs & Parts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specifiche Tecniche e Ricambi"
+          }
+        }
+      }
+    },
+    "component.specs.technical_spec" : {
+      "comment" : "Field label for technical specification or torque spec",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technical Spec / Torque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specifica / Coppia Serraggio"
+          }
+        }
+      }
+    },
+    "component.specs.technical_spec_placeholder" : {
+      "comment" : "Placeholder for technical specification or torque",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 110 Nm, 10W-40, 0.15 mm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. 110 Nm, 10W-40, 0,15 mm"
+          }
+        }
+      }
+    },
+    "component.status.accumulated_before_pause" : {
+      "comment" : "Row label for wear usage saved before pausing component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved Before Pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accumulato Prima della Pausa"
+          }
+        }
+      }
+    },
+    "component.status.daily_velocity" : {
+      "comment" : "Row label for projected daily usage pace",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Pace"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo Giornaliero"
+          }
+        }
+      }
+    },
+    "component.status.daily_velocity_format" : {
+      "comment" : "Format string for daily usage velocity rate",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / giorno"
+          }
+        }
+      }
+    },
+    "component.status.due_trigger_time" : {
+      "comment" : "Sublabel noting projected due date is driven by calendar time",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on calendar interval"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basata sull'intervallo temporale"
+          }
+        }
+      }
+    },
+    "component.status.due_trigger_usage" : {
+      "comment" : "Sublabel noting projected due date is driven by usage pace",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on usage pace"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basata sul ritmo di utilizzo"
+          }
+        }
+      }
+    },
+    "component.status.effective_usage" : {
+      "comment" : "Row label for accumulated effective wear usage since reset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accumulated Wear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usura Accumulata"
+          }
+        }
+      }
+    },
+    "component.status.estimated_due" : {
+      "comment" : "Row label for earliest projected due date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated Due"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenza Stimata"
+          }
+        }
+      }
+    },
+    "component.status.insufficient_velocity" : {
+      "comment" : "Notice shown when too few odometer samples exist for usage projection",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log at least 2 counter readings over 7 active days to project a usage due date."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra almeno 2 letture su almeno 7 giorni attivi per stimare la scadenza d'uso."
+          }
+        }
+      }
+    },
+    "component.status.last_reset" : {
+      "comment" : "Prefix label for component last reset date and counter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Reset"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimo Azzeramento"
+          }
+        }
+      }
+    },
+    "component.status.pause_hint" : {
+      "comment" : "Footer explanation for component pause/resume control",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Useful for seasonal wheel sets or stored parts."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utile per treni di gomme stagionali o componenti smontati."
+          }
+        }
+      }
+    },
+    "component.status.paused_notice" : {
+      "comment" : "Notice shown when component wear tracking is paused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Component tracking is paused. Road mileage is excluded until you resume tracking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il monitoraggio del componente è in pausa. La percorrenza stradale è esclusa fino alla riattivazione."
+          }
+        }
+      }
+    },
+    "component.status.seasonal_storage_notice" : {
+      "comment" : "Notice shown when parent vehicle is in seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle is in seasonal storage. Usage-based due date projections are paused."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicolo in rimessaggio stagionale. Le proiezioni basate sull'utilizzo sono in pausa."
+          }
+        }
+      }
+    },
+    "component.status.section" : {
+      "comment" : "Section header for live component wear status and projection",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear Status & Projection"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stato Usura e Proiezione"
+          }
+        }
+      }
+    },
+    "component.status.time_due" : {
+      "comment" : "Row label for calendar-based due date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar Due"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenza Temporale"
+          }
+        }
+      }
+    },
+    "component.track.bonus_usage" : {
+      "comment" : "Row label for accumulated extra track wear bonus",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra Track Wear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usura Extra Pista"
+          }
+        }
+      }
+    },
+    "component.track.bonus_usage_note" : {
+      "comment" : "Footer clarifying track multiplier leaves real odometer unchanged",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accelerated track wear counts toward this component only without altering the vehicle's real odometer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'usura accelerata in pista incide solo su questo componente senza alterare il contachilometri reale."
+          }
+        }
+      }
+    },
+    "component.track.current_heat_cycles" : {
+      "comment" : "Stepper label for current tire heat cycle count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Heat Cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cicli Termici Attuali"
+          }
+        }
+      }
+    },
+    "component.track.dominant_wear_side" : {
+      "comment" : "Picker label for dominant asymmetric tire wear side",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dominant Wear Side"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lato Usura Dominante"
+          }
+        }
+      }
+    },
+    "component.track.heat_cycles_count_format" : {
+      "comment" : "Format string for tire heat cycle count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cicli"
+          }
+        }
+      }
+    },
+    "component.track.heat_cycles_toggle" : {
+      "comment" : "Toggle label enabling maximum heat-cycle tracking",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Heat Cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitora Cicli Termici"
+          }
+        }
+      }
+    },
+    "component.track.max_heat_cycles" : {
+      "comment" : "Stepper label for maximum heat-cycle limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max Heat Cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cicli Termici Massimi"
+          }
+        }
+      }
+    },
+    "component.track.section" : {
+      "comment" : "Section header for track wear multiplier and tire telemetry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track & Tire Telemetry"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telemetria Pista e Pneumatici"
+          }
+        }
+      }
+    },
+    "component.track.tire_compound" : {
+      "comment" : "Field label for tire compound name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire Compound"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mescola Pneumatico"
+          }
+        }
+      }
+    },
+    "component.track.tire_compound_placeholder" : {
+      "comment" : "Placeholder for tire compound field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. SC1 / Soft"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. SC1 / Soft"
+          }
+        }
+      }
+    },
+    "component.track.uses_tire_warmers" : {
+      "comment" : "Toggle label indicating whether tire warmers are used",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses Tire Warmers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Termocoperte"
+          }
+        }
+      }
+    },
+    "component.track.wear_multiplier" : {
+      "comment" : "Stepper label for track wear acceleration multiplier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Wear Multiplier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moltiplicatore Usura Pista"
+          }
+        }
+      }
+    },
     "enum.deadline_kind.assicurazione" : {
       "comment" : "Document deadline kind: insurance",
       "extractionState" : "manual",
@@ -1527,6 +2625,528 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impostazioni"
+          }
+        }
+      }
+    },
+    "policy.days_added_format" : {
+      "comment" : "Format string for positive suspended days added to policy expiry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld giorni"
+          }
+        }
+      }
+    },
+    "policy.days_count_format" : {
+      "comment" : "Format string for total count of suspended days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni"
+          }
+        }
+      }
+    },
+    "policy.field.current_expiry" : {
+      "comment" : "Row label showing current insurance policy expiry date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Expiry"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenza Attuale"
+          }
+        }
+      }
+    },
+    "policy.field.policy_number" : {
+      "comment" : "Row label showing insurance policy or contract number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Policy Number"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numero Polizza"
+          }
+        }
+      }
+    },
+    "policy.field.prior_suspended_days" : {
+      "comment" : "Row label showing previously accumulated suspended days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prior Suspended Days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni Già Sospesi"
+          }
+        }
+      }
+    },
+    "policy.field.provider" : {
+      "comment" : "Row label showing insurance provider name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compagnia"
+          }
+        }
+      }
+    },
+    "policy.nav_title.pause" : {
+      "comment" : "Navigation title for pausing an active insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Insurance Policy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospendi Polizza"
+          }
+        }
+      }
+    },
+    "policy.nav_title.resume" : {
+      "comment" : "Navigation title for resuming a suspended insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Insurance Policy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riattiva Polizza"
+          }
+        }
+      }
+    },
+    "policy.pause.confirm_action" : {
+      "comment" : "Toolbar confirmation button to pause an insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospendi"
+          }
+        }
+      }
+    },
+    "policy.pause.date_label" : {
+      "comment" : "DatePicker label for insurance suspension start date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspension Start Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Inizio Sospensione"
+          }
+        }
+      }
+    },
+    "policy.pause.explanation" : {
+      "comment" : "Footer explaining automatic insurance expiry extension on resume",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended days are tracked until you resume the policy so its expiry date extends automatically."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I giorni di sospensione vengono conteggiati fino alla riattivazione per estendere automaticamente la scadenza."
+          }
+        }
+      }
+    },
+    "policy.pause.section" : {
+      "comment" : "Section header for pausing insurance coverage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Coverage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospensione Copertura"
+          }
+        }
+      }
+    },
+    "policy.resume.confirm_action" : {
+      "comment" : "Toolbar confirmation button to resume a suspended insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riattiva"
+          }
+        }
+      }
+    },
+    "policy.resume.custom_expiry_hint" : {
+      "comment" : "Footer hint explaining manual final expiry date override",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust this date if your insurer issued a slightly different renewal expiry."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica questa data se la compagnia ha emesso una scadenza di rinnovo leggermente diversa."
+          }
+        }
+      }
+    },
+    "policy.resume.custom_expiry_label" : {
+      "comment" : "DatePicker label for manually overridden final policy expiry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Final Expiry Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Scadenza Finale"
+          }
+        }
+      }
+    },
+    "policy.resume.custom_expiry_toggle" : {
+      "comment" : "Toggle label allowing user to override proposed policy expiry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize Final Expiry Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizza Data di Scadenza"
+          }
+        }
+      }
+    },
+    "policy.resume.date_label" : {
+      "comment" : "DatePicker label for insurance resume date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Riattivazione"
+          }
+        }
+      }
+    },
+    "policy.resume.days_added" : {
+      "comment" : "Preview row label showing suspended days added to expiry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended Days Added"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni di Sospensione Aggiunti"
+          }
+        }
+      }
+    },
+    "policy.resume.preview_section" : {
+      "comment" : "Section header for live policy expiry extension preview",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiry Extension Preview"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima Estensione Scadenza"
+          }
+        }
+      }
+    },
+    "policy.resume.proposed_expiry" : {
+      "comment" : "Preview row label showing proposed extended expiry date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposed New Expiry"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova Scadenza Proposta"
+          }
+        }
+      }
+    },
+    "policy.resume.reset_proposed" : {
+      "comment" : "Button label to revert manual expiry override back to calculated date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Calculated Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Data Calcolata"
+          }
+        }
+      }
+    },
+    "policy.resume.section" : {
+      "comment" : "Section header for resuming a suspended insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Coverage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riattivazione Copertura"
+          }
+        }
+      }
+    },
+    "policy.resume.suspended_since" : {
+      "comment" : "Row label showing original suspension start date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended Since"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospesa Dal"
+          }
+        }
+      }
+    },
+    "policy.resume.total_suspended_days" : {
+      "comment" : "Preview row label showing cumulative suspended days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Suspended Days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totale Giorni Sospesi"
+          }
+        }
+      }
+    },
+    "policy.save_error.message" : {
+      "comment" : "Alert body when saving policy suspension update fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try saving your policy update again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova a salvare l'aggiornamento della polizza."
+          }
+        }
+      }
+    },
+    "policy.save_error.title" : {
+      "comment" : "Alert title when saving policy suspension update fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could Not Update Policy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile Aggiornare la Polizza"
+          }
+        }
+      }
+    },
+    "policy.section.details" : {
+      "comment" : "Section header for insurance policy summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Policy Summary"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riepilogo Polizza"
+          }
+        }
+      }
+    },
+    "policy.status.active" : {
+      "comment" : "Status badge label for active insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva"
+          }
+        }
+      }
+    },
+    "policy.status.suspended" : {
+      "comment" : "Status badge label for suspended insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospesa"
           }
         }
       }
