@@ -1,0 +1,1027 @@
+import SwiftUI
+
+// MARK: - Wizard Draft Value Types
+
+/// Pure `Sendable` onboarding draft representing a single editable `MaintenanceComponent`.
+struct WizardComponentDraft: Identifiable, Sendable, Hashable {
+    var id: UUID
+    var category: ComponentCategory
+    var name: String
+    var triggerMode: TriggerMode
+    var usageInterval: Double?
+    var timeIntervalMonths: Int?
+    var isIncluded: Bool
+    var isPaused: Bool
+    var trackWearMultiplier: Double
+    var maxHeatCycles: Int?
+    var usesTireWarmers: Bool
+    var warningThresholdPct: Double
+    var partNumber: String
+    var technicalSpec: String
+
+    /// Creates a draft directly from a `PresetFactory.ComponentPreset` blueprint.
+    init(preset: PresetFactory.ComponentPreset) {
+        self.id = UUID()
+        self.category = preset.category
+        self.name = preset.localizedName
+        self.triggerMode = preset.triggerMode
+        self.usageInterval = preset.usageInterval
+        self.timeIntervalMonths = preset.timeIntervalMonths
+        self.isIncluded = true
+        self.isPaused = preset.isPaused
+        self.trackWearMultiplier = preset.trackWearMultiplier
+        self.maxHeatCycles = preset.maxHeatCycles
+        self.usesTireWarmers = preset.usesTireWarmers
+        self.warningThresholdPct = preset.warningThresholdPct
+        self.partNumber = ""
+        self.technicalSpec = ""
+    }
+
+    /// Creates a custom component draft.
+    init(
+        id: UUID = UUID(),
+        category: ComponentCategory = .custom,
+        name: String = "",
+        triggerMode: TriggerMode = .bothFirstWins,
+        usageInterval: Double? = nil,
+        timeIntervalMonths: Int? = 12,
+        isIncluded: Bool = true,
+        isPaused: Bool = false,
+        trackWearMultiplier: Double = 1.0,
+        maxHeatCycles: Int? = nil,
+        usesTireWarmers: Bool = false,
+        warningThresholdPct: Double = 0.85,
+        partNumber: String = "",
+        technicalSpec: String = ""
+    ) {
+        self.id = id
+        self.category = category
+        self.name = name
+        self.triggerMode = triggerMode
+        self.usageInterval = usageInterval
+        self.timeIntervalMonths = timeIntervalMonths
+        self.isIncluded = isIncluded
+        self.isPaused = isPaused
+        self.trackWearMultiplier = trackWearMultiplier
+        self.maxHeatCycles = maxHeatCycles
+        self.usesTireWarmers = usesTireWarmers
+        self.warningThresholdPct = warningThresholdPct
+        self.partNumber = partNumber
+        self.technicalSpec = technicalSpec
+    }
+}
+
+/// Pure `Sendable` onboarding draft representing road legal deadlines and warranty coverage.
+struct WizardBureaucracyDraft: Sendable, Hashable {
+    var hasRegistrationDate: Bool
+    var registrationDate: Date
+    var enableInspection: Bool
+    var inspectionDate: Date
+    var hasManualInspectionOverride: Bool
+    var enableInsurance: Bool
+    var insuranceDate: Date
+    var insuranceProvider: String
+    var insurancePolicyNumber: String
+    var enableRoadTax: Bool
+    var roadTaxDate: Date
+    var enableManufacturerWarranty: Bool
+    var manufacturerWarrantyDate: Date
+    var manufacturerWarrantyCounterLimit: Double?
+    var enableExtendedWarranty: Bool
+    var extendedWarrantyDate: Date
+    var extendedWarrantyCounterLimit: Double?
+
+    /// Builds smart bureaucracy defaults using `BureaucracyEngine` for the chosen `TrackUsageMode`.
+    static func makeDefault(
+        for trackUsageMode: TrackUsageMode,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> WizardBureaucracyDraft {
+        let isRoadLegal = BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode)
+        let startDay = calendar.startOfDay(for: referenceDate)
+        let suggestedInspection = BureaucracyEngine.suggestedNextInspectionDate(
+            registrationDate: startDay,
+            referenceDate: referenceDate,
+            calendar: calendar
+        )
+        let oneYearAhead = calendar.date(byAdding: .year, value: 1, to: startDay) ?? startDay
+        let twoYearsAhead = calendar.date(byAdding: .year, value: 2, to: startDay) ?? startDay
+        let threeYearsAhead = calendar.date(byAdding: .year, value: 3, to: startDay) ?? startDay
+
+        return WizardBureaucracyDraft(
+            hasRegistrationDate: isRoadLegal,
+            registrationDate: startDay,
+            enableInspection: isRoadLegal,
+            inspectionDate: suggestedInspection,
+            hasManualInspectionOverride: false,
+            enableInsurance: false,
+            insuranceDate: oneYearAhead,
+            insuranceProvider: "",
+            insurancePolicyNumber: "",
+            enableRoadTax: false,
+            roadTaxDate: oneYearAhead,
+            enableManufacturerWarranty: false,
+            manufacturerWarrantyDate: twoYearsAhead,
+            manufacturerWarrantyCounterLimit: nil,
+            enableExtendedWarranty: false,
+            extendedWarrantyDate: threeYearsAhead,
+            extendedWarrantyCounterLimit: nil
+        )
+    }
+
+    /// Returns the total number of deadlines that will be persisted for `trackUsageMode`.
+    func enabledDeadlineCount(for trackUsageMode: TrackUsageMode) -> Int {
+        var count = 0
+        if BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode) {
+            if enableInspection { count += 1 }
+            if enableInsurance { count += 1 }
+            if enableRoadTax { count += 1 }
+        }
+        if enableManufacturerWarranty { count += 1 }
+        if enableExtendedWarranty { count += 1 }
+        return count
+    }
+}
+
+/// Pure `Sendable` onboarding draft representing Road Baseline tire pressures and setup notes.
+struct WizardRoadBaselineDraft: Sendable, Hashable {
+    var targetColdFrontBar: Double?
+    var targetColdRearBar: Double?
+    var notes: String
+
+    /// Provides sensible canonical bar starting pressures per `VehicleType`.
+    static func makeDefault(for vehicleType: VehicleType) -> WizardRoadBaselineDraft {
+        switch vehicleType {
+        case .car:
+            WizardRoadBaselineDraft(targetColdFrontBar: 2.3, targetColdRearBar: 2.2, notes: "")
+        case .motorcycle:
+            WizardRoadBaselineDraft(targetColdFrontBar: 2.5, targetColdRearBar: 2.9, notes: "")
+        case .scooter:
+            WizardRoadBaselineDraft(targetColdFrontBar: 2.0, targetColdRearBar: 2.2, notes: "")
+        case .other:
+            WizardRoadBaselineDraft(targetColdFrontBar: nil, targetColdRearBar: nil, notes: "")
+        }
+    }
+}
+
+// MARK: - Step 2: Maintenance Plan
+
+/// Wizard Step 2 view configuring preset maintenance components, dual-set pauses,
+/// track multipliers/heat cycles, and custom component additions.
+struct WizardMaintenanceStepView: View {
+    @Binding var drafts: [WizardComponentDraft]
+    let vehicleType: VehicleType
+    let trackUsageMode: TrackUsageMode
+    let usageUnit: UsageUnit
+    let onChanged: @MainActor () -> Void
+    let onResetToPresets: @MainActor () -> Void
+
+    @Environment(\.locale) private var locale
+    @State private var isShowingAddCustomSheet = false
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
+            headerCard
+
+            ForEach($drafts) { $draft in
+                WizardComponentCardView(
+                    draft: $draft,
+                    trackUsageMode: trackUsageMode,
+                    usageUnit: usageUnit,
+                    onChanged: onChanged
+                )
+            }
+
+            Button {
+                isShowingAddCustomSheet = true
+            } label: {
+                Label(
+                    L10n.string("wizard.maintenance.add_custom", language: activeLanguage),
+                    systemImage: "plus.circle.fill"
+                )
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, OverstintSpacing.md)
+            }
+            .buttonStyle(.bordered)
+        }
+        .sheet(isPresented: $isShowingAddCustomSheet) {
+            AddCustomWizardComponentSheet(
+                trackUsageMode: trackUsageMode,
+                usageUnit: usageUnit
+            ) { newDraft in
+                drafts.append(newDraft)
+                onChanged()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var headerCard: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
+            HStack(alignment: .top, spacing: OverstintSpacing.sm) {
+                Image(systemName: "wrench.and.screwdriver.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("wizard.maintenance.title", language: activeLanguage))
+                        .font(.headline)
+
+                    Text(
+                        L10n.format(
+                            "wizard.maintenance.preset_note",
+                            language: activeLanguage,
+                            L10n.string(vehicleType.localizationKey, language: activeLanguage),
+                            L10n.string(trackUsageMode.localizationKey, language: activeLanguage),
+                            L10n.string(usageUnit.shortUnitLocalizationKey, language: activeLanguage)
+                        )
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 0)
+            }
+
+            HStack {
+                let includedCount = drafts.filter(\.isIncluded).count
+                Text(
+                    L10n.format(
+                        "wizard.maintenance.included_count",
+                        language: activeLanguage,
+                        Int64(includedCount),
+                        Int64(drafts.count)
+                    )
+                )
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+                Spacer()
+
+                Button {
+                    onResetToPresets()
+                } label: {
+                    Label(
+                        L10n.string("wizard.maintenance.reset_presets", language: activeLanguage),
+                        systemImage: "arrow.counterclockwise"
+                    )
+                    .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+}
+
+private struct WizardComponentCardView: View {
+    @Binding var draft: WizardComponentDraft
+    let trackUsageMode: TrackUsageMode
+    let usageUnit: UsageUnit
+    let onChanged: @MainActor () -> Void
+
+    @Environment(\.locale) private var locale
+    @State private var showOptionalSpecs = false
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    private func tracked<Value>(_ binding: Binding<Value>) -> Binding<Value> {
+        Binding(
+            get: { binding.wrappedValue },
+            set: { newValue in
+                binding.wrappedValue = newValue
+                onChanged()
+            }
+        )
+    }
+
+    private var timeIntervalBinding: Binding<Int> {
+        Binding(
+            get: { draft.timeIntervalMonths ?? 12 },
+            set: { newMonths in
+                draft.timeIntervalMonths = max(1, newMonths)
+                onChanged()
+            }
+        )
+    }
+
+    private var heatCycleTrackingBinding: Binding<Bool> {
+        Binding(
+            get: { draft.maxHeatCycles != nil },
+            set: { isEnabled in
+                draft.maxHeatCycles = isEnabled ? (draft.maxHeatCycles ?? 16) : nil
+                onChanged()
+            }
+        )
+    }
+
+    private var maxHeatCyclesBinding: Binding<Int> {
+        Binding(
+            get: { draft.maxHeatCycles ?? 16 },
+            set: { newValue in
+                draft.maxHeatCycles = max(1, newValue)
+                onChanged()
+            }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack(spacing: OverstintSpacing.sm) {
+                Image(systemName: draft.category.systemImage)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(draft.isIncluded ? Color.accentColor : .secondary)
+                    .frame(width: 28, height: 28)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill((draft.isIncluded ? Color.accentColor : .secondary).opacity(0.14))
+                    )
+                    .accessibilityHidden(true)
+
+                TextField(
+                    L10n.string("wizard.maintenance.component_name_placeholder", language: activeLanguage),
+                    text: tracked($draft.name)
+                )
+                .font(.headline)
+                .disabled(!draft.isIncluded)
+
+                Toggle("", isOn: tracked($draft.isIncluded))
+                    .labelsHidden()
+                    .accessibilityLabel(draft.name)
+            }
+
+            if draft.isIncluded {
+                Divider()
+
+                Picker(
+                    L10n.string("wizard.maintenance.trigger_mode", language: activeLanguage),
+                    selection: tracked($draft.triggerMode)
+                ) {
+                    ForEach(TriggerMode.allCases, id: \.self) { mode in
+                        Text(L10n.string(mode.localizationKey, language: activeLanguage))
+                            .tag(mode)
+                    }
+                }
+                .pickerStyle(.menu)
+
+                if draft.triggerMode != .timeOnly {
+                    HStack {
+                        Text(L10n.string("wizard.maintenance.usage_interval", language: activeLanguage))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        Spacer()
+
+                        TextField(
+                            "0",
+                            value: tracked($draft.usageInterval),
+                            format: .number.precision(.fractionLength(0...1))
+                        )
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 110)
+
+                        Text(L10n.string(usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if draft.triggerMode != .usageOnly {
+                    Stepper(value: timeIntervalBinding, in: 1...120) {
+                        HStack {
+                            Text(L10n.string("wizard.maintenance.time_interval", language: activeLanguage))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text(
+                                L10n.format(
+                                    "wizard.maintenance.months_format",
+                                    language: activeLanguage,
+                                    Int64(draft.timeIntervalMonths ?? 12)
+                                )
+                            )
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                        }
+                    }
+                }
+
+                Toggle(isOn: tracked($draft.isPaused)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.string("wizard.maintenance.pause_component", language: activeLanguage))
+                            .font(.subheadline)
+                        if TrackEngine.isTireComponentCategory(draft.category) {
+                            Text(L10n.string("wizard.maintenance.pause_tire_hint", language: activeLanguage))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                if trackUsageMode != .roadOnly {
+                    Divider()
+
+                    if trackUsageMode == .mixedRoadAndTrack {
+                        Stepper(
+                            value: tracked($draft.trackWearMultiplier),
+                            in: 1.0...8.0,
+                            step: 0.5
+                        ) {
+                            HStack {
+                                Text(L10n.string("wizard.maintenance.track_multiplier", language: activeLanguage))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                let multText = draft.trackWearMultiplier.formatted(
+                                    .number.precision(.fractionLength(0...1)).locale(locale)
+                                )
+                                Text(L10n.format("badge.track_multiplier_format", language: activeLanguage, multText))
+                                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(.purple)
+                            }
+                        }
+                    }
+
+                    Toggle(
+                        L10n.string("wizard.maintenance.track_heat_cycles_toggle", language: activeLanguage),
+                        isOn: heatCycleTrackingBinding
+                    )
+                    .font(.subheadline)
+
+                    if draft.maxHeatCycles != nil {
+                        Stepper(value: maxHeatCyclesBinding, in: 1...100) {
+                            HStack {
+                                Text(L10n.string("wizard.maintenance.max_heat_cycles", language: activeLanguage))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Text("\(draft.maxHeatCycles ?? 16)")
+                                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                            }
+                        }
+                    }
+
+                    if TrackEngine.isTireComponentCategory(draft.category) {
+                        Toggle(
+                            L10n.string("wizard.maintenance.uses_tire_warmers", language: activeLanguage),
+                            isOn: tracked($draft.usesTireWarmers)
+                        )
+                        .font(.subheadline)
+                    }
+                }
+
+                DisclosureGroup(
+                    L10n.string("wizard.maintenance.optional_specs", language: activeLanguage),
+                    isExpanded: $showOptionalSpecs
+                ) {
+                    VStack(spacing: OverstintSpacing.sm) {
+                        TextField(
+                            L10n.string("wizard.maintenance.part_number", language: activeLanguage),
+                            text: tracked($draft.partNumber)
+                        )
+                        .textFieldStyle(.roundedBorder)
+
+                        TextField(
+                            L10n.string("wizard.maintenance.technical_spec", language: activeLanguage),
+                            text: tracked($draft.technicalSpec)
+                        )
+                        .textFieldStyle(.roundedBorder)
+                    }
+                    .padding(.top, OverstintSpacing.xs)
+                }
+                .font(.caption.weight(.medium))
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+        .opacity(draft.isIncluded ? 1.0 : 0.72)
+    }
+}
+
+private struct AddCustomWizardComponentSheet: View {
+    let trackUsageMode: TrackUsageMode
+    let usageUnit: UsageUnit
+    let onAdd: @MainActor (WizardComponentDraft) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
+
+    @State private var name = ""
+    @State private var category: ComponentCategory = .custom
+    @State private var triggerMode: TriggerMode = .bothFirstWins
+    @State private var usageInterval: Double? = 10_000
+    @State private var timeIntervalMonths: Int = 12
+    @State private var isPaused = false
+    @State private var trackWearMultiplier: Double = 1.0
+    @State private var trackHeatCycles = false
+    @State private var maxHeatCycles: Int = 16
+    @State private var usesTireWarmers = false
+    @State private var partNumber = ""
+    @State private var technicalSpec = ""
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(L10n.string("wizard.maintenance.custom.details_section", language: activeLanguage)) {
+                    Picker(
+                        L10n.string("wizard.maintenance.custom.category", language: activeLanguage),
+                        selection: $category
+                    ) {
+                        ForEach(ComponentCategory.allCases, id: \.self) { item in
+                            Text(L10n.string(item.localizationKey, language: activeLanguage))
+                                .tag(item)
+                        }
+                    }
+
+                    TextField(
+                        L10n.string("wizard.maintenance.component_name_placeholder", language: activeLanguage),
+                        text: $name
+                    )
+
+                    TextField(
+                        L10n.string("wizard.maintenance.part_number", language: activeLanguage),
+                        text: $partNumber
+                    )
+
+                    TextField(
+                        L10n.string("wizard.maintenance.technical_spec", language: activeLanguage),
+                        text: $technicalSpec
+                    )
+                }
+
+                Section(L10n.string("wizard.maintenance.custom.intervals_section", language: activeLanguage)) {
+                    Picker(
+                        L10n.string("wizard.maintenance.trigger_mode", language: activeLanguage),
+                        selection: $triggerMode
+                    ) {
+                        ForEach(TriggerMode.allCases, id: \.self) { mode in
+                            Text(L10n.string(mode.localizationKey, language: activeLanguage))
+                                .tag(mode)
+                        }
+                    }
+
+                    if triggerMode != .timeOnly {
+                        HStack {
+                            Text(L10n.string("wizard.maintenance.usage_interval", language: activeLanguage))
+                            Spacer()
+                            TextField(
+                                "0",
+                                value: $usageInterval,
+                                format: .number.precision(.fractionLength(0...1))
+                            )
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            Text(L10n.string(usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    if triggerMode != .usageOnly {
+                        Stepper(value: $timeIntervalMonths, in: 1...120) {
+                            HStack {
+                                Text(L10n.string("wizard.maintenance.time_interval", language: activeLanguage))
+                                Spacer()
+                                Text(
+                                    L10n.format(
+                                        "wizard.maintenance.months_format",
+                                        language: activeLanguage,
+                                        Int64(timeIntervalMonths)
+                                    )
+                                )
+                                .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+
+                    Toggle(
+                        L10n.string("wizard.maintenance.pause_component", language: activeLanguage),
+                        isOn: $isPaused
+                    )
+                }
+
+                if trackUsageMode != .roadOnly {
+                    Section(L10n.string("wizard.maintenance.custom.track_section", language: activeLanguage)) {
+                        if trackUsageMode == .mixedRoadAndTrack {
+                            Stepper(value: $trackWearMultiplier, in: 1.0...8.0, step: 0.5) {
+                                HStack {
+                                    Text(L10n.string("wizard.maintenance.track_multiplier", language: activeLanguage))
+                                    Spacer()
+                                    let multText = trackWearMultiplier.formatted(
+                                        .number.precision(.fractionLength(0...1)).locale(locale)
+                                    )
+                                    Text(L10n.format("badge.track_multiplier_format", language: activeLanguage, multText))
+                                        .foregroundStyle(.purple)
+                                }
+                            }
+                        }
+
+                        Toggle(
+                            L10n.string("wizard.maintenance.track_heat_cycles_toggle", language: activeLanguage),
+                            isOn: $trackHeatCycles
+                        )
+
+                        if trackHeatCycles {
+                            Stepper(value: $maxHeatCycles, in: 1...100) {
+                                HStack {
+                                    Text(L10n.string("wizard.maintenance.max_heat_cycles", language: activeLanguage))
+                                    Spacer()
+                                    Text("\(maxHeatCycles)")
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+
+                        if TrackEngine.isTireComponentCategory(category) {
+                            Toggle(
+                                L10n.string("wizard.maintenance.uses_tire_warmers", language: activeLanguage),
+                                isOn: $usesTireWarmers
+                            )
+                        }
+                    }
+                }
+            }
+            .navigationTitle(L10n.string("wizard.maintenance.add_custom", language: activeLanguage))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.string("common.cancel", language: activeLanguage)) {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.string("common.save", language: activeLanguage)) {
+                        let resolvedName = trimmedName.isEmpty
+                            ? L10n.string(category.localizationKey, language: activeLanguage)
+                            : trimmedName
+                        let draft = WizardComponentDraft(
+                            category: category,
+                            name: resolvedName,
+                            triggerMode: triggerMode,
+                            usageInterval: triggerMode == .timeOnly ? nil : usageInterval,
+                            timeIntervalMonths: triggerMode == .usageOnly ? nil : timeIntervalMonths,
+                            isIncluded: true,
+                            isPaused: isPaused,
+                            trackWearMultiplier: trackUsageMode == .mixedRoadAndTrack ? trackWearMultiplier : 1.0,
+                            maxHeatCycles: (trackUsageMode != .roadOnly && trackHeatCycles) ? maxHeatCycles : nil,
+                            usesTireWarmers: (trackUsageMode != .roadOnly && TrackEngine.isTireComponentCategory(category))
+                                ? usesTireWarmers
+                                : false,
+                            partNumber: partNumber,
+                            technicalSpec: technicalSpec
+                        )
+                        onAdd(draft)
+                        dismiss()
+                    }
+                }
+            }
+            .onChange(of: category) { _, newCategory in
+                if trimmedName.isEmpty {
+                    name = L10n.string(newCategory.localizationKey, language: activeLanguage)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Step 3: Bureaucracy & Warranty
+
+/// Wizard Step 3 view configuring periodic inspection (4+2y end-of-month rule),
+/// insurance, road tax, optional warranties, and 1-tap skip for `.trackOnly` vehicles.
+struct WizardBureaucracyStepView: View {
+    @Binding var draft: WizardBureaucracyDraft
+    let trackUsageMode: TrackUsageMode
+    let usageUnit: UsageUnit
+    let onSkipToSummary: @MainActor () -> Void
+
+    @Environment(\.locale) private var locale
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var hasRegistrationBinding: Binding<Bool> {
+        Binding(
+            get: { draft.hasRegistrationDate },
+            set: { enabled in
+                draft.hasRegistrationDate = enabled
+                if enabled && !draft.hasManualInspectionOverride {
+                    draft.inspectionDate = BureaucracyEngine.suggestedNextInspectionDate(
+                        registrationDate: draft.registrationDate
+                    )
+                }
+            }
+        )
+    }
+
+    private var registrationDateBinding: Binding<Date> {
+        Binding(
+            get: { draft.registrationDate },
+            set: { newDate in
+                draft.registrationDate = newDate
+                if !draft.hasManualInspectionOverride {
+                    draft.inspectionDate = BureaucracyEngine.suggestedNextInspectionDate(
+                        registrationDate: newDate
+                    )
+                }
+            }
+        )
+    }
+
+    private var manualInspectionDateBinding: Binding<Date> {
+        Binding(
+            get: { draft.inspectionDate },
+            set: { newDate in
+                draft.inspectionDate = newDate
+                draft.hasManualInspectionOverride = true
+            }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
+            if !BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode) {
+                trackOnlySuppressionBanner
+            } else {
+                inspectionCard
+                insuranceCard
+                roadTaxCard
+            }
+
+            warrantyCard(
+                titleKey: "enum.deadline_kind.warranty_manufacturer",
+                systemImage: "checkmark.shield.fill",
+                tint: .teal,
+                isEnabled: $draft.enableManufacturerWarranty,
+                expiryDate: $draft.manufacturerWarrantyDate,
+                counterLimit: $draft.manufacturerWarrantyCounterLimit
+            )
+
+            warrantyCard(
+                titleKey: "enum.deadline_kind.warranty_extended",
+                systemImage: "shield.lefthalf.filled",
+                tint: .indigo,
+                isEnabled: $draft.enableExtendedWarranty,
+                expiryDate: $draft.extendedWarrantyDate,
+                counterLimit: $draft.extendedWarrantyCounterLimit
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var trackOnlySuppressionBanner: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack(alignment: .top, spacing: OverstintSpacing.sm) {
+                Image(systemName: "flag.checkered")
+                    .font(.title2)
+                    .foregroundStyle(.purple)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("wizard.bureaucracy.track_only_title", language: activeLanguage))
+                        .font(.headline)
+
+                    Text(L10n.string("wizard.bureaucracy.track_only_subtitle", language: activeLanguage))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Button {
+                onSkipToSummary()
+            } label: {
+                Label(
+                    L10n.string("wizard.bureaucracy.skip_to_summary", language: activeLanguage),
+                    systemImage: "arrow.right.circle.fill"
+                )
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, OverstintSpacing.sm)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.purple)
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    @ViewBuilder
+    private var inspectionCard: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack {
+                Label(
+                    L10n.string("enum.deadline_kind.revisione", language: activeLanguage),
+                    systemImage: "doc.text.magnifyingglass"
+                )
+                .font(.headline)
+
+                Spacer()
+
+                Toggle("", isOn: $draft.enableInspection)
+                    .labelsHidden()
+                    .accessibilityLabel(L10n.string("enum.deadline_kind.revisione", language: activeLanguage))
+            }
+
+            if draft.enableInspection {
+                Divider()
+
+                Toggle(
+                    L10n.string("wizard.bureaucracy.has_registration_date", language: activeLanguage),
+                    isOn: hasRegistrationBinding
+                )
+                .font(.subheadline)
+
+                if draft.hasRegistrationDate {
+                    DatePicker(
+                        L10n.string("wizard.bureaucracy.registration_date", language: activeLanguage),
+                        selection: registrationDateBinding,
+                        displayedComponents: .date
+                    )
+                    .font(.subheadline)
+                }
+
+                DatePicker(
+                    L10n.string("wizard.bureaucracy.next_inspection", language: activeLanguage),
+                    selection: manualInspectionDateBinding,
+                    displayedComponents: .date
+                )
+                .font(.subheadline)
+
+                HStack(alignment: .center) {
+                    Text(L10n.string("wizard.bureaucracy.inspection_rule_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Spacer()
+
+                    if draft.hasRegistrationDate && draft.hasManualInspectionOverride {
+                        Button(L10n.string("wizard.bureaucracy.recalculate_rule", language: activeLanguage)) {
+                            draft.hasManualInspectionOverride = false
+                            draft.inspectionDate = BureaucracyEngine.suggestedNextInspectionDate(
+                                registrationDate: draft.registrationDate
+                            )
+                        }
+                        .font(.caption.weight(.semibold))
+                    }
+                }
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    @ViewBuilder
+    private var insuranceCard: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack {
+                Label(
+                    L10n.string("enum.deadline_kind.assicurazione", language: activeLanguage),
+                    systemImage: "shield.checkered"
+                )
+                .font(.headline)
+
+                Spacer()
+
+                Toggle("", isOn: $draft.enableInsurance)
+                    .labelsHidden()
+                    .accessibilityLabel(L10n.string("enum.deadline_kind.assicurazione", language: activeLanguage))
+            }
+
+            if draft.enableInsurance {
+                Divider()
+
+                DatePicker(
+                    L10n.string("wizard.bureaucracy.expiry_date", language: activeLanguage),
+                    selection: $draft.insuranceDate,
+                    displayedComponents: .date
+                )
+                .font(.subheadline)
+
+                TextField(
+                    L10n.string("wizard.bureaucracy.insurance_provider", language: activeLanguage),
+                    text: $draft.insuranceProvider
+                )
+                .textFieldStyle(.roundedBorder)
+
+                TextField(
+                    L10n.string("wizard.bureaucracy.insurance_policy_number", language: activeLanguage),
+                    text: $draft.insurancePolicyNumber
+                )
+                .textFieldStyle(.roundedBorder)
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    @ViewBuilder
+    private var roadTaxCard: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack {
+                Label(
+                    L10n.string("enum.deadline_kind.bollo", language: activeLanguage),
+                    systemImage: "banknote.fill"
+                )
+                .font(.headline)
+
+                Spacer()
+
+                Toggle("", isOn: $draft.enableRoadTax)
+                    .labelsHidden()
+                    .accessibilityLabel(L10n.string("enum.deadline_kind.bollo", language: activeLanguage))
+            }
+
+            if draft.enableRoadTax {
+                Divider()
+
+                DatePicker(
+                    L10n.string("wizard.bureaucracy.expiry_date", language: activeLanguage),
+                    selection: $draft.roadTaxDate,
+                    displayedComponents: .date
+                )
+                .font(.subheadline)
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    @ViewBuilder
+    private func warrantyCard(
+        titleKey: String,
+        systemImage: String,
+        tint: Color,
+        isEnabled: Binding<Bool>,
+        expiryDate: Binding<Date>,
+        counterLimit: Binding<Double?>
+    ) -> some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack {
+                Label(
+                    L10n.string(titleKey, language: activeLanguage),
+                    systemImage: systemImage
+                )
+                .font(.headline)
+                .foregroundStyle(isEnabled.wrappedValue ? tint : .primary)
+
+                Spacer()
+
+                Toggle("", isOn: isEnabled)
+                    .labelsHidden()
+                    .accessibilityLabel(L10n.string(titleKey, language: activeLanguage))
+            }
+
+            if isEnabled.wrappedValue {
+                Divider()
+
+                DatePicker(
+                    L10n.string("wizard.bureaucracy.expiry_date", language: activeLanguage),
+                    selection: expiryDate,
+                    displayedComponents: .date
+                )
+                .font(.subheadline)
+
+                HStack {
+                    Text(L10n.string("wizard.bureaucracy.warranty_counter_limit", language: activeLanguage))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    Spacer()
+
+                    TextField(
+                        L10n.string("wizard.bureaucracy.optional_placeholder", language: activeLanguage),
+                        value: counterLimit,
+                        format: .number.precision(.fractionLength(0...1))
+                    )
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 110)
+
+                    Text(L10n.string(usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+}
