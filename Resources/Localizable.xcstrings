@@ -2683,6 +2683,402 @@
         }
       }
     },
+    "visual.editor.accent_color_title" : {
+      "comment" : "Vehicle visual editor: studio accent color heading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studio Accent Color"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore Accento Studio"
+          }
+        }
+      }
+    },
+    "visual.editor.ai_prompt_format" : {
+      "comment" : "Image Playground concept prompt template with vehicle subject",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clean studio side-profile illustration of %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustrazione pulita in stile studio vista laterale di %@"
+          }
+        }
+      }
+    },
+    "visual.editor.custom_color" : {
+      "comment" : "Vehicle visual editor: custom color picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Color"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore Personalizzato"
+          }
+        }
+      }
+    },
+    "visual.editor.cutout_fallback.generic" : {
+      "comment" : "Fallback alert message when subject cutout generation fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not generate a transparent cutout for this photo. You can keep the original photo or use a clean vector silhouette."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile generare uno scontorno trasparente per questa foto. Puoi mantenere la foto originale o usare una silhouette vettoriale."
+          }
+        }
+      }
+    },
+    "visual.editor.cutout_fallback.no_subject" : {
+      "comment" : "Fallback alert message when Vision detects no vehicle foreground",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No distinct vehicle subject was detected in this photo. You can keep the original photo or use a clean vector silhouette."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun soggetto veicolo rilevato chiaramente in questa foto. Puoi mantenere la foto originale o usare una silhouette vettoriale."
+          }
+        }
+      }
+    },
+    "visual.editor.cutout_fallback.title" : {
+      "comment" : "Fallback alert title when automatic subject cutout fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subject Cutout Unavailable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scontorno Automatico Non Disponibile"
+          }
+        }
+      }
+    },
+    "visual.editor.cutout_fallback.unavailable" : {
+      "comment" : "Fallback alert message when Vision foreground segmentation is unavailable on device/simulator",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-device subject cutout is not available on this device or simulator. You can keep the original photo or use a clean vector silhouette."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo scontorno automatico su dispositivo non è disponibile su questo dispositivo o simulatore. Puoi mantenere la foto originale o usare una silhouette vettoriale."
+          }
+        }
+      }
+    },
+    "visual.editor.error.ai_import" : {
+      "comment" : "Error alert message when Image Playground image import fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not import the generated studio artwork."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile importare l'illustrazione generata."
+          }
+        }
+      }
+    },
+    "visual.editor.error.photo_load" : {
+      "comment" : "Error alert message when PhotosPicker fails to load image data",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the selected photo from your library."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare la foto selezionata dalla libreria."
+          }
+        }
+      }
+    },
+    "visual.editor.error.photo_save" : {
+      "comment" : "Error alert message when saving fallback photo locally fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save the processed photo locally."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare la foto elaborata localmente."
+          }
+        }
+      }
+    },
+    "visual.editor.fallback.keep_original" : {
+      "comment" : "Alert button to save original downsampled photo when cutout fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Original Photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantieni Foto Originale"
+          }
+        }
+      }
+    },
+    "visual.editor.fallback.use_silhouette" : {
+      "comment" : "Alert button to fall back to vector silhouette when cutout fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Vector Silhouette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Silhouette Vettoriale"
+          }
+        }
+      }
+    },
+    "visual.editor.generate_artwork" : {
+      "comment" : "Button to open Image Playground studio artwork generator",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generate Studio Artwork"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genera Grafica Studio"
+          }
+        }
+      }
+    },
+    "visual.editor.media_error.title" : {
+      "comment" : "Error alert title for media load or save errors",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Immagine"
+          }
+        }
+      }
+    },
+    "visual.editor.missing_media_hint" : {
+      "comment" : "Helper text shown when photo or artwork style is selected with no image yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a photo or generate studio artwork below, or switch back to Vector Silhouette."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una foto o genera un'illustrazione qui sotto, oppure torna alla Silhouette Vettoriale."
+          }
+        }
+      }
+    },
+    "visual.editor.pick_photo" : {
+      "comment" : "Button opening PhotosPicker to choose a vehicle photo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli Foto"
+          }
+        }
+      }
+    },
+    "visual.editor.processing_cutout" : {
+      "comment" : "Progress label while Vision generates vehicle subject cutout",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutting out vehicle subject..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scontorno del veicolo in corso..."
+          }
+        }
+      }
+    },
+    "visual.editor.remove_photo" : {
+      "comment" : "Button to clear the selected hero photo or illustration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi Immagine"
+          }
+        }
+      }
+    },
+    "visual.editor.silhouette_fallback_title" : {
+      "comment" : "Section title for fallback silhouette selection when photo/AI style is active",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallback Silhouette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silhouette di Riserva"
+          }
+        }
+      }
+    },
+    "visual.editor.silhouette_title" : {
+      "comment" : "Section title for vector silhouette selector",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vector Silhouette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silhouette Vettoriale"
+          }
+        }
+      }
+    },
+    "visual.editor.style_title" : {
+      "comment" : "Section title for vehicle visual style segmented picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visual Style"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stile Visivo"
+          }
+        }
+      }
+    },
+    "visual.editor.use_silhouette_button" : {
+      "comment" : "Quick button switching visual style back to vector silhouette",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Silhouette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Silhouette"
+          }
+        }
+      }
+    },
     "wear.eta_prefix" : {
       "comment" : "Projected due date prefix on wear rows",
       "extractionState" : "manual",
@@ -2823,6 +3219,1536 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ %@ rimanenti"
+          }
+        }
+      }
+    },
+    "wizard.action.back" : {
+      "comment" : "Wizard back button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indietro"
+          }
+        }
+      }
+    },
+    "wizard.action.next" : {
+      "comment" : "Wizard next button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanti"
+          }
+        }
+      }
+    },
+    "wizard.action.save_vehicle" : {
+      "comment" : "Wizard final save vehicle button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva Veicolo"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.expiry_date" : {
+      "comment" : "Wizard Step 3 deadline expiry date picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiry Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Scadenza"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.has_registration_date" : {
+      "comment" : "Wizard Step 3 toggle to calculate inspection from registration date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculate from Registration Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcola da Data Immatricolazione"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.inspection_rule_hint" : {
+      "comment" : "Wizard Step 3 explanation of Italian 4+2y end-of-month inspection rule",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies the 4+2y end-of-month rule unless edited."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica la regola 4+2 anni a fine mese se non modificata."
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.insurance_policy_number" : {
+      "comment" : "Wizard Step 3 optional insurance policy number field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Policy Number (optional)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numero Polizza (opzionale)"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.insurance_provider" : {
+      "comment" : "Wizard Step 3 optional insurance provider field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider (optional)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compagnia (opzionale)"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.next_inspection" : {
+      "comment" : "Wizard Step 3 next inspection date picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Inspection"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossima Revisione"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.optional_placeholder" : {
+      "comment" : "Optional text field placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzionale"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.recalculate_rule" : {
+      "comment" : "Button resetting manual inspection date back to 4+2y rule",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset 4+2y"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricalcola 4+2a"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.registration_date" : {
+      "comment" : "Wizard Step 3 vehicle registration date picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registration Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Immatricolazione"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.skip_to_summary" : {
+      "comment" : "1-tap skip button in Step 3 for Track Only vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip to Summary"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta al Riepilogo"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.track_only_subtitle" : {
+      "comment" : "Track-Only banner explanation in Step 3",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road deadlines (Inspection, Insurance, Road Tax) are suppressed automatically. Skip straight to Summary or add an optional warranty below."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scadenze stradali (Revisione, Assicurazione, Bollo) vengono escluse automaticamente. Salta al Riepilogo o aggiungi una garanzia opzionale qui sotto."
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.track_only_title" : {
+      "comment" : "Track-Only banner title in Step 3",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track-Only Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicolo Solo Pista"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.warranty_counter_limit" : {
+      "comment" : "Warranty optional usage counter limit field label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counter Limit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite Contatore"
+          }
+        }
+      }
+    },
+    "wizard.identity.brand_label" : {
+      "comment" : "Wizard Step 1 vehicle brand field label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca"
+          }
+        }
+      }
+    },
+    "wizard.identity.brand_placeholder" : {
+      "comment" : "Wizard Step 1 vehicle brand field placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g., Ducati, Porsche, Honda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Ducati, Porsche, Honda"
+          }
+        }
+      }
+    },
+    "wizard.identity.current_counter_label" : {
+      "comment" : "Wizard Step 1 current odometer/hours reading label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura Attuale"
+          }
+        }
+      }
+    },
+    "wizard.identity.model_label" : {
+      "comment" : "Wizard Step 1 vehicle model field label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modello"
+          }
+        }
+      }
+    },
+    "wizard.identity.model_placeholder" : {
+      "comment" : "Wizard Step 1 vehicle model field placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g., Panigale V4, 911 GT3"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Panigale V4, 911 GT3"
+          }
+        }
+      }
+    },
+    "wizard.identity.name_label" : {
+      "comment" : "Wizard Step 1 vehicle display name label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickname / Display Name"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome Veicolo"
+          }
+        }
+      }
+    },
+    "wizard.identity.name_placeholder" : {
+      "comment" : "Wizard Step 1 vehicle display name placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g., Daily Golf, Ducati V4"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Golf Quotidiana, Ducati V4"
+          }
+        }
+      }
+    },
+    "wizard.identity.name_required_hint" : {
+      "comment" : "Validation hint when vehicle name is empty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a vehicle name to continue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un nome per continuare."
+          }
+        }
+      }
+    },
+    "wizard.identity.plate_label" : {
+      "comment" : "Wizard Step 1 optional license plate label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License Plate (optional)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Targa (opzionale)"
+          }
+        }
+      }
+    },
+    "wizard.identity.plate_placeholder" : {
+      "comment" : "Wizard Step 1 license plate placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g., AB123CD"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. AB123CD"
+          }
+        }
+      }
+    },
+    "wizard.identity.preview_default_name" : {
+      "comment" : "Default vehicle preview name when nickname is empty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo %@"
+          }
+        }
+      }
+    },
+    "wizard.identity.specs_section" : {
+      "comment" : "Wizard Step 1 details & counter card header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details & Counter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli e Contatore"
+          }
+        }
+      }
+    },
+    "wizard.identity.type_label" : {
+      "comment" : "Wizard Step 1 vehicle type picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle Type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo Veicolo"
+          }
+        }
+      }
+    },
+    "wizard.identity.usage_mode_label" : {
+      "comment" : "Wizard Step 1 usage profile picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Profile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilo Utilizzo"
+          }
+        }
+      }
+    },
+    "wizard.identity.usage_mode_mixed_hint" : {
+      "comment" : "Description for Mixed Road & Track mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlocks track-day wear multipliers, tire heat cycles, circuit setups, and paddock checklists."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca moltiplicatori usura pista, cicli termici gomme, setup circuito e checklist paddock."
+          }
+        }
+      }
+    },
+    "wizard.identity.usage_mode_road_hint" : {
+      "comment" : "Description for Road Only mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard road maintenance, periodic inspection, insurance, and road tax tracking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manutenzione stradale standard con revisione periodica, assicurazione e bollo."
+          }
+        }
+      }
+    },
+    "wizard.identity.usage_mode_track_hint" : {
+      "comment" : "Description for Track Only mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paddock-first tracking with engine hours default and automatic suppression of road taxes and inspections."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoraggio pista con ore motore predefinite ed esclusione automatica di bollo e revisione."
+          }
+        }
+      }
+    },
+    "wizard.identity.usage_unit_label" : {
+      "comment" : "Wizard Step 1 primary usage unit picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary Counter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contatore Principale"
+          }
+        }
+      }
+    },
+    "wizard.identity.use_brand_model" : {
+      "comment" : "One-tap button filling vehicle name from brand and model",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use \"%@\""
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa \"%@\""
+          }
+        }
+      }
+    },
+    "wizard.identity.vehicle_section" : {
+      "comment" : "Wizard Step 1 vehicle identity card header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle Identity"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identità Veicolo"
+          }
+        }
+      }
+    },
+    "wizard.identity.vin_label" : {
+      "comment" : "Wizard Step 1 optional VIN label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VIN / Frame No. (optional)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telaio / VIN (opzionale)"
+          }
+        }
+      }
+    },
+    "wizard.identity.vin_placeholder" : {
+      "comment" : "Wizard Step 1 optional VIN placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzionale"
+          }
+        }
+      }
+    },
+    "wizard.identity.year_label" : {
+      "comment" : "Wizard Step 1 model year picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model Year"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anno"
+          }
+        }
+      }
+    },
+    "wizard.initial_odometer_note" : {
+      "comment" : "Initial OdometerLog note recorded on onboarding save",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Initial vehicle reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura iniziale veicolo"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.add_custom" : {
+      "comment" : "Wizard Step 2 button to add a custom maintenance component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Custom Component"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Componente"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.component_name_placeholder" : {
+      "comment" : "Placeholder for maintenance component name field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Component name"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome componente"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.custom.category" : {
+      "comment" : "Custom component sheet category picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoria"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.custom.details_section" : {
+      "comment" : "Custom component sheet details section title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Component Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Componente"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.custom.intervals_section" : {
+      "comment" : "Custom component sheet intervals section title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervals & Tracking"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalli e Monitoraggio"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.custom.track_section" : {
+      "comment" : "Custom component sheet track settings section title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Settings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni Pista"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.included_count" : {
+      "comment" : "Summary count of included components vs total presets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld di %lld attivi"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.max_heat_cycles" : {
+      "comment" : "Stepper label for maximum tire heat cycles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heat Cycle Limit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite Cicli Termici"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.months_format" : {
+      "comment" : "Time interval format in months",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mesi"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.optional_specs" : {
+      "comment" : "Disclosure label for optional OEM part number and spec",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part Number & Spec (Optional)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice Ricambio e Specifiche (Opzionale)"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.part_number" : {
+      "comment" : "Optional part number text field placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OEM / Part Number"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice Ricambio / OEM"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.pause_component" : {
+      "comment" : "Toggle to pause component wear tracking",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Wear Tracking"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti in Pausa Usura"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.pause_tire_hint" : {
+      "comment" : "Hint explaining seasonal tire-set pause toggle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideal for off-season Summer/Winter wheel sets."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideale per treni gomme estivi/invernali non montati."
+          }
+        }
+      }
+    },
+    "wizard.maintenance.preset_note" : {
+      "comment" : "Explanation that Step 2 presets adapt to vehicle type, track mode, and unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presets adapt automatically to %@ • %@ (%@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I preset si adattano automaticamente a %@ • %@ (%@)."
+          }
+        }
+      }
+    },
+    "wizard.maintenance.reset_presets" : {
+      "comment" : "Button resetting customized maintenance list back to presets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Presets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina Preset"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.technical_spec" : {
+      "comment" : "Optional technical spec text field placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spec (e.g., 10W-50, 2.5 bar)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specifica (es. 10W-50, 2.5 bar)"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.time_interval" : {
+      "comment" : "Component calendar time interval label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Interval"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo Tempo"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.title" : {
+      "comment" : "Wizard Step 2 header title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenance Plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piano di Manutenzione"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.track_heat_cycles_toggle" : {
+      "comment" : "Toggle enabling heat-cycle tracking for a component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Heat Cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traccia Cicli Termici"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.track_multiplier" : {
+      "comment" : "Stepper label for track wear multiplier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Wear Multiplier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moltiplicatore Pista"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.trigger_mode" : {
+      "comment" : "Picker label for component trigger mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trigger Mode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo Scadenza"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.usage_interval" : {
+      "comment" : "Numeric field label for component usage interval",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Interval"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo Utilizzo"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.uses_tire_warmers" : {
+      "comment" : "Toggle indicating tire warmers are used on this tire component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses Tire Warmers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Termocoperte"
+          }
+        }
+      }
+    },
+    "wizard.nav_title" : {
+      "comment" : "Navigation title for Add Vehicle Wizard",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo Veicolo"
+          }
+        }
+      }
+    },
+    "wizard.save_error.message" : {
+      "comment" : "Alert message when SwiftData fails to save the new vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An error occurred while saving to the local database. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si è verificato un errore durante il salvataggio nel database locale. Riprova."
+          }
+        }
+      }
+    },
+    "wizard.save_error.title" : {
+      "comment" : "Alert title when SwiftData fails to save the new vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could Not Save Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile Salvare il Veicolo"
+          }
+        }
+      }
+    },
+    "wizard.step.bureaucracy" : {
+      "comment" : "Wizard Step 3 title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlines & Warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenze e Garanzie"
+          }
+        }
+      }
+    },
+    "wizard.step.identity" : {
+      "comment" : "Wizard Step 1 title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identity & Visuals"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identità e Aspetto"
+          }
+        }
+      }
+    },
+    "wizard.step.maintenance" : {
+      "comment" : "Wizard Step 2 title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenance Plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piano Manutenzione"
+          }
+        }
+      }
+    },
+    "wizard.step.summary" : {
+      "comment" : "Wizard Step 4 title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary & Save"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riepilogo e Salvataggio"
+          }
+        }
+      }
+    },
+    "wizard.step_indicator" : {
+      "comment" : "Wizard step indicator template",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld of %lld: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passo %lld di %lld: %@"
+          }
+        }
+      }
+    },
+    "wizard.summary.active_components" : {
+      "comment" : "Summary metric tile label: active components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Components"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti Attivi"
+          }
+        }
+      }
+    },
+    "wizard.summary.active_deadlines" : {
+      "comment" : "Summary metric tile label: tracked deadlines",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracked Deadlines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenze Attive"
+          }
+        }
+      }
+    },
+    "wizard.summary.baseline_notes" : {
+      "comment" : "Road Baseline setup notes field placeholder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup notes (suspension clicks, preload, etc.)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note setup (click sospensioni, precarico, ecc.)"
+          }
+        }
+      }
+    },
+    "wizard.summary.checklists_items_count" : {
+      "comment" : "Checklist preview item count badge",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld checks"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld controlli"
+          }
+        }
+      }
+    },
+    "wizard.summary.checklists_title" : {
+      "comment" : "Summary Step 4 paddock checklists preview card title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paddock Checklists Ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist Paddock Pronte"
+          }
+        }
+      }
+    },
+    "wizard.summary.cold_front_pressure" : {
+      "comment" : "Road Baseline target cold front pressure label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cold Front Target"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Ant. a Freddo"
+          }
+        }
+      }
+    },
+    "wizard.summary.cold_rear_pressure" : {
+      "comment" : "Road Baseline target cold rear pressure label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cold Rear Target"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Post. a Freddo"
+          }
+        }
+      }
+    },
+    "wizard.summary.initial_counter" : {
+      "comment" : "Summary metric tile label: initial counter reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Initial Counter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contatore Iniziale"
+          }
+        }
+      }
+    },
+    "wizard.summary.metrics_title" : {
+      "comment" : "Summary Step 4 overview card title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration Overview"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riepilogo Configurazione"
+          }
+        }
+      }
+    },
+    "wizard.summary.reminders_note" : {
+      "comment" : "Local notifications readiness explanation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline local notifications track upcoming deadlines and maintenance thresholds without cloud accounts."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifiche locali offline per monitorare scadenze e soglie di manutenzione senza account cloud."
+          }
+        }
+      }
+    },
+    "wizard.summary.reminders_title" : {
+      "comment" : "Summary Step 4 local reminders card title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Reminders"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria Locali"
+          }
+        }
+      }
+    },
+    "wizard.summary.reminders_toggle" : {
+      "comment" : "Toggle label for maintenance and deadline reminders readiness",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Maintenance & Deadline Reminders"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva Promemoria Manutenzione e Scadenze"
+          }
+        }
+      }
+    },
+    "wizard.summary.road_baseline_subtitle" : {
+      "comment" : "Road Baseline setup card subtitle in Step 4",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved as your baseline reference for circuit Setup Diff comparisons."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato come riferimento base per il confronto Setup Diff in pista."
+          }
+        }
+      }
+    },
+    "wizard.summary.road_baseline_title" : {
+      "comment" : "Road Baseline setup card title in Step 4",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Baseline Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Base Strada"
           }
         }
       }
