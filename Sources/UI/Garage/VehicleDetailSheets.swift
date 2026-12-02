@@ -1,0 +1,761 @@
+import SwiftData
+import SwiftUI
+
+// MARK: - Add Component Sheet
+
+/// Modal form creating a new `MaintenanceComponent` on an existing `Vehicle`.
+struct AddComponentSheet: View {
+    let vehicle: Vehicle
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.locale) private var locale
+
+    @State private var category: ComponentCategory = .custom
+    @State private var name: String = ""
+    @State private var hasManuallyEditedName: Bool = false
+    @State private var triggerMode: TriggerMode = .bothFirstWins
+    @State private var usageInterval: Double? = 10_000
+    @State private var hasTimeInterval: Bool = true
+    @State private var timeIntervalMonths: Int = 12
+    @State private var warningThresholdPct: Double = 0.85
+    @State private var partNumber: String = ""
+    @State private var technicalSpec: String = ""
+    @State private var purchaseURL: String = ""
+
+    @State private var trackWearMultiplier: Double = 1.0
+    @State private var trackHeatCyclesEnabled: Bool = false
+    @State private var maxHeatCycles: Int = 16
+    @State private var usesTireWarmers: Bool = false
+
+    @State private var hasInitializedDefaults: Bool = false
+    @State private var isShowingSaveError: Bool = false
+    @State private var saveErrorMessage: String = ""
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var nameBinding: Binding<String> {
+        Binding(
+            get: { name },
+            set: { newValue in
+                hasManuallyEditedName = !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                name = newValue
+            }
+        )
+    }
+
+    private var warningThresholdBinding: Binding<Double> {
+        Binding(
+            get: { min(0.95, max(0.70, warningThresholdPct)) },
+            set: { newValue in
+                let clamped = min(0.95, max(0.70, newValue))
+                warningThresholdPct = (clamped * 100.0).rounded() / 100.0
+            }
+        )
+    }
+
+    private var trackMultiplierBinding: Binding<Double> {
+        Binding(
+            get: { min(8.0, max(1.0, trackWearMultiplier)) },
+            set: { newValue in
+                let clamped = min(8.0, max(1.0, newValue))
+                trackWearMultiplier = (clamped * 2.0).rounded() / 2.0
+            }
+        )
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(L10n.string("vehicle.component_add.details_section", language: activeLanguage)) {
+                    Picker(
+                        L10n.string("component.config.category", language: activeLanguage),
+                        selection: $category
+                    ) {
+                        ForEach(ComponentCategory.allCases, id: \.self) { item in
+                            Text(L10n.string(item.localizationKey, language: activeLanguage))
+                                .tag(item)
+                        }
+                    }
+
+                    LabeledContent(L10n.string("component.config.name", language: activeLanguage)) {
+                        TextField(
+                            L10n.string("component.config.name_placeholder", language: activeLanguage),
+                            text: nameBinding
+                        )
+                        .multilineTextAlignment(.trailing)
+                    }
+                }
+
+                Section(L10n.string("vehicle.component_add.intervals_section", language: activeLanguage)) {
+                    Picker(
+                        L10n.string("component.config.trigger_mode", language: activeLanguage),
+                        selection: $triggerMode
+                    ) {
+                        ForEach(TriggerMode.allCases, id: \.self) { mode in
+                            Text(L10n.string(mode.localizationKey, language: activeLanguage))
+                                .tag(mode)
+                        }
+                    }
+
+                    if triggerMode != .timeOnly {
+                        HStack(spacing: OverstintSpacing.sm) {
+                            Text(L10n.string("component.config.usage_interval", language: activeLanguage))
+                            Spacer()
+                            TextField(
+                                L10n.string("component.config.usage_interval_placeholder", language: activeLanguage),
+                                value: $usageInterval,
+                                format: .number.precision(.fractionLength(0...1))
+                            )
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
+
+                            Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    if triggerMode != .usageOnly {
+                        Toggle(
+                            L10n.string("component.config.time_interval_toggle", language: activeLanguage),
+                            isOn: $hasTimeInterval
+                        )
+
+                        if hasTimeInterval {
+                            Stepper(value: $timeIntervalMonths, in: 1...120) {
+                                HStack {
+                                    Text(L10n.string("component.config.time_interval", language: activeLanguage))
+                                    Spacer()
+                                    Text(
+                                        L10n.format(
+                                            "component.config.months_format",
+                                            language: activeLanguage,
+                                            Int64(timeIntervalMonths)
+                                        )
+                                    )
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                }
+                            }
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                        HStack {
+                            Text(L10n.string("component.config.warning_threshold", language: activeLanguage))
+                            Spacer()
+                            Text(
+                                warningThresholdPct.formatted(
+                                    .percent.precision(.fractionLength(0)).locale(locale)
+                                )
+                            )
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                        }
+                        Slider(value: warningThresholdBinding, in: 0.70...0.95, step: 0.05)
+                    }
+                }
+
+                if vehicle.trackUsageMode != .roadOnly {
+                    Section(L10n.string("vehicle.component_add.track_section", language: activeLanguage)) {
+                        Stepper(value: trackMultiplierBinding, in: 1.0...8.0, step: 0.5) {
+                            HStack {
+                                Text(L10n.string("component.track.wear_multiplier", language: activeLanguage))
+                                Spacer()
+                                let formatted = trackWearMultiplier.formatted(
+                                    .number.precision(.fractionLength(0...1)).locale(locale)
+                                )
+                                Text(L10n.format("badge.track_multiplier_format", language: activeLanguage, formatted))
+                                    .foregroundStyle(.purple)
+                                    .fontWeight(.semibold)
+                                    .monospacedDigit()
+                            }
+                        }
+
+                        Toggle(
+                            L10n.string("component.track.heat_cycles_toggle", language: activeLanguage),
+                            isOn: $trackHeatCyclesEnabled
+                        )
+
+                        if trackHeatCyclesEnabled {
+                            Stepper(value: $maxHeatCycles, in: 1...200) {
+                                HStack {
+                                    Text(L10n.string("component.track.max_heat_cycles", language: activeLanguage))
+                                    Spacer()
+                                    Text(
+                                        L10n.format(
+                                            "component.track.heat_cycles_count_format",
+                                            language: activeLanguage,
+                                            Int64(maxHeatCycles)
+                                        )
+                                    )
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                }
+                            }
+                        }
+
+                        if TrackEngine.isTireComponentCategory(category) {
+                            Toggle(
+                                L10n.string("component.track.uses_tire_warmers", language: activeLanguage),
+                                isOn: $usesTireWarmers
+                            )
+                        }
+                    }
+                }
+
+                Section(L10n.string("vehicle.component_add.specs_section", language: activeLanguage)) {
+                    TextField(
+                        L10n.string("component.specs.part_number", language: activeLanguage),
+                        text: $partNumber
+                    )
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+
+                    TextField(
+                        L10n.string("component.specs.technical_spec", language: activeLanguage),
+                        text: $technicalSpec
+                    )
+                    .autocorrectionDisabled()
+
+                    TextField(
+                        L10n.string("component.specs.purchase_url", language: activeLanguage),
+                        text: $purchaseURL
+                    )
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                }
+            }
+            .navigationTitle(L10n.string("vehicle.component_add.nav_title", language: activeLanguage))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.string("common.cancel", language: activeLanguage)) {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.string("common.save", language: activeLanguage)) {
+                        saveComponent()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+            .onAppear {
+                guard !hasInitializedDefaults else { return }
+                hasInitializedDefaults = true
+                usageInterval = defaultUsageInterval(for: vehicle.usageUnit)
+            }
+            .onChange(of: category) { _, newCategory in
+                if !hasManuallyEditedName && newCategory != .custom {
+                    name = L10n.string(newCategory.localizationKey, language: activeLanguage)
+                } else if !hasManuallyEditedName && newCategory == .custom {
+                    name = ""
+                }
+            }
+            .alert(
+                L10n.string("vehicle.save_error.title", language: activeLanguage),
+                isPresented: $isShowingSaveError
+            ) {
+                Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+            } message: {
+                Text(saveErrorMessage)
+            }
+        }
+    }
+
+    private func defaultUsageInterval(for unit: UsageUnit) -> Double {
+        switch unit {
+        case .kilometers: 10_000
+        case .miles: 6_000
+        case .hours: 20
+        case .cycles: 50
+        }
+    }
+
+    private func sanitizedOptional(_ raw: String) -> String? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    private func saveComponent() {
+        let resolvedName = trimmedName.isEmpty
+            ? L10n.string(category.localizationKey, language: activeLanguage)
+            : trimmedName
+
+        let resolvedUsageInterval: Double? = triggerMode == .timeOnly
+            ? nil
+            : usageInterval.flatMap { $0 > 0 ? $0 : nil }
+        let resolvedTimeMonths: Int? = (triggerMode == .usageOnly || !hasTimeInterval)
+            ? nil
+            : max(1, timeIntervalMonths)
+        let resolvedMultiplier: Double = vehicle.trackUsageMode != .roadOnly
+            ? min(8.0, max(1.0, trackWearMultiplier))
+            : 1.0
+        let resolvedMaxHeatCycles: Int? = (vehicle.trackUsageMode != .roadOnly && trackHeatCyclesEnabled)
+            ? max(1, maxHeatCycles)
+            : nil
+        let resolvedTireWarmers: Bool = vehicle.trackUsageMode != .roadOnly
+            && TrackEngine.isTireComponentCategory(category)
+            && usesTireWarmers
+
+        let component = MaintenanceComponent(
+            vehicle: vehicle,
+            name: resolvedName,
+            category: category,
+            triggerMode: triggerMode,
+            usageInterval: resolvedUsageInterval,
+            timeIntervalMonths: resolvedTimeMonths,
+            lastResetCounter: vehicle.currentCounter,
+            lastResetDate: .now,
+            trackWearMultiplier: resolvedMultiplier,
+            maxHeatCycles: resolvedMaxHeatCycles,
+            usesTireWarmers: resolvedTireWarmers,
+            warningThresholdPct: warningThresholdPct,
+            partNumber: sanitizedOptional(partNumber),
+            technicalSpec: sanitizedOptional(technicalSpec),
+            purchaseURL: sanitizedOptional(purchaseURL)
+        )
+
+        vehicle.components.append(component)
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            vehicle.components.removeAll { $0.id == component.id }
+            modelContext.delete(component)
+            saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+            isShowingSaveError = true
+        }
+    }
+}
+
+// MARK: - Add Deadline Sheet
+
+/// Modal form creating a new `DocumentDeadline` (inspection, insurance, road tax, warranty, or custom) on a `Vehicle`.
+struct AddDeadlineSheet: View {
+    let vehicle: Vehicle
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+
+    @State private var kind: DeadlineKind = .assicurazione
+    @State private var title: String = ""
+    @State private var hasManuallyEditedTitle: Bool = false
+    @State private var expiryDate: Date = .now
+    @State private var counterLimit: Double? = nil
+    @State private var hasRecurrence: Bool = false
+    @State private var recurrenceMonths: Int = 12
+    @State private var providerName: String = ""
+    @State private var policyOrContractNumber: String = ""
+    @State private var notes: String = ""
+
+    @State private var hasInitialized: Bool = false
+    @State private var isShowingSaveError: Bool = false
+    @State private var saveErrorMessage: String = ""
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var isWarrantyKind: Bool {
+        kind == .warrantyManufacturer || kind == .warrantyExtended
+    }
+
+    private var titleBinding: Binding<String> {
+        Binding(
+            get: { title },
+            set: { newValue in
+                hasManuallyEditedTitle = !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                title = newValue
+            }
+        )
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(L10n.string("vehicle.deadline_add.details_section", language: activeLanguage)) {
+                    Picker(
+                        L10n.string("vehicle.deadline_add.kind", language: activeLanguage),
+                        selection: $kind
+                    ) {
+                        ForEach(DeadlineKind.allCases, id: \.self) { option in
+                            Text(L10n.string(option.localizationKey, language: activeLanguage))
+                                .tag(option)
+                        }
+                    }
+
+                    LabeledContent(L10n.string("vehicle.deadline_add.title", language: activeLanguage)) {
+                        TextField(
+                            L10n.string("vehicle.deadline_add.title_placeholder", language: activeLanguage),
+                            text: titleBinding
+                        )
+                        .multilineTextAlignment(.trailing)
+                    }
+
+                    DatePicker(
+                        L10n.string("vehicle.deadline_add.expiry_date", language: activeLanguage),
+                        selection: $expiryDate,
+                        displayedComponents: .date
+                    )
+
+                    if kind == .revisione, let registrationDate = vehicle.registrationDate {
+                        Button {
+                            expiryDate = BureaucracyEngine.suggestedNextInspectionDate(
+                                registrationDate: registrationDate,
+                                calendar: calendar
+                            )
+                        } label: {
+                            Label(
+                                L10n.string("vehicle.deadline_add.suggest_inspection_rule", language: activeLanguage),
+                                systemImage: "wand.and.stars"
+                            )
+                            .font(.subheadline)
+                        }
+                    }
+
+                    if isWarrantyKind {
+                        HStack(spacing: OverstintSpacing.sm) {
+                            Text(L10n.string("vehicle.deadline_add.counter_limit", language: activeLanguage))
+                            Spacer()
+                            TextField(
+                                L10n.string("vehicle.deadline_add.counter_limit_placeholder", language: activeLanguage),
+                                value: $counterLimit,
+                                format: .number.precision(.fractionLength(0...1))
+                            )
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
+
+                            Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    Toggle(
+                        L10n.string("vehicle.deadline_add.recurrence_toggle", language: activeLanguage),
+                        isOn: $hasRecurrence
+                    )
+
+                    if hasRecurrence {
+                        Stepper(value: $recurrenceMonths, in: 1...120) {
+                            HStack {
+                                Text(L10n.string("vehicle.deadline_add.recurrence_months", language: activeLanguage))
+                                Spacer()
+                                Text(
+                                    L10n.format(
+                                        "component.config.months_format",
+                                        language: activeLanguage,
+                                        Int64(recurrenceMonths)
+                                    )
+                                )
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                            }
+                        }
+                    }
+                }
+
+                Section(L10n.string("vehicle.deadline_add.provider_section", language: activeLanguage)) {
+                    TextField(
+                        L10n.string("vehicle.deadline_add.provider", language: activeLanguage),
+                        text: $providerName
+                    )
+
+                    TextField(
+                        L10n.string("vehicle.deadline_add.policy_number", language: activeLanguage),
+                        text: $policyOrContractNumber
+                    )
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.characters)
+
+                    TextField(
+                        L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
+                        text: $notes,
+                        axis: .vertical
+                    )
+                    .lineLimit(2...4)
+                }
+            }
+            .navigationTitle(L10n.string("vehicle.deadline_add.nav_title", language: activeLanguage))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.string("common.cancel", language: activeLanguage)) {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.string("common.save", language: activeLanguage)) {
+                        saveDeadline()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+            .onAppear(perform: initializeIfNeeded)
+            .onChange(of: kind) { _, newKind in
+                applyDefaults(for: newKind, forceDateUpdate: false)
+            }
+            .alert(
+                L10n.string("vehicle.save_error.title", language: activeLanguage),
+                isPresented: $isShowingSaveError
+            ) {
+                Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+            } message: {
+                Text(saveErrorMessage)
+            }
+        }
+    }
+
+    private func initializeIfNeeded() {
+        guard !hasInitialized else { return }
+        hasInitialized = true
+
+        let initialKind: DeadlineKind = BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode)
+            ? .assicurazione
+            : .warrantyManufacturer
+        kind = initialKind
+        applyDefaults(for: initialKind, forceDateUpdate: true)
+    }
+
+    private func applyDefaults(for newKind: DeadlineKind, forceDateUpdate: Bool) {
+        if !hasManuallyEditedTitle {
+            title = L10n.string(newKind.localizationKey, language: activeLanguage)
+        }
+
+        switch newKind {
+        case .revisione:
+            hasRecurrence = true
+            recurrenceMonths = 24
+            if let registrationDate = vehicle.registrationDate {
+                expiryDate = BureaucracyEngine.suggestedNextInspectionDate(
+                    registrationDate: registrationDate,
+                    calendar: calendar
+                )
+            } else if forceDateUpdate {
+                expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            }
+        case .assicurazione, .bollo:
+            hasRecurrence = true
+            recurrenceMonths = 12
+            if forceDateUpdate {
+                expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            }
+        case .warrantyManufacturer, .warrantyExtended:
+            hasRecurrence = false
+            if forceDateUpdate {
+                expiryDate = calendar.date(byAdding: .year, value: 2, to: .now) ?? .now
+            }
+        case .custom:
+            hasRecurrence = false
+            if forceDateUpdate {
+                expiryDate = calendar.date(byAdding: .month, value: 6, to: .now) ?? .now
+            }
+        }
+    }
+
+    private func sanitizedOptional(_ raw: String) -> String? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    private func saveDeadline() {
+        let resolvedTitle = trimmedTitle.isEmpty
+            ? L10n.string(kind.localizationKey, language: activeLanguage)
+            : trimmedTitle
+
+        let deadline = DocumentDeadline(
+            vehicle: vehicle,
+            kind: kind,
+            title: resolvedTitle,
+            expiryDate: expiryDate,
+            counterLimit: isWarrantyKind ? counterLimit.flatMap { $0 > 0 ? $0 : nil } : nil,
+            recurrenceMonths: hasRecurrence ? max(1, recurrenceMonths) : nil,
+            policyOrContractNumber: sanitizedOptional(policyOrContractNumber),
+            providerName: sanitizedOptional(providerName),
+            notes: sanitizedOptional(notes)
+        )
+
+        vehicle.deadlines.append(deadline)
+        do {
+            try modelContext.save()
+            dismiss()
+        } catch {
+            vehicle.deadlines.removeAll { $0.id == deadline.id }
+            modelContext.delete(deadline)
+            saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+            isShowingSaveError = true
+        }
+    }
+}
+
+// MARK: - Edit Vehicle Visual Sheet
+
+/// Modal studio visual editor allowing cutout photo, Image Playground artwork, silhouette,
+/// and accent color updates on an existing `Vehicle` with orphan-safe media cleanup.
+struct VehicleVisualSheet: View {
+    let vehicle: Vehicle
+    let worstStatus: WearStatus
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.locale) private var locale
+
+    @State private var visualStyle: VehicleVisualStyle
+    @State private var silhouetteCategory: SilhouetteCategory
+    @State private var accentHexColor: String
+    @State private var heroImagePath: String?
+    @State private var createdTempMediaPaths: [String] = []
+    @State private var isSaving: Bool = false
+    @State private var isShowingSaveError: Bool = false
+    @State private var saveErrorMessage: String = ""
+
+    private let originalVisualStyle: VehicleVisualStyle
+    private let originalSilhouetteCategory: SilhouetteCategory
+    private let originalAccentHexColor: String
+    private let originalHeroImagePath: String?
+
+    init(vehicle: Vehicle, worstStatus: WearStatus = .ok) {
+        self.vehicle = vehicle
+        self.worstStatus = worstStatus
+        self.originalVisualStyle = vehicle.visualStyle
+        self.originalSilhouetteCategory = vehicle.silhouetteCategory
+        self.originalAccentHexColor = vehicle.accentHexColor
+        self.originalHeroImagePath = vehicle.heroImagePath
+        self._visualStyle = State(initialValue: vehicle.visualStyle)
+        self._silhouetteCategory = State(initialValue: vehicle.silhouetteCategory)
+        self._accentHexColor = State(initialValue: vehicle.accentHexColor)
+        self._heroImagePath = State(initialValue: vehicle.heroImagePath)
+    }
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
+                    VehicleHeroCard(
+                        name: vehicle.name,
+                        brand: vehicle.brand,
+                        model: vehicle.model,
+                        year: vehicle.year,
+                        licensePlate: vehicle.licensePlate,
+                        usageUnit: vehicle.usageUnit,
+                        currentCounter: vehicle.currentCounter,
+                        accentHexColor: accentHexColor,
+                        visualStyle: visualStyle,
+                        silhouetteCategory: silhouetteCategory,
+                        heroImagePath: heroImagePath,
+                        trackUsageMode: vehicle.trackUsageMode,
+                        isInSeasonalStorage: vehicle.isInSeasonalStorage,
+                        worstStatus: worstStatus
+                    )
+
+                    VehicleVisualEditorSection(
+                        visualStyle: $visualStyle,
+                        silhouetteCategory: $silhouetteCategory,
+                        accentHexColor: $accentHexColor,
+                        heroImagePath: $heroImagePath,
+                        vehicleType: vehicle.type,
+                        brand: vehicle.brand,
+                        model: vehicle.model,
+                        onCreatedTempImagePath: { newPath in
+                            if !createdTempMediaPaths.contains(newPath) {
+                                createdTempMediaPaths.append(newPath)
+                            }
+                        }
+                    )
+                }
+                .padding(.horizontal, OverstintSpacing.lg)
+                .padding(.vertical, OverstintSpacing.md)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle(L10n.string("vehicle.visual_sheet.nav_title", language: activeLanguage))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.string("common.cancel", language: activeLanguage)) {
+                        Task {
+                            await cancelEditing()
+                        }
+                    }
+                    .disabled(isSaving)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.string("common.save", language: activeLanguage)) {
+                        Task {
+                            await saveChanges()
+                        }
+                    }
+                    .fontWeight(.semibold)
+                    .disabled(isSaving)
+                }
+            }
+            .interactiveDismissDisabled(!createdTempMediaPaths.isEmpty)
+            .alert(
+                L10n.string("vehicle.save_error.title", language: activeLanguage),
+                isPresented: $isShowingSaveError
+            ) {
+                Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+            } message: {
+                Text(saveErrorMessage)
+            }
+        }
+    }
+
+    private func cancelEditing() async {
+        await VehicleMediaCleanup.deleteFiles(at: createdTempMediaPaths)
+        createdTempMediaPaths.removeAll()
+        dismiss()
+    }
+
+    private func saveChanges() async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+
+        vehicle.visualStyle = visualStyle
+        vehicle.silhouetteCategory = silhouetteCategory
+        vehicle.accentHexColor = accentHexColor
+        vehicle.heroImagePath = heroImagePath
+
+        do {
+            try modelContext.save()
+        } catch {
+            vehicle.visualStyle = originalVisualStyle
+            vehicle.silhouetteCategory = originalSilhouetteCategory
+            vehicle.accentHexColor = originalAccentHexColor
+            vehicle.heroImagePath = originalHeroImagePath
+            saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+            isShowingSaveError = true
+            return
+        }
+
+        var supersededPaths = createdTempMediaPaths.filter { $0 != heroImagePath }
+        if let originalHeroImagePath, originalHeroImagePath != heroImagePath {
+            supersededPaths.append(originalHeroImagePath)
+        }
+        if !supersededPaths.isEmpty {
+            await VehicleMediaCleanup.deleteFiles(at: supersededPaths)
+        }
+
+        dismiss()
+    }
+}

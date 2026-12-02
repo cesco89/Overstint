@@ -1,0 +1,1421 @@
+import SwiftData
+import SwiftUI
+import UIKit
+
+/// Comprehensive single-vehicle management screen with segmented Wear, Logbook,
+/// Deadlines & Specs, and conditional Track & Setup tabs.
+struct VehicleDetailView: View {
+    enum VehicleDetailTab: String, CaseIterable, Hashable, Identifiable {
+        case wear
+        case logbook
+        case deadlinesAndSpecs
+        case trackAndSetup
+
+        var id: Self { self }
+
+        var localizationKey: String {
+            switch self {
+            case .wear: "vehicle.tab.wear"
+            case .logbook: "vehicle.tab.logbook"
+            case .deadlinesAndSpecs: "vehicle.tab.deadlines_specs"
+            case .trackAndSetup: "vehicle.tab.track_setup"
+            }
+        }
+    }
+
+    private enum CopiedSpecField: Equatable {
+        case licensePlate
+        case vin
+        case registrationDate
+    }
+
+    private struct EvaluatedComponentItem: Identifiable {
+        let component: MaintenanceComponent
+        let evaluation: WearEvaluation
+        let projection: ProjectionResult
+
+        var id: UUID { component.id }
+    }
+
+    @Bindable var vehicle: Vehicle
+
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+    @Environment(AppRouter.self) private var router
+
+    @State private var selectedTab: VehicleDetailTab = .wear
+    @State private var isShowingAddComponent = false
+    @State private var isShowingAddDeadline = false
+    @State private var isShowingVisualEditor = false
+    @State private var policyForSuspensionSheet: DocumentDeadline?
+    @State private var isShowingPausedComponents = false
+    @State private var isShowingInactiveComponents = false
+    @State private var isShowingDeleteVehicleConfirm = false
+    @State private var copiedSpecField: CopiedSpecField?
+    @State private var copyToken: Int = 0
+    @State private var isShowingSaveError = false
+    @State private var saveErrorMessage = ""
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var availableTabs: [VehicleDetailTab] {
+        vehicle.trackUsageMode == .roadOnly
+            ? [.wear, .logbook, .deadlinesAndSpecs]
+            : VehicleDetailTab.allCases
+    }
+
+    private var wearSummary: VehicleWearSummary {
+        VehicleWearSummary.evaluate(for: vehicle, calendar: calendar)
+    }
+
+    private var resolvedNavigationTitle: String {
+        let trimmed = vehicle.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty {
+            return trimmed
+        }
+        return L10n.string(vehicle.type.localizationKey, language: activeLanguage)
+    }
+
+    private var availableYears: [Int] {
+        let maxYear = calendar.component(.year, from: .now) + 1
+        return Array((1950...maxYear).reversed())
+    }
+
+    private var seasonalTireSets: [MaintenanceComponent] {
+        vehicle.components.filter {
+            $0.isActive && ($0.category == .tireSetSummer || $0.category == .tireSetWinter)
+        }
+    }
+
+    private var usageModeBinding: Binding<TrackUsageMode> {
+        Binding(
+            get: { vehicle.trackUsageMode },
+            set: { newMode in
+                guard vehicle.trackUsageMode != newMode else { return }
+                VehicleUsageModeHelper.updateUsageMode(
+                    vehicle: vehicle,
+                    to: newMode,
+                    language: activeLanguage
+                )
+                saveChanges()
+            }
+        )
+    }
+
+    private var hasRegistrationDateBinding: Binding<Bool> {
+        Binding(
+            get: { vehicle.registrationDate != nil },
+            set: { enabled in
+                if enabled {
+                    if vehicle.registrationDate == nil {
+                        vehicle.registrationDate = .now
+                    }
+                } else {
+                    vehicle.registrationDate = nil
+                }
+            }
+        )
+    }
+
+    private var registrationDateBinding: Binding<Date> {
+        Binding(
+            get: { vehicle.registrationDate ?? .now },
+            set: { vehicle.registrationDate = $0 }
+        )
+    }
+
+    private func optionalTextBinding(_ source: Binding<String?>, uppercase: Bool = false) -> Binding<String> {
+        Binding(
+            get: { source.wrappedValue ?? "" },
+            set: { newValue in
+                let normalized = uppercase ? newValue.uppercased() : newValue
+                source.wrappedValue = normalized.isEmpty ? nil : normalized
+            }
+        )
+    }
+
+    var body: some View {
+        let summary = wearSummary
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
+                VehicleHeroCard(
+                    vehicle: vehicle,
+                    worstStatus: summary.worstStatus,
+                    isCompact: true
+                )
+
+                Picker(
+                    L10n.string("vehicle.tabs.picker_label", language: activeLanguage),
+                    selection: $selectedTab
+                ) {
+                    ForEach(availableTabs) { tab in
+                        Text(L10n.string(tab.localizationKey, language: activeLanguage))
+                            .tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                switch selectedTab {
+                case .wear:
+                    wearTabContent
+                case .logbook:
+                    logbookTabContent
+                case .deadlinesAndSpecs:
+                    deadlinesAndSpecsTabContent
+                case .trackAndSetup:
+                    if vehicle.trackUsageMode != .roadOnly {
+                        trackAndSetupTabContent
+                    }
+                }
+            }
+            .padding(.horizontal, OverstintSpacing.lg)
+            .padding(.top, OverstintSpacing.sm)
+            .padding(.bottom, OverstintSpacing.xxl)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle(resolvedNavigationTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: vehicle.trackUsageMode) { _, newMode in
+            if newMode == .roadOnly && selectedTab == .trackAndSetup {
+                selectedTab = .wear
+            }
+        }
+        .task(id: copyToken) {
+            guard copyToken > 0 else { return }
+            try? await Task.sleep(for: .seconds(1.8))
+            guard !Task.isCancelled else { return }
+            copiedSpecField = nil
+        }
+        .onDisappear {
+            if modelContext.hasChanges {
+                try? modelContext.save()
+            }
+        }
+        .sheet(isPresented: $isShowingAddComponent) {
+            AddComponentSheet(vehicle: vehicle)
+        }
+        .sheet(isPresented: $isShowingAddDeadline) {
+            AddDeadlineSheet(vehicle: vehicle)
+        }
+        .sheet(isPresented: $isShowingVisualEditor) {
+            VehicleVisualSheet(vehicle: vehicle, worstStatus: summary.worstStatus)
+        }
+        .sheet(item: $policyForSuspensionSheet) { deadline in
+            PolicySuspensionSheet(deadline: deadline)
+        }
+        .confirmationDialog(
+            L10n.string("garage.delete.confirm_title", language: activeLanguage),
+            isPresented: $isShowingDeleteVehicleConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(
+                L10n.string("garage.delete.confirm_button", language: activeLanguage),
+                role: .destructive
+            ) {
+                deleteCurrentVehicle()
+            }
+            Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {}
+        } message: {
+            Text(
+                L10n.format(
+                    "garage.delete.confirm_message",
+                    language: activeLanguage,
+                    resolvedNavigationTitle
+                )
+            )
+        }
+        .alert(
+            L10n.string("vehicle.save_error.title", language: activeLanguage),
+            isPresented: $isShowingSaveError
+        ) {
+            Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+        } message: {
+            Text(saveErrorMessage)
+        }
+    }
+
+    // MARK: - Tab 1: Wear
+
+    @ViewBuilder
+    private var wearTabContent: some View {
+        seasonalStorageCard
+
+        if !seasonalTireSets.isEmpty {
+            seasonalTireSetCard(sets: seasonalTireSets)
+        }
+
+        componentsListCard
+    }
+
+    private var seasonalStorageCard: some View {
+        let isStored = vehicle.isInSeasonalStorage
+        let durationDays = SeasonalStorageHelper.activeStorageDurationDays(
+            for: vehicle,
+            calendar: calendar
+        )
+
+        return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                Label(
+                    L10n.string("vehicle.storage.title", language: activeLanguage),
+                    systemImage: isStored ? "snowflake" : "road.lanes"
+                )
+                .font(.headline)
+                .foregroundStyle(isStored ? .cyan : .primary)
+
+                Spacer()
+
+                OverstintPillBadge(
+                    titleKey: isStored ? "badge.seasonal_storage" : "vehicle.storage.status_active",
+                    systemImage: isStored ? "snowflake" : "checkmark.circle.fill",
+                    tint: isStored ? .cyan : .green
+                )
+            }
+
+            if isStored, let durationDays {
+                Text(
+                    L10n.format(
+                        "vehicle.storage.duration_format",
+                        language: activeLanguage,
+                        Int64(durationDays)
+                    )
+                )
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.cyan)
+            }
+
+            Text(
+                L10n.string(
+                    isStored ? "vehicle.storage.paused_description" : "vehicle.storage.active_description",
+                    language: activeLanguage
+                )
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
+            Button {
+                SeasonalStorageHelper.toggleStorage(vehicle: vehicle)
+                saveChanges()
+            } label: {
+                Label(
+                    L10n.string(
+                        isStored ? "vehicle.storage.exit_action" : "vehicle.storage.enter_action",
+                        language: activeLanguage
+                    ),
+                    systemImage: isStored ? "play.circle.fill" : "snowflake"
+                )
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(isStored ? .green : .cyan)
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    private func seasonalTireSetCard(sets: [MaintenanceComponent]) -> some View {
+        let summerSet = sets.first { $0.category == .tireSetSummer }
+        let winterSet = sets.first { $0.category == .tireSetWinter }
+
+        return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            Label(
+                L10n.string("vehicle.tire_swap.title", language: activeLanguage),
+                systemImage: "arrow.triangle.2.circlepath.circle.fill"
+            )
+            .font(.headline)
+
+            if let summerSet, let winterSet {
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    if !summerSet.isPaused && winterSet.isPaused {
+                        tireStatusRow(set: summerSet, isMounted: true)
+                        tireStatusRow(set: winterSet, isMounted: false)
+                    } else if !winterSet.isPaused && summerSet.isPaused {
+                        tireStatusRow(set: winterSet, isMounted: true)
+                        tireStatusRow(set: summerSet, isMounted: false)
+                    } else if !summerSet.isPaused && !winterSet.isPaused {
+                        Text(L10n.string("vehicle.tire_swap.both_active", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(L10n.string("vehicle.tire_swap.all_paused", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Button {
+                    swapDualTireSets(summer: summerSet, winter: winterSet)
+                } label: {
+                    Label(
+                        L10n.string("vehicle.tire_swap.swap_action", language: activeLanguage),
+                        systemImage: "arrow.left.arrow.right"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(hex: vehicle.accentHexColor))
+            } else if let singleSet = sets.first {
+                tireStatusRow(set: singleSet, isMounted: !singleSet.isPaused)
+
+                Button {
+                    toggleSingleTireSet(singleSet)
+                } label: {
+                    Label(
+                        L10n.string(
+                            singleSet.isPaused
+                                ? "vehicle.tire_swap.resume_single_action"
+                                : "vehicle.tire_swap.pause_single_action",
+                            language: activeLanguage
+                        ),
+                        systemImage: singleSet.isPaused ? "play.circle.fill" : "pause.circle.fill"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(singleSet.isPaused ? .green : .orange)
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    private func tireStatusRow(set: MaintenanceComponent, isMounted: Bool) -> some View {
+        HStack(spacing: OverstintSpacing.sm) {
+            Image(systemName: set.category.systemImage)
+                .foregroundStyle(isMounted ? .green : .secondary)
+                .accessibilityHidden(true)
+
+            Text(
+                L10n.format(
+                    isMounted ? "vehicle.tire_swap.active_label" : "vehicle.tire_swap.paused_label",
+                    language: activeLanguage,
+                    set.name
+                )
+            )
+            .font(.subheadline.weight(isMounted ? .semibold : .regular))
+            .foregroundStyle(isMounted ? .primary : .secondary)
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var componentsListCard: some View {
+        let evaluated = evaluatedComponents()
+        let activeRunning = evaluated.running
+        let pausedActive = evaluated.paused
+        let inactive = evaluated.inactive
+
+        return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack {
+                Text(L10n.string("vehicle.wear.components_section", language: activeLanguage))
+                    .font(.headline)
+
+                Spacer()
+
+                Button {
+                    isShowingAddComponent = true
+                } label: {
+                    Label(
+                        L10n.string("vehicle.wear.add_component", language: activeLanguage),
+                        systemImage: "plus.circle.fill"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                }
+            }
+
+            if activeRunning.isEmpty && pausedActive.isEmpty {
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("vehicle.wear.empty_title", language: activeLanguage))
+                        .font(.subheadline.weight(.semibold))
+                    Text(L10n.string("vehicle.wear.empty_message", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, OverstintSpacing.xs)
+            } else {
+                ForEach(Array(activeRunning.enumerated()), id: \.element.id) { index, item in
+                    componentNavigationRow(item)
+                    if index < activeRunning.count - 1 {
+                        Divider()
+                    }
+                }
+
+                if !pausedActive.isEmpty {
+                    DisclosureGroup(
+                        isExpanded: $isShowingPausedComponents
+                    ) {
+                        VStack(spacing: OverstintSpacing.sm) {
+                            ForEach(Array(pausedActive.enumerated()), id: \.element.id) { index, item in
+                                componentNavigationRow(item)
+                                if index < pausedActive.count - 1 {
+                                    Divider()
+                                }
+                            }
+                        }
+                        .padding(.top, OverstintSpacing.sm)
+                    } label: {
+                        Text(
+                            L10n.format(
+                                "vehicle.wear.paused_section",
+                                language: activeLanguage,
+                                Int64(pausedActive.count)
+                            )
+                        )
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    }
+                    .padding(.top, OverstintSpacing.xs)
+                }
+            }
+
+            if !inactive.isEmpty {
+                DisclosureGroup(
+                    isExpanded: $isShowingInactiveComponents
+                ) {
+                    VStack(spacing: OverstintSpacing.sm) {
+                        ForEach(Array(inactive.enumerated()), id: \.element.id) { index, item in
+                            componentNavigationRow(item)
+                            if index < inactive.count - 1 {
+                                Divider()
+                            }
+                        }
+                    }
+                    .padding(.top, OverstintSpacing.sm)
+                } label: {
+                    Text(
+                        L10n.format(
+                            "vehicle.wear.inactive_section",
+                            language: activeLanguage,
+                            Int64(inactive.count)
+                        )
+                    )
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+                }
+                .padding(.top, OverstintSpacing.xs)
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    private func componentNavigationRow(_ item: EvaluatedComponentItem) -> some View {
+        NavigationLink {
+            ComponentDetailView(vehicle: vehicle, component: item.component)
+        } label: {
+            HStack(spacing: OverstintSpacing.sm) {
+                WearGaugeRow(
+                    component: item.component,
+                    evaluation: item.evaluation,
+                    projection: item.projection
+                )
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Tab 2: Logbook
+
+    @ViewBuilder
+    private var logbookTabContent: some View {
+        let sortedLogs = vehicle.serviceLogs.sorted { lhs, rhs in
+            if lhs.date != rhs.date {
+                return lhs.date > rhs.date
+            }
+            if lhs.counterAtService != rhs.counterAtService {
+                return lhs.counterAtService > rhs.counterAtService
+            }
+            return lhs.id.uuidString > rhs.id.uuidString
+        }
+
+        if sortedLogs.isEmpty {
+            ContentUnavailableView {
+                Label(
+                    L10n.string("vehicle.logbook.empty_title", language: activeLanguage),
+                    systemImage: "wrench.and.screwdriver"
+                )
+            } description: {
+                Text(L10n.string("vehicle.logbook.empty_subtitle", language: activeLanguage))
+            }
+            .padding(OverstintSpacing.lg)
+            .frame(maxWidth: .infinity)
+            .overstintSurfaceCard()
+        } else {
+            VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+                Text(L10n.string("vehicle.logbook.section", language: activeLanguage))
+                    .font(.headline)
+
+                ForEach(Array(sortedLogs.enumerated()), id: \.element.id) { index, log in
+                    serviceLogRow(log)
+                    if index < sortedLogs.count - 1 {
+                        Divider()
+                    }
+                }
+            }
+            .padding(OverstintSpacing.lg)
+            .overstintSurfaceCard()
+        }
+    }
+
+    private func serviceLogRow(_ log: ServiceLog) -> some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                OverstintPillBadge(
+                    titleKey: log.category.localizationKey,
+                    systemImage: log.category.systemImage,
+                    tint: log.category.color
+                )
+
+                Spacer()
+
+                Text(OverstintFormatters.currency(log.totalCost, locale: locale))
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(.primary)
+            }
+
+            Text(log.title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+
+            let dateText = formattedDate(log.date)
+            let counterText = OverstintFormatters.counter(
+                log.counterAtService,
+                unit: vehicle.usageUnit,
+                language: activeLanguage
+            )
+            Text("\(dateText) · \(counterText)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            let performerLabel = L10n.string(log.performedBy.localizationKey, language: activeLanguage)
+            if let workshop = log.workshopName?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !workshop.isEmpty {
+                Text("\(performerLabel) · \(workshop)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(performerLabel)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, OverstintSpacing.xs)
+    }
+
+    // MARK: - Tab 3: Deadlines & Specs
+
+    @ViewBuilder
+    private var deadlinesAndSpecsTabContent: some View {
+        deadlinesCard
+        specsAndIdentityCard
+        deleteVehicleCard
+    }
+
+    private var deadlinesCard: some View {
+        let sortedDeadlines = vehicle.deadlines.sorted { lhs, rhs in
+            if lhs.expiryDate != rhs.expiryDate {
+                return lhs.expiryDate < rhs.expiryDate
+            }
+            return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+        }
+
+        return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack {
+                Text(L10n.string("vehicle.deadlines.section", language: activeLanguage))
+                    .font(.headline)
+
+                Spacer()
+
+                Button {
+                    isShowingAddDeadline = true
+                } label: {
+                    Label(
+                        L10n.string("vehicle.deadlines.add_action", language: activeLanguage),
+                        systemImage: "plus.circle.fill"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                }
+            }
+
+            if sortedDeadlines.isEmpty {
+                Text(
+                    L10n.string(
+                        vehicle.trackUsageMode == .trackOnly
+                            ? "vehicle.deadlines.empty_track_only_message"
+                            : "vehicle.deadlines.empty_message",
+                        language: activeLanguage
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.vertical, OverstintSpacing.xs)
+            } else {
+                ForEach(Array(sortedDeadlines.enumerated()), id: \.element.id) { index, deadline in
+                    deadlineRow(deadline)
+                        .contextMenu {
+                            if deadline.kind == .assicurazione {
+                                Button {
+                                    policyForSuspensionSheet = deadline
+                                } label: {
+                                    Label(
+                                        L10n.string(
+                                            deadline.isSuspended
+                                                ? "vehicle.deadlines.resume_policy"
+                                                : "vehicle.deadlines.pause_policy",
+                                            language: activeLanguage
+                                        ),
+                                        systemImage: deadline.isSuspended ? "play.circle" : "pause.circle"
+                                    )
+                                }
+                            }
+
+                            Button(role: .destructive) {
+                                deleteDeadline(deadline)
+                            } label: {
+                                Label(
+                                    L10n.string("common.delete", language: activeLanguage),
+                                    systemImage: "trash"
+                                )
+                            }
+                        }
+
+                    if index < sortedDeadlines.count - 1 {
+                        Divider()
+                    }
+                }
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    @ViewBuilder
+    private func deadlineRow(_ deadline: DocumentDeadline) -> some View {
+        let isWarranty = deadline.kind == .warrantyManufacturer || deadline.kind == .warrantyExtended
+        let warrantyStatus = isWarranty
+            ? BureaucracyEngine.evaluateWarranty(
+                deadline: deadline,
+                currentCounter: vehicle.currentCounter,
+                calendar: calendar
+            )
+            : nil
+
+        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                Text(L10n.string(deadline.kind.localizationKey, language: activeLanguage))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                Spacer()
+
+                deadlineStatusBadge(deadline: deadline, warrantyStatus: warrantyStatus)
+
+                Menu {
+                    if deadline.kind == .assicurazione {
+                        Button {
+                            policyForSuspensionSheet = deadline
+                        } label: {
+                            Label(
+                                L10n.string(
+                                    deadline.isSuspended
+                                        ? "vehicle.deadlines.resume_policy"
+                                        : "vehicle.deadlines.pause_policy",
+                                    language: activeLanguage
+                                ),
+                                systemImage: deadline.isSuspended ? "play.circle" : "pause.circle"
+                            )
+                        }
+                    }
+
+                    Button(role: .destructive) {
+                        deleteDeadline(deadline)
+                    } label: {
+                        Label(
+                            L10n.string("common.delete", language: activeLanguage),
+                            systemImage: "trash"
+                        )
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 28, minHeight: 28)
+                }
+            }
+
+            Text(deadline.title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+
+            Text(
+                L10n.format(
+                    "vehicle.deadlines.expires_on",
+                    language: activeLanguage,
+                    formattedDate(deadline.expiryDate)
+                )
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
+            if let warrantyStatus {
+                warrantyDetailLine(deadline: deadline, status: warrantyStatus)
+            }
+
+            if deadline.kind == .assicurazione {
+                if deadline.isSuspended, let suspendedAt = deadline.suspendedAt {
+                    Text(
+                        L10n.format(
+                            "vehicle.deadlines.policy_suspended_since",
+                            language: activeLanguage,
+                            formattedDate(suspendedAt)
+                        )
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                } else if deadline.totalSuspendedDays > 0 {
+                    Text(
+                        L10n.format(
+                            "vehicle.deadlines.policy_suspended_days",
+                            language: activeLanguage,
+                            Int64(deadline.totalSuspendedDays)
+                        )
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+
+                Button {
+                    policyForSuspensionSheet = deadline
+                } label: {
+                    Label(
+                        L10n.string(
+                            deadline.isSuspended
+                                ? "vehicle.deadlines.resume_policy"
+                                : "vehicle.deadlines.pause_policy",
+                            language: activeLanguage
+                        ),
+                        systemImage: deadline.isSuspended ? "play.circle.fill" : "pause.circle.fill"
+                    )
+                    .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(deadline.isSuspended ? .green : .orange)
+                .padding(.top, 2)
+            }
+
+            if let providerLine = formattedProviderLine(for: deadline) {
+                Text(providerLine)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, OverstintSpacing.xs)
+    }
+
+    private func deadlineStatusBadge(
+        deadline: DocumentDeadline,
+        warrantyStatus: BureaucracyEngine.WarrantyStatus?
+    ) -> some View {
+        if deadline.kind == .assicurazione && deadline.isSuspended {
+            return OverstintPillBadge(
+                titleKey: "policy.status.suspended",
+                systemImage: "pause.circle.fill",
+                tint: .orange
+            )
+        }
+
+        if let warrantyStatus {
+            return OverstintPillBadge(
+                titleKey: warrantyStatus.isCovered
+                    ? "vehicle.deadlines.warranty.covered"
+                    : "vehicle.deadlines.warranty.expired",
+                systemImage: warrantyStatus.isCovered ? "checkmark.shield.fill" : "xmark.shield.fill",
+                tint: warrantyStatus.isCovered ? .green : .red
+            )
+        }
+
+        let today = calendar.startOfDay(for: .now)
+        let expiryDay = calendar.startOfDay(for: deadline.expiryDate)
+        let daysLeft = calendar.dateComponents([.day], from: today, to: expiryDay).day ?? 0
+
+        if daysLeft < 0 {
+            return OverstintPillBadge(
+                titleKey: "common.expired",
+                systemImage: "exclamationmark.octagon.fill",
+                tint: .red
+            )
+        } else if daysLeft <= 30 {
+            return OverstintPillBadge(
+                titleKey: "vehicle.deadlines.status.due_soon",
+                systemImage: "exclamationmark.triangle.fill",
+                tint: .orange
+            )
+        } else {
+            return OverstintPillBadge(
+                titleKey: "common.active",
+                systemImage: "checkmark.circle.fill",
+                tint: .green
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func warrantyDetailLine(
+        deadline: DocumentDeadline,
+        status: BureaucracyEngine.WarrantyStatus
+    ) -> some View {
+        HStack(spacing: OverstintSpacing.sm) {
+            if let limit = deadline.counterLimit {
+                let limitText = OverstintFormatters.counter(
+                    limit,
+                    unit: vehicle.usageUnit,
+                    language: activeLanguage
+                )
+                Text(
+                    L10n.format(
+                        "vehicle.deadlines.warranty.limit_format",
+                        language: activeLanguage,
+                        limitText
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(status.expiredByUsage ? .red : .secondary)
+            }
+
+            if status.isCovered, let usageRemaining = status.usageRemaining {
+                let remainingText = OverstintFormatters.counter(
+                    usageRemaining,
+                    unit: vehicle.usageUnit,
+                    language: activeLanguage
+                )
+                Text(
+                    L10n.format(
+                        "vehicle.deadlines.warranty.remaining_usage",
+                        language: activeLanguage,
+                        remainingText
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            } else if status.isCovered, let daysRemaining = status.daysRemaining {
+                Text(
+                    L10n.format(
+                        "vehicle.deadlines.warranty.remaining_days",
+                        language: activeLanguage,
+                        Int64(daysRemaining)
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var specsAndIdentityCard: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            Text(L10n.string("vehicle.specs.section", language: activeLanguage))
+                .font(.headline)
+
+            labeledTextFieldRow(
+                labelKey: "vehicle.specs.name",
+                placeholderKey: "wizard.identity.name_placeholder",
+                text: $vehicle.name
+            )
+
+            Divider()
+
+            labeledTextFieldRow(
+                labelKey: "vehicle.specs.brand",
+                placeholderKey: "wizard.identity.brand_placeholder",
+                text: $vehicle.brand
+            )
+
+            Divider()
+
+            labeledTextFieldRow(
+                labelKey: "vehicle.specs.model",
+                placeholderKey: "wizard.identity.model_placeholder",
+                text: $vehicle.model
+            )
+
+            Divider()
+
+            HStack {
+                Text(L10n.string("vehicle.specs.year", language: activeLanguage))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Picker(
+                    L10n.string("vehicle.specs.year", language: activeLanguage),
+                    selection: $vehicle.year
+                ) {
+                    ForEach(availableYears, id: \.self) { yearOption in
+                        Text(String(yearOption)).tag(yearOption)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+
+            Divider()
+
+            HStack {
+                Text(L10n.string("vehicle.specs.usage_unit", language: activeLanguage))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Picker(
+                    L10n.string("vehicle.specs.usage_unit", language: activeLanguage),
+                    selection: $vehicle.usageUnit
+                ) {
+                    ForEach(UsageUnit.allCases, id: \.self) { unit in
+                        Text(L10n.string(unit.localizationKey, language: activeLanguage))
+                            .tag(unit)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+
+            Divider()
+
+            HStack {
+                Text(L10n.string("vehicle.specs.counter", language: activeLanguage))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(
+                    OverstintFormatters.counter(
+                        vehicle.currentCounter,
+                        unit: vehicle.usageUnit,
+                        language: activeLanguage
+                    )
+                )
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+            }
+
+            Divider()
+
+            copyableTextFieldRow(
+                field: .licensePlate,
+                labelKey: "vehicle.specs.license_plate",
+                placeholderKey: "vehicle.specs.license_plate_placeholder",
+                text: optionalTextBinding($vehicle.licensePlate, uppercase: true),
+                copyValue: normalizedNonEmpty(vehicle.licensePlate)?.uppercased(),
+                autocapitalization: .characters
+            )
+
+            Divider()
+
+            copyableTextFieldRow(
+                field: .vin,
+                labelKey: "vehicle.specs.vin",
+                placeholderKey: "vehicle.specs.vin_placeholder",
+                text: optionalTextBinding($vehicle.vin, uppercase: true),
+                copyValue: normalizedNonEmpty(vehicle.vin)?.uppercased(),
+                autocapitalization: .characters
+            )
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Toggle(
+                    L10n.string("vehicle.specs.registration_toggle", language: activeLanguage),
+                    isOn: hasRegistrationDateBinding
+                )
+                .font(.subheadline)
+
+                if let regDate = vehicle.registrationDate {
+                    HStack(spacing: OverstintSpacing.sm) {
+                        DatePicker(
+                            L10n.string("vehicle.specs.registration_date", language: activeLanguage),
+                            selection: registrationDateBinding,
+                            displayedComponents: .date
+                        )
+                        .font(.subheadline)
+
+                        specCopyButton(field: .registrationDate, value: formattedDate(regDate))
+                    }
+                }
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string("vehicle.specs.notes", language: activeLanguage))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                TextField(
+                    L10n.string("vehicle.specs.notes_placeholder", language: activeLanguage),
+                    text: $vehicle.technicalNotes,
+                    axis: .vertical
+                )
+                .lineLimit(3...6)
+                .textFieldStyle(.roundedBorder)
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string("vehicle.specs.usage_mode", language: activeLanguage))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                Picker(
+                    L10n.string("vehicle.specs.usage_mode", language: activeLanguage),
+                    selection: usageModeBinding
+                ) {
+                    ForEach(TrackUsageMode.allCases, id: \.self) { mode in
+                        Text(L10n.string(mode.localizationKey, language: activeLanguage))
+                            .tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+
+            Button {
+                isShowingVisualEditor = true
+            } label: {
+                Label(
+                    L10n.string("vehicle.specs.edit_visual", language: activeLanguage),
+                    systemImage: "photo.artframe"
+                )
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(Color(hex: vehicle.accentHexColor))
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    private var deleteVehicleCard: some View {
+        Button(role: .destructive) {
+            isShowingDeleteVehicleConfirm = true
+        } label: {
+            Label(
+                L10n.string("vehicle.specs.delete_action", language: activeLanguage),
+                systemImage: "trash"
+            )
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, OverstintSpacing.sm)
+        }
+        .buttonStyle(.bordered)
+        .tint(.red)
+    }
+
+    private func labeledTextFieldRow(
+        labelKey: String,
+        placeholderKey: String,
+        text: Binding<String>
+    ) -> some View {
+        HStack(spacing: OverstintSpacing.sm) {
+            Text(L10n.string(labelKey, language: activeLanguage))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Spacer(minLength: OverstintSpacing.sm)
+
+            TextField(L10n.string(placeholderKey, language: activeLanguage), text: text)
+                .multilineTextAlignment(.trailing)
+        }
+    }
+
+    private func copyableTextFieldRow(
+        field: CopiedSpecField,
+        labelKey: String,
+        placeholderKey: String,
+        text: Binding<String>,
+        copyValue: String?,
+        autocapitalization: TextInputAutocapitalization = .never
+    ) -> some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+            Text(L10n.string(labelKey, language: activeLanguage))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: OverstintSpacing.sm) {
+                TextField(L10n.string(placeholderKey, language: activeLanguage), text: text)
+                    .textInputAutocapitalization(autocapitalization)
+                    .autocorrectionDisabled()
+                    .textFieldStyle(.roundedBorder)
+
+                specCopyButton(field: field, value: copyValue)
+            }
+        }
+    }
+
+    private func specCopyButton(field: CopiedSpecField, value: String?) -> some View {
+        let isCopied = copiedSpecField == field
+        return Button {
+            guard let value else { return }
+            UIPasteboard.general.string = value
+            copiedSpecField = field
+            copyToken += 1
+        } label: {
+            Label(
+                L10n.string(
+                    isCopied ? "component.specs.copied" : "component.specs.copy",
+                    language: activeLanguage
+                ),
+                systemImage: isCopied ? "checkmark" : "doc.on.doc"
+            )
+            .font(.caption.weight(.semibold))
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .tint(isCopied ? .green : .accentColor)
+        .disabled(value == nil)
+    }
+
+    // MARK: - Tab 4: Track & Setup (Conditional)
+
+    @ViewBuilder
+    private var trackAndSetupTabContent: some View {
+        let activeSetup = vehicle.setups.first { $0.id == vehicle.activeSetupID }
+            ?? vehicle.setups.first(where: \.isRoadBaseline)
+        let sortedChecklists = vehicle.checklists.sorted { lhs, rhs in
+            if lhs.phase != rhs.phase {
+                return lhs.phase == .preTrack
+            }
+            return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+        }
+
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            Label(
+                L10n.string("vehicle.track_preview.title", language: activeLanguage),
+                systemImage: "flag.checkered.2.crossed"
+            )
+            .font(.headline)
+            .foregroundStyle(.purple)
+
+            LabeledContent(
+                L10n.string("vehicle.track_preview.active_setup", language: activeLanguage),
+                value: activeSetup?.name ?? L10n.string("common.none", language: activeLanguage)
+            )
+
+            LabeledContent(
+                L10n.string("vehicle.track_preview.configured_setups", language: activeLanguage),
+                value: "\(vehicle.setups.count)"
+            )
+
+            LabeledContent(
+                L10n.string("vehicle.track_preview.track_days_count", language: activeLanguage),
+                value: "\(vehicle.trackDays.count)"
+            )
+
+            Text(L10n.string("vehicle.track_preview.readiness_note", language: activeLanguage))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            Label(
+                L10n.string("vehicle.track_preview.checklists_section", language: activeLanguage),
+                systemImage: "checklist"
+            )
+            .font(.headline)
+
+            if sortedChecklists.isEmpty {
+                Text(L10n.string("vehicle.track_preview.no_checklists", language: activeLanguage))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(Array(sortedChecklists.enumerated()), id: \.element.id) { index, checklist in
+                    HStack(spacing: OverstintSpacing.sm) {
+                        Image(
+                            systemName: checklist.phase == .preTrack
+                                ? "flag.checkered"
+                                : "road.lanes"
+                        )
+                        .foregroundStyle(.purple)
+                        .accessibilityHidden(true)
+
+                        Text(checklist.title)
+                            .font(.subheadline.weight(.semibold))
+
+                        Spacer()
+
+                        OverstintPillBadge(
+                            verbatim: L10n.format(
+                                "wizard.summary.checklists_items_count",
+                                language: activeLanguage,
+                                Int64(checklist.items.count)
+                            ),
+                            tint: .purple
+                        )
+                    }
+                    .padding(.vertical, OverstintSpacing.xs)
+
+                    if index < sortedChecklists.count - 1 {
+                        Divider()
+                    }
+                }
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    // MARK: - Domain & Persistence Helpers
+
+    private func evaluatedComponents() -> (
+        running: [EvaluatedComponentItem],
+        paused: [EvaluatedComponentItem],
+        inactive: [EvaluatedComponentItem]
+    ) {
+        var running: [EvaluatedComponentItem] = []
+        var paused: [EvaluatedComponentItem] = []
+        var inactive: [EvaluatedComponentItem] = []
+
+        for component in vehicle.components {
+            let evaluation = WearEngine.evaluate(
+                component: component,
+                currentCounter: vehicle.currentCounter,
+                usageUnit: vehicle.usageUnit,
+                calendar: calendar
+            )
+            let projection = ProjectionEngine.project(
+                vehicle: vehicle,
+                component: component,
+                evaluation: evaluation,
+                calendar: calendar
+            )
+            let item = EvaluatedComponentItem(
+                component: component,
+                evaluation: evaluation,
+                projection: projection
+            )
+
+            if !component.isActive {
+                inactive.append(item)
+            } else if component.isPaused {
+                paused.append(item)
+            } else {
+                running.append(item)
+            }
+        }
+
+        running.sort { lhs, rhs in
+            if abs(lhs.evaluation.criticalIndex - rhs.evaluation.criticalIndex) > 1e-6 {
+                return lhs.evaluation.criticalIndex > rhs.evaluation.criticalIndex
+            }
+            return lhs.component.name.localizedCaseInsensitiveCompare(rhs.component.name) == .orderedAscending
+        }
+        paused.sort {
+            $0.component.name.localizedCaseInsensitiveCompare($1.component.name) == .orderedAscending
+        }
+        inactive.sort {
+            $0.component.name.localizedCaseInsensitiveCompare($1.component.name) == .orderedAscending
+        }
+
+        return (running, paused, inactive)
+    }
+
+    private func swapDualTireSets(summer: MaintenanceComponent, winter: MaintenanceComponent) {
+        let counter = vehicle.currentCounter
+        if !summer.isPaused && winter.isPaused {
+            WearEngine.pause(component: summer, currentCounter: counter)
+            WearEngine.resume(component: winter, currentCounter: counter)
+        } else if !winter.isPaused && summer.isPaused {
+            WearEngine.pause(component: winter, currentCounter: counter)
+            WearEngine.resume(component: summer, currentCounter: counter)
+        } else if !summer.isPaused && !winter.isPaused {
+            WearEngine.pause(component: winter, currentCounter: counter)
+        } else {
+            WearEngine.resume(component: summer, currentCounter: counter)
+        }
+        saveChanges()
+    }
+
+    private func toggleSingleTireSet(_ tireSet: MaintenanceComponent) {
+        if tireSet.isPaused {
+            WearEngine.resume(component: tireSet, currentCounter: vehicle.currentCounter)
+        } else {
+            WearEngine.pause(component: tireSet, currentCounter: vehicle.currentCounter)
+        }
+        saveChanges()
+    }
+
+    private func deleteDeadline(_ deadline: DocumentDeadline) {
+        vehicle.deadlines.removeAll { $0.id == deadline.id }
+        modelContext.delete(deadline)
+        saveChanges()
+    }
+
+    private func deleteCurrentVehicle() {
+        let mediaPaths = VehicleMediaCleanup.collectPaths(for: vehicle)
+        let deletedVehicleID = vehicle.id
+
+        modelContext.delete(vehicle)
+        do {
+            try modelContext.save()
+        } catch {
+            saveErrorMessage = L10n.string("garage.delete_error.message", language: activeLanguage)
+            isShowingSaveError = true
+            return
+        }
+
+        if router.selectedVehicleID == deletedVehicleID {
+            router.selectedVehicleID = nil
+        }
+
+        if !mediaPaths.isEmpty {
+            Task.detached(priority: .utility) {
+                await VehicleMediaCleanup.deleteFiles(at: mediaPaths)
+            }
+        }
+
+        dismiss()
+    }
+
+    private func saveChanges() {
+        do {
+            try modelContext.save()
+        } catch {
+            saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+            isShowingSaveError = true
+        }
+    }
+
+    private func formattedDate(_ date: Date) -> String {
+        date.formatted(
+            Date.FormatStyle(date: .abbreviated, time: .omitted)
+                .locale(locale)
+        )
+    }
+
+    private func formattedProviderLine(for deadline: DocumentDeadline) -> String? {
+        let parts = [
+            normalizedNonEmpty(deadline.providerName),
+            normalizedNonEmpty(deadline.policyOrContractNumber)
+        ].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private func normalizedNonEmpty(_ raw: String?) -> String? {
+        guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty
+        else {
+            return nil
+        }
+        return trimmed
+    }
+}
