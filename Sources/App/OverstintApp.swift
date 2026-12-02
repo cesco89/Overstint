@@ -41,12 +41,7 @@ struct OverstintApp: App {
                 }
 
                 Tab("tab.garage", systemImage: AppTab.garage.systemImage, value: AppTab.garage) {
-                    placeholderScreen(
-                        tab: .garage,
-                        navTitle: "tab.garage",
-                        title: "placeholder.garage.title",
-                        subtitle: "placeholder.garage.subtitle"
-                    )
+                    GarageListView()
                 }
 
                 Tab("tab.analytics", systemImage: AppTab.analytics.systemImage, value: AppTab.analytics) {
@@ -66,6 +61,9 @@ struct OverstintApp: App {
                         subtitle: "placeholder.settings.subtitle"
                     )
                 }
+            }
+            .sheet(isPresented: $router.isShowingAddVehicle) {
+                AddVehicleWizardView()
             }
             .modelContainer(sharedModelContainer)
             .environment(router)

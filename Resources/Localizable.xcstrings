@@ -2485,6 +2485,258 @@
         }
       }
     },
+    "garage.action.add_vehicle" : {
+      "comment" : "Toolbar button to add a new vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Veicolo"
+          }
+        }
+      }
+    },
+    "garage.delete.confirm_button" : {
+      "comment" : "Destructive confirmation button to delete a vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina Veicolo"
+          }
+        }
+      }
+    },
+    "garage.delete.confirm_message" : {
+      "comment" : "Confirmation dialog message when deleting a vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This will permanently remove %@ along with its wear components, deadlines, and photos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa operazione eliminerà definitivamente %@ insieme a componenti, scadenze e foto."
+          }
+        }
+      }
+    },
+    "garage.delete.confirm_title" : {
+      "comment" : "Confirmation dialog title when deleting a vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Vehicle?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare Veicolo?"
+          }
+        }
+      }
+    },
+    "garage.delete_error.message" : {
+      "comment" : "Alert message when vehicle deletion fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not delete the vehicle. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile eliminare il veicolo. Riprova."
+          }
+        }
+      }
+    },
+    "garage.delete_error.title" : {
+      "comment" : "Alert title when vehicle deletion fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore di Eliminazione"
+          }
+        }
+      }
+    },
+    "garage.empty.cta" : {
+      "comment" : "Primary call-to-action button on empty Garage screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Your First Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il Tuo Primo Veicolo"
+          }
+        }
+      }
+    },
+    "garage.empty.subtitle" : {
+      "comment" : "Empty state subtitle in Garage tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track wear intervals, seasonal storage, bureaucracy deadlines, and studio visuals for your cars and motorcycles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitora usura, sosta stagionale, scadenze burocratiche e schede studio per auto e moto."
+          }
+        }
+      }
+    },
+    "garage.empty.title" : {
+      "comment" : "Empty state title in Garage tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Garage Is Empty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Tuo Garage è Vuoto"
+          }
+        }
+      }
+    },
+    "garage.summary.all_clear" : {
+      "comment" : "Garage card summary pill when all active components are OK",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Clear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto OK"
+          }
+        }
+      }
+    },
+    "garage.summary.components_count" : {
+      "comment" : "Garage card summary pill showing total active components count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld components"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld componenti"
+          }
+        }
+      }
+    },
+    "garage.summary.overdue_count" : {
+      "comment" : "Garage card summary pill showing overdue components count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld overdue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld scaduti"
+          }
+        }
+      }
+    },
+    "garage.summary.paused_count" : {
+      "comment" : "Garage card summary pill showing paused components count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld paused"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld in pausa"
+          }
+        }
+      }
+    },
+    "garage.summary.warning_count" : {
+      "comment" : "Garage card summary pill showing warning components count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld warning"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld in scadenza"
+          }
+        }
+      }
+    },
     "placeholder.analytics.subtitle" : {
       "comment" : "Phase 1 analytics placeholder subtitle",
       "extractionState" : "manual",
@@ -4299,6 +4551,1662 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "giri"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.details_section" : {
+      "comment" : "Section title for new component identity details",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Component Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Componente"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.intervals_section" : {
+      "comment" : "Section title for new component wear intervals",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trigger & Intervals"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenza e Intervalli"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.nav_title" : {
+      "comment" : "Navigation title for Add Component sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Component"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Componente"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.specs_section" : {
+      "comment" : "Section title for new component parts and specs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts & Technical Specs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricambi e Specifiche Tecniche"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.track_section" : {
+      "comment" : "Section title for new component track and tire settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track & Tire Settings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni Pista e Gomme"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.counter_limit" : {
+      "comment" : "Field label for warranty usage counter limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Limit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite Utilizzo"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.counter_limit_placeholder" : {
+      "comment" : "Placeholder for optional warranty usage counter limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional (e.g. 100000)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzionale (es. 100000)"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.details_section" : {
+      "comment" : "Section title for new deadline core fields",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadline Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Scadenza"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.expiry_date" : {
+      "comment" : "Date picker label for deadline expiry date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiry Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data di Scadenza"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.kind" : {
+      "comment" : "Picker label for deadline category kind",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipologia"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.nav_title" : {
+      "comment" : "Navigation title for Add Deadline sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Deadline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Scadenza"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.notes" : {
+      "comment" : "Text field label for deadline notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.policy_number" : {
+      "comment" : "Text field label for insurance policy or warranty contract number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Policy / Contract No."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numero Polizza / Contratto"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.provider" : {
+      "comment" : "Text field label for insurer or provider name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compagnia / Ente"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.provider_section" : {
+      "comment" : "Section title for deadline provider and notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider & Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ente e Note"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.recurrence_months" : {
+      "comment" : "Stepper label for deadline renewal recurrence interval in months",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat Every"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripeti Ogni"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.recurrence_toggle" : {
+      "comment" : "Toggle label enabling recurring deadline renewal",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurring Renewal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rinnovo Ricorrente"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.suggest_inspection_rule" : {
+      "comment" : "Button applying Italian 4+2y inspection rule from registration date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply 4+2y Inspection Rule"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica Regola Revisione 4+2 Anni"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.title" : {
+      "comment" : "Field label for deadline title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titolo"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.title_placeholder" : {
+      "comment" : "Placeholder for deadline title field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Periodic Inspection"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Revisione Periodica"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.add_action" : {
+      "comment" : "Button to open Add Deadline sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Deadline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Scadenza"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.empty_message" : {
+      "comment" : "Empty state text when a road vehicle has no deadlines",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add inspections, insurance policies, road tax, or warranties to track expiry dates."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi revisioni, polizze assicurative, bolli o garanzie per monitorare le scadenze."
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.empty_track_only_message" : {
+      "comment" : "Empty state text when a Track Only vehicle has no deadlines",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road deadlines are hidden for Track Only vehicles. You can still add warranties or custom deadlines."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scadenze stradali sono nascoste per i veicoli Solo Pista. Puoi comunque aggiungere garanzie o scadenze personalizzate."
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.expires_on" : {
+      "comment" : "Formatted deadline expiry date label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scade il %@"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.pause_policy" : {
+      "comment" : "Action button to pause an active insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Policy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospendi Polizza"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.policy_suspended_days" : {
+      "comment" : "Label showing total accumulated suspended days for an insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended %lld days total"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospesa per %lld giorni totali"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.policy_suspended_since" : {
+      "comment" : "Label showing start date of current insurance policy suspension",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended since %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospesa dal %@"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.resume_policy" : {
+      "comment" : "Action button to resume a suspended insurance policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Policy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riattiva Polizza"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.section" : {
+      "comment" : "Section title for vehicle bureaucracy and warranty deadlines",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bureaucracy & Warranties"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenze e Garanzie"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.status.due_soon" : {
+      "comment" : "Status badge for a deadline expiring within 30 days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due Soon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Scadenza"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.warranty.covered" : {
+      "comment" : "Status badge for an active warranty within date and usage limits",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Garanzia"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.warranty.expired" : {
+      "comment" : "Status badge for an expired warranty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty Expired"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanzia Scaduta"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.warranty.limit_format" : {
+      "comment" : "Warranty counter limit label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite: %@"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.warranty.remaining_days" : {
+      "comment" : "Warranty remaining calendar days label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days left"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni rimanenti"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.warranty.remaining_usage" : {
+      "comment" : "Warranty remaining usage counter label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ remaining"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rimanenti"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.empty_subtitle" : {
+      "comment" : "Empty state description in Vehicle Detail Logbook tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service, repair, and warranty entries recorded for this vehicle will appear here chronologically."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli interventi di manutenzione ordinaria, riparazione e garanzia registrati per questo veicolo appariranno qui in ordine cronologico."
+          }
+        }
+      }
+    },
+    "vehicle.logbook.empty_title" : {
+      "comment" : "Empty state title in Vehicle Detail Logbook tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Service Logs Yet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Intervento Registrato"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.section" : {
+      "comment" : "Section title in Vehicle Detail Logbook tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service History"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storico Interventi"
+          }
+        }
+      }
+    },
+    "vehicle.save_error.message" : {
+      "comment" : "Alert message when saving vehicle changes fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save your changes. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare le modifiche. Riprova."
+          }
+        }
+      }
+    },
+    "vehicle.save_error.title" : {
+      "comment" : "Alert title when saving vehicle changes fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore di Salvataggio"
+          }
+        }
+      }
+    },
+    "vehicle.specs.brand" : {
+      "comment" : "Field label for vehicle brand in specs section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brand"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca"
+          }
+        }
+      }
+    },
+    "vehicle.specs.counter" : {
+      "comment" : "Field label for current vehicle odometer or hour counter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Counter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contatore Attuale"
+          }
+        }
+      }
+    },
+    "vehicle.specs.delete_action" : {
+      "comment" : "Destructive button to delete vehicle from Deadlines & Specs tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina Veicolo"
+          }
+        }
+      }
+    },
+    "vehicle.specs.edit_visual" : {
+      "comment" : "Button to open VehicleVisualSheet editor",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Vehicle Visual"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica Aspetto Veicolo"
+          }
+        }
+      }
+    },
+    "vehicle.specs.license_plate" : {
+      "comment" : "Field label for vehicle license plate",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License Plate"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Targa"
+          }
+        }
+      }
+    },
+    "vehicle.specs.license_plate_placeholder" : {
+      "comment" : "Placeholder for vehicle license plate input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. AB123CD"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. AB123CD"
+          }
+        }
+      }
+    },
+    "vehicle.specs.model" : {
+      "comment" : "Field label for vehicle model in specs section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modello"
+          }
+        }
+      }
+    },
+    "vehicle.specs.name" : {
+      "comment" : "Field label for vehicle display name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle Name"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome Veicolo"
+          }
+        }
+      }
+    },
+    "vehicle.specs.notes" : {
+      "comment" : "Field label for vehicle technical notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technical Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note Tecniche"
+          }
+        }
+      }
+    },
+    "vehicle.specs.notes_placeholder" : {
+      "comment" : "Placeholder for vehicle technical notes field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torque specs, fluid capacities, setup notes..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coppie di serraggio, capacità fluidi, note tecniche..."
+          }
+        }
+      }
+    },
+    "vehicle.specs.registration_date" : {
+      "comment" : "Date picker label for vehicle registration date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registration Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Immatricolazione"
+          }
+        }
+      }
+    },
+    "vehicle.specs.registration_toggle" : {
+      "comment" : "Toggle enabling vehicle registration date entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has Registration Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Immatricolazione Presente"
+          }
+        }
+      }
+    },
+    "vehicle.specs.section" : {
+      "comment" : "Section title for vehicle specs and identity",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specs & Identity"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specifiche e Identità"
+          }
+        }
+      }
+    },
+    "vehicle.specs.usage_mode" : {
+      "comment" : "Picker label for vehicle road/track usage mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Profile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità Utilizzo"
+          }
+        }
+      }
+    },
+    "vehicle.specs.usage_unit" : {
+      "comment" : "Picker label for vehicle usage unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Unit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unità di Misura"
+          }
+        }
+      }
+    },
+    "vehicle.specs.vin" : {
+      "comment" : "Field label for vehicle VIN or frame number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VIN / Frame Number"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telaio / VIN"
+          }
+        }
+      }
+    },
+    "vehicle.specs.vin_placeholder" : {
+      "comment" : "Placeholder for vehicle VIN input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "17-character VIN"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numero di telaio"
+          }
+        }
+      }
+    },
+    "vehicle.specs.year" : {
+      "comment" : "Picker label for vehicle model year",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anno"
+          }
+        }
+      }
+    },
+    "vehicle.storage.active_description" : {
+      "comment" : "Explanation shown when vehicle is active and not in seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage projections stay active using your recent odometer history."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le proiezioni di usura restano attive in base allo storico recente."
+          }
+        }
+      }
+    },
+    "vehicle.storage.duration_format" : {
+      "comment" : "Label showing number of days vehicle has been in seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In storage for %lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In sosta da %lld giorni"
+          }
+        }
+      }
+    },
+    "vehicle.storage.enter_action" : {
+      "comment" : "Button putting vehicle into seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put in Seasonal Storage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti in Sosta Stagionale"
+          }
+        }
+      }
+    },
+    "vehicle.storage.exit_action" : {
+      "comment" : "Button removing vehicle from seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return from Storage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprendi dalla Sosta"
+          }
+        }
+      }
+    },
+    "vehicle.storage.paused_description" : {
+      "comment" : "Explanation shown when vehicle is in seasonal storage and projections are paused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear due-date projections are paused and excluded from moving-average velocity."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le proiezioni delle scadenze sono in pausa ed escluse dalla media mobile di utilizzo."
+          }
+        }
+      }
+    },
+    "vehicle.storage.status_active" : {
+      "comment" : "Status badge when vehicle is active and not in seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivo"
+          }
+        }
+      }
+    },
+    "vehicle.storage.title" : {
+      "comment" : "Card title for vehicle seasonal storage toggle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seasonal Storage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosta Stagionale"
+          }
+        }
+      }
+    },
+    "vehicle.tab.deadlines_specs" : {
+      "comment" : "Segmented tab label for Deadlines & Specs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlines & Specs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenze e Dati"
+          }
+        }
+      }
+    },
+    "vehicle.tab.logbook" : {
+      "comment" : "Segmented tab label for Logbook",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logbook"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libretto"
+          }
+        }
+      }
+    },
+    "vehicle.tab.track_setup" : {
+      "comment" : "Segmented tab label for Track & Setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track & Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pista e Setup"
+          }
+        }
+      }
+    },
+    "vehicle.tab.wear" : {
+      "comment" : "Segmented tab label for Wear",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usura"
+          }
+        }
+      }
+    },
+    "vehicle.tabs.picker_label" : {
+      "comment" : "Accessibility label for VehicleDetailView segmented tab picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle Section"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sezione Veicolo"
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.active_label" : {
+      "comment" : "Row indicating which seasonal tire set is currently mounted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mounted: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montate: %@"
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.all_paused" : {
+      "comment" : "Status message when both seasonal tire sets are paused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both seasonal tire sets are currently paused."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrambi i treni gomme stagionali sono attualmente in pausa."
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.both_active" : {
+      "comment" : "Status message when both seasonal tire sets are active",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both seasonal tire sets are currently active."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrambi i treni gomme stagionali sono attualmente attivi."
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.pause_single_action" : {
+      "comment" : "Button to pause a single seasonal tire set",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Tire Set"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti in Pausa Gomme"
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.paused_label" : {
+      "comment" : "Row indicating which seasonal tire set is currently paused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa: %@"
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.resume_single_action" : {
+      "comment" : "Button to mount/resume a single paused seasonal tire set",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mount Tire Set"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monta Treno Gomme"
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.swap_action" : {
+      "comment" : "1-tap button swapping active and paused seasonal tire sets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap Tire Sets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverti Treni Gomme"
+          }
+        }
+      }
+    },
+    "vehicle.tire_swap.title" : {
+      "comment" : "Card title for seasonal tire set swap controls",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seasonal Tire Sets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treni Gomme Stagionali"
+          }
+        }
+      }
+    },
+    "vehicle.track_preview.active_setup" : {
+      "comment" : "Row label showing the active vehicle setup name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Attivo"
+          }
+        }
+      }
+    },
+    "vehicle.track_preview.checklists_section" : {
+      "comment" : "Card title listing configured paddock checklists",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paddock Checklists"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist Paddock"
+          }
+        }
+      }
+    },
+    "vehicle.track_preview.configured_setups" : {
+      "comment" : "Row label showing number of configured vehicle setups",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configured Setups"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Configurati"
+          }
+        }
+      }
+    },
+    "vehicle.track_preview.no_checklists" : {
+      "comment" : "Empty state text when no paddock checklists exist yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No paddock checklists configured yet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna checklist paddock configurata."
+          }
+        }
+      }
+    },
+    "vehicle.track_preview.readiness_note" : {
+      "comment" : "Note in Track & Setup preview tab explaining Track Hub capabilities",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Baseline, circuit setup diffs, session logging, and Pit Mode checklists are managed in the Track Hub."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto Stradale, differenze setup circuito, log sessioni e checklist Pit Mode sono gestiti nel Track Hub."
+          }
+        }
+      }
+    },
+    "vehicle.track_preview.title" : {
+      "comment" : "Card title in VehicleDetailView Track & Setup tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track & Paddock Ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto per Pista e Paddock"
+          }
+        }
+      }
+    },
+    "vehicle.track_preview.track_days_count" : {
+      "comment" : "Row label showing number of logged track days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Days Logged"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giornate in Pista"
+          }
+        }
+      }
+    },
+    "vehicle.visual_sheet.nav_title" : {
+      "comment" : "Navigation title for VehicleVisualSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle Visual"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetto Veicolo"
+          }
+        }
+      }
+    },
+    "vehicle.wear.add_component" : {
+      "comment" : "Button to open AddComponentSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Component"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Componente"
+          }
+        }
+      }
+    },
+    "vehicle.wear.components_section" : {
+      "comment" : "Section title listing maintenance components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenance Components"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti di Manutenzione"
+          }
+        }
+      }
+    },
+    "vehicle.wear.empty_message" : {
+      "comment" : "Empty state description when a vehicle has no maintenance components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add oil changes, brakes, tires, or custom items to track wear and due dates."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi tagliandi, freni, gomme o voci personalizzate per monitorare usura e scadenze."
+          }
+        }
+      }
+    },
+    "vehicle.wear.empty_title" : {
+      "comment" : "Empty state title when a vehicle has no maintenance components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Components Tracked"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Componente Monitorato"
+          }
+        }
+      }
+    },
+    "vehicle.wear.inactive_section" : {
+      "comment" : "Disclosure header for inactive/archived components count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive Components (%lld)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti Disattivati (%lld)"
+          }
+        }
+      }
+    },
+    "vehicle.wear.paused_section" : {
+      "comment" : "Disclosure header for paused components count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused Components (%lld)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti in Pausa (%lld)"
           }
         }
       }
