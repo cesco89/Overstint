@@ -1,0 +1,2148 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "app.name" : {
+      "comment" : "Application name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstint"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstint"
+          }
+        }
+      }
+    },
+    "bureaucracy.title.inspection" : {
+      "comment" : "Default periodic inspection deadline title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodic Inspection"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisione Periodica"
+          }
+        }
+      }
+    },
+    "bureaucracy.title.insurance" : {
+      "comment" : "Default insurance deadline title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle Insurance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assicurazione Veicolo"
+          }
+        }
+      }
+    },
+    "bureaucracy.title.road_tax" : {
+      "comment" : "Default road tax deadline title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Tax"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bollo Auto/Moto"
+          }
+        }
+      }
+    },
+    "bureaucracy.title.warranty_extended" : {
+      "comment" : "Default extended warranty deadline title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanzia Estesa"
+          }
+        }
+      }
+    },
+    "bureaucracy.title.warranty_manufacturer" : {
+      "comment" : "Default manufacturer warranty deadline title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manufacturer Warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanzia Casa Madre"
+          }
+        }
+      }
+    },
+    "common.active" : {
+      "comment" : "Active state badge",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivo"
+          }
+        }
+      }
+    },
+    "common.cancel" : {
+      "comment" : "Cancel button label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        }
+      }
+    },
+    "common.delete" : {
+      "comment" : "Delete action label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina"
+          }
+        }
+      }
+    },
+    "common.done" : {
+      "comment" : "Done action label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine"
+          }
+        }
+      }
+    },
+    "common.edit" : {
+      "comment" : "Edit action label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica"
+          }
+        }
+      }
+    },
+    "common.expired" : {
+      "comment" : "Expired status label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scaduto"
+          }
+        }
+      }
+    },
+    "common.none" : {
+      "comment" : "Empty or unset value label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno"
+          }
+        }
+      }
+    },
+    "common.ok" : {
+      "comment" : "Confirmation button label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "common.paused" : {
+      "comment" : "Paused state badge",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa"
+          }
+        }
+      }
+    },
+    "common.save" : {
+      "comment" : "Save action label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva"
+          }
+        }
+      }
+    },
+    "enum.deadline_kind.assicurazione" : {
+      "comment" : "Document deadline kind: insurance",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insurance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assicurazione"
+          }
+        }
+      }
+    },
+    "enum.deadline_kind.bollo" : {
+      "comment" : "Document deadline kind: road tax",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Tax"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bollo"
+          }
+        }
+      }
+    },
+    "enum.deadline_kind.custom" : {
+      "comment" : "Document deadline kind: custom",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Deadline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenza Personalizzata"
+          }
+        }
+      }
+    },
+    "enum.deadline_kind.revisione" : {
+      "comment" : "Document deadline kind: inspection",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspection"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisione"
+          }
+        }
+      }
+    },
+    "enum.deadline_kind.warranty_extended" : {
+      "comment" : "Document deadline kind: extended warranty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanzia Estesa"
+          }
+        }
+      }
+    },
+    "enum.deadline_kind.warranty_manufacturer" : {
+      "comment" : "Document deadline kind: manufacturer warranty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manufacturer Warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanzia Casa Madre"
+          }
+        }
+      }
+    },
+    "enum.service_category.ordinary" : {
+      "comment" : "Service category: ordinary maintenance",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinary Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagliando Ordinario"
+          }
+        }
+      }
+    },
+    "enum.service_category.unexpected_repair" : {
+      "comment" : "Service category: unexpected repair",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected Repair"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guasto / Riparazione"
+          }
+        }
+      }
+    },
+    "enum.service_category.warranty" : {
+      "comment" : "Service category: warranty intervention",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty Claim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervento in Garanzia"
+          }
+        }
+      }
+    },
+    "enum.track_mode.mixed_road_and_track" : {
+      "comment" : "Track usage mode: mixed road and track",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mixed Road & Track"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misto Strada e Pista"
+          }
+        }
+      }
+    },
+    "enum.track_mode.road_only" : {
+      "comment" : "Track usage mode: road only",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Only"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Strada"
+          }
+        }
+      }
+    },
+    "enum.track_mode.track_only" : {
+      "comment" : "Track usage mode: track only",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Only"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Pista"
+          }
+        }
+      }
+    },
+    "enum.usage_unit.cycles" : {
+      "comment" : "Usage counter unit: heat cycles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heat Cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cicli Termici"
+          }
+        }
+      }
+    },
+    "enum.usage_unit.hours" : {
+      "comment" : "Usage counter unit: engine hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engine Hours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ore Motore"
+          }
+        }
+      }
+    },
+    "enum.usage_unit.kilometers" : {
+      "comment" : "Usage counter unit: kilometers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chilometri"
+          }
+        }
+      }
+    },
+    "enum.usage_unit.miles" : {
+      "comment" : "Usage counter unit: miles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglia"
+          }
+        }
+      }
+    },
+    "enum.vehicle_type.car" : {
+      "comment" : "Vehicle type: car",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Car"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        }
+      }
+    },
+    "enum.vehicle_type.motorcycle" : {
+      "comment" : "Vehicle type: motorcycle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motorcycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moto"
+          }
+        }
+      }
+    },
+    "enum.vehicle_type.other" : {
+      "comment" : "Vehicle type: other",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro"
+          }
+        }
+      }
+    },
+    "enum.vehicle_type.scooter" : {
+      "comment" : "Vehicle type: scooter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scooter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scooter"
+          }
+        }
+      }
+    },
+    "enum.wear_status.ok" : {
+      "comment" : "Wear status: healthy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "enum.wear_status.overdue" : {
+      "comment" : "Wear status: overdue",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scaduto"
+          }
+        }
+      }
+    },
+    "enum.wear_status.paused" : {
+      "comment" : "Wear status: paused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Pausa"
+          }
+        }
+      }
+    },
+    "enum.wear_status.warning" : {
+      "comment" : "Wear status: warning / due soon",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due Soon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Scadenza"
+          }
+        }
+      }
+    },
+    "enum.weather.cloudy" : {
+      "comment" : "Track weather condition: cloudy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuvoloso"
+          }
+        }
+      }
+    },
+    "enum.weather.damp" : {
+      "comment" : "Track weather condition: damp",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damp"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umido"
+          }
+        }
+      }
+    },
+    "enum.weather.sunny" : {
+      "comment" : "Track weather condition: sunny",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunny"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soleggiato"
+          }
+        }
+      }
+    },
+    "enum.weather.wet" : {
+      "comment" : "Track weather condition: wet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagnato"
+          }
+        }
+      }
+    },
+    "placeholder.analytics.subtitle" : {
+      "comment" : "Phase 1 analytics placeholder subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenance cost breakdowns and vehicle telemetry summaries will appear here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dettaglio dei costi di manutenzione e i riepiloghi dei veicoli appariranno qui."
+          }
+        }
+      }
+    },
+    "placeholder.analytics.title" : {
+      "comment" : "Phase 1 analytics placeholder title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analytics"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analisi"
+          }
+        }
+      }
+    },
+    "placeholder.dashboard.subtitle" : {
+      "comment" : "Phase 1 dashboard placeholder subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real-time vehicle wear and priority maintenance status will appear here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stato di usura in tempo reale e gli interventi prioritari appariranno qui."
+          }
+        }
+      }
+    },
+    "placeholder.dashboard.title" : {
+      "comment" : "Phase 1 dashboard placeholder title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panoramica"
+          }
+        }
+      }
+    },
+    "placeholder.garage.subtitle" : {
+      "comment" : "Phase 1 garage placeholder subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage your cars, motorcycles, service history, and deadlines here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestisci qui le tue auto, moto, lo storico tagliandi e le scadenze."
+          }
+        }
+      }
+    },
+    "placeholder.garage.title" : {
+      "comment" : "Phase 1 garage placeholder title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garage"
+          }
+        }
+      }
+    },
+    "placeholder.settings.subtitle" : {
+      "comment" : "Phase 1 settings placeholder subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure units, notifications, on-device AI, and backups here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura qui unità di misura, notifiche, IA locale e backup."
+          }
+        }
+      }
+    },
+    "placeholder.settings.title" : {
+      "comment" : "Phase 1 settings placeholder title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni"
+          }
+        }
+      }
+    },
+    "preset.checklist.back_to_road.title" : {
+      "comment" : "Post-track checklist title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Road"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rientro Strada"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.axle_nuts" : {
+      "comment" : "Checklist item: axle nut torque",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check front and rear axle nut torque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla serraggio perni ruota anteriore e posteriore"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.brake_caliper_bolts" : {
+      "comment" : "Checklist item: brake caliper bolts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check brake caliper mounting bolts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla serraggio bulloni pinze freno"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.chain_tension" : {
+      "comment" : "Checklist item: chain tension and lube",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verify drive chain tension and lubrication"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica tensione e lubrificazione catena"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.lights_signals" : {
+      "comment" : "Checklist item: road lighting check",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check headlight, brake light, and turn signals"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica funzionamento fari, stop e frecce"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.mirrors_plate" : {
+      "comment" : "Checklist item: mirrors and license plate",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove or fold mirrors and secure license plate"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi o richiudi specchietti e rimuovi/proteggi targa"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.oil_drain_filter" : {
+      "comment" : "Checklist item: oil drain plug and filter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verify oil drain plug and filter safety"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica tappo scarico olio e filtro olio"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.road_pressures" : {
+      "comment" : "Checklist item: restore road tire pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore road tire pressures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina pressioni pneumatici stradali"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.road_setup_restore" : {
+      "comment" : "Checklist item: restore road baseline setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Road Baseline suspension and electronics"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina setup sospensioni ed elettronica Base Strada"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.tire_pressure" : {
+      "comment" : "Checklist item: cold track tire pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set cold track tire pressures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta pressioni pneumatici a freddo per pista"
+          }
+        }
+      }
+    },
+    "preset.checklist.item.wheel_lug_torque" : {
+      "comment" : "Checklist item: car wheel lug torque",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torque wheel lug bolts to manufacturer spec"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla coppia serraggio bulloni ruota"
+          }
+        }
+      }
+    },
+    "preset.checklist.track_ready.title" : {
+      "comment" : "Pre-track checklist title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto Pista"
+          }
+        }
+      }
+    },
+    "preset.component.battery" : {
+      "comment" : "Preset component: battery",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battery"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteria"
+          }
+        }
+      }
+    },
+    "preset.component.brake_fluid" : {
+      "comment" : "Preset component: brake fluid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brake Fluid"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquido Freni"
+          }
+        }
+      }
+    },
+    "preset.component.brake_pads_front" : {
+      "comment" : "Preset component: front brake pads",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Brake Pads"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastiglie Freno Anteriori"
+          }
+        }
+      }
+    },
+    "preset.component.brake_pads_rear" : {
+      "comment" : "Preset component: rear brake pads",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rear Brake Pads"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastiglie Freno Posteriori"
+          }
+        }
+      }
+    },
+    "preset.component.chain_drive" : {
+      "comment" : "Preset component: chain and sprockets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chain & Sprockets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kit Trasmissione"
+          }
+        }
+      }
+    },
+    "preset.component.clutch" : {
+      "comment" : "Preset component: clutch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clutch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frizione"
+          }
+        }
+      }
+    },
+    "preset.component.custom" : {
+      "comment" : "Preset component: custom",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Component"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componente Personalizzato"
+          }
+        }
+      }
+    },
+    "preset.component.service_tagliando" : {
+      "comment" : "Preset component: scheduled service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagliando Periodico"
+          }
+        }
+      }
+    },
+    "preset.component.spark_plugs" : {
+      "comment" : "Preset component: spark plugs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spark Plugs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candele"
+          }
+        }
+      }
+    },
+    "preset.component.suspension_fork" : {
+      "comment" : "Preset component: front fork suspension service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Fork Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisione Forcella"
+          }
+        }
+      }
+    },
+    "preset.component.suspension_shock" : {
+      "comment" : "Preset component: rear shock suspension service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rear Shock Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisione Monoammortizzatore"
+          }
+        }
+      }
+    },
+    "preset.component.timing_belt" : {
+      "comment" : "Preset component: timing belt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timing Belt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinghia Distribuzione"
+          }
+        }
+      }
+    },
+    "preset.component.tire_set_summer" : {
+      "comment" : "Preset component: summer tire set",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summer Tire Set"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treno Gomme Estive"
+          }
+        }
+      }
+    },
+    "preset.component.tire_set_winter" : {
+      "comment" : "Preset component: winter tire set",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winter Tire Set"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treno Gomme Invernali"
+          }
+        }
+      }
+    },
+    "preset.component.tires_front" : {
+      "comment" : "Preset component: front tire",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Tire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pneumatico Anteriore"
+          }
+        }
+      }
+    },
+    "preset.component.tires_rear" : {
+      "comment" : "Preset component: rear tire",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rear Tire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pneumatico Posteriore"
+          }
+        }
+      }
+    },
+    "preset.component.valve_clearance" : {
+      "comment" : "Preset component: valve clearance check",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valve Clearance Check"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo Gioco Valvole"
+          }
+        }
+      }
+    },
+    "preset.setup.road_baseline" : {
+      "comment" : "Default road baseline setup name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Baseline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Strada"
+          }
+        }
+      }
+    },
+    "tab.analytics" : {
+      "comment" : "Tab bar item: Analytics",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analytics"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analisi"
+          }
+        }
+      }
+    },
+    "tab.dashboard" : {
+      "comment" : "Tab bar item: Dashboard",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panoramica"
+          }
+        }
+      }
+    },
+    "tab.garage" : {
+      "comment" : "Tab bar item: Garage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garage"
+          }
+        }
+      }
+    },
+    "tab.settings" : {
+      "comment" : "Tab bar item: Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni"
+          }
+        }
+      }
+    },
+    "track.diff.anti_wheelie" : {
+      "comment" : "Setup diff label: anti-wheelie",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-Wheelie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-Impennata"
+          }
+        }
+      }
+    },
+    "track.diff.cold_front_pressure" : {
+      "comment" : "Setup diff label: cold front tire pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cold Front Pressure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Anteriore a Freddo"
+          }
+        }
+      }
+    },
+    "track.diff.cold_rear_pressure" : {
+      "comment" : "Setup diff label: cold rear tire pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cold Rear Pressure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Posteriore a Freddo"
+          }
+        }
+      }
+    },
+    "track.diff.engine_brake" : {
+      "comment" : "Setup diff label: engine brake",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engine Brake"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freno Motore"
+          }
+        }
+      }
+    },
+    "track.diff.engine_map" : {
+      "comment" : "Setup diff label: engine map",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engine Map"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappa Motore"
+          }
+        }
+      }
+    },
+    "track.diff.fork_compression" : {
+      "comment" : "Setup diff label: fork compression",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fork Compression"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compressione Forcella"
+          }
+        }
+      }
+    },
+    "track.diff.fork_height" : {
+      "comment" : "Setup diff label: fork height",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fork Height"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfilamento Forcella"
+          }
+        }
+      }
+    },
+    "track.diff.fork_preload" : {
+      "comment" : "Setup diff label: fork preload",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fork Preload"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precarico Forcella"
+          }
+        }
+      }
+    },
+    "track.diff.fork_rebound" : {
+      "comment" : "Setup diff label: fork rebound",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fork Rebound"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estensione Forcella"
+          }
+        }
+      }
+    },
+    "track.diff.format.delta_unit" : {
+      "comment" : "Setup diff template with label, signed delta, and unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ %@"
+          }
+        }
+      }
+    },
+    "track.diff.format.value_transition" : {
+      "comment" : "Setup diff template showing baseline to track value transition",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ → %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ → %@"
+          }
+        }
+      }
+    },
+    "track.diff.hot_front_pressure" : {
+      "comment" : "Setup diff label: hot front tire pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot Front Pressure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Anteriore a Caldo"
+          }
+        }
+      }
+    },
+    "track.diff.hot_rear_pressure" : {
+      "comment" : "Setup diff label: hot rear tire pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot Rear Pressure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Posteriore a Caldo"
+          }
+        }
+      }
+    },
+    "track.diff.shock_compression" : {
+      "comment" : "Setup diff label: shock compression",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shock Compression"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compressione Mono"
+          }
+        }
+      }
+    },
+    "track.diff.shock_preload" : {
+      "comment" : "Setup diff label: shock preload",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shock Preload"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precarico Mono"
+          }
+        }
+      }
+    },
+    "track.diff.shock_rebound" : {
+      "comment" : "Setup diff label: shock rebound",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shock Rebound"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estensione Mono"
+          }
+        }
+      }
+    },
+    "track.diff.sprockets" : {
+      "comment" : "Setup diff label: sprocket gearing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gearing (Sprockets)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporti (Pignone/Corona)"
+          }
+        }
+      }
+    },
+    "track.diff.traction_control" : {
+      "comment" : "Setup diff label: traction control",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traction Control"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo Trazione"
+          }
+        }
+      }
+    },
+    "unit.bar" : {
+      "comment" : "Pressure unit: bar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bar"
+          }
+        }
+      }
+    },
+    "unit.clicks" : {
+      "comment" : "Suspension adjustment unit: clicks",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clicks"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "click"
+          }
+        }
+      }
+    },
+    "unit.cycles" : {
+      "comment" : "Heat cycles unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cicli"
+          }
+        }
+      }
+    },
+    "unit.days" : {
+      "comment" : "Time unit: days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "giorni"
+          }
+        }
+      }
+    },
+    "unit.hours" : {
+      "comment" : "Usage unit: engine hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hrs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ore"
+          }
+        }
+      }
+    },
+    "unit.km" : {
+      "comment" : "Distance unit: kilometers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        }
+      }
+    },
+    "unit.mi" : {
+      "comment" : "Distance unit: miles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        }
+      }
+    },
+    "unit.mm" : {
+      "comment" : "Length unit: millimeters",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mm"
+          }
+        }
+      }
+    },
+    "unit.psi" : {
+      "comment" : "Pressure unit: psi",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "psi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "psi"
+          }
+        }
+      }
+    },
+    "unit.turns" : {
+      "comment" : "Suspension preload unit: turns",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "turns"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "giri"
+          }
+        }
+      }
+    },
+    "wear.trigger.heat_cycles" : {
+      "comment" : "Wear summary for tire heat cycles used vs limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld heat cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld cicli termici"
+          }
+        }
+      }
+    },
+    "wear.trigger.time_overdue" : {
+      "comment" : "Wear summary when time interval is overdue",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue by %lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scaduto da %lld giorni"
+          }
+        }
+      }
+    },
+    "wear.trigger.time_remaining" : {
+      "comment" : "Wear summary for remaining days until time trigger",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due in %lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scade tra %lld giorni"
+          }
+        }
+      }
+    },
+    "wear.trigger.usage_overdue" : {
+      "comment" : "Wear summary when usage interval is overdue",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue by %@ %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superato di %@ %@"
+          }
+        }
+      }
+    },
+    "wear.trigger.usage_remaining" : {
+      "comment" : "Wear summary for remaining usage until trigger",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ left"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ rimanenti"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
