@@ -1,0 +1,57 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log Xcode and SDK info
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Validate project and localization files
+        run: python3 scripts/validate-local.py
+
+      - name: Install XcodeGen and generate project
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+
+      - name: Build unsigned release archive
+        run: |
+          rm -rf build/Overstint.xcarchive
+          mkdir -p build
+          xcodebuild archive \
+            -project Overstint.xcodeproj \
+            -scheme Overstint \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -archivePath build/Overstint.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package Overstint-unsigned.ipa
+        run: |
+          rm -rf build/Payload Overstint-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R build/Overstint.xcarchive/Products/Applications/Overstint.app build/Payload/
+          (cd build && zip -qr ../Overstint-unsigned.ipa Payload)
+          unzip -l Overstint-unsigned.ipa | grep "Payload/Overstint.app/Info.plist"
+
+      - name: Upload Overstint-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Overstint-unsigned
+          path: Overstint-unsigned.ipa
