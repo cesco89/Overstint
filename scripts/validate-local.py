@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""Local and CI pre-flight validator for Overstint.
+
+Validates repository layout, XcodeGen project.yml, GitHub Actions YAML,
+Apple String Catalog v1.0 schema / en-it parity / format specifiers,
+and Swift 6 / iOS 27 guardrail rules using Python 3 stdlib only.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+REQUIRED_FILES = [
+    ".gitignore",
+    "project.yml",
+    ".github/workflows/ci-test.yml",
+    ".github/workflows/build-ipa.yml",
+    "Resources/Localizable.xcstrings",
+    "Resources/InfoPlist.xcstrings",
+    "Resources/Assets.xcassets/Contents.json",
+]
+
+REQUIRED_INFOPLIST_KEYS = [
+    "CFBundleDisplayName",
+    "NSCameraUsageDescription",
+    "NSPhotoLibraryUsageDescription",
+    "NSPhotoLibraryAddUsageDescription",
+]
+
+REQUIRED_PROJECT_YML_SNIPPETS = [
+    "com.local.overstint",
+    'iOS: "26.0"',
+    'SWIFT_VERSION: "6.0"',
+    "SWIFT_STRICT_CONCURRENCY: complete",
+    "Overstint",
+    "OverstintTests",
+    "Sources",
+    "Resources",
+    "Tests",
+]
+
+PLACEHOLDER_RE = re.compile(r"%(?:\d+\$)?(?:lld|ld|d|u|f|\.\d+f|@)")
+
+
+def strip_swift_comments_and_strings(source: str) -> str:
+    """Returns Swift source with comments and string literals blanked out."""
+    out: list[str] = []
+    i = 0
+    n = len(source)
+    block_depth = 0
+    in_line_comment = False
+    in_string = False
+
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+                out.append("\n")
+            else:
+                out.append(" ")
+            i += 1
+            continue
+
+        if block_depth > 0:
+            if ch == "/" and nxt == "*":
+                block_depth += 1
+                out.extend((" ", " "))
+                i += 2
+            elif ch == "*" and nxt == "/":
+                block_depth -= 1
+                out.extend((" ", " "))
+                i += 2
+            elif ch == "\n":
+                out.append("\n")
+                i += 1
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if in_string:
+            if ch == "\\":
+                out.extend((" ", " "))
+                i += 2
+            elif ch == '"':
+                in_string = False
+                out.append(" ")
+                i += 1
+            elif ch == "\n":
+                in_string = False
+                out.append("\n")
+                i += 1
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if ch == "/" and nxt == "/":
+            in_line_comment = True
+            out.extend((" ", " "))
+            i += 2
+            continue
+
+        if ch == "/" and nxt == "*":
+            block_depth = 1
+            out.extend((" ", " "))
+            i += 2
+            continue
+
+        if ch == '"':
+            in_string = True
+            out.append(" ")
+            i += 1
+            continue
+
+        out.append(ch)
+        i += 1
+
+    return "".join(out)
+
+
+def extract_placeholders(value: str) -> list[str]:
+    without_escaped_percent = value.replace("%%", "")
+    return sorted(PLACEHOLDER_RE.findall(without_escaped_percent))
+
+
+def extract_localization_variants(
+    catalog_name: str, key: str, lang: str, loc_obj: object, errors: list[str]
+) -> dict[str, str]:
+    """Extracts variant -> string value for a localization entry and checks state."""
+    variants: dict[str, str] = {}
+    if not isinstance(loc_obj, dict):
+        errors.append(f"{catalog_name}: '{key}' [{lang}] must be a JSON object")
+        return variants
+
+    if "stringUnit" in loc_obj:
+        su = loc_obj["stringUnit"]
+        if not isinstance(su, dict):
+            errors.append(f"{catalog_name}: '{key}' [{lang}].stringUnit must be an object")
+            return variants
+        state = su.get("state")
+        val = su.get("value")
+        if state != "translated":
+            errors.append(
+                f"{catalog_name}: '{key}' [{lang}] has state={state!r}, expected 'translated'"
+            )
+        if not isinstance(val, str) or not val.strip():
+            errors.append(f"{catalog_name}: '{key}' [{lang}] has empty or non-string value")
+        else:
+            variants["single"] = val
+        return variants
+
+    variations = loc_obj.get("variations")
+    if isinstance(variations, dict) and isinstance(variations.get("plural"), dict):
+        plural = variations["plural"]
+        if not plural:
+            errors.append(f"{catalog_name}: '{key}' [{lang}].variations.plural is empty")
+            return variants
+        for category, cat_obj in plural.items():
+            if not isinstance(cat_obj, dict) or not isinstance(cat_obj.get("stringUnit"), dict):
+                errors.append(
+                    f"{catalog_name}: '{key}' [{lang}].variations.plural.{category} missing stringUnit"
+                )
+                continue
+            su = cat_obj["stringUnit"]
+            state = su.get("state")
+            val = su.get("value")
+            if state != "translated":
+                errors.append(
+                    f"{catalog_name}: '{key}' [{lang}].{category} has state={state!r}, expected 'translated'"
+                )
+            if not isinstance(val, str) or not val.strip():
+                errors.append(
+                    f"{catalog_name}: '{key}' [{lang}].{category} has empty or non-string value"
+                )
+            else:
+                variants[f"plural.{category}"] = val
+        return variants
+
+    errors.append(
+        f"{catalog_name}: '{key}' [{lang}] missing stringUnit or variations.plural"
+    )
+    return variants
+
+
+def validate_xcstrings(rel_path: str, errors: list[str], required_keys: list[str] | None = None) -> int:
+    path = ROOT / rel_path
+    if not path.is_file():
+        return 0
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"{rel_path}: invalid JSON ({exc})")
+        return 0
+
+    if not isinstance(data, dict):
+        errors.append(f"{rel_path}: root must be a JSON object")
+        return 0
+
+    if data.get("version") != "1.0":
+        errors.append(f"{rel_path}: version must be '1.0', got {data.get('version')!r}")
+    if data.get("sourceLanguage") != "en":
+        errors.append(
+            f"{rel_path}: sourceLanguage must be 'en', got {data.get('sourceLanguage')!r}"
+        )
+
+    strings = data.get("strings")
+    if not isinstance(strings, dict) or len(strings) == 0:
+        errors.append(f"{rel_path}: 'strings' must be a non-empty object")
+        return 0
+
+    if required_keys:
+        for req_key in required_keys:
+            if req_key not in strings:
+                errors.append(f"{rel_path}: missing required key '{req_key}'")
+
+    for key, entry in strings.items():
+        if not isinstance(entry, dict):
+            errors.append(f"{rel_path}: key '{key}' entry must be an object")
+            continue
+        localizations = entry.get("localizations")
+        if not isinstance(localizations, dict):
+            errors.append(f"{rel_path}: key '{key}' missing 'localizations' object")
+            continue
+
+        if "en" not in localizations:
+            errors.append(f"{rel_path}: key '{key}' missing 'en' localization")
+        if "it" not in localizations:
+            errors.append(f"{rel_path}: key '{key}' missing 'it' localization")
+        if "en" not in localizations or "it" not in localizations:
+            continue
+
+        en_variants = extract_localization_variants(rel_path, key, "en", localizations["en"], errors)
+        it_variants = extract_localization_variants(rel_path, key, "it", localizations["it"], errors)
+
+        if en_variants and it_variants:
+            if set(en_variants.keys()) != set(it_variants.keys()):
+                # Allow plural form differences if both use plural and at least 'other' exists,
+                # otherwise flag mismatched structure.
+                if "single" in en_variants or "single" in it_variants:
+                    errors.append(
+                        f"{rel_path}: key '{key}' mixes stringUnit and plural forms between en and it"
+                    )
+                else:
+                    common = set(en_variants.keys()) & set(it_variants.keys())
+                    if not common:
+                        errors.append(
+                            f"{rel_path}: key '{key}' has incompatible plural categories between en and it"
+                        )
+                    for variant in sorted(common):
+                        if extract_placeholders(en_variants[variant]) != extract_placeholders(
+                            it_variants[variant]
+                        ):
+                            errors.append(
+                                f"{rel_path}: key '{key}' ({variant}) format specifier mismatch between en and it"
+                            )
+            else:
+                for variant in sorted(en_variants.keys()):
+                    en_ph = extract_placeholders(en_variants[variant])
+                    it_ph = extract_placeholders(it_variants[variant])
+                    if en_ph != it_ph:
+                        errors.append(
+                            f"{rel_path}: key '{key}' ({variant}) format specifier mismatch: en={en_ph} vs it={it_ph}"
+                        )
+
+    return len(strings)
+
+
+def validate_yaml_files(errors: list[str]) -> None:
+    yaml_paths = [ROOT / "project.yml"]
+    workflows_dir = ROOT / ".github" / "workflows"
+    if workflows_dir.is_dir():
+        yaml_paths.extend(sorted(workflows_dir.glob("*.yml")))
+        yaml_paths.extend(sorted(workflows_dir.glob("*.yaml")))
+
+    for path in yaml_paths:
+        if not path.is_file():
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        text = path.read_text(encoding="utf-8")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            if "\t" in line:
+                errors.append(f"{rel}:{line_no}: contains forbidden tab character")
+
+        if rel == "project.yml":
+            for snippet in REQUIRED_PROJECT_YML_SNIPPETS:
+                if snippet not in text:
+                    errors.append(f"project.yml: missing required declaration '{snippet}'")
+            if "ImageCreator" in text:
+                errors.append("project.yml: forbidden reference to 'ImageCreator'")
+            if re.search(r"\bapp-extension\b", text):
+                errors.append("project.yml: forbidden 'app-extension' target type")
+
+
+def validate_gitignore(errors: list[str]) -> None:
+    path = ROOT / ".gitignore"
+    if not path.is_file():
+        return
+    lines = [
+        line.strip().rstrip("/")
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    if "*.xcodeproj" not in lines:
+        errors.append(".gitignore: must ignore '*.xcodeproj'")
+
+
+def validate_sources(errors: list[str]) -> int:
+    sources_dir = ROOT / "Sources"
+    if not sources_dir.is_dir():
+        return 0
+
+    swift_files = sorted(sources_dir.rglob("*.swift"))
+    stripped_by_file: dict[Path, str] = {}
+    model_names: set[str] = set()
+
+    model_class_re = re.compile(
+        r"@Model\b[^{}]*?\bclass\s+([A-Za-z_]\w*)", re.DOTALL
+    )
+    model_header_re = re.compile(r"@Model\b([^{]*)\{", re.DOTALL)
+
+    for swift_file in swift_files:
+        raw = swift_file.read_text(encoding="utf-8")
+        stripped = strip_swift_comments_and_strings(raw)
+        stripped_by_file[swift_file] = stripped
+        rel = swift_file.relative_to(ROOT).as_posix()
+
+        if re.search(r"\bImageCreator\b", stripped):
+            errors.append(f"{rel}: forbidden usage of 'ImageCreator' (SPEC/ADR-004)")
+
+        for match in model_header_re.finditer(stripped):
+            header = match.group(1)
+            if re.search(r"@unchecked\s+Sendable", header):
+                errors.append(
+                    f"{rel}: @Model class must not conform to '@unchecked Sendable'"
+                )
+
+        for match in model_class_re.finditer(stripped):
+            model_names.add(match.group(1))
+
+    if model_names:
+        names_pattern = "|".join(re.escape(name) for name in sorted(model_names))
+        ext_re = re.compile(
+            rf"\bextension\s+(?:{names_pattern})\b([^{{]*)\{{", re.DOTALL
+        )
+        for swift_file, stripped in stripped_by_file.items():
+            rel = swift_file.relative_to(ROOT).as_posix()
+            for match in ext_re.finditer(stripped):
+                if re.search(r"@unchecked\s+Sendable", match.group(1)):
+                    errors.append(
+                        f"{rel}: extension on @Model class must not conform to '@unchecked Sendable'"
+                    )
+
+    return len(swift_files)
+
+
+def main() -> int:
+    errors: list[str] = []
+
+    for rel in REQUIRED_FILES:
+        if not (ROOT / rel).is_file():
+            errors.append(f"Missing required file: {rel}")
+
+    validate_yaml_files(errors)
+    validate_gitignore(errors)
+    localizable_count = validate_xcstrings("Resources/Localizable.xcstrings", errors)
+    infoplist_count = validate_xcstrings(
+        "Resources/InfoPlist.xcstrings", errors, required_keys=REQUIRED_INFOPLIST_KEYS
+    )
+    swift_count = validate_sources(errors)
+
+    print(f"Localizable keys: {localizable_count}")
+    print(f"InfoPlist keys: {infoplist_count}")
+    print(f"Swift source files scanned: {swift_count}")
+
+    if errors:
+        print("Validation FAILED:")
+        for err in errors:
+            print(f"  - {err}")
+        return 1
+
+    print("Validation PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
