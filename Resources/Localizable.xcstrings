@@ -1,6 +1,150 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "accent.blue" : {
+      "comment" : "Vehicle studio accent swatch: blue",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blu"
+          }
+        }
+      }
+    },
+    "accent.cyan" : {
+      "comment" : "Vehicle studio accent swatch: cyan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciano"
+          }
+        }
+      }
+    },
+    "accent.graphite" : {
+      "comment" : "Vehicle studio accent swatch: graphite",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafite"
+          }
+        }
+      }
+    },
+    "accent.green" : {
+      "comment" : "Vehicle studio accent swatch: green",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde"
+          }
+        }
+      }
+    },
+    "accent.indigo" : {
+      "comment" : "Vehicle studio accent swatch: indigo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indaco"
+          }
+        }
+      }
+    },
+    "accent.orange" : {
+      "comment" : "Vehicle studio accent swatch: orange",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arancione"
+          }
+        }
+      }
+    },
+    "accent.purple" : {
+      "comment" : "Vehicle studio accent swatch: purple",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purple"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viola"
+          }
+        }
+      }
+    },
+    "accent.red" : {
+      "comment" : "Vehicle studio accent swatch: red",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosso"
+          }
+        }
+      }
+    },
     "app.name" : {
       "comment" : "Application name",
       "extractionState" : "manual",
@@ -15,6 +159,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overstint"
+          }
+        }
+      }
+    },
+    "badge.seasonal_storage" : {
+      "comment" : "Badge indicating vehicle is currently in seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Storage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosta Stagionale"
+          }
+        }
+      }
+    },
+    "badge.track_multiplier_format" : {
+      "comment" : "Track wear multiplier pill format, e.g. 4x",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@x"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@x"
+          }
+        }
+      }
+    },
+    "badge.wear_status_accessibility" : {
+      "comment" : "Accessibility label combining status prefix and wear status",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stato: %@"
           }
         }
       }
@@ -2287,6 +2485,24 @@
         }
       }
     },
+    "unit.celsius" : {
+      "comment" : "Temperature unit: degrees Celsius",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        }
+      }
+    },
     "unit.clicks" : {
       "comment" : "Suspension adjustment unit: clicks",
       "extractionState" : "manual",
@@ -2337,6 +2553,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "giorni"
+          }
+        }
+      }
+    },
+    "unit.fahrenheit" : {
+      "comment" : "Temperature unit: degrees Fahrenheit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
           }
         }
       }
@@ -2445,6 +2679,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "giri"
+          }
+        }
+      }
+    },
+    "wear.eta_prefix" : {
+      "comment" : "Projected due date prefix on wear rows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Est. %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stima %@"
+          }
+        }
+      }
+    },
+    "wear.row.no_interval" : {
+      "comment" : "Fallback wear summary when no usage, time, or heat cycle interval is set",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No interval configured"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun intervallo configurato"
+          }
+        }
+      }
+    },
+    "wear.row.tracking_paused" : {
+      "comment" : "Fallback wear summary when component wear tracking is paused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear tracking paused"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoraggio usura in pausa"
           }
         }
       }
