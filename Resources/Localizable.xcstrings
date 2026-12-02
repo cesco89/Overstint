@@ -397,6 +397,60 @@
         }
       }
     },
+    "enum.performer_type.authorized_dealer" : {
+      "comment" : "Service performer type: authorized dealer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorized Dealer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concessionaria Ufficiale"
+          }
+        }
+      }
+    },
+    "enum.performer_type.diy" : {
+      "comment" : "Service performer type: do-it-yourself",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DIY / Self"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai-da-te"
+          }
+        }
+      }
+    },
+    "enum.performer_type.workshop" : {
+      "comment" : "Service performer type: independent workshop",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Officina"
+          }
+        }
+      }
+    },
     "enum.service_category.ordinary" : {
       "comment" : "Service category: ordinary maintenance",
       "extractionState" : "manual",
@@ -451,6 +505,240 @@
         }
       }
     },
+    "enum.silhouette.generic" : {
+      "comment" : "Vehicle silhouette category: generic",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generic Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicolo Generico"
+          }
+        }
+      }
+    },
+    "enum.silhouette.hatchback" : {
+      "comment" : "Vehicle silhouette category: hatchback",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatchback"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compatta"
+          }
+        }
+      }
+    },
+    "enum.silhouette.naked_moto" : {
+      "comment" : "Vehicle silhouette category: naked motorcycle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naked Motorcycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moto Naked"
+          }
+        }
+      }
+    },
+    "enum.silhouette.scooter" : {
+      "comment" : "Vehicle silhouette category: scooter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scooter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scooter"
+          }
+        }
+      }
+    },
+    "enum.silhouette.sedan" : {
+      "comment" : "Vehicle silhouette category: sedan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berlina"
+          }
+        }
+      }
+    },
+    "enum.silhouette.sport_car" : {
+      "comment" : "Vehicle silhouette category: sports car",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports Car"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto Sportiva"
+          }
+        }
+      }
+    },
+    "enum.silhouette.sport_moto" : {
+      "comment" : "Vehicle silhouette category: sport motorcycle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sport Motorcycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moto Sportiva"
+          }
+        }
+      }
+    },
+    "enum.silhouette.suv" : {
+      "comment" : "Vehicle silhouette category: SUV",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SUV"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SUV"
+          }
+        }
+      }
+    },
+    "enum.silhouette.touring_moto" : {
+      "comment" : "Vehicle silhouette category: touring motorcycle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touring Motorcycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moto Touring"
+          }
+        }
+      }
+    },
+    "enum.silhouette.wagon" : {
+      "comment" : "Vehicle silhouette category: station wagon",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Station Wagon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiare"
+          }
+        }
+      }
+    },
+    "enum.tire_wear_side.balanced" : {
+      "comment" : "Tire wear dominant side: balanced",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balanced"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilanciata"
+          }
+        }
+      }
+    },
+    "enum.tire_wear_side.left" : {
+      "comment" : "Tire wear dominant side: left",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left Side"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lato Sinistro"
+          }
+        }
+      }
+    },
+    "enum.tire_wear_side.right" : {
+      "comment" : "Tire wear dominant side: right",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right Side"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lato Destro"
+          }
+        }
+      }
+    },
     "enum.track_mode.mixed_road_and_track" : {
       "comment" : "Track usage mode: mixed road and track",
       "extractionState" : "manual",
@@ -501,6 +789,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo Pista"
+          }
+        }
+      }
+    },
+    "enum.trigger_mode.both_first_wins" : {
+      "comment" : "Component trigger mode: usage or time, whichever comes first",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage or Time (First Wins)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzo o Tempo (Prima Scadenza)"
+          }
+        }
+      }
+    },
+    "enum.trigger_mode.time_only" : {
+      "comment" : "Component trigger mode: calendar time only",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Only"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Tempo"
+          }
+        }
+      }
+    },
+    "enum.trigger_mode.usage_only" : {
+      "comment" : "Component trigger mode: odometer or hours usage only",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Only"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo Utilizzo"
           }
         }
       }
@@ -645,6 +987,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scooter"
+          }
+        }
+      }
+    },
+    "enum.visual_style.cutout_photo" : {
+      "comment" : "Vehicle visual style: cutout photo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutout Photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto Scontornata"
+          }
+        }
+      }
+    },
+    "enum.visual_style.illustrated_ai" : {
+      "comment" : "Vehicle visual style: AI studio illustration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Studio Illustration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustrazione AI Studio"
+          }
+        }
+      }
+    },
+    "enum.visual_style.silhouette" : {
+      "comment" : "Vehicle visual style: vector silhouette",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vector Silhouette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silhouette Vettoriale"
           }
         }
       }

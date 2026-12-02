@@ -67,6 +67,15 @@ public enum VehicleVisualStyle: String, Codable, CaseIterable, Sendable, Hashabl
     case cutoutPhoto
     case illustratedAI
     case silhouette
+
+    /// Localization key in `Localizable.xcstrings` for this visual style.
+    public var localizationKey: String {
+        switch self {
+        case .cutoutPhoto: "enum.visual_style.cutout_photo"
+        case .illustratedAI: "enum.visual_style.illustrated_ai"
+        case .silhouette: "enum.visual_style.silhouette"
+        }
+    }
 }
 
 /// Vector silhouette template category used as fallback or primary vehicle visual.
@@ -81,6 +90,46 @@ public enum SilhouetteCategory: String, Codable, CaseIterable, Sendable, Hashabl
     case sportMoto
     case scooter
     case generic
+
+    /// Localization key in `Localizable.xcstrings` for this silhouette category.
+    public var localizationKey: String {
+        switch self {
+        case .sedan: "enum.silhouette.sedan"
+        case .hatchback: "enum.silhouette.hatchback"
+        case .suv: "enum.silhouette.suv"
+        case .wagon: "enum.silhouette.wagon"
+        case .sportCar: "enum.silhouette.sport_car"
+        case .nakedMoto: "enum.silhouette.naked_moto"
+        case .touringMoto: "enum.silhouette.touring_moto"
+        case .sportMoto: "enum.silhouette.sport_moto"
+        case .scooter: "enum.silhouette.scooter"
+        case .generic: "enum.silhouette.generic"
+        }
+    }
+
+    /// Suggested silhouette categories ordered for the given `VehicleType` (while `allCases` remains selectable).
+    public static func suggestedCategories(for type: VehicleType) -> [SilhouetteCategory] {
+        switch type {
+        case .car:
+            [.sedan, .hatchback, .suv, .wagon, .sportCar, .generic]
+        case .motorcycle:
+            [.nakedMoto, .sportMoto, .touringMoto, .generic]
+        case .scooter:
+            [.scooter, .generic]
+        case .other:
+            [.generic]
+        }
+    }
+
+    /// Default silhouette category for a given `VehicleType`.
+    public static func defaultCategory(for type: VehicleType) -> SilhouetteCategory {
+        switch type {
+        case .car: .sedan
+        case .motorcycle: .nakedMoto
+        case .scooter: .scooter
+        case .other: .generic
+        }
+    }
 }
 
 /// Origin of an odometer or engine-hour reading.
@@ -139,6 +188,15 @@ public enum TriggerMode: String, Codable, CaseIterable, Sendable, Hashable {
     case usageOnly
     case timeOnly
     case bothFirstWins
+
+    /// Localization key in `Localizable.xcstrings` for this trigger mode.
+    public var localizationKey: String {
+        switch self {
+        case .usageOnly: "enum.trigger_mode.usage_only"
+        case .timeOnly: "enum.trigger_mode.time_only"
+        case .bothFirstWins: "enum.trigger_mode.both_first_wins"
+        }
+    }
 }
 
 /// Dominant asymmetric tire wear side (useful when deciding tire rotation/flipping).
@@ -146,6 +204,15 @@ public enum TireWearSide: String, Codable, CaseIterable, Sendable, Hashable {
     case left
     case right
     case balanced
+
+    /// Localization key in `Localizable.xcstrings` for this dominant wear side.
+    public var localizationKey: String {
+        switch self {
+        case .left: "enum.tire_wear_side.left"
+        case .right: "enum.tire_wear_side.right"
+        case .balanced: "enum.tire_wear_side.balanced"
+        }
+    }
 }
 
 /// Traffic-light wear status computed by `WearEngine`.
@@ -216,6 +283,15 @@ public enum PerformerType: String, Codable, CaseIterable, Sendable, Hashable {
     case diy
     case workshop
     case authorizedDealer
+
+    /// Localization key in `Localizable.xcstrings` for this performer type.
+    public var localizationKey: String {
+        switch self {
+        case .diy: "enum.performer_type.diy"
+        case .workshop: "enum.performer_type.workshop"
+        case .authorizedDealer: "enum.performer_type.authorized_dealer"
+        }
+    }
 }
 
 /// Coverage classification for warranty service logs.
