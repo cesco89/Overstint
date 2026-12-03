@@ -145,6 +145,366 @@
         }
       }
     },
+    "ai.available" : {
+      "comment" : "Status label indicating on-device Apple Intelligence is ready",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence Ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence Pronta"
+          }
+        }
+      }
+    },
+    "ai.error.context_window_exceeded" : {
+      "comment" : "Error when input exceeds the on-device AI token context limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text Too Long for AI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo Troppo Lungo per l'AI"
+          }
+        }
+      }
+    },
+    "ai.error.decoding_failed" : {
+      "comment" : "Error when structured AI response cannot be decoded",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid AI Output"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposta AI Non Valida"
+          }
+        }
+      }
+    },
+    "ai.error.empty_input" : {
+      "comment" : "Error when AI analysis is invoked with blank input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Text First"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci Prima un Testo"
+          }
+        }
+      }
+    },
+    "ai.error.generation_failed" : {
+      "comment" : "Error when on-device model generation fails unexpectedly",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Generation Failed"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generazione AI Non Riuscita"
+          }
+        }
+      }
+    },
+    "ai.error.generic" : {
+      "comment" : "Generic fallback error message for on-device AI actions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not generate AI suggestions. You can adjust values manually."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile generare suggerimenti AI. Puoi regolare i valori manualmente."
+          }
+        }
+      }
+    },
+    "ai.error.guardrail_violation" : {
+      "comment" : "Error when on-device safety guardrails block the request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocked by Guardrails"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloccato dai Filtri AI"
+          }
+        }
+      }
+    },
+    "ai.error.refused" : {
+      "comment" : "Error when the on-device model declines to fulfill a prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request Declined by AI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiesta Rifiutata dall'AI"
+          }
+        }
+      }
+    },
+    "ai.error.unavailable" : {
+      "comment" : "Error when Apple Intelligence is unavailable for inference",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence Unavailable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence Non Disponibile"
+          }
+        }
+      }
+    },
+    "ai.error.unsupported_locale" : {
+      "comment" : "Error when the active language or locale is unsupported by the on-device model",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsupported AI Language"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua Non Supportata dall'AI"
+          }
+        }
+      }
+    },
+    "ai.ocr.error.empty_document" : {
+      "comment" : "OCR error when imported image or PDF file has zero bytes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected document is empty."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il documento selezionato è vuoto."
+          }
+        }
+      }
+    },
+    "ai.ocr.error.invalid_image" : {
+      "comment" : "OCR error when image bytes cannot be decoded",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not decode the selected image. Try another photo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile decodificare l'immagine selezionata. Prova un'altra foto."
+          }
+        }
+      }
+    },
+    "ai.ocr.error.invalid_pdf" : {
+      "comment" : "OCR error when PDF file is corrupted or unreadable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not open the selected PDF file."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire il file PDF selezionato."
+          }
+        }
+      }
+    },
+    "ai.ocr.error.no_text" : {
+      "comment" : "OCR error when Vision/PDFKit detects no readable text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No readable text was detected in this document."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun testo leggibile rilevato in questo documento."
+          }
+        }
+      }
+    },
+    "ai.ocr.error.recognition_failed" : {
+      "comment" : "OCR error when Vision text recognition throws an error",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text recognition failed. Please try a clearer image."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconoscimento del testo non riuscito. Prova con un'immagine più nitida."
+          }
+        }
+      }
+    },
+    "ai.unavailable.device_not_eligible" : {
+      "comment" : "Unavailability badge when hardware does not support Apple Intelligence",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device Not Eligible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo Non Compatibile"
+          }
+        }
+      }
+    },
+    "ai.unavailable.framework_unavailable" : {
+      "comment" : "Unavailability badge when FoundationModels framework is unavailable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-Device AI Unavailable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Locale Non Disponibile"
+          }
+        }
+      }
+    },
+    "ai.unavailable.model_not_ready" : {
+      "comment" : "Unavailability badge while Apple Intelligence model assets are preparing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Model Preparing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modello AI in Preparazione"
+          }
+        }
+      }
+    },
+    "ai.unavailable.not_enabled" : {
+      "comment" : "Unavailability badge when Apple Intelligence is disabled in system Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence Off"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence Disattivata"
+          }
+        }
+      }
+    },
+    "ai.unavailable.unknown" : {
+      "comment" : "Unavailability badge for an unknown on-device AI state",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Currently Unavailable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Al Momento Non Disponibile"
+          }
+        }
+      }
+    },
     "app.name" : {
       "comment" : "Application name",
       "extractionState" : "manual",
@@ -5851,6 +6211,510 @@
         }
       }
     },
+    "service.ai.invoice.apply" : {
+      "comment" : "Toolbar confirmation button applying scanned invoice fields to the service log form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica"
+          }
+        }
+      }
+    },
+    "service.ai.invoice.attach_limit_hint" : {
+      "comment" : "Hint shown when the service log already reached the maximum 5 attachments",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment limit reached (5 photos max). Extracted data can still be applied."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite allegati raggiunto (massimo 5 foto). I dati estratti possono comunque essere applicati."
+          }
+        }
+      }
+    },
+    "service.ai.invoice.attach_scan" : {
+      "comment" : "Toggle to attach the scanned invoice or first PDF page as a receipt photo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach Scan to Entry"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allega Scansione all'Intervento"
+          }
+        }
+      }
+    },
+    "service.ai.invoice.error.empty_file" : {
+      "comment" : "Error when imported invoice photo or PDF file is empty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected file is empty."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file selezionato è vuoto."
+          }
+        }
+      }
+    },
+    "service.ai.invoice.error.file_read_failed" : {
+      "comment" : "Error when imported invoice file cannot be read from disk",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read the selected file."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere il file selezionato."
+          }
+        }
+      }
+    },
+    "service.ai.invoice.error.file_too_large" : {
+      "comment" : "Error when imported invoice photo or PDF exceeds the 30 MB limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File exceeds the 30 MB size limit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file supera il limite massimo di 30 MB."
+          }
+        }
+      }
+    },
+    "service.ai.invoice.error.photo_load_failed" : {
+      "comment" : "Error when selected invoice photo cannot be loaded from the library",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the selected photo from your library."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare la foto selezionata dalla libreria."
+          }
+        }
+      }
+    },
+    "service.ai.invoice.import_file" : {
+      "comment" : "Button opening the system file picker for PDF or image invoices",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import PDF or Image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa PDF o Immagine"
+          }
+        }
+      }
+    },
+    "service.ai.invoice.matched_components" : {
+      "comment" : "Preview row label showing matched maintenance components to reset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matched Components"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti Abbinati"
+          }
+        }
+      }
+    },
+    "service.ai.invoice.ocr_fallback_banner" : {
+      "comment" : "Banner explaining that offline OCR works without Apple Intelligence",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline OCR still extracts invoice text into Notes and attaches the scan, even without Apple Intelligence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'OCR offline estrae comunque il testo della fattura nelle Note e allega la scansione, anche senza Apple Intelligence."
+          }
+        }
+      }
+    },
+    "service.ai.invoice.pick_photo" : {
+      "comment" : "Button choosing an invoice photo from the photo library",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Invoice Photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli Foto Fattura"
+          }
+        }
+      }
+    },
+    "service.ai.invoice.processing" : {
+      "comment" : "Progress indicator label while extracting OCR text and analyzing invoice",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extracting text and analyzing invoice..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrazione testo e analisi fattura..."
+          }
+        }
+      }
+    },
+    "service.ai.invoice.raw_ocr_disclosure" : {
+      "comment" : "Disclosure group toggle revealing raw OCR text extracted from the invoice",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognized OCR Text"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo OCR Riconosciuto"
+          }
+        }
+      }
+    },
+    "service.ai.invoice.section.preview" : {
+      "comment" : "Section header showing structured fields extracted from the invoice",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extracted Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Estratti"
+          }
+        }
+      }
+    },
+    "service.ai.invoice.section.source" : {
+      "comment" : "Section header for choosing an invoice photo or PDF file",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Source"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Origine Fattura"
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.analyze_button" : {
+      "comment" : "Primary button triggering on-device AI parsing of a natural-language note",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyze with AI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizza con AI"
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.analyzing" : {
+      "comment" : "Button label while on-device AI quick-entry analysis is running",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyzing..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analisi in corso..."
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.apply_button" : {
+      "comment" : "Primary button applying AI-extracted quick-entry fields into the service log form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to Service Log"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica all'Intervento"
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.example_ordinary" : {
+      "comment" : "Clickable example chip demonstrating an ordinary maintenance quick entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled service and front brake pads at 24,500 km at Officina Rossi, parts €185, labor €95, today."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagliando e pastiglie freno anteriori a 24.500 km da Officina Rossi, ricambi 185 €, manodopera 95 €, oggi."
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.example_repair" : {
+      "comment" : "Clickable example chip demonstrating an unexpected repair quick entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected coolant hose leak at 31,200 km, workshop Moto Garage, 2 days out of service, €140 total."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdita imprevista tubo liquido radiatore a 31.200 km, officina Moto Garage, 2 giorni di fermo, 140 € totali."
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.example_warranty" : {
+      "comment" : "Clickable example chip demonstrating a warranty claim quick entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Official recall alternator replacement at authorized dealer at 18,000 km, claim RC-2026-88, est. value €420."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiamo ufficiale sostituzione alternatore in concessionaria a 18.000 km, pratica RC-2026-88, valore stimato 420 €."
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.examples_title" : {
+      "comment" : "Section header above clickable quick-entry example chips",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examples (Tap to Fill)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esempi (Tocca per Inserire)"
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.input_footer" : {
+      "comment" : "Footer explaining keyboard dictation support and on-device privacy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type or use iOS keyboard dictation in English or Italian. Everything stays on your device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi o usa la dettatura della tastiera iOS in italiano o inglese. Tutto resta sul dispositivo."
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.placeholder" : {
+      "comment" : "Placeholder inside the multiline quick-entry text field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe the service, mileage, parts, costs, or workshop..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descrivi l'intervento, i chilometri, i ricambi, i costi o l'officina..."
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.section.input" : {
+      "comment" : "Section header for natural-language service note input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenance Note"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota Intervento"
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.section.preview" : {
+      "comment" : "Section header for AI-extracted quick-entry preview fields",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Structured Preview"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima Strutturata"
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.unavailable_hint" : {
+      "comment" : "Banner hint shown when Apple Intelligence is unavailable in Quick Entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is unavailable here, but you can still type or dictate your note and apply it directly to Notes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence non è disponibile qui, ma puoi comunque scrivere o dettare il testo e inserirlo direttamente nelle Note."
+          }
+        }
+      }
+    },
+    "service.ai.quick_entry.use_as_notes" : {
+      "comment" : "Fallback button copying entered text directly into the service log Notes field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Text as Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Testo come Note"
+          }
+        }
+      }
+    },
     "service.detail.attachment_preview_accessibility" : {
       "comment" : "Accessibility label for opening a full-screen preview of a service attachment photo",
       "extractionState" : "manual",
@@ -9969,6 +10833,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungi Componente"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.ai.applied_badge" : {
+      "comment" : "Pill badge shown after AI Setup Advisor updates maintenance intervals",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Plan Applied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piano AI Applicato"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.ai.key_checks_title" : {
+      "comment" : "Heading above model-specific inspection highlights suggested by Setup Advisor AI",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key Checks for This Model"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlli Chiave per Questo Modello"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.ai.suggest_button" : {
+      "comment" : "Button requesting tailored maintenance intervals and key checks from on-device AI",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest Maintenance Plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggerisci Piano di Manutenzione"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.ai.title" : {
+      "comment" : "Card title for on-device Setup Advisor AI in onboarding Step 2",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-Device Setup Advisor"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulente Configurazione Locale"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.ai.unavailable_hint" : {
+      "comment" : "Fallback explanation shown when on-device AI is unavailable in onboarding Step 2",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deterministic presets remain active below and can be customized freely without Apple Intelligence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I preset deterministici restano attivi qui sotto e possono essere personalizzati liberamente senza Apple Intelligence."
           }
         }
       }
