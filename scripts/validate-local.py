@@ -44,7 +44,7 @@ REQUIRED_PROJECT_YML_SNIPPETS = [
     "Tests",
 ]
 
-PLACEHOLDER_RE = re.compile(r"%(?:\d+\$)?(?:lld|ld|d|u|f|\.\d+f|@)")
+PLACEHOLDER_RE = re.compile(r"%(?:(\d+)\$)?(lld|ld|d|u|f|\.\d+f|@)")
 
 
 def strip_swift_comments_and_strings(source: str) -> str:
@@ -128,8 +128,23 @@ def strip_swift_comments_and_strings(source: str) -> str:
 
 
 def extract_placeholders(value: str) -> list[str]:
+    """Returns the argument layout of a format string as sorted 'position:%type' entries.
+
+    Specifiers without an explicit position consume arguments in order of appearance,
+    so '%@ %lld' and '%lld %@' are different layouts. Explicit positions ('%1$@') may
+    be reordered freely by a translation.
+    """
     without_escaped_percent = value.replace("%%", "")
-    return sorted(PLACEHOLDER_RE.findall(without_escaped_percent))
+    layout: list[tuple[int, str]] = []
+    implicit_position = 0
+    for match in PLACEHOLDER_RE.finditer(without_escaped_percent):
+        if match.group(1):
+            position = int(match.group(1))
+        else:
+            implicit_position += 1
+            position = implicit_position
+        layout.append((position, f"%{match.group(2)}"))
+    return [f"{position}:{spec}" for position, spec in sorted(layout)]
 
 
 def extract_localization_variants(
