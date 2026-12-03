@@ -128,4 +128,79 @@ struct LocalizationTests {
         #expect(L10n.activeAppLanguage(locale: Locale(identifier: "it_IT")) == .it)
         #expect(L10n.activeAppLanguage(locale: Locale(identifier: "en_US")) == .en)
     }
+
+    @Test("Phase 3 dashboard, odometer, service log, and warranty claim keys resolve distinct en and it translations")
+    func phase3RuntimeStringAndFormatResolution() {
+        let representativeKeys = [
+            "enum.warranty_claim_type.official_recall",
+            "dashboard.action.update_odometer",
+            "dashboard.section.overdue",
+            "odometer.nav_title",
+            "service.filter.all",
+            "service.add.nav_title",
+            "service.detail.section.cost_breakdown",
+            "vehicle.logbook.add_service"
+        ]
+
+        for key in representativeKeys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        #expect(L10n.string("enum.warranty_claim_type.official_recall", language: .en, bundle: .main) == "Official Recall")
+        #expect(L10n.string("enum.warranty_claim_type.official_recall", language: .it, bundle: .main) == "Richiamo Ufficiale")
+        #expect(L10n.string("dashboard.action.update_odometer", language: .en, bundle: .main) == "Update Odometer")
+        #expect(L10n.string("dashboard.action.update_odometer", language: .it, bundle: .main) == "Aggiorna Contachilometri")
+        #expect(L10n.string("service.filter.all", language: .en, bundle: .main) == "All")
+        #expect(L10n.string("service.filter.all", language: .it, bundle: .main) == "Tutti")
+
+        for claimType in WarrantyClaimType.allCases {
+            let enValue = L10n.string(claimType.localizationKey, language: .en, bundle: .main)
+            let itValue = L10n.string(claimType.localizationKey, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != claimType.localizationKey)
+            #expect(itValue != claimType.localizationKey)
+            #expect(enValue != itValue)
+        }
+
+        for filter in ServiceLogFilter.allCases {
+            let enValue = L10n.string(filter.localizationKey, language: .en, bundle: .main)
+            let itValue = L10n.string(filter.localizationKey, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != filter.localizationKey)
+            #expect(itValue != filter.localizationKey)
+            #expect(enValue != itValue)
+        }
+
+        let enOverdueDays = L10n.format("dashboard.deadline.overdue_days", language: .en, bundle: .main, Int64(5))
+        let itOverdueDays = L10n.format("dashboard.deadline.overdue_days", language: .it, bundle: .main, Int64(5))
+        #expect(enOverdueDays == "Overdue by 5 days")
+        #expect(itOverdueDays == "Scaduto da 5 giorni")
+        #expect(enOverdueDays != itOverdueDays)
+
+        let enOdometerDelta = L10n.format("odometer.delta.increase_format", language: .en, bundle: .main, "120 km")
+        let itOdometerDelta = L10n.format("odometer.delta.increase_format", language: .it, bundle: .main, "120 km")
+        #expect(enOdometerDelta == "+120 km from current")
+        #expect(itOdometerDelta == "+120 km rispetto all'attuale")
+        #expect(enOdometerDelta != itOdometerDelta)
+
+        let enDowntime = L10n.format("service.downtime_days_format", language: .en, bundle: .main, Int64(3))
+        let itDowntime = L10n.format("service.downtime_days_format", language: .it, bundle: .main, Int64(3))
+        #expect(enDowntime == "3 days")
+        #expect(itDowntime == "3 giorni")
+        #expect(enDowntime != itDowntime)
+
+        let enSelectedCount = L10n.format("service.add.components.selected_count", language: .en, bundle: .main, Int64(4))
+        let itSelectedCount = L10n.format("service.add.components.selected_count", language: .it, bundle: .main, Int64(4))
+        #expect(enSelectedCount == "4 selected")
+        #expect(itSelectedCount == "4 selezionati")
+        #expect(enSelectedCount != itSelectedCount)
+    }
 }
