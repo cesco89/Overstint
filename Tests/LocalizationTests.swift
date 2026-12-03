@@ -203,4 +203,137 @@ struct LocalizationTests {
         #expect(itSelectedCount == "4 selezionati")
         #expect(enSelectedCount != itSelectedCount)
     }
+
+    @Test("Phase 4 AI availability, errors, Setup Advisor, Invoice Scanner, and Quick Entry keys resolve distinct en and it translations")
+    func phase4AIRuntimeStringAndFormatResolution() {
+        let unavailabilityReasons = AIUnavailabilityReason.allCases
+        for reason in unavailabilityReasons {
+            let key = reason.localizationKey
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        let aiErrors: [AIServiceError] = [
+            .unavailable(.deviceNotEligible),
+            .emptyInput,
+            .contextWindowExceeded,
+            .guardrailViolation,
+            .refused,
+            .unsupportedLocale,
+            .decodingFailed,
+            .generationFailed("sample")
+        ]
+        let ocrErrors: [InvoiceOCRError] = [
+            .invalidImageData,
+            .invalidPDFData,
+            .emptyDocument,
+            .noTextDetected,
+            .recognitionFailed("sample")
+        ]
+        let setupAdvisorKeys = [
+            "wizard.maintenance.ai.title",
+            "wizard.maintenance.ai.suggest_button",
+            "wizard.maintenance.ai.unavailable_hint",
+            "wizard.maintenance.ai.applied_badge",
+            "wizard.maintenance.ai.key_checks_title"
+        ]
+        let invoiceScannerKeys = [
+            "service.ai.invoice.section.source",
+            "service.ai.invoice.pick_photo",
+            "service.ai.invoice.import_file",
+            "service.ai.invoice.attach_scan",
+            "service.ai.invoice.attach_limit_hint",
+            "service.ai.invoice.processing",
+            "service.ai.invoice.ocr_fallback_banner",
+            "service.ai.invoice.section.preview",
+            "service.ai.invoice.raw_ocr_disclosure",
+            "service.ai.invoice.apply",
+            "service.ai.invoice.matched_components",
+            "service.ai.invoice.error.empty_file",
+            "service.ai.invoice.error.file_too_large",
+            "service.ai.invoice.error.photo_load_failed",
+            "service.ai.invoice.error.file_read_failed"
+        ]
+        let quickEntryKeys = [
+            "service.ai.quick_entry.section.input",
+            "service.ai.quick_entry.placeholder",
+            "service.ai.quick_entry.input_footer",
+            "service.ai.quick_entry.examples_title",
+            "service.ai.quick_entry.example_ordinary",
+            "service.ai.quick_entry.example_repair",
+            "service.ai.quick_entry.example_warranty",
+            "service.ai.quick_entry.analyze_button",
+            "service.ai.quick_entry.analyzing",
+            "service.ai.quick_entry.unavailable_hint",
+            "service.ai.quick_entry.use_as_notes",
+            "service.ai.quick_entry.section.preview",
+            "service.ai.quick_entry.apply_button"
+        ]
+        let addServiceAIKeys = [
+            "service.add.ai.scan_invoice",
+            "service.add.ai.fill_from_text"
+        ]
+
+        var allPhase4Keys: [String] = [
+            AIAvailabilityStatus.available.localizationKey,
+            "ai.error.generic"
+        ]
+        for aiError in aiErrors {
+            allPhase4Keys.append(aiError.localizationKey)
+        }
+        for ocrError in ocrErrors {
+            allPhase4Keys.append(ocrError.localizationKey)
+        }
+        allPhase4Keys.append(contentsOf: setupAdvisorKeys)
+        allPhase4Keys.append(contentsOf: invoiceScannerKeys)
+        allPhase4Keys.append(contentsOf: quickEntryKeys)
+        allPhase4Keys.append(contentsOf: addServiceAIKeys)
+
+        for key in allPhase4Keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        let enAvailable = L10n.string("ai.available", language: .en, bundle: .main)
+        let itAvailable = L10n.string("ai.available", language: .it, bundle: .main)
+        #expect(enAvailable == "Apple Intelligence Ready")
+        #expect(itAvailable == "Apple Intelligence Pronta")
+
+        let enAdvisorTitle = L10n.string("wizard.maintenance.ai.title", language: .en, bundle: .main)
+        let itAdvisorTitle = L10n.string("wizard.maintenance.ai.title", language: .it, bundle: .main)
+        #expect(enAdvisorTitle == "On-Device Setup Advisor")
+        #expect(itAdvisorTitle == "Consulente Configurazione Locale")
+
+        let enInvoiceApply = L10n.string("service.ai.invoice.apply", language: .en, bundle: .main)
+        let itInvoiceApply = L10n.string("service.ai.invoice.apply", language: .it, bundle: .main)
+        #expect(enInvoiceApply == "Apply")
+        #expect(itInvoiceApply == "Applica")
+
+        let enUseNotes = L10n.string("service.ai.quick_entry.use_as_notes", language: .en, bundle: .main)
+        let itUseNotes = L10n.string("service.ai.quick_entry.use_as_notes", language: .it, bundle: .main)
+        #expect(enUseNotes == "Use Text as Notes")
+        #expect(itUseNotes == "Usa Testo come Note")
+
+        let enMonths = L10n.format("wizard.maintenance.months_format", language: .en, bundle: .main, Int64(12))
+        let itMonths = L10n.format("wizard.maintenance.months_format", language: .it, bundle: .main, Int64(12))
+        #expect(enMonths == "12 mo")
+        #expect(itMonths == "12 mesi")
+        #expect(enMonths != itMonths)
+
+        let enIncluded = L10n.format("wizard.maintenance.included_count", language: .en, bundle: .main, Int64(5), Int64(8))
+        let itIncluded = L10n.format("wizard.maintenance.included_count", language: .it, bundle: .main, Int64(5), Int64(8))
+        #expect(enIncluded == "5 of 8 active")
+        #expect(itIncluded == "5 di 8 attivi")
+        #expect(enIncluded != itIncluded)
+    }
 }
