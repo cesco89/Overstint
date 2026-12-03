@@ -23,6 +23,8 @@ struct AddServiceLogView: View {
     let onSaved: (@MainActor (Vehicle, ServiceLog) -> Void)?
     let onRequestScanInvoice: (@MainActor (Vehicle?, @escaping @MainActor (ServiceLogAIPrefill) -> Void) -> Void)?
     let onRequestFillFromText: (@MainActor (Vehicle?, @escaping @MainActor (ServiceLogAIPrefill) -> Void) -> Void)?
+    let aiService: any LocalAIServiceProviding
+    let ocrService: any InvoiceOCRProviding
 
     @Query(sort: \Vehicle.createdAt, order: .reverse) private var vehicles: [Vehicle]
 
@@ -77,6 +79,8 @@ struct AddServiceLogView: View {
     @State private var didSaveTrigger: Bool = false
     @State private var isShowingSaveError: Bool = false
     @State private var saveErrorMessage: String = ""
+    @State private var isShowingInvoiceScannerSheet: Bool = false
+    @State private var isShowingQuickEntrySheet: Bool = false
 
     /// Creates the global 3-in-1 service log form with optional preselection and Phase 4 AI hooks.
     init(
@@ -86,7 +90,9 @@ struct AddServiceLogView: View {
         onRequestAddVehicle: (@MainActor () -> Void)? = nil,
         onSaved: (@MainActor (Vehicle, ServiceLog) -> Void)? = nil,
         onRequestScanInvoice: (@MainActor (Vehicle?, @escaping @MainActor (ServiceLogAIPrefill) -> Void) -> Void)? = nil,
-        onRequestFillFromText: (@MainActor (Vehicle?, @escaping @MainActor (ServiceLogAIPrefill) -> Void) -> Void)? = nil
+        onRequestFillFromText: (@MainActor (Vehicle?, @escaping @MainActor (ServiceLogAIPrefill) -> Void) -> Void)? = nil,
+        aiService: any LocalAIServiceProviding = LocalAIService.shared,
+        ocrService: any InvoiceOCRProviding = InvoiceOCRService.shared
     ) {
         self.preselectedVehicleID = preselectedVehicleID
         self.initialCategory = initialCategory
@@ -95,6 +101,8 @@ struct AddServiceLogView: View {
         self.onSaved = onSaved
         self.onRequestScanInvoice = onRequestScanInvoice
         self.onRequestFillFromText = onRequestFillFromText
+        self.aiService = aiService
+        self.ocrService = ocrService
         self._category = State(initialValue: initialCategory)
     }
 
@@ -288,6 +296,30 @@ struct AddServiceLogView: View {
             } message: {
                 Text(saveErrorMessage)
             }
+            .sheet(isPresented: $isShowingInvoiceScannerSheet) {
+                if let vehicle = selectedVehicle {
+                    let context = AIVehicleContext(vehicle: vehicle)
+                    InvoiceScannerSheet(
+                        vehicleContext: context,
+                        allowAttachment: remainingAttachmentSlots > 0,
+                        aiService: aiService,
+                        ocrService: ocrService
+                    ) { prefill in
+                        applyAIPrefill(prefill)
+                    }
+                }
+            }
+            .sheet(isPresented: $isShowingQuickEntrySheet) {
+                if let vehicle = selectedVehicle {
+                    let context = AIVehicleContext(vehicle: vehicle)
+                    QuickEntryAISheet(
+                        vehicleContext: context,
+                        aiService: aiService
+                    ) { prefill in
+                        applyAIPrefill(prefill)
+                    }
+                }
+            }
         }
     }
 
@@ -449,47 +481,56 @@ struct AddServiceLogView: View {
             }
             .padding(.vertical, OverstintSpacing.xs)
 
-            if onRequestScanInvoice != nil || onRequestFillFromText != nil {
-                HStack(spacing: OverstintSpacing.sm) {
+            HStack(spacing: OverstintSpacing.sm) {
+                aiActionButton(
+                    titleKey: "service.add.ai.scan_invoice",
+                    systemImage: "doc.viewfinder",
+                    tint: .accentColor
+                ) {
                     if let onRequestScanInvoice {
-                        Button {
-                            onRequestScanInvoice(vehicle) { prefill in
-                                applyAIPrefill(prefill)
-                            }
-                        } label: {
-                            Label(
-                                L10n.string("service.add.ai.scan_invoice", language: activeLanguage),
-                                systemImage: "doc.viewfinder"
-                            )
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
+                        onRequestScanInvoice(vehicle) { prefill in
+                            applyAIPrefill(prefill)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(.accentColor)
-                        .disabled(isSaving || isImportingPhotos)
-                    }
-
-                    if let onRequestFillFromText {
-                        Button {
-                            onRequestFillFromText(vehicle) { prefill in
-                                applyAIPrefill(prefill)
-                            }
-                        } label: {
-                            Label(
-                                L10n.string("service.add.ai.fill_from_text", language: activeLanguage),
-                                systemImage: "sparkles"
-                            )
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(.purple)
-                        .disabled(isSaving || isImportingPhotos)
+                    } else {
+                        isShowingInvoiceScannerSheet = true
                     }
                 }
-                .padding(.vertical, OverstintSpacing.xs)
+
+                aiActionButton(
+                    titleKey: "service.add.ai.fill_from_text",
+                    systemImage: "sparkles",
+                    tint: .purple
+                ) {
+                    if let onRequestFillFromText {
+                        onRequestFillFromText(vehicle) { prefill in
+                            applyAIPrefill(prefill)
+                        }
+                    } else {
+                        isShowingQuickEntrySheet = true
+                    }
+                }
             }
+            .padding(.vertical, OverstintSpacing.xs)
         }
+    }
+
+    private func aiActionButton(
+        titleKey: String,
+        systemImage: String,
+        tint: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Label(
+                L10n.string(titleKey, language: activeLanguage),
+                systemImage: systemImage
+            )
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(tint)
+        .disabled(isSaving || isCanceling || isImportingPhotos)
     }
 
     // MARK: - Active Warranty Warning Banner
