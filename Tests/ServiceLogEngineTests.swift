@@ -712,42 +712,46 @@ struct ServiceLogEngineTests {
 
         // Descending sort: day3 -> day2(28k) -> day2(27.5k) -> day1(highUUID) -> day1(lowUUID)
         let sortedAll = ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .all, searchText: "   ")
-        #expect(sortedAll.map(\.id) == [
+        let sortedAllIDs: [UUID] = sortedAll.map { $0.id }
+        let expectedAllIDs: [UUID] = [
             logDay3Newest.id,
             logDay2HigherCounter.id,
             logDay2Repair.id,
             logOldHighTie.id,
             logOldLowTie.id
-        ])
+        ]
+        #expect(sortedAllIDs == expectedAllIDs)
 
         // Category filters
-        #expect(
-            ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .ordinary).map(\.id) == [
-                logDay3Newest.id,
-                logOldHighTie.id,
-                logOldLowTie.id
-            ]
-        )
-        #expect(
-            ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .unexpectedRepair).map(\.id) == [
-                logDay2Repair.id
-            ]
-        )
-        #expect(
-            ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .warranty).map(\.id) == [
-                logDay2HigherCounter.id
-            ]
-        )
+        let ordinaryIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .ordinary).map { $0.id }
+        let expectedOrdinaryIDs: [UUID] = [
+            logDay3Newest.id,
+            logOldHighTie.id,
+            logOldLowTie.id
+        ]
+        #expect(ordinaryIDs == expectedOrdinaryIDs)
+
+        let unexpectedIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .unexpectedRepair).map { $0.id }
+        #expect(unexpectedIDs == [logDay2Repair.id])
+
+        let warrantyIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .warranty).map { $0.id }
+        #expect(warrantyIDs == [logDay2HigherCounter.id])
 
         // Multi-field case-insensitive substring matching
-        #expect(ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "spark plugs").map(\.id) == [logDay3Newest.id])
-        #expect(ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "ROSSI").map(\.id) == [logDay2Repair.id])
-        #expect(ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "rbf600").map(\.id) == [logOldHighTie.id])
-        #expect(ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "abs warning").map(\.id) == [logDay2Repair.id])
-        #expect(ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "rcl-404").map(\.id) == [logDay2HigherCounter.id])
+        let sparkPlugIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "spark plugs").map { $0.id }
+        #expect(sparkPlugIDs == [logDay3Newest.id])
+        let rossiIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "ROSSI").map { $0.id }
+        #expect(rossiIDs == [logDay2Repair.id])
+        let rbfIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "rbf600").map { $0.id }
+        #expect(rbfIDs == [logOldHighTie.id])
+        let absIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "abs warning").map { $0.id }
+        #expect(absIDs == [logDay2Repair.id])
+        let recallIDs: [UUID] = ServiceLogEngine.filteredAndSortedLogs(allLogs, searchText: "rcl-404").map { $0.id }
+        #expect(recallIDs == [logDay2HigherCounter.id])
 
         // Combined category + search mismatch returns empty
-        #expect(ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .ordinary, searchText: "rcl-404").isEmpty)
+        let mismatchLogs = ServiceLogEngine.filteredAndSortedLogs(allLogs, filter: .ordinary, searchText: "rcl-404")
+        #expect(mismatchLogs.isEmpty)
     }
 
     @MainActor
