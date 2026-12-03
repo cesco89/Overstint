@@ -45,7 +45,8 @@ struct VehicleDetailView: View {
     @Environment(\.calendar) private var calendar
     @Environment(AppRouter.self) private var router
 
-    @State private var selectedTab: VehicleDetailTab = .wear
+    @State private var selectedTab: VehicleDetailTab
+    @State private var logbookFilter: ServiceLogFilter = .all
     @State private var isShowingAddComponent = false
     @State private var isShowingAddDeadline = false
     @State private var isShowingVisualEditor = false
@@ -57,6 +58,16 @@ struct VehicleDetailView: View {
     @State private var copyToken: Int = 0
     @State private var isShowingSaveError = false
     @State private var saveErrorMessage = ""
+
+    /// Creates the vehicle detail view, optionally preselecting an initial segmented tab.
+    init(vehicle: Vehicle, initialTab: VehicleDetailTab = .wear) {
+        self._vehicle = Bindable(wrappedValue: vehicle)
+        self._selectedTab = State(
+            initialValue: (vehicle.trackUsageMode == .roadOnly && initialTab == .trackAndSetup)
+                ? .wear
+                : initialTab
+        )
+    }
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -530,17 +541,7 @@ struct VehicleDetailView: View {
 
     @ViewBuilder
     private var logbookTabContent: some View {
-        let sortedLogs = vehicle.serviceLogs.sorted { lhs, rhs in
-            if lhs.date != rhs.date {
-                return lhs.date > rhs.date
-            }
-            if lhs.counterAtService != rhs.counterAtService {
-                return lhs.counterAtService > rhs.counterAtService
-            }
-            return lhs.id.uuidString > rhs.id.uuidString
-        }
-
-        if sortedLogs.isEmpty {
+        if vehicle.serviceLogs.isEmpty {
             ContentUnavailableView {
                 Label(
                     L10n.string("vehicle.logbook.empty_title", language: activeLanguage),
@@ -548,19 +549,81 @@ struct VehicleDetailView: View {
                 )
             } description: {
                 Text(L10n.string("vehicle.logbook.empty_subtitle", language: activeLanguage))
+            } actions: {
+                Button {
+                    router.presentAddServiceLog(vehicleID: vehicle.id)
+                } label: {
+                    Label(
+                        L10n.string("vehicle.logbook.add_service", language: activeLanguage),
+                        systemImage: "plus.circle.fill"
+                    )
+                }
+                .buttonStyle(.borderedProminent)
             }
             .padding(OverstintSpacing.lg)
             .frame(maxWidth: .infinity)
             .overstintSurfaceCard()
         } else {
-            VStack(alignment: .leading, spacing: OverstintSpacing.md) {
-                Text(L10n.string("vehicle.logbook.section", language: activeLanguage))
-                    .font(.headline)
+            let filteredLogs = ServiceLogEngine.filteredAndSortedLogs(
+                vehicle.serviceLogs,
+                filter: logbookFilter
+            )
 
-                ForEach(Array(sortedLogs.enumerated()), id: \.element.id) { index, log in
-                    serviceLogRow(log)
-                    if index < sortedLogs.count - 1 {
-                        Divider()
+            VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+                HStack {
+                    Text(L10n.string("vehicle.logbook.section", language: activeLanguage))
+                        .font(.headline)
+
+                    Spacer()
+
+                    Button {
+                        router.presentAddServiceLog(vehicleID: vehicle.id)
+                    } label: {
+                        Label(
+                            L10n.string("vehicle.logbook.add_service", language: activeLanguage),
+                            systemImage: "plus.circle.fill"
+                        )
+                        .font(.subheadline.weight(.semibold))
+                    }
+                }
+
+                Picker(
+                    L10n.string("vehicle.logbook.filter_label", language: activeLanguage),
+                    selection: $logbookFilter
+                ) {
+                    ForEach(ServiceLogFilter.allCases) { filter in
+                        Text(L10n.string(filter.localizationKey, language: activeLanguage))
+                            .tag(filter)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                if filteredLogs.isEmpty {
+                    VStack(spacing: OverstintSpacing.sm) {
+                        Image(systemName: "line.3.horizontal.decrease.circle")
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+
+                        Text(L10n.string("vehicle.logbook.filtered_empty", language: activeLanguage))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, OverstintSpacing.lg)
+                } else {
+                    ForEach(Array(filteredLogs.enumerated()), id: \.element.id) { index, log in
+                        NavigationLink {
+                            ServiceLogDetailView(vehicle: vehicle, serviceLog: log)
+                        } label: {
+                            serviceLogRow(log)
+                        }
+                        .buttonStyle(.plain)
+
+                        if index < filteredLogs.count - 1 {
+                            Divider()
+                        }
                     }
                 }
             }
@@ -570,49 +633,91 @@ struct VehicleDetailView: View {
     }
 
     private func serviceLogRow(_ log: ServiceLog) -> some View {
-        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
-                OverstintPillBadge(
-                    titleKey: log.category.localizationKey,
-                    systemImage: log.category.systemImage,
-                    tint: log.category.color
-                )
+        let resetCount = Set(log.resetComponentIDs).count
+        let attachmentCount = log.attachments.count
 
-                Spacer()
+        return HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                    OverstintPillBadge(
+                        titleKey: log.category.localizationKey,
+                        systemImage: log.category.systemImage,
+                        tint: log.category.color
+                    )
 
-                Text(OverstintFormatters.currency(log.totalCost, locale: locale))
-                    .font(.headline.monospacedDigit())
+                    Spacer()
+
+                    Text(OverstintFormatters.currency(log.totalCost, locale: locale))
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(.primary)
+                }
+
+                Text(log.title)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
-            }
+                    .lineLimit(2)
 
-            Text(log.title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-
-            let dateText = formattedDate(log.date)
-            let counterText = OverstintFormatters.counter(
-                log.counterAtService,
-                unit: vehicle.usageUnit,
-                language: activeLanguage
-            )
-            Text("\(dateText) · \(counterText)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            let performerLabel = L10n.string(log.performedBy.localizationKey, language: activeLanguage)
-            if let workshop = log.workshopName?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !workshop.isEmpty {
-                Text("\(performerLabel) · \(workshop)")
+                let dateText = formattedDate(log.date)
+                let counterText = OverstintFormatters.counter(
+                    log.counterAtService,
+                    unit: vehicle.usageUnit,
+                    language: activeLanguage
+                )
+                Text("\(dateText) · \(counterText)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            } else {
-                Text(performerLabel)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+
+                let performerLabel = L10n.string(log.performedBy.localizationKey, language: activeLanguage)
+                if let workshop = log.workshopName?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !workshop.isEmpty {
+                    Text("\(performerLabel) · \(workshop)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(performerLabel)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                if (log.category == .ordinary && resetCount > 0) || attachmentCount > 0 {
+                    HStack(spacing: OverstintSpacing.xs) {
+                        if log.category == .ordinary && resetCount > 0 {
+                            OverstintPillBadge(
+                                verbatim: "\(resetCount)",
+                                systemImage: "arrow.counterclockwise",
+                                tint: .blue,
+                                accessibilityLabel: L10n.format(
+                                    "vehicle.logbook.reset_components_count",
+                                    language: activeLanguage,
+                                    Int64(resetCount)
+                                )
+                            )
+                        }
+
+                        if attachmentCount > 0 {
+                            OverstintPillBadge(
+                                verbatim: "\(attachmentCount)",
+                                systemImage: "photo.stack",
+                                tint: .secondary,
+                                accessibilityLabel: L10n.format(
+                                    "vehicle.logbook.attachments_count",
+                                    language: activeLanguage,
+                                    Int64(attachmentCount)
+                                )
+                            )
+                        }
+                    }
+                    .padding(.top, 2)
+                }
             }
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, OverstintSpacing.xs)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Tab 3: Deadlines & Specs

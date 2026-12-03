@@ -5,6 +5,7 @@ import SwiftUI
 @main
 struct OverstintApp: App {
     @State private var router = AppRouter()
+    @State private var shouldOpenAddVehicleOnSheetDismiss = false
 
     private let sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -32,12 +33,7 @@ struct OverstintApp: App {
         WindowGroup {
             TabView(selection: $router.selectedTab) {
                 Tab("tab.dashboard", systemImage: AppTab.dashboard.systemImage, value: AppTab.dashboard) {
-                    placeholderScreen(
-                        tab: .dashboard,
-                        navTitle: "tab.dashboard",
-                        title: "placeholder.dashboard.title",
-                        subtitle: "placeholder.dashboard.subtitle"
-                    )
+                    DashboardView()
                 }
 
                 Tab("tab.garage", systemImage: AppTab.garage.systemImage, value: AppTab.garage) {
@@ -64,6 +60,44 @@ struct OverstintApp: App {
             }
             .sheet(isPresented: $router.isShowingAddVehicle) {
                 AddVehicleWizardView()
+            }
+            .sheet(
+                isPresented: $router.isShowingQuickOdometer,
+                onDismiss: {
+                    router.clearQuickOdometerContext()
+                    if shouldOpenAddVehicleOnSheetDismiss {
+                        shouldOpenAddVehicleOnSheetDismiss = false
+                        router.isShowingAddVehicle = true
+                    }
+                }
+            ) {
+                QuickOdometerSheet(
+                    preselectedVehicleID: router.quickOdometerPreselectedVehicleID,
+                    onRequestAddVehicle: {
+                        shouldOpenAddVehicleOnSheetDismiss = true
+                        router.isShowingQuickOdometer = false
+                    }
+                )
+            }
+            .sheet(
+                isPresented: $router.isShowingAddServiceLog,
+                onDismiss: {
+                    router.clearAddServiceLogContext()
+                    if shouldOpenAddVehicleOnSheetDismiss {
+                        shouldOpenAddVehicleOnSheetDismiss = false
+                        router.isShowingAddVehicle = true
+                    }
+                }
+            ) {
+                AddServiceLogView(
+                    preselectedVehicleID: router.serviceLogDraftPreselectedVehicleID,
+                    initialCategory: router.serviceLogDraftCategory,
+                    preselectedComponentIDs: router.serviceLogDraftPreselectedComponentIDs,
+                    onRequestAddVehicle: {
+                        shouldOpenAddVehicleOnSheetDismiss = true
+                        router.isShowingAddServiceLog = false
+                    }
+                )
             }
             .modelContainer(sharedModelContainer)
             .environment(router)
