@@ -299,6 +299,15 @@ public enum WarrantyClaimType: String, Codable, CaseIterable, Sendable, Hashable
     case legalManufacturer
     case extended
     case officialRecall
+
+    /// Localization key in `Localizable.xcstrings` for this warranty claim type.
+    public var localizationKey: String {
+        switch self {
+        case .legalManufacturer: "enum.warranty_claim_type.legal_manufacturer"
+        case .extended: "enum.warranty_claim_type.extended"
+        case .officialRecall: "enum.warranty_claim_type.official_recall"
+        }
+    }
 }
 
 /// Weather condition recorded for a track day.
