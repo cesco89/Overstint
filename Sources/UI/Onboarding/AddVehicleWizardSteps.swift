@@ -167,25 +167,83 @@ struct WizardRoadBaselineDraft: Sendable, Hashable {
 // MARK: - Step 2: Maintenance Plan
 
 /// Wizard Step 2 view configuring preset maintenance components, dual-set pauses,
-/// track multipliers/heat cycles, and custom component additions.
+/// track multipliers/heat cycles, custom component additions, and optional on-device AI setup advice.
 struct WizardMaintenanceStepView: View {
     @Binding var drafts: [WizardComponentDraft]
     let vehicleType: VehicleType
     let trackUsageMode: TrackUsageMode
     let usageUnit: UsageUnit
+    let brand: String
+    let model: String
+    let year: Int
+    let currentCounter: Double
+    let aiService: any LocalAIServiceProviding
     let onChanged: @MainActor () -> Void
     let onResetToPresets: @MainActor () -> Void
 
     @Environment(\.locale) private var locale
     @State private var isShowingAddCustomSheet = false
+    @State private var isGeneratingAI = false
+    @State private var aiKeyChecks: [String] = []
+    @State private var aiRationale: String? = nil
+    @State private var aiErrorMessage: String? = nil
+    @State private var didApplyAIPlan = false
+    @State private var aiSuggestionTask: Task<Void, Never>? = nil
+    @State private var activeAIToken: UUID? = nil
+
+    /// Creates Step 2 maintenance configuration view with optional vehicle identity and AI service injection.
+    init(
+        drafts: Binding<[WizardComponentDraft]>,
+        vehicleType: VehicleType,
+        trackUsageMode: TrackUsageMode,
+        usageUnit: UsageUnit,
+        brand: String = "",
+        model: String = "",
+        year: Int = Calendar.current.component(.year, from: .now),
+        currentCounter: Double = 0,
+        aiService: any LocalAIServiceProviding = LocalAIService.shared,
+        onChanged: @escaping @MainActor () -> Void,
+        onResetToPresets: @escaping @MainActor () -> Void
+    ) {
+        self._drafts = drafts
+        self.vehicleType = vehicleType
+        self.trackUsageMode = trackUsageMode
+        self.usageUnit = usageUnit
+        self.brand = brand
+        self.model = model
+        self.year = year
+        self.currentCounter = currentCounter
+        self.aiService = aiService
+        self.onChanged = onChanged
+        self.onResetToPresets = onResetToPresets
+    }
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
     }
 
+    private var aiVehicleContextSubtitle: String {
+        let makeModel = [brand, model]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+
+        let typeLabel = L10n.string(vehicleType.localizationKey, language: activeLanguage)
+        let base: String = if makeModel.isEmpty {
+            typeLabel
+        } else if year > 0 {
+            "\(makeModel) \(year)"
+        } else {
+            makeModel
+        }
+        let unitLabel = L10n.string(usageUnit.shortUnitLocalizationKey, language: activeLanguage)
+        return "\(base) · \(unitLabel)"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
             headerCard
+            aiAdvisorCard
 
             ForEach($drafts) { $draft in
                 WizardComponentCardView(
@@ -208,6 +266,9 @@ struct WizardMaintenanceStepView: View {
                 .padding(.vertical, OverstintSpacing.md)
             }
             .buttonStyle(.bordered)
+        }
+        .onDisappear {
+            cancelAISuggestions()
         }
         .sheet(isPresented: $isShowingAddCustomSheet) {
             AddCustomWizardComponentSheet(
@@ -265,6 +326,7 @@ struct WizardMaintenanceStepView: View {
                 Spacer()
 
                 Button {
+                    resetAISuggestionState()
                     onResetToPresets()
                 } label: {
                     Label(
@@ -278,6 +340,222 @@ struct WizardMaintenanceStepView: View {
         }
         .padding(OverstintSpacing.lg)
         .overstintSurfaceCard()
+    }
+
+    @ViewBuilder
+    private var aiAdvisorCard: some View {
+        let availability = aiService.availability()
+
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack(alignment: .top, spacing: OverstintSpacing.sm) {
+                Image(systemName: "sparkles")
+                    .font(.title3)
+                    .foregroundStyle(.purple)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("wizard.maintenance.ai.title", language: activeLanguage))
+                        .font(.headline)
+
+                    Text(aiVehicleContextSubtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 0)
+            }
+
+            switch availability {
+            case .available:
+                Button {
+                    startAISuggestions()
+                } label: {
+                    HStack(spacing: OverstintSpacing.xs) {
+                        if isGeneratingAI {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: "sparkles")
+                        }
+                        Text(L10n.string("wizard.maintenance.ai.suggest_button", language: activeLanguage))
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, OverstintSpacing.sm)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.purple)
+                .disabled(isGeneratingAI)
+
+                if let aiErrorMessage, !aiErrorMessage.isEmpty {
+                    HStack(alignment: .top, spacing: OverstintSpacing.xs) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityHidden(true)
+                        Text(aiErrorMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+            case .unavailable(let reason):
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    HStack(spacing: OverstintSpacing.xs) {
+                        Image(systemName: "sparkles")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+
+                        Text(L10n.string(reason.localizationKey, language: activeLanguage))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, OverstintSpacing.sm)
+                    .padding(.vertical, OverstintSpacing.xs)
+                    .background(
+                        RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous)
+                            .fill(Color.secondary.opacity(0.14))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous)
+                            .strokeBorder(Color.secondary.opacity(0.28), lineWidth: 1)
+                    )
+
+                    Text(L10n.string("wizard.maintenance.ai.unavailable_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            if didApplyAIPlan || !aiKeyChecks.isEmpty {
+                VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
+                    Divider()
+
+                    OverstintPillBadge(
+                        titleKey: "wizard.maintenance.ai.applied_badge",
+                        systemImage: "checkmark.circle.fill",
+                        tint: .purple
+                    )
+
+                    if let aiRationale, !aiRationale.isEmpty {
+                        Text(aiRationale)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if !aiKeyChecks.isEmpty {
+                        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                            Text(L10n.string("wizard.maintenance.ai.key_checks_title", language: activeLanguage))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.primary)
+
+                            ForEach(Array(aiKeyChecks.enumerated()), id: \.offset) { _, check in
+                                HStack(alignment: .firstTextBaseline, spacing: OverstintSpacing.sm) {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.caption2)
+                                        .foregroundStyle(.purple)
+                                        .accessibilityHidden(true)
+
+                                    Text(check)
+                                        .font(.caption)
+                                        .foregroundStyle(.primary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(OverstintSpacing.md)
+                        .background(
+                            RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous)
+                                .fill(Color(uiColor: .tertiarySystemGroupedBackground))
+                        )
+                    }
+                }
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    @MainActor
+    private func startAISuggestions() {
+        guard !isGeneratingAI else { return }
+        aiSuggestionTask?.cancel()
+        aiSuggestionTask = Task { @MainActor in
+            await generateAISuggestions()
+        }
+    }
+
+    @MainActor
+    private func cancelAISuggestions() {
+        activeAIToken = nil
+        aiSuggestionTask?.cancel()
+        aiSuggestionTask = nil
+        isGeneratingAI = false
+    }
+
+    @MainActor
+    private func resetAISuggestionState() {
+        cancelAISuggestions()
+        aiKeyChecks = []
+        aiRationale = nil
+        aiErrorMessage = nil
+        didApplyAIPlan = false
+    }
+
+    @MainActor
+    private func generateAISuggestions() async {
+        guard !isGeneratingAI else { return }
+        let token = UUID()
+        activeAIToken = token
+        isGeneratingAI = true
+        aiErrorMessage = nil
+
+        defer {
+            if activeAIToken == token {
+                isGeneratingAI = false
+                aiSuggestionTask = nil
+                activeAIToken = nil
+            }
+        }
+
+        let request = SetupAdvisorRequest(
+            vehicleType: vehicleType,
+            trackUsageMode: trackUsageMode,
+            usageUnit: usageUnit,
+            brand: brand.trimmingCharacters(in: .whitespacesAndNewlines),
+            model: model.trimmingCharacters(in: .whitespacesAndNewlines),
+            year: year,
+            currentCounter: max(0, currentCounter),
+            language: activeLanguage
+        )
+
+        do {
+            let result = try await SetupAdvisorAI(aiService: aiService).advise(
+                request: request,
+                currentDrafts: drafts
+            )
+            guard !Task.isCancelled, activeAIToken == token else { return }
+            drafts = result.updatedDrafts
+            aiKeyChecks = result.keyChecks
+            aiRationale = result.rationale
+            didApplyAIPlan = true
+            aiErrorMessage = nil
+            onChanged()
+        } catch is CancellationError {
+            return
+        } catch let serviceError as AIServiceError {
+            guard !Task.isCancelled, activeAIToken == token else { return }
+            aiErrorMessage = L10n.string(serviceError.localizationKey, language: activeLanguage)
+        } catch {
+            guard !Task.isCancelled, activeAIToken == token else { return }
+            aiErrorMessage = L10n.string("ai.error.generic", language: activeLanguage)
+        }
     }
 }
 
