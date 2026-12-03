@@ -41,5 +41,41 @@ final class AppRouter {
     var isShowingQuickOdometer = false
     var isShowingAddServiceLog = false
 
+    // Modal preselection contexts (cleared on dismiss via `clear*` helpers)
+    var quickOdometerPreselectedVehicleID: UUID?
+    var serviceLogDraftPreselectedVehicleID: UUID?
+    var serviceLogDraftCategory: ServiceCategory = .ordinary
+    var serviceLogDraftPreselectedComponentIDs: [UUID] = []
+
     init() {}
+
+    /// Presents `QuickOdometerSheet` for the requested vehicle (`nil` defaults inside sheet to the first vehicle).
+    func presentQuickOdometer(for vehicleID: UUID? = nil) {
+        quickOdometerPreselectedVehicleID = vehicleID
+        isShowingQuickOdometer = true
+    }
+
+    /// Resets transient quick-odometer preselection context after sheet dismissal.
+    func clearQuickOdometerContext() {
+        quickOdometerPreselectedVehicleID = nil
+    }
+
+    /// Presents `AddServiceLogView` with optional vehicle, category, and component preselections.
+    func presentAddServiceLog(
+        vehicleID: UUID? = nil,
+        category: ServiceCategory = .ordinary,
+        preselectedComponentIDs: [UUID] = []
+    ) {
+        serviceLogDraftPreselectedVehicleID = vehicleID
+        serviceLogDraftCategory = category
+        serviceLogDraftPreselectedComponentIDs = preselectedComponentIDs
+        isShowingAddServiceLog = true
+    }
+
+    /// Resets transient service-log draft context after sheet dismissal.
+    func clearAddServiceLogContext() {
+        serviceLogDraftPreselectedVehicleID = nil
+        serviceLogDraftCategory = .ordinary
+        serviceLogDraftPreselectedComponentIDs = []
+    }
 }
