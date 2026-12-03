@@ -99,6 +99,11 @@ actor LocalMediaStore {
         return relativePath
     }
 
+    /// Persists raw file bytes at the validated `relativePath` without re-encoding image data.
+    func saveRawData(_ data: Data, relativePath: String) throws {
+        try writeAtomically(data, toRelativePath: relativePath)
+    }
+
     /// Loads raw file bytes for a validated relative path.
     func loadData(relativePath: String) throws -> Data {
         let url = try fileURL(for: relativePath)
@@ -160,6 +165,73 @@ actor LocalMediaStore {
 
         if FileManager.default.fileExists(atPath: url.path) {
             try FileManager.default.removeItem(at: url)
+        }
+    }
+
+    /// Returns all persisted relative file paths inside `baseDirectory`, sorted deterministically.
+    func listAllRelativePaths() throws -> [String] {
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: baseDirectory.path, isDirectory: &isDirectory),
+              isDirectory.boolValue
+        else {
+            return []
+        }
+
+        let baseResolved = baseDirectory.standardizedFileURL.resolvingSymlinksInPath()
+        let basePrefix = baseResolved.path.hasSuffix("/")
+            ? baseResolved.path
+            : baseResolved.path + "/"
+
+        guard let enumerator = FileManager.default.enumerator(
+            at: baseResolved,
+            includingPropertiesForKeys: [.isDirectoryKey, .isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            return []
+        }
+
+        var relativePaths: [String] = []
+        while let item = enumerator.nextObject() as? URL {
+            let values = try item.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey])
+            if values.isDirectory == true {
+                continue
+            }
+            if let isRegularFile = values.isRegularFile, !isRegularFile {
+                continue
+            }
+            if item.lastPathComponent.hasPrefix(".") {
+                continue
+            }
+
+            let itemResolved = item.standardizedFileURL.resolvingSymlinksInPath()
+            guard itemResolved.path.hasPrefix(basePrefix) else {
+                continue
+            }
+
+            let rawRelative = String(itemResolved.path.dropFirst(basePrefix.count))
+            let normalized = try normalizeRelativePath(rawRelative)
+            relativePaths.append(normalized)
+        }
+
+        return relativePaths.sorted()
+    }
+
+    /// Removes all persisted media files inside `baseDirectory` and evicts all cached images.
+    func removeAll() throws {
+        imageCache.removeAllObjects()
+        trackedCacheKeys.removeAll()
+
+        guard FileManager.default.fileExists(atPath: baseDirectory.path) else {
+            return
+        }
+
+        let items = try FileManager.default.contentsOfDirectory(
+            at: baseDirectory,
+            includingPropertiesForKeys: nil,
+            options: []
+        )
+        for item in items {
+            try FileManager.default.removeItem(at: item)
         }
     }
 
