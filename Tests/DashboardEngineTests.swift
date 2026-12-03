@@ -318,7 +318,8 @@ struct DashboardEngineTests {
         #expect(snapshot.healthyItems.count == 3)
         #expect(snapshot.healthyItems.first?.title == "Chain Drive")
         #expect(snapshot.healthyItems.first?.isPausedOrSuspended == false)
-        #expect(snapshot.healthyItems.dropFirst().allSatisfy(\.isPausedOrSuspended))
+        let allRemainingPaused = snapshot.healthyItems.dropFirst().allSatisfy { $0.isPausedOrSuspended }
+        #expect(allRemainingPaused)
     }
 
     @Test("Omits expired warranties from overdue alerts while surfacing covered warranties expiring within 30 days")
