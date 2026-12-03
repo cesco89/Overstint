@@ -22,6 +22,7 @@ struct AddVehicleWizardView: View {
     }
 
     private let cutoutService: any VehicleCutoutProviding
+    private let aiService: any LocalAIServiceProviding
     private let onVehicleCreated: (@MainActor (Vehicle) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
@@ -70,12 +71,14 @@ struct AddVehicleWizardView: View {
     @State private var isShowingSaveError: Bool = false
     @State private var saveErrorMessage: String = ""
 
-    /// Creates the 4-step vehicle onboarding wizard with injectable cutout service for previews/tests.
+    /// Creates the 4-step vehicle onboarding wizard with injectable cutout and AI services for previews/tests.
     init(
         cutoutService: any VehicleCutoutProviding = VehicleCutoutService.shared,
+        aiService: any LocalAIServiceProviding = LocalAIService.shared,
         onVehicleCreated: (@MainActor (Vehicle) -> Void)? = nil
     ) {
         self.cutoutService = cutoutService
+        self.aiService = aiService
         self.onVehicleCreated = onVehicleCreated
     }
 
@@ -210,6 +213,11 @@ struct AddVehicleWizardView: View {
                             vehicleType: vehicleType,
                             trackUsageMode: trackUsageMode,
                             usageUnit: usageUnit,
+                            brand: brand,
+                            model: model,
+                            year: year,
+                            currentCounter: max(0, currentCounter),
+                            aiService: aiService,
                             onChanged: {
                                 hasCustomizedComponents = true
                             },
