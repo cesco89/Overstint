@@ -251,130 +251,19 @@ struct InvoiceScannerSheet: View {
     }
 
     private func parsedPreviewSection(result: InvoiceParseResult) -> some View {
-        let prefill = result.prefill
-        let matchedNames = resolvedMatchedComponentNames(for: prefill.matchedComponentIDs)
-
-        return Section(L10n.string("service.ai.invoice.section.preview", language: activeLanguage)) {
-            if let thumbnail = previewThumbnail, allowAttachment && attachScanToLog {
-                Image(uiImage: thumbnail)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: 160)
-                    .clipShape(RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous))
-                    .padding(.vertical, OverstintSpacing.xs)
-            }
-
-            if let category = prefill.category {
-                LabeledContent(L10n.string("service.add.field.category", language: activeLanguage)) {
-                    OverstintPillBadge(
-                        titleKey: category.localizationKey,
-                        systemImage: category.systemImage,
-                        tint: category.color
-                    )
-                }
-            }
-
-            if let title = prefill.title {
-                LabeledContent(L10n.string("service.add.field.title", language: activeLanguage), value: title)
-            }
-
-            if let date = prefill.date {
-                LabeledContent(
-                    L10n.string("service.add.field.date", language: activeLanguage),
-                    value: date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
-                )
-            }
-
-            if let workshop = prefill.workshopName {
-                LabeledContent(L10n.string("service.add.field.workshop_name", language: activeLanguage), value: workshop)
-            }
-
-            if let performer = prefill.performedBy {
-                LabeledContent(
-                    L10n.string("service.add.field.performed_by", language: activeLanguage),
-                    value: L10n.string(performer.localizationKey, language: activeLanguage)
-                )
-            }
-
-            if let counter = prefill.counterAtService {
-                LabeledContent(
-                    L10n.string("service.add.field.counter", language: activeLanguage),
-                    value: OverstintFormatters.counter(counter, unit: vehicleContext.usageUnit, language: activeLanguage)
-                )
-            }
-
-            if let parts = prefill.partsCost {
-                LabeledContent(
-                    L10n.string("service.add.field.parts_cost", language: activeLanguage),
-                    value: OverstintFormatters.currency(parts, locale: locale)
-                )
-            }
-
-            if let labor = prefill.laborCost {
-                LabeledContent(
-                    L10n.string("service.add.field.labor_cost", language: activeLanguage),
-                    value: OverstintFormatters.currency(labor, locale: locale)
-                )
-            }
-
-            if let totalOverride = prefill.totalCostOverride {
-                LabeledContent(
-                    L10n.string("service.add.field.manual_total_cost", language: activeLanguage),
-                    value: OverstintFormatters.currency(totalOverride, locale: locale)
-                )
-            }
-
-            if prefill.category == .ordinary || !prefill.matchedComponentIDs.isEmpty {
-                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-                    LabeledContent(
-                        L10n.string("service.ai.invoice.matched_components", language: activeLanguage),
-                        value: L10n.format(
-                            "service.add.components.selected_count",
-                            language: activeLanguage,
-                            Int64(prefill.matchedComponentIDs.count)
-                        )
-                    )
-                    if !matchedNames.isEmpty {
-                        Text(matchedNames.joined(separator: ", "))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            if let symptom = prefill.symptomDescription {
-                LabeledContent(L10n.string("service.add.field.symptom", language: activeLanguage), value: symptom)
-            }
-
-            if let claim = prefill.claimNumber {
-                LabeledContent(L10n.string("service.add.field.claim_number", language: activeLanguage), value: claim)
-            }
-
-            if let notes = prefill.notes {
-                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-                    Text(L10n.string("service.add.field.notes", language: activeLanguage))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(notes)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(4)
-                }
-            }
+        Section(L10n.string("service.ai.invoice.section.preview", language: activeLanguage)) {
+            scanPreviewThumbnailIfVisible
+            ServiceLogAIPrefillPreviewRows(
+                prefill: result.prefill,
+                vehicleContext: vehicleContext
+            )
         }
     }
 
     private func rawOCRSection(ocrResult: InvoiceOCRResult) -> some View {
         Section {
-            if parseResult?.parsedData == nil,
-               let thumbnail = previewThumbnail,
-               allowAttachment && attachScanToLog {
-                Image(uiImage: thumbnail)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: 160)
-                    .clipShape(RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous))
-                    .padding(.vertical, OverstintSpacing.xs)
+            if parseResult?.parsedData == nil {
+                scanPreviewThumbnailIfVisible
             }
 
             DisclosureGroup(
@@ -591,10 +480,15 @@ struct InvoiceScannerSheet: View {
         }
     }
 
-    private func resolvedMatchedComponentNames(for ids: [UUID]) -> [String] {
-        let idSet = Set(ids)
-        return vehicleContext.components
-            .filter { idSet.contains($0.id) }
-            .map(\.name)
+    @ViewBuilder
+    private var scanPreviewThumbnailIfVisible: some View {
+        if let thumbnail = previewThumbnail, allowAttachment && attachScanToLog {
+            Image(uiImage: thumbnail)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: 160)
+                .clipShape(RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous))
+                .padding(.vertical, OverstintSpacing.xs)
+        }
     }
 }
