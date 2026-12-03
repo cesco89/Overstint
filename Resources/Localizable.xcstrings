@@ -1585,6 +1585,276 @@
         }
       }
     },
+    "dashboard.action.log_service" : {
+      "comment" : "Dashboard action to open the 3-in-1 service logging sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Intervento"
+          }
+        }
+      }
+    },
+    "dashboard.action.update_odometer" : {
+      "comment" : "Dashboard primary action to open the quick odometer update sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Odometer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Contachilometri"
+          }
+        }
+      }
+    },
+    "dashboard.deadline.due_today" : {
+      "comment" : "Dashboard deadline status text when a deadline or warranty expires today",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due today"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scade oggi"
+          }
+        }
+      }
+    },
+    "dashboard.deadline.overdue_days" : {
+      "comment" : "Dashboard deadline status text showing how many days a deadline is overdue",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue by %lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scaduto da %lld giorni"
+          }
+        }
+      }
+    },
+    "dashboard.empty.cta" : {
+      "comment" : "Empty state CTA button on the dashboard to add the first vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Your First Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il Tuo Primo Veicolo"
+          }
+        }
+      }
+    },
+    "dashboard.empty.subtitle" : {
+      "comment" : "Empty state description explaining how the dashboard tracks vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a car, motorcycle, or track machine to see wear alerts, deadlines, and quick odometer updates here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un'auto, una moto o un mezzo da pista per visualizzare avvisi di usura, scadenze e aggiornamenti rapidi del contachilometri."
+          }
+        }
+      }
+    },
+    "dashboard.empty.title" : {
+      "comment" : "Empty state title on the dashboard when no vehicles exist",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Vehicles Yet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Veicolo Presente"
+          }
+        }
+      }
+    },
+    "dashboard.filter.accessibility" : {
+      "comment" : "Accessibility label for the horizontal vehicle filter strip on the dashboard",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter dashboard by vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtra panoramica per veicolo"
+          }
+        }
+      }
+    },
+    "dashboard.filter.all_vehicles" : {
+      "comment" : "Dashboard vehicle filter chip showing items across all vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Vehicles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i Veicoli"
+          }
+        }
+      }
+    },
+    "dashboard.section.healthy" : {
+      "comment" : "Dashboard traffic-light section header for healthy and paused items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Healthy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Regola"
+          }
+        }
+      }
+    },
+    "dashboard.section.overdue" : {
+      "comment" : "Dashboard traffic-light section header for overdue items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scaduti"
+          }
+        }
+      }
+    },
+    "dashboard.section.upcoming" : {
+      "comment" : "Dashboard traffic-light section header for upcoming due items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due Soon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Scadenza"
+          }
+        }
+      }
+    },
+    "dashboard.status.all_clear_subtitle" : {
+      "comment" : "All clear card subtitle when no maintenance components or deadlines are overdue or due soon",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All tracked components and deadlines are in good shape."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i componenti e le scadenze monitorate sono in regola."
+          }
+        }
+      }
+    },
+    "dashboard.status.all_clear_title" : {
+      "comment" : "All clear card title on the dashboard",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Up to Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto Aggiornato"
+          }
+        }
+      }
+    },
+    "dashboard.toolbar.actions" : {
+      "comment" : "Accessibility label for the dashboard top-right quick actions menu",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Actions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azioni Rapide"
+          }
+        }
+      }
+    },
     "enum.deadline_kind.assicurazione" : {
       "comment" : "Document deadline kind: insurance",
       "extractionState" : "manual",
@@ -2341,6 +2611,60 @@
         }
       }
     },
+    "enum.warranty_claim_type.extended" : {
+      "comment" : "Warranty claim type: extended warranty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanzia Estesa"
+          }
+        }
+      }
+    },
+    "enum.warranty_claim_type.legal_manufacturer" : {
+      "comment" : "Warranty claim type: legal or manufacturer warranty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manufacturer / Legal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casa Madre / Legale"
+          }
+        }
+      }
+    },
+    "enum.warranty_claim_type.official_recall" : {
+      "comment" : "Warranty claim type: official manufacturer recall",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Official Recall"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiamo Ufficiale"
+          }
+        }
+      }
+    },
     "enum.wear_status.ok" : {
       "comment" : "Wear status: healthy",
       "extractionState" : "manual",
@@ -2733,6 +3057,492 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld in scadenza"
+          }
+        }
+      }
+    },
+    "odometer.delta.increase_format" : {
+      "comment" : "Live feedback showing positive counter increase relative to current reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ from current"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ rispetto all'attuale"
+          }
+        }
+      }
+    },
+    "odometer.delta.unchanged" : {
+      "comment" : "Live feedback when entered counter matches the current vehicle reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches current reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrisponde alla lettura attuale"
+          }
+        }
+      }
+    },
+    "odometer.empty.add_vehicle_cta" : {
+      "comment" : "CTA button in quick odometer sheet to create a vehicle when garage is empty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Veicolo"
+          }
+        }
+      }
+    },
+    "odometer.empty.subtitle" : {
+      "comment" : "Empty state description when opening quick odometer with no vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a vehicle to your garage before logging odometer or engine-hour readings."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un veicolo al garage prima di registrare letture di contachilometri o contaore."
+          }
+        }
+      }
+    },
+    "odometer.empty.title" : {
+      "comment" : "Empty state title when opening quick odometer with no vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Vehicles Available"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Veicolo Disponibile"
+          }
+        }
+      }
+    },
+    "odometer.error.enter_reading" : {
+      "comment" : "Validation prompt asking the user to enter a counter reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a counter reading to update."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci una lettura per aggiornare."
+          }
+        }
+      }
+    },
+    "odometer.error.invalid_number" : {
+      "comment" : "Validation error when odometer input is not a valid number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid numeric reading."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un valore numerico valido."
+          }
+        }
+      }
+    },
+    "odometer.error.negative_value" : {
+      "comment" : "Validation error when odometer input is negative",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counter reading cannot be negative."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lettura del contatore non può essere negativa."
+          }
+        }
+      }
+    },
+    "odometer.field.current_reading" : {
+      "comment" : "Field label displaying the vehicle's current odometer or hour reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura Attuale"
+          }
+        }
+      }
+    },
+    "odometer.field.new_reading_placeholder" : {
+      "comment" : "Placeholder for the new odometer or engine-hour reading field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova lettura"
+          }
+        }
+      }
+    },
+    "odometer.field.note_placeholder" : {
+      "comment" : "Placeholder for an optional note on a quick odometer entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional note (e.g. weekend ride, fuel stop)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota opzionale (es. giro domenicale, rifornimento)"
+          }
+        }
+      }
+    },
+    "odometer.field.recorded_at" : {
+      "comment" : "Date and time picker label for when the odometer reading was taken",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date & Time"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data e Ora"
+          }
+        }
+      }
+    },
+    "odometer.field.vehicle_picker" : {
+      "comment" : "Picker label to select which vehicle's odometer is being updated",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicolo"
+          }
+        }
+      }
+    },
+    "odometer.nav_title" : {
+      "comment" : "Navigation title for the quick odometer update sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Odometer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Contachilometri"
+          }
+        }
+      }
+    },
+    "odometer.override.confirm" : {
+      "comment" : "Confirmation action button allowing a flagged odometer reading to be saved anyway",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Anyway"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva Comunque"
+          }
+        }
+      }
+    },
+    "odometer.override.large_jump_message" : {
+      "comment" : "Confirmation dialog message asking to confirm an unusually large odometer increase",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save %@ as the new reading? This adds %@ in a single update."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvare %@ come nuova lettura? Questo aggiunge %@ in un solo aggiornamento."
+          }
+        }
+      }
+    },
+    "odometer.override.regression_message" : {
+      "comment" : "Confirmation dialog message asking to confirm an odometer reading lower than current",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save %@ even though it is %@ lower than the current reading?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvare %@ anche se è inferiore di %@ rispetto alla lettura attuale?"
+          }
+        }
+      }
+    },
+    "odometer.override.title" : {
+      "comment" : "Confirmation dialog title for an unusual odometer reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conferma Lettura"
+          }
+        }
+      }
+    },
+    "odometer.quick_add.label" : {
+      "comment" : "Accessibility label for quick counter increment buttons",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick increment shortcuts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scorciatoie incremento rapido"
+          }
+        }
+      }
+    },
+    "odometer.save_error.message" : {
+      "comment" : "Error alert message when saving an odometer update fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try saving your odometer reading again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova a salvare la lettura del contatore."
+          }
+        }
+      }
+    },
+    "odometer.save_error.title" : {
+      "comment" : "Error alert title when saving an odometer update fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could Not Save Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile Salvare la Lettura"
+          }
+        }
+      }
+    },
+    "odometer.seasonal_storage_note" : {
+      "comment" : "Informational note explaining that projections stay paused while the vehicle is in seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This vehicle is in seasonal storage. Usage-based projections remain paused until you resume road use."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo veicolo è in rimessaggio stagionale. Le proiezioni d'uso restano in pausa finché non riprendi la circolazione."
+          }
+        }
+      }
+    },
+    "odometer.section.details" : {
+      "comment" : "Form section header for odometer reading timestamp and note",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Lettura"
+          }
+        }
+      }
+    },
+    "odometer.section.new_reading" : {
+      "comment" : "Form section header for entering the new odometer or hour reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova Lettura"
+          }
+        }
+      }
+    },
+    "odometer.section.vehicle" : {
+      "comment" : "Form section header for vehicle selection and current counter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicolo"
+          }
+        }
+      }
+    },
+    "odometer.warning.large_jump" : {
+      "comment" : "Inline anti-typo warning banner for an unusually large counter increase",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large jump of +%@ detected. You'll be asked to confirm before saving."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevato un incremento elevato di +%@. Ti verrà chiesta conferma prima di salvare."
+          }
+        }
+      }
+    },
+    "odometer.warning.regression" : {
+      "comment" : "Inline anti-typo warning banner when entered counter is lower than current",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This reading is %@ lower than the current counter. You'll be asked to confirm before saving."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa lettura è inferiore di %@ rispetto al contatore attuale. Ti verrà chiesta conferma prima di salvare."
           }
         }
       }
@@ -3939,6 +4749,1590 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Base Strada"
+          }
+        }
+      }
+    },
+    "service.add.ai.fill_from_text" : {
+      "comment" : "Optional AI button in add service log form to extract fields from text or voice note",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill from Text"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compila da Testo"
+          }
+        }
+      }
+    },
+    "service.add.ai.scan_invoice" : {
+      "comment" : "Optional AI button in add service log form to scan an invoice or receipt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Invoice"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona Fattura"
+          }
+        }
+      }
+    },
+    "service.add.attachments.count_format" : {
+      "comment" : "Photo attachment counter format showing current and maximum photo count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld"
+          }
+        }
+      }
+    },
+    "service.add.attachments.footer" : {
+      "comment" : "Footer note explaining photo attachment limit and local-only storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach up to 5 receipts or work photos. Images are compressed and stored locally on this device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allega fino a 5 ricevute o foto dei lavori. Le immagini vengono compresse e salvate solo su questo dispositivo."
+          }
+        }
+      }
+    },
+    "service.add.attachments.pick_photos" : {
+      "comment" : "Button label to pick receipt or service photos from the photo library",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Photos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Foto"
+          }
+        }
+      }
+    },
+    "service.add.attachments.remove_accessibility" : {
+      "comment" : "Accessibility label on button to remove an attached photo from a service draft",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi foto"
+          }
+        }
+      }
+    },
+    "service.add.components.clear" : {
+      "comment" : "Button to clear all selected maintenance components to reset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deseleziona"
+          }
+        }
+      }
+    },
+    "service.add.components.empty" : {
+      "comment" : "Message shown in ordinary service form when vehicle has no tracked components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This vehicle has no maintenance components yet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo veicolo non ha ancora componenti di manutenzione."
+          }
+        }
+      }
+    },
+    "service.add.components.inactive_disclosure" : {
+      "comment" : "Disclosure group title for inactive maintenance components in service log form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive Components (%lld)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti Disattivati (%lld)"
+          }
+        }
+      }
+    },
+    "service.add.components.reset_footer" : {
+      "comment" : "Footer explaining that selected components will have their wear counters reset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected components will reset their wear counter to the odometer reading and date entered above."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I componenti selezionati azzereranno il proprio contatore di usura alla lettura e alla data indicate sopra."
+          }
+        }
+      }
+    },
+    "service.add.components.select_all" : {
+      "comment" : "Button to select all active maintenance components for wear reset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select All"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona Tutti"
+          }
+        }
+      }
+    },
+    "service.add.components.selected_count" : {
+      "comment" : "Badge showing how many maintenance components are selected for reset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld selected"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld selezionati"
+          }
+        }
+      }
+    },
+    "service.add.cost_invalid_hint" : {
+      "comment" : "Validation error caption when a cost input cannot be parsed as a non-negative amount",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter valid non-negative monetary amounts."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci importi monetari validi e non negativi."
+          }
+        }
+      }
+    },
+    "service.add.costs.warranty_footer" : {
+      "comment" : "Footer explaining that warranty claims default to zero out-of-pocket cost",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty claims default to 0 out-of-pocket cost unless you enable a manual total override."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli interventi in garanzia hanno costo a tuo carico pari a 0, salvo attivazione dell'importo totale manuale."
+          }
+        }
+      }
+    },
+    "service.add.counter_advance_hint" : {
+      "comment" : "Hint indicating that saving this log will advance the vehicle's current odometer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle counter will advance to %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il contatore del veicolo verrà aggiornato a %@"
+          }
+        }
+      }
+    },
+    "service.add.counter_invalid_hint" : {
+      "comment" : "Validation error when service odometer reading is invalid or negative",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid non-negative counter reading."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci una lettura valida e non negativa."
+          }
+        }
+      }
+    },
+    "service.add.empty.subtitle" : {
+      "comment" : "Empty state description when opening add service log with no vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a vehicle to your garage before logging maintenance, repairs, or warranty claims."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un veicolo al garage prima di registrare tagliandi, riparazioni o interventi in garanzia."
+          }
+        }
+      }
+    },
+    "service.add.empty.title" : {
+      "comment" : "Empty state title when opening add service log with no vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Vehicles Available"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Veicolo Disponibile"
+          }
+        }
+      }
+    },
+    "service.add.error.photo_import_message" : {
+      "comment" : "Error alert message when importing selected photos fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One or more selected photos could not be imported. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile importare una o più foto selezionate. Riprova."
+          }
+        }
+      }
+    },
+    "service.add.error.photo_import_title" : {
+      "comment" : "Error alert title when importing selected photos fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Import Failed"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importazione Foto Non Riuscita"
+          }
+        }
+      }
+    },
+    "service.add.error.save_message" : {
+      "comment" : "Error alert message when saving a service log fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save the service entry. Please review your inputs and try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare l'intervento. Controlla i dati inseriti e riprova."
+          }
+        }
+      }
+    },
+    "service.add.error.save_title" : {
+      "comment" : "Error alert title when saving a service log fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could Not Save Entry"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile Salvare l'Intervento"
+          }
+        }
+      }
+    },
+    "service.add.field.amount_placeholder" : {
+      "comment" : "Placeholder for monetary cost input fields",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.00"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0,00"
+          }
+        }
+      }
+    },
+    "service.add.field.calculated_total" : {
+      "comment" : "Field label showing the automatically calculated total out-of-pocket cost",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Paid"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totale Pagato"
+          }
+        }
+      }
+    },
+    "service.add.field.category" : {
+      "comment" : "Field label for choosing between ordinary service, repair, or warranty claim",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry Type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo Intervento"
+          }
+        }
+      }
+    },
+    "service.add.field.claim_number" : {
+      "comment" : "Field label for warranty claim or recall campaign reference number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim / Recall Ref."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N. Pratica / Richiamo"
+          }
+        }
+      }
+    },
+    "service.add.field.claim_number_placeholder" : {
+      "comment" : "Placeholder for warranty claim reference number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional reference"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riferimento opzionale"
+          }
+        }
+      }
+    },
+    "service.add.field.counter" : {
+      "comment" : "Field label for odometer or hour-meter reading at service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counter Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura Contatore"
+          }
+        }
+      }
+    },
+    "service.add.field.counter_placeholder" : {
+      "comment" : "Placeholder for odometer or hour-meter reading at service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obbligatorio"
+          }
+        }
+      }
+    },
+    "service.add.field.covered_value" : {
+      "comment" : "Field label for estimated value covered by warranty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covered Value Est."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valore Coperto (Stima)"
+          }
+        }
+      }
+    },
+    "service.add.field.date" : {
+      "comment" : "Field label for service date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "service.add.field.downtime_days" : {
+      "comment" : "Field label for number of days the vehicle was out of service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days Out of Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni di Fermo"
+          }
+        }
+      }
+    },
+    "service.add.field.labor_cost" : {
+      "comment" : "Field label for labor cost in service breakdown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labor Cost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costo Manodopera"
+          }
+        }
+      }
+    },
+    "service.add.field.manual_total_cost" : {
+      "comment" : "Field label for manually overridden total cost paid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Final Total Paid"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totale Finale Pagato"
+          }
+        }
+      }
+    },
+    "service.add.field.manual_total_toggle" : {
+      "comment" : "Toggle label to manually enter total paid instead of summing parts and labor",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Override Total Cost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica Totale Manualmente"
+          }
+        }
+      }
+    },
+    "service.add.field.notes" : {
+      "comment" : "Field label for freeform service notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "service.add.field.notes_placeholder" : {
+      "comment" : "Placeholder for optional service notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts codes, oil viscosity, mechanic observations..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codici ricambi, gradazione olio, note del meccanico..."
+          }
+        }
+      }
+    },
+    "service.add.field.parts_cost" : {
+      "comment" : "Field label for parts cost in service breakdown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parts Cost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costo Ricambi"
+          }
+        }
+      }
+    },
+    "service.add.field.performed_by" : {
+      "comment" : "Picker label indicating who performed the service (DIY, workshop, dealer)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performed By"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eseguito Da"
+          }
+        }
+      }
+    },
+    "service.add.field.symptom" : {
+      "comment" : "Field label for describing the fault or symptom of an unexpected repair",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symptom / Fault Description"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sintomo / Descrizione Guasto"
+          }
+        }
+      }
+    },
+    "service.add.field.symptom_placeholder" : {
+      "comment" : "Placeholder for unexpected repair symptom description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe noises, warning lights, leaks, or failure behavior..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descrivi rumori, spie accese, perdite o anomalie riscontrate..."
+          }
+        }
+      }
+    },
+    "service.add.field.title" : {
+      "comment" : "Field label for service log entry title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titolo"
+          }
+        }
+      }
+    },
+    "service.add.field.title_placeholder" : {
+      "comment" : "Placeholder for service log entry title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Annual Oil & Filter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Tagliando Olio e Filtro"
+          }
+        }
+      }
+    },
+    "service.add.field.track_downtime" : {
+      "comment" : "Toggle label to record how many days the vehicle was out of service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Vehicle Downtime"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Giorni di Fermo"
+          }
+        }
+      }
+    },
+    "service.add.field.vehicle" : {
+      "comment" : "Field label for selecting the vehicle for a service entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicolo"
+          }
+        }
+      }
+    },
+    "service.add.field.warranty_type" : {
+      "comment" : "Picker label for warranty coverage classification",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty Type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo Garanzia"
+          }
+        }
+      }
+    },
+    "service.add.field.workshop_name" : {
+      "comment" : "Field label for workshop or dealership name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop / Dealer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Officina / Concessionaria"
+          }
+        }
+      }
+    },
+    "service.add.field.workshop_placeholder" : {
+      "comment" : "Placeholder for optional workshop or dealership name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzionale"
+          }
+        }
+      }
+    },
+    "service.add.nav_title" : {
+      "comment" : "Navigation title for the 3-in-1 add service log sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Intervento"
+          }
+        }
+      }
+    },
+    "service.add.section.components_reset" : {
+      "comment" : "Form section header for selecting components to reset during ordinary service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Components Serviced & Reset"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti Sostituiti e Azzeramento"
+          }
+        }
+      }
+    },
+    "service.add.section.core" : {
+      "comment" : "Form section header for core service metadata",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Intervento"
+          }
+        }
+      }
+    },
+    "service.add.section.costs" : {
+      "comment" : "Form section header for parts, labor, and total cost",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost Breakdown"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettaglio Costi"
+          }
+        }
+      }
+    },
+    "service.add.section.notes_attachments" : {
+      "comment" : "Form section header for service notes and receipt photos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes & Receipts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note e Ricevute"
+          }
+        }
+      }
+    },
+    "service.add.section.repair_details" : {
+      "comment" : "Form section header for unexpected repair symptoms and downtime",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repair & Diagnostics"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Riparazione"
+          }
+        }
+      }
+    },
+    "service.add.section.vehicle_category" : {
+      "comment" : "Form section header for choosing vehicle and service log category",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle & Type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicolo e Tipo"
+          }
+        }
+      }
+    },
+    "service.add.section.warranty_details" : {
+      "comment" : "Form section header for warranty claim metadata",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty Claim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dati Garanzia"
+          }
+        }
+      }
+    },
+    "service.add.title_required_hint" : {
+      "comment" : "Inline validation hint reminding the user that a title is required",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a title, or select components to auto-fill."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un titolo oppure seleziona i componenti per compilarlo in automatico."
+          }
+        }
+      }
+    },
+    "service.add.warranty_banner.expires_format" : {
+      "comment" : "Expiry date line inside the active warranty banner",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scade il %@"
+          }
+        }
+      }
+    },
+    "service.add.warranty_banner.message" : {
+      "comment" : "Informational message inside the active warranty banner when logging an unexpected repair",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This vehicle appears to be covered by an active warranty. You can switch this entry to a Warranty Claim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo veicolo risulta coperto da una garanzia attiva. Puoi convertire questa voce in un Intervento in Garanzia."
+          }
+        }
+      }
+    },
+    "service.add.warranty_banner.switch_action" : {
+      "comment" : "Button inside active warranty banner to switch the form to Warranty Claim",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to Warranty Claim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passa a Intervento in Garanzia"
+          }
+        }
+      }
+    },
+    "service.add.warranty_banner.title" : {
+      "comment" : "Title of the active warranty coverage banner during unexpected repair entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Warranty Detected"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanzia Attiva Rilevata"
+          }
+        }
+      }
+    },
+    "service.detail.attachment_preview_accessibility" : {
+      "comment" : "Accessibility label for opening a full-screen preview of a service attachment photo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open photo preview"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri anteprima foto"
+          }
+        }
+      }
+    },
+    "service.detail.delete.action" : {
+      "comment" : "Button to delete the currently viewed service log entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Entry"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina Intervento"
+          }
+        }
+      }
+    },
+    "service.detail.delete.confirm_button" : {
+      "comment" : "Confirmation dialog destructive button to permanently delete a service log",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Entry"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina Intervento"
+          }
+        }
+      }
+    },
+    "service.detail.delete.confirm_message" : {
+      "comment" : "Confirmation dialog message warning that deleting the service log removes attached photos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This will permanently remove \"%@\" and any attached photos from your logbook."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa operazione eliminerà definitivamente \"%@\" e le eventuali foto allegate dallo storico."
+          }
+        }
+      }
+    },
+    "service.detail.delete.confirm_title" : {
+      "comment" : "Confirmation dialog title for deleting a service log",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Service Entry?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare Intervento?"
+          }
+        }
+      }
+    },
+    "service.detail.delete_error.message" : {
+      "comment" : "Error alert message when deleting a service log fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not delete this service entry. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile eliminare questo intervento. Riprova."
+          }
+        }
+      }
+    },
+    "service.detail.delete_error.title" : {
+      "comment" : "Error alert title when deleting a service log fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore di Eliminazione"
+          }
+        }
+      }
+    },
+    "service.detail.deleted_component" : {
+      "comment" : "Placeholder label for a component that was reset by this service log but later removed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed Component"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componente Rimosso"
+          }
+        }
+      }
+    },
+    "service.detail.field.claim_number" : {
+      "comment" : "Detail row label for warranty claim or recall reference number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim / Recall Ref."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N. Pratica / Richiamo"
+          }
+        }
+      }
+    },
+    "service.detail.field.counter" : {
+      "comment" : "Detail row label for vehicle odometer or hour reading at the time of service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counter at Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contatore all'Intervento"
+          }
+        }
+      }
+    },
+    "service.detail.field.covered_value" : {
+      "comment" : "Detail row label for estimated monetary value covered by warranty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated Covered Value"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valore Coperto Stimato"
+          }
+        }
+      }
+    },
+    "service.detail.field.date" : {
+      "comment" : "Detail row label for service date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "service.detail.field.downtime" : {
+      "comment" : "Detail row label for repair downtime duration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle Downtime"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermo Veicolo"
+          }
+        }
+      }
+    },
+    "service.detail.field.performed_by" : {
+      "comment" : "Detail row label for who performed the service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performed By"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eseguito Da"
+          }
+        }
+      }
+    },
+    "service.detail.field.symptom" : {
+      "comment" : "Detail section label for the reported fault or symptom",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported Symptom"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sintomo Riscontrato"
+          }
+        }
+      }
+    },
+    "service.detail.field.total_cost" : {
+      "comment" : "Detail row label for total out-of-pocket cost paid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Paid"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totale Pagato"
+          }
+        }
+      }
+    },
+    "service.detail.field.warranty_type" : {
+      "comment" : "Detail row label for warranty claim classification",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty Type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo Garanzia"
+          }
+        }
+      }
+    },
+    "service.detail.field.workshop" : {
+      "comment" : "Detail row label for workshop or dealership name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshop / Dealer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Officina / Concessionaria"
+          }
+        }
+      }
+    },
+    "service.detail.no_components_reset" : {
+      "comment" : "Message shown when an ordinary service entry did not reset any wear components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No wear components were reset with this service."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun componente di usura è stato azzerato con questo intervento."
+          }
+        }
+      }
+    },
+    "service.detail.section.attachments" : {
+      "comment" : "Section title for service log photo attachments gallery",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos & Receipts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto e Ricevute"
+          }
+        }
+      }
+    },
+    "service.detail.section.components_reset" : {
+      "comment" : "Section title listing maintenance components reset by an ordinary service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Components Reset"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti Azzerati"
+          }
+        }
+      }
+    },
+    "service.detail.section.cost_breakdown" : {
+      "comment" : "Section title for service cost breakdown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost Breakdown"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettaglio Costi"
+          }
+        }
+      }
+    },
+    "service.detail.section.notes" : {
+      "comment" : "Section title for service notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "service.detail.section.repair_details" : {
+      "comment" : "Section title for unexpected repair symptoms and downtime",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repair Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Riparazione"
+          }
+        }
+      }
+    },
+    "service.detail.section.warranty_details" : {
+      "comment" : "Section title for warranty claim details",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli Garanzia"
+          }
+        }
+      }
+    },
+    "service.downtime_days_format" : {
+      "comment" : "Duration format for vehicle repair downtime in days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni"
+          }
+        }
+      }
+    },
+    "service.filter.all" : {
+      "comment" : "Service logbook segmented filter option showing all entries",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti"
           }
         }
       }
@@ -5185,6 +7579,42 @@
         }
       }
     },
+    "vehicle.logbook.add_service" : {
+      "comment" : "Action button to log a new service entry from a vehicle's logbook",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Intervento"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.attachments_count" : {
+      "comment" : "Accessibility label for number of photo attachments on a service log row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld attachments"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld allegati"
+          }
+        }
+      }
+    },
     "vehicle.logbook.empty_subtitle" : {
       "comment" : "Empty state description in Vehicle Detail Logbook tab",
       "extractionState" : "manual",
@@ -5217,6 +7647,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun Intervento Registrato"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.filter_label" : {
+      "comment" : "Accessibility label for service logbook category filter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter Service Logs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtra Interventi"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.filtered_empty" : {
+      "comment" : "Empty state message when no service logs match the active category filter",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entries match the selected category."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun intervento corrisponde alla categoria selezionata."
+          }
+        }
+      }
+    },
+    "vehicle.logbook.reset_components_count" : {
+      "comment" : "Accessibility label for number of maintenance components reset in a service log",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld components reset"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld componenti azzerati"
           }
         }
       }
