@@ -368,15 +368,15 @@ enum PDFLogbookExporter: Sendable {
 
         // Page 2+ logbook table columns (total = 523.2pt)
         static let dateX: CGFloat = 36.0
-        static let dateWidth: CGFloat = 66.0
-        static let counterX: CGFloat = 106.0
+        static let dateWidth: CGFloat = 64.0
+        static let counterX: CGFloat = 104.0
         static let counterWidth: CGFloat = 62.0
-        static let categoryX: CGFloat = 172.0
-        static let categoryWidth: CGFloat = 80.0
-        static let detailsX: CGFloat = 256.0
-        static let detailsWidth: CGFloat = 146.0
-        static let performerX: CGFloat = 406.0
-        static let performerWidth: CGFloat = 82.0
+        static let categoryX: CGFloat = 170.0
+        static let categoryWidth: CGFloat = 76.0
+        static let detailsX: CGFloat = 250.0
+        static let detailsWidth: CGFloat = 140.0
+        static let performerX: CGFloat = 394.0
+        static let performerWidth: CGFloat = 94.0
         static let costX: CGFloat = 492.0
         static let costWidth: CGFloat = 67.2
     }
@@ -479,7 +479,7 @@ enum PDFLogbookExporter: Sendable {
         )
 
         drawText(
-            dossierHeading.uppercased(),
+            dossierHeading,
             in: CGRect(x: bannerRect.minX + 16, y: bannerRect.minY + 10, width: 250, height: 14),
             font: .systemFont(ofSize: 9.5, weight: .bold),
             color: accentColor,
@@ -642,7 +642,7 @@ enum PDFLogbookExporter: Sendable {
 
         let specsHeading = L10n.string("pdf.dossier.specs_title", language: snapshot.language, bundle: bundle)
         drawText(
-            specsHeading.uppercased(),
+            specsHeading,
             in: CGRect(x: rect.minX + 12, y: rect.minY + 10, width: rect.width - 24, height: 13),
             font: .systemFont(ofSize: 8.5, weight: .bold),
             color: Palette.textMuted,
@@ -794,15 +794,15 @@ enum PDFLogbookExporter: Sendable {
 
             drawText(
                 item.label,
-                in: CGRect(x: cardRect.minX + 9, y: cardRect.minY + 8, width: cardRect.width - 18, height: 13),
-                font: .systemFont(ofSize: 7.5, weight: .semibold),
+                in: CGRect(x: cardRect.minX + 9, y: cardRect.minY + 7, width: cardRect.width - 18, height: 16),
+                font: .systemFont(ofSize: 7.2, weight: .semibold),
                 color: Palette.textMuted,
                 lineBreakMode: .byTruncatingTail
             )
 
             drawText(
                 item.value,
-                in: CGRect(x: cardRect.minX + 9, y: cardRect.minY + 23, width: cardRect.width - 18, height: 22),
+                in: CGRect(x: cardRect.minX + 9, y: cardRect.minY + 24, width: cardRect.width - 18, height: 21),
                 font: .systemFont(ofSize: 15, weight: .bold),
                 color: item.tint,
                 lineBreakMode: .byTruncatingTail
@@ -1289,7 +1289,7 @@ enum PDFLogbookExporter: Sendable {
         )
 
         let headerY = Layout.margin + 26
-        let headerHeight: CGFloat = 22
+        let headerHeight: CGFloat = 26
         let headerRect = CGRect(x: Layout.margin, y: headerY, width: Layout.contentWidth, height: headerHeight)
         accentColor.withAlphaComponent(0.10).setFill()
         context.fill(headerRect)
@@ -1301,42 +1301,43 @@ enum PDFLogbookExporter: Sendable {
             lineWidth: 1.0
         )
 
-        let colFont = UIFont.systemFont(ofSize: 8, weight: .bold)
-        let colTextY = headerRect.minY + 6
+        let colFont = UIFont.systemFont(ofSize: 7.5, weight: .bold)
+        let colTextY = headerRect.minY + 4
+        let colTextHeight: CGFloat = 18
 
         drawText(
             L10n.string("pdf.logbook.col.date", language: snapshot.language, bundle: bundle),
-            in: CGRect(x: Layout.dateX, y: colTextY, width: Layout.dateWidth, height: 11),
+            in: CGRect(x: Layout.dateX, y: colTextY, width: Layout.dateWidth, height: colTextHeight),
             font: colFont,
             color: Palette.textPrimary
         )
         drawText(
             L10n.string("pdf.logbook.col.counter", language: snapshot.language, bundle: bundle),
-            in: CGRect(x: Layout.counterX, y: colTextY, width: Layout.counterWidth, height: 11),
+            in: CGRect(x: Layout.counterX, y: colTextY, width: Layout.counterWidth, height: colTextHeight),
             font: colFont,
             color: Palette.textPrimary
         )
         drawText(
             L10n.string("pdf.logbook.col.category", language: snapshot.language, bundle: bundle),
-            in: CGRect(x: Layout.categoryX, y: colTextY, width: Layout.categoryWidth, height: 11),
+            in: CGRect(x: Layout.categoryX, y: colTextY, width: Layout.categoryWidth, height: colTextHeight),
             font: colFont,
             color: Palette.textPrimary
         )
         drawText(
             L10n.string("pdf.logbook.col.details", language: snapshot.language, bundle: bundle),
-            in: CGRect(x: Layout.detailsX, y: colTextY, width: Layout.detailsWidth, height: 11),
+            in: CGRect(x: Layout.detailsX, y: colTextY, width: Layout.detailsWidth, height: colTextHeight),
             font: colFont,
             color: Palette.textPrimary
         )
         drawText(
             L10n.string("pdf.logbook.col.performer", language: snapshot.language, bundle: bundle),
-            in: CGRect(x: Layout.performerX, y: colTextY, width: Layout.performerWidth, height: 11),
+            in: CGRect(x: Layout.performerX, y: colTextY, width: Layout.performerWidth, height: colTextHeight),
             font: colFont,
             color: Palette.textPrimary
         )
         drawText(
             L10n.string("pdf.logbook.col.cost", language: snapshot.language, bundle: bundle),
-            in: CGRect(x: Layout.costX, y: colTextY, width: Layout.costWidth, height: 11),
+            in: CGRect(x: Layout.costX, y: colTextY, width: Layout.costWidth, height: colTextHeight),
             font: colFont,
             color: Palette.textPrimary,
             alignment: .right
