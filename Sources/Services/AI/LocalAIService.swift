@@ -1,0 +1,873 @@
+import Foundation
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
+
+/// Reason why on-device Apple Intelligence is unavailable on the current device or environment.
+enum AIUnavailabilityReason: String, Sendable, Hashable, CaseIterable {
+    case deviceNotEligible
+    case appleIntelligenceNotEnabled
+    case modelNotReady
+    case frameworkUnavailable
+    case unknown
+
+    /// Localization key in `Localizable.xcstrings` describing this unavailability reason.
+    var localizationKey: String {
+        switch self {
+        case .deviceNotEligible:
+            "ai.unavailable.device_not_eligible"
+        case .appleIntelligenceNotEnabled:
+            "ai.unavailable.not_enabled"
+        case .modelNotReady:
+            "ai.unavailable.model_not_ready"
+        case .frameworkUnavailable:
+            "ai.unavailable.framework_unavailable"
+        case .unknown:
+            "ai.unavailable.unknown"
+        }
+    }
+}
+
+/// Runtime availability status of the on-device `FoundationModels` service.
+enum AIAvailabilityStatus: Sendable, Hashable {
+    case available
+    case unavailable(AIUnavailabilityReason)
+
+    /// Returns `true` when on-device Apple Intelligence is ready for inference.
+    var isAvailable: Bool {
+        if case .available = self {
+            return true
+        }
+        return false
+    }
+
+    /// Returns the underlying unavailability reason, or `nil` when available.
+    var unavailabilityReason: AIUnavailabilityReason? {
+        if case .unavailable(let reason) = self {
+            return reason
+        }
+        return nil
+    }
+
+    /// Localization key in `Localizable.xcstrings` summarizing this availability status.
+    var localizationKey: String {
+        switch self {
+        case .available:
+            "ai.available"
+        case .unavailable(let reason):
+            reason.localizationKey
+        }
+    }
+}
+
+/// Framework-agnostic errors thrown by `LocalAIServiceProviding`.
+enum AIServiceError: Error, Sendable, Hashable {
+    case unavailable(AIUnavailabilityReason)
+    case emptyInput
+    case contextWindowExceeded
+    case guardrailViolation
+    case refused
+    case unsupportedLocale
+    case decodingFailed
+    case generationFailed(String)
+
+    /// Underlying unavailability reason when the error is `.unavailable`, else `nil`.
+    var unavailabilityReason: AIUnavailabilityReason? {
+        if case .unavailable(let reason) = self {
+            return reason
+        }
+        return nil
+    }
+
+    /// Localization key in `Localizable.xcstrings` for displaying this error gracefully in UI.
+    var localizationKey: String {
+        switch self {
+        case .unavailable:
+            "ai.error.unavailable"
+        case .emptyInput:
+            "ai.error.empty_input"
+        case .contextWindowExceeded:
+            "ai.error.context_window_exceeded"
+        case .guardrailViolation:
+            "ai.error.guardrail_violation"
+        case .refused:
+            "ai.error.refused"
+        case .unsupportedLocale:
+            "ai.error.unsupported_locale"
+        case .decodingFailed:
+            "ai.error.decoding_failed"
+        case .generationFailed:
+            "ai.error.generation_failed"
+        }
+    }
+}
+
+/// Pure `Sendable` snapshot of a `MaintenanceComponent` safe to pass across concurrency boundaries.
+struct AIComponentContext: Identifiable, Sendable, Hashable {
+    let id: UUID
+    let name: String
+    let category: ComponentCategory
+    let isActive: Bool
+    let isPaused: Bool
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        category: ComponentCategory,
+        isActive: Bool = true,
+        isPaused: Bool = false
+    ) {
+        self.id = id
+        self.name = name
+        self.category = category
+        self.isActive = isActive
+        self.isPaused = isPaused
+    }
+}
+
+/// Pure `Sendable` snapshot of a `Vehicle` safe to pass into on-device AI workflows.
+struct AIVehicleContext: Sendable, Hashable {
+    let id: UUID
+    let name: String
+    let vehicleType: VehicleType
+    let trackUsageMode: TrackUsageMode
+    let usageUnit: UsageUnit
+    let brand: String
+    let model: String
+    let year: Int
+    let currentCounter: Double
+    let components: [AIComponentContext]
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        vehicleType: VehicleType,
+        trackUsageMode: TrackUsageMode = .roadOnly,
+        usageUnit: UsageUnit = .kilometers,
+        brand: String = "",
+        model: String = "",
+        year: Int = 2024,
+        currentCounter: Double = 0,
+        components: [AIComponentContext] = []
+    ) {
+        self.id = id
+        self.name = name
+        self.vehicleType = vehicleType
+        self.trackUsageMode = trackUsageMode
+        self.usageUnit = usageUnit
+        self.brand = brand
+        self.model = model
+        self.year = year
+        self.currentCounter = currentCounter
+        self.components = components
+    }
+
+    /// Extracts pure `Sendable` values from a SwiftData `Vehicle` on `@MainActor`.
+    @MainActor
+    init(vehicle: Vehicle) {
+        self.id = vehicle.id
+        self.name = vehicle.name
+        self.vehicleType = vehicle.type
+        self.trackUsageMode = vehicle.trackUsageMode
+        self.usageUnit = vehicle.usageUnit
+        self.brand = vehicle.brand
+        self.model = vehicle.model
+        self.year = vehicle.year
+        self.currentCounter = vehicle.currentCounter
+        self.components = vehicle.components.map { component in
+            AIComponentContext(
+                id: component.id,
+                name: component.name,
+                category: component.category,
+                isActive: component.isActive,
+                isPaused: component.isPaused
+            )
+        }
+    }
+}
+
+/// Input parameters for generating a tailored vehicle maintenance plan during onboarding.
+struct SetupAdvisorRequest: Sendable, Hashable {
+    let vehicleType: VehicleType
+    let trackUsageMode: TrackUsageMode
+    let usageUnit: UsageUnit
+    let brand: String
+    let model: String
+    let year: Int
+    let currentCounter: Double
+    let language: AppLanguage
+
+    init(
+        vehicleType: VehicleType,
+        trackUsageMode: TrackUsageMode,
+        usageUnit: UsageUnit,
+        brand: String,
+        model: String,
+        year: Int,
+        currentCounter: Double = 0,
+        language: AppLanguage = .en
+    ) {
+        self.vehicleType = vehicleType
+        self.trackUsageMode = trackUsageMode
+        self.usageUnit = usageUnit
+        self.brand = brand
+        self.model = model
+        self.year = year
+        self.currentCounter = currentCounter
+        self.language = language
+    }
+}
+
+/// Structured maintenance interval suggestions returned by `LocalAIServiceProviding.suggestMaintenancePlan(_:)`.
+struct SetupAdvisorPlan: Sendable, Hashable {
+    let serviceIntervalUsage: Double?
+    let serviceIntervalMonths: Int?
+    let brakePadsFrontUsage: Double?
+    let brakePadsRearUsage: Double?
+    let tiresUsage: Double?
+    let tiresMonths: Int?
+    let serviceTrackMultiplier: Double?
+    let brakePadsTrackMultiplier: Double?
+    let tiresTrackMultiplier: Double?
+    let keyChecks: [String]
+    let rationale: String?
+
+    init(
+        serviceIntervalUsage: Double? = nil,
+        serviceIntervalMonths: Int? = nil,
+        brakePadsFrontUsage: Double? = nil,
+        brakePadsRearUsage: Double? = nil,
+        tiresUsage: Double? = nil,
+        tiresMonths: Int? = nil,
+        serviceTrackMultiplier: Double? = nil,
+        brakePadsTrackMultiplier: Double? = nil,
+        tiresTrackMultiplier: Double? = nil,
+        keyChecks: [String] = [],
+        rationale: String? = nil
+    ) {
+        self.serviceIntervalUsage = serviceIntervalUsage
+        self.serviceIntervalMonths = serviceIntervalMonths
+        self.brakePadsFrontUsage = brakePadsFrontUsage
+        self.brakePadsRearUsage = brakePadsRearUsage
+        self.tiresUsage = tiresUsage
+        self.tiresMonths = tiresMonths
+        self.serviceTrackMultiplier = serviceTrackMultiplier
+        self.brakePadsTrackMultiplier = brakePadsTrackMultiplier
+        self.tiresTrackMultiplier = tiresTrackMultiplier
+        self.keyChecks = keyChecks
+        self.rationale = rationale
+    }
+}
+
+/// Structured fields extracted from invoice OCR text by `LocalAIServiceProviding.parseInvoice(...)`.
+struct ParsedInvoiceData: Sendable, Hashable {
+    let category: ServiceCategory?
+    let title: String?
+    let isoDate: String?
+    let counterAtService: Double?
+    let performedBy: PerformerType?
+    let workshopName: String?
+    let partsCost: Double?
+    let laborCost: Double?
+    let totalCost: Double?
+    let matchedComponentNames: [String]
+    let symptomDescription: String?
+    let claimNumber: String?
+    let notes: String?
+
+    init(
+        category: ServiceCategory? = nil,
+        title: String? = nil,
+        isoDate: String? = nil,
+        counterAtService: Double? = nil,
+        performedBy: PerformerType? = nil,
+        workshopName: String? = nil,
+        partsCost: Double? = nil,
+        laborCost: Double? = nil,
+        totalCost: Double? = nil,
+        matchedComponentNames: [String] = [],
+        symptomDescription: String? = nil,
+        claimNumber: String? = nil,
+        notes: String? = nil
+    ) {
+        self.category = category
+        self.title = title
+        self.isoDate = isoDate
+        self.counterAtService = counterAtService
+        self.performedBy = performedBy
+        self.workshopName = workshopName
+        self.partsCost = partsCost
+        self.laborCost = laborCost
+        self.totalCost = totalCost
+        self.matchedComponentNames = matchedComponentNames
+        self.symptomDescription = symptomDescription
+        self.claimNumber = claimNumber
+        self.notes = notes
+    }
+}
+
+/// Structured fields extracted from natural-language quick entry text.
+struct QuickEntryParsedData: Sendable, Hashable {
+    let category: ServiceCategory?
+    let title: String?
+    let isoDate: String?
+    let counterAtService: Double?
+    let performedBy: PerformerType?
+    let workshopName: String?
+    let partsCost: Double?
+    let laborCost: Double?
+    let totalCost: Double?
+    let matchedComponentNames: [String]
+    let symptomDescription: String?
+    let downtimeDays: Int?
+    let warrantyType: WarrantyClaimType?
+    let claimNumber: String?
+    let coveredValueEstimate: Double?
+    let notes: String?
+
+    init(
+        category: ServiceCategory? = nil,
+        title: String? = nil,
+        isoDate: String? = nil,
+        counterAtService: Double? = nil,
+        performedBy: PerformerType? = nil,
+        workshopName: String? = nil,
+        partsCost: Double? = nil,
+        laborCost: Double? = nil,
+        totalCost: Double? = nil,
+        matchedComponentNames: [String] = [],
+        symptomDescription: String? = nil,
+        downtimeDays: Int? = nil,
+        warrantyType: WarrantyClaimType? = nil,
+        claimNumber: String? = nil,
+        coveredValueEstimate: Double? = nil,
+        notes: String? = nil
+    ) {
+        self.category = category
+        self.title = title
+        self.isoDate = isoDate
+        self.counterAtService = counterAtService
+        self.performedBy = performedBy
+        self.workshopName = workshopName
+        self.partsCost = partsCost
+        self.laborCost = laborCost
+        self.totalCost = totalCost
+        self.matchedComponentNames = matchedComponentNames
+        self.symptomDescription = symptomDescription
+        self.downtimeDays = downtimeDays
+        self.warrantyType = warrantyType
+        self.claimNumber = claimNumber
+        self.coveredValueEstimate = coveredValueEstimate
+        self.notes = notes
+    }
+}
+
+/// Protocol abstracting on-device Apple Intelligence generation for deterministic CI testing.
+protocol LocalAIServiceProviding: Sendable {
+    func availability() -> AIAvailabilityStatus
+    func currentPromptLanguageInstruction(for language: AppLanguage) -> String
+    func suggestMaintenancePlan(_ request: SetupAdvisorRequest) async throws -> SetupAdvisorPlan
+    func parseInvoice(ocrText: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> ParsedInvoiceData
+    func parseQuickEntry(text: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> QuickEntryParsedData
+}
+
+/// Conservative token-budget and bilingual prompt-instruction utilities keeping requests within Apple's 4,096-token window.
+enum AIPromptBudget: Sendable {
+    static let maxContextTokens = 4_096
+    static let reservedInstructionAndOutputTokens = 1_500
+    static let maxInputEstimatedTokens = maxContextTokens - reservedInstructionAndOutputTokens
+
+    private static let truncationSuffix = "\n..."
+
+    /// Estimates token count conservatively (~3 characters per token for mixed IT/EN prose and invoice numbers).
+    static func estimatedTokenCount(for text: String) -> Int {
+        guard !text.isEmpty else { return 0 }
+        return Int(ceil(Double(text.count) / 3.0))
+    }
+
+    /// Normalizes blank lines/trailing spaces and truncates cleanly at line or word boundaries to fit within `maxTokens`.
+    static func truncate(_ rawText: String, maxTokens: Int = maxInputEstimatedTokens) -> String {
+        let normalized = normalizeWhitespace(rawText)
+        let maxChars = max(0, maxTokens * 3)
+
+        guard maxChars > 0 else {
+            return ""
+        }
+        guard normalized.count > maxChars else {
+            return normalized
+        }
+
+        guard maxChars > truncationSuffix.count else {
+            return String("...".prefix(maxChars))
+        }
+
+        let prefixLimit = maxChars - truncationSuffix.count
+        let prefixCandidate = String(normalized.prefix(prefixLimit))
+
+        let minimumAcceptableBoundary = prefixLimit / 2
+        var cutIndex = prefixCandidate.endIndex
+
+        if let lastNewline = prefixCandidate.lastIndex(of: "\n"),
+           prefixCandidate.distance(from: prefixCandidate.startIndex, to: lastNewline) >= minimumAcceptableBoundary {
+            cutIndex = lastNewline
+        } else if let lastSpace = prefixCandidate.lastIndex(where: { $0 == " " || $0 == "\t" }),
+                  prefixCandidate.distance(from: prefixCandidate.startIndex, to: lastSpace) >= minimumAcceptableBoundary {
+            cutIndex = lastSpace
+        }
+
+        let trimmedPrefix = String(prefixCandidate[..<cutIndex])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if trimmedPrefix.isEmpty {
+            let fallbackPrefix = prefixCandidate.trimmingCharacters(in: .whitespacesAndNewlines)
+            return fallbackPrefix + truncationSuffix
+        }
+
+        return trimmedPrefix + truncationSuffix
+    }
+
+    /// Builds an explicit bilingual output-language directive for on-device prompts.
+    static func languageInstruction(for language: AppLanguage) -> String {
+        switch language {
+        case .it:
+            return "Write all natural-language output fields (title, keyChecks, rationale, notes, symptomDescription, and matchedComponentNames) in natural Italian (it-IT). Keep enum tokens strictly as specified by the schema."
+        case .en:
+            return "Write all natural-language output fields (title, keyChecks, rationale, notes, symptomDescription, and matchedComponentNames) in natural English (en-US). Keep enum tokens strictly as specified by the schema."
+        }
+    }
+
+    private static func normalizeWhitespace(_ rawText: String) -> String {
+        let unifiedNewlines = rawText
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+
+        let lines = unifiedNewlines
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { line -> String in
+                var s = String(line)
+                while let last = s.last, last == " " || last == "\t" {
+                    s.removeLast()
+                }
+                return s
+            }
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+
+        return lines.joined(separator: "\n")
+    }
+}
+
+/// Concrete on-device `FoundationModels` service adapter with availability gating and strict concurrency isolation.
+struct LocalAIService: LocalAIServiceProviding {
+    static let shared = LocalAIService()
+
+    init() {}
+
+    func currentPromptLanguageInstruction(for language: AppLanguage) -> String {
+        AIPromptBudget.languageInstruction(for: language)
+    }
+
+    #if canImport(FoundationModels)
+    func availability() -> AIAvailabilityStatus {
+        switch SystemLanguageModel.default.availability {
+        case .available:
+            return .available
+        case .unavailable(let reason):
+            switch reason {
+            case .deviceNotEligible:
+                return .unavailable(.deviceNotEligible)
+            case .appleIntelligenceNotEnabled:
+                return .unavailable(.appleIntelligenceNotEnabled)
+            case .modelNotReady:
+                return .unavailable(.modelNotReady)
+            @unknown default:
+                return .unavailable(.unknown)
+            }
+        }
+    }
+
+    func suggestMaintenancePlan(_ request: SetupAdvisorRequest) async throws -> SetupAdvisorPlan {
+        try ensureAvailable()
+
+        let languageRule = currentPromptLanguageInstruction(for: request.language)
+        let instructions = """
+        You are an expert automotive and motorcycle maintenance engineer advising Overstint users.
+        Suggest realistic periodic maintenance intervals, track-wear multipliers (only if track usage is enabled), and up to 3 concise key checks tailored to the specified vehicle.
+        Use nil whenever a field does not apply (for example, track multipliers on roadOnly vehicles or rear pads if unknown).
+        \(languageRule)
+        """
+
+        let promptText = """
+        Vehicle Type: \(request.vehicleType.rawValue)
+        Track Usage Mode: \(request.trackUsageMode.rawValue)
+        Usage Unit: \(request.usageUnit.rawValue)
+        Brand: \(request.brand.isEmpty ? "Unknown" : request.brand)
+        Model: \(request.model.isEmpty ? "Unknown" : request.model)
+        Model Year: \(request.year)
+        Current Counter: \(String(format: "%.1f", request.currentCounter)) \(request.usageUnit.rawValue)
+        """
+
+        do {
+            let session = LanguageModelSession(instructions: instructions)
+            let response = try await session.respond(
+                to: Prompt(promptText),
+                generating: GenerableSetupAdvisorPlan.self
+            )
+            let generated = response.content
+            return SetupAdvisorPlan(
+                serviceIntervalUsage: generated.serviceIntervalUsage,
+                serviceIntervalMonths: generated.serviceIntervalMonths,
+                brakePadsFrontUsage: generated.brakePadsFrontUsage,
+                brakePadsRearUsage: generated.brakePadsRearUsage,
+                tiresUsage: generated.tiresUsage,
+                tiresMonths: generated.tiresMonths,
+                serviceTrackMultiplier: generated.serviceTrackMultiplier,
+                brakePadsTrackMultiplier: generated.brakePadsTrackMultiplier,
+                tiresTrackMultiplier: generated.tiresTrackMultiplier,
+                keyChecks: generated.keyChecks.compactMap { AIParsingHelpers.sanitizedOptionalText($0) },
+                rationale: AIParsingHelpers.sanitizedOptionalText(generated.rationale)
+            )
+        } catch let generationError as LanguageModelSession.GenerationError {
+            throw mapGenerationError(generationError)
+        } catch let serviceError as AIServiceError {
+            throw serviceError
+        } catch {
+            throw AIServiceError.generationFailed(error.localizedDescription)
+        }
+    }
+
+    func parseInvoice(
+        ocrText: String,
+        vehicleContext: AIVehicleContext,
+        language: AppLanguage
+    ) async throws -> ParsedInvoiceData {
+        try ensureAvailable()
+
+        let trimmedInput = ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedInput.isEmpty else {
+            throw AIServiceError.emptyInput
+        }
+
+        let languageRule = currentPromptLanguageInstruction(for: language)
+        let instructions = """
+        You extract structured vehicle maintenance records from raw Italian or English workshop invoice OCR text.
+        Be conservative: return nil for any field not clearly present on the invoice.
+        Match serviced items against the vehicle's component names when possible.
+        Use YYYY-MM-DD for isoDate.
+        \(languageRule)
+        """
+
+        let contextHeader = formatVehicleContextHeader(vehicleContext)
+        let remainingTokens = max(
+            512,
+            AIPromptBudget.maxInputEstimatedTokens - AIPromptBudget.estimatedTokenCount(for: contextHeader)
+        )
+        let truncatedOCR = AIPromptBudget.truncate(trimmedInput, maxTokens: remainingTokens)
+
+        let promptText = """
+        \(contextHeader)
+
+        Invoice OCR Text:
+        \(truncatedOCR)
+        """
+
+        do {
+            let session = LanguageModelSession(instructions: instructions)
+            let response = try await session.respond(
+                to: Prompt(promptText),
+                generating: GenerableParsedInvoiceData.self
+            )
+            let generated = response.content
+            return ParsedInvoiceData(
+                category: AIParsingHelpers.parseServiceCategory(generated.category),
+                title: AIParsingHelpers.sanitizedOptionalText(generated.title),
+                isoDate: AIParsingHelpers.sanitizedOptionalText(generated.isoDate),
+                counterAtService: AIParsingHelpers.sanitizedCost(generated.counterAtService),
+                performedBy: AIParsingHelpers.parsePerformerType(generated.performedBy),
+                workshopName: AIParsingHelpers.sanitizedOptionalText(generated.workshopName),
+                partsCost: AIParsingHelpers.sanitizedCost(generated.partsCost),
+                laborCost: AIParsingHelpers.sanitizedCost(generated.laborCost),
+                totalCost: AIParsingHelpers.sanitizedCost(generated.totalCost),
+                matchedComponentNames: generated.matchedComponentNames.compactMap {
+                    AIParsingHelpers.sanitizedOptionalText($0)
+                },
+                symptomDescription: AIParsingHelpers.sanitizedOptionalText(generated.symptomDescription),
+                claimNumber: AIParsingHelpers.sanitizedOptionalText(generated.claimNumber),
+                notes: AIParsingHelpers.sanitizedOptionalText(generated.notes)
+            )
+        } catch let generationError as LanguageModelSession.GenerationError {
+            throw mapGenerationError(generationError)
+        } catch let serviceError as AIServiceError {
+            throw serviceError
+        } catch {
+            throw AIServiceError.generationFailed(error.localizedDescription)
+        }
+    }
+
+    func parseQuickEntry(
+        text: String,
+        vehicleContext: AIVehicleContext,
+        language: AppLanguage
+    ) async throws -> QuickEntryParsedData {
+        try ensureAvailable()
+
+        let trimmedInput = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedInput.isEmpty else {
+            throw AIServiceError.emptyInput
+        }
+
+        let languageRule = currentPromptLanguageInstruction(for: language)
+        let instructions = """
+        You convert a user's Italian or English natural-language maintenance note into structured service log fields.
+        Be conservative: return nil for any detail not stated in the note.
+        Match mentioned services against the vehicle's component names when possible.
+        Use YYYY-MM-DD for explicit dates, or 'today'/'yesterday' if relative.
+        \(languageRule)
+        """
+
+        let contextHeader = formatVehicleContextHeader(vehicleContext)
+        let remainingTokens = max(
+            512,
+            AIPromptBudget.maxInputEstimatedTokens - AIPromptBudget.estimatedTokenCount(for: contextHeader)
+        )
+        let truncatedNote = AIPromptBudget.truncate(trimmedInput, maxTokens: remainingTokens)
+
+        let promptText = """
+        \(contextHeader)
+
+        User Note:
+        \(truncatedNote)
+        """
+
+        do {
+            let session = LanguageModelSession(instructions: instructions)
+            let response = try await session.respond(
+                to: Prompt(promptText),
+                generating: GenerableQuickEntryParsedData.self
+            )
+            let generated = response.content
+            return QuickEntryParsedData(
+                category: AIParsingHelpers.parseServiceCategory(generated.category),
+                title: AIParsingHelpers.sanitizedOptionalText(generated.title),
+                isoDate: AIParsingHelpers.sanitizedOptionalText(generated.isoDate),
+                counterAtService: AIParsingHelpers.sanitizedCost(generated.counterAtService),
+                performedBy: AIParsingHelpers.parsePerformerType(generated.performedBy),
+                workshopName: AIParsingHelpers.sanitizedOptionalText(generated.workshopName),
+                partsCost: AIParsingHelpers.sanitizedCost(generated.partsCost),
+                laborCost: AIParsingHelpers.sanitizedCost(generated.laborCost),
+                totalCost: AIParsingHelpers.sanitizedCost(generated.totalCost),
+                matchedComponentNames: generated.matchedComponentNames.compactMap {
+                    AIParsingHelpers.sanitizedOptionalText($0)
+                },
+                symptomDescription: AIParsingHelpers.sanitizedOptionalText(generated.symptomDescription),
+                downtimeDays: generated.downtimeDays.flatMap { $0 >= 0 ? $0 : nil },
+                warrantyType: AIParsingHelpers.parseWarrantyClaimType(generated.warrantyType),
+                claimNumber: AIParsingHelpers.sanitizedOptionalText(generated.claimNumber),
+                coveredValueEstimate: AIParsingHelpers.sanitizedCost(generated.coveredValueEstimate),
+                notes: AIParsingHelpers.sanitizedOptionalText(generated.notes)
+            )
+        } catch let generationError as LanguageModelSession.GenerationError {
+            throw mapGenerationError(generationError)
+        } catch let serviceError as AIServiceError {
+            throw serviceError
+        } catch {
+            throw AIServiceError.generationFailed(error.localizedDescription)
+        }
+    }
+
+    private func ensureAvailable() throws {
+        let status = availability()
+        guard case .available = status else {
+            throw AIServiceError.unavailable(status.unavailabilityReason ?? .unknown)
+        }
+    }
+
+    private func formatVehicleContextHeader(_ vehicleContext: AIVehicleContext) -> String {
+        let componentLines = vehicleContext.components
+            .prefix(30)
+            .map { component in
+                "- \(component.name) [category: \(component.category.rawValue), active: \(component.isActive)]"
+            }
+            .joined(separator: "\n")
+
+        return """
+        Vehicle: \(vehicleContext.name) (\(vehicleContext.brand) \(vehicleContext.model) \(vehicleContext.year))
+        Type: \(vehicleContext.vehicleType.rawValue), Mode: \(vehicleContext.trackUsageMode.rawValue), Unit: \(vehicleContext.usageUnit.rawValue)
+        Current Counter: \(String(format: "%.1f", vehicleContext.currentCounter))
+        Tracked Components:
+        \(componentLines.isEmpty ? "- None" : componentLines)
+        """
+    }
+
+    private func mapGenerationError(_ error: LanguageModelSession.GenerationError) -> AIServiceError {
+        switch error {
+        case .exceededContextWindowSize:
+            return .contextWindowExceeded
+        case .guardrailViolation:
+            return .guardrailViolation
+        case .refusal:
+            return .refused
+        case .unsupportedLanguageOrLocale:
+            return .unsupportedLocale
+        case .decodingFailure:
+            return .decodingFailed
+        case .assetsUnavailable:
+            return .unavailable(.modelNotReady)
+        @unknown default:
+            return .generationFailed(error.localizedDescription)
+        }
+    }
+
+    @Generable
+    private struct GenerableSetupAdvisorPlan {
+        @Guide(description: "Recommended scheduled service interval in the vehicle's usage unit, or nil if unknown")
+        var serviceIntervalUsage: Double?
+
+        @Guide(description: "Recommended scheduled service interval in calendar months, or nil if unknown")
+        var serviceIntervalMonths: Int?
+
+        @Guide(description: "Recommended front brake pads interval in usage units, or nil if unknown")
+        var brakePadsFrontUsage: Double?
+
+        @Guide(description: "Recommended rear brake pads interval in usage units, or nil if unknown")
+        var brakePadsRearUsage: Double?
+
+        @Guide(description: "Recommended tire replacement interval in usage units, or nil if unknown")
+        var tiresUsage: Double?
+
+        @Guide(description: "Recommended tire age limit in calendar months, or nil if unknown")
+        var tiresMonths: Int?
+
+        @Guide(description: "Track wear multiplier for scheduled service (e.g. 2.0), or nil for road-only vehicles")
+        var serviceTrackMultiplier: Double?
+
+        @Guide(description: "Track wear multiplier for brake pads (e.g. 3.0), or nil for road-only vehicles")
+        var brakePadsTrackMultiplier: Double?
+
+        @Guide(description: "Track wear multiplier for tires (e.g. 2.5), or nil for road-only vehicles")
+        var tiresTrackMultiplier: Double?
+
+        @Guide(description: "Up to 3 concise model-specific key inspection checks in the requested output language", .maximumCount(3))
+        var keyChecks: [String]
+
+        @Guide(description: "Brief 1-2 sentence explanation in the requested output language, or nil")
+        var rationale: String?
+    }
+
+    @Generable
+    private struct GenerableParsedInvoiceData {
+        @Guide(description: "Service log category token", .anyOf(["ordinary", "unexpectedRepair", "warranty"]))
+        var category: String
+
+        @Guide(description: "Concise service title in the requested output language, or nil")
+        var title: String?
+
+        @Guide(description: "Invoice date in strict YYYY-MM-DD format, or nil if absent")
+        var isoDate: String?
+
+        @Guide(description: "Odometer or engine-hour reading recorded on the invoice, or nil")
+        var counterAtService: Double?
+
+        @Guide(description: "Performer token: diy, workshop, or authorizedDealer, or nil if unclear")
+        var performedBy: String?
+
+        @Guide(description: "Workshop or dealership name, or nil if absent")
+        var workshopName: String?
+
+        @Guide(description: "Parts cost if itemized, or nil")
+        var partsCost: Double?
+
+        @Guide(description: "Labor cost if itemized, or nil")
+        var laborCost: Double?
+
+        @Guide(description: "Grand total paid on the invoice, or nil")
+        var totalCost: Double?
+
+        @Guide(description: "Names of serviced components or maintenance items listed on the invoice")
+        var matchedComponentNames: [String]
+
+        @Guide(description: "Symptom or failure description for repairs or warranty claims, or nil")
+        var symptomDescription: String?
+
+        @Guide(description: "Warranty or recall claim reference number, or nil")
+        var claimNumber: String?
+
+        @Guide(description: "Concise additional notes in the requested output language, or nil")
+        var notes: String?
+    }
+
+    @Generable
+    private struct GenerableQuickEntryParsedData {
+        @Guide(description: "Service log category token", .anyOf(["ordinary", "unexpectedRepair", "warranty"]))
+        var category: String
+
+        @Guide(description: "Concise service title in the requested output language, or nil")
+        var title: String?
+
+        @Guide(description: "Date in strict YYYY-MM-DD format, or 'today'/'yesterday' if relative, or nil")
+        var isoDate: String?
+
+        @Guide(description: "Odometer or engine-hour reading mentioned in the note, or nil")
+        var counterAtService: Double?
+
+        @Guide(description: "Performer token: diy, workshop, or authorizedDealer, or nil if unclear")
+        var performedBy: String?
+
+        @Guide(description: "Workshop or dealership name if mentioned, or nil")
+        var workshopName: String?
+
+        @Guide(description: "Parts cost if mentioned, or nil")
+        var partsCost: Double?
+
+        @Guide(description: "Labor cost if mentioned, or nil")
+        var laborCost: Double?
+
+        @Guide(description: "Total cost paid if mentioned, or nil")
+        var totalCost: Double?
+
+        @Guide(description: "Names of serviced components mentioned in the note")
+        var matchedComponentNames: [String]
+
+        @Guide(description: "Symptom or failure description if mentioned, or nil")
+        var symptomDescription: String?
+
+        @Guide(description: "Vehicle downtime in whole days if mentioned, or nil")
+        var downtimeDays: Int?
+
+        @Guide(description: "Warranty type token: legalManufacturer, extended, or officialRecall, or nil")
+        var warrantyType: String?
+
+        @Guide(description: "Warranty or recall claim number if mentioned, or nil")
+        var claimNumber: String?
+
+        @Guide(description: "Estimated repair value covered under warranty if mentioned, or nil")
+        var coveredValueEstimate: Double?
+
+        @Guide(description: "Concise remaining notes in the requested output language, or nil")
+        var notes: String?
+    }
+    #else
+    func availability() -> AIAvailabilityStatus {
+        .unavailable(.frameworkUnavailable)
+    }
+
+    func suggestMaintenancePlan(_ request: SetupAdvisorRequest) async throws -> SetupAdvisorPlan {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseInvoice(
+        ocrText: String,
+        vehicleContext: AIVehicleContext,
+        language: AppLanguage
+    ) async throws -> ParsedInvoiceData {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseQuickEntry(
+        text: String,
+        vehicleContext: AIVehicleContext,
+        language: AppLanguage
+    ) async throws -> QuickEntryParsedData {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+    #endif
+}
