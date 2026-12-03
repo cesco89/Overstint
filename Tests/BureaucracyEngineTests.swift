@@ -156,6 +156,41 @@ struct BureaucracyEngineTests {
         #expect(mixedInspectionOnly.first?.kind == .revisione)
     }
 
+    @Test("Road tax default rolls forward to the next upcoming renewal instead of an already expired date")
+    func roadTaxDefaultRollsForwardToUpcomingRenewal() throws {
+        let referenceDate = try Self.makeDate(year: 2025, month: 1, day: 10)
+
+        let olderRegistration = try Self.makeDate(year: 2022, month: 5, day: 14)
+        let olderDrafts = BureaucracyEngine.defaultRoadDeadlineDrafts(
+            registrationDate: olderRegistration,
+            trackUsageMode: .roadOnly,
+            referenceDate: referenceDate,
+            calendar: Self.utcCalendar,
+            includeRoadTax: true
+        )
+        #expect(olderDrafts.last?.kind == .bollo)
+        #expect(olderDrafts.last?.expiryDate == (try Self.makeDate(year: 2025, month: 5, day: 31)))
+        #expect(olderDrafts.last?.recurrenceMonths == 12)
+
+        let recentRegistration = try Self.makeDate(year: 2024, month: 6, day: 20)
+        let recentRenewal = BureaucracyEngine.suggestedNextRoadTaxDate(
+            anchorDate: recentRegistration,
+            referenceDate: referenceDate,
+            calendar: Self.utcCalendar
+        )
+        #expect(recentRenewal == (try Self.makeDate(year: 2025, month: 6, day: 30)))
+
+        let noRegistrationDrafts = BureaucracyEngine.defaultRoadDeadlineDrafts(
+            registrationDate: nil,
+            trackUsageMode: .roadOnly,
+            referenceDate: referenceDate,
+            calendar: Self.utcCalendar,
+            includeRoadTax: true
+        )
+        #expect(noRegistrationDrafts.count == 1)
+        #expect(noRegistrationDrafts.first?.expiryDate == (try Self.makeDate(year: 2026, month: 1, day: 31)))
+    }
+
     @MainActor
     @Test("Insurance pause is idempotent and resume extends expiry by 45 suspended days in SwiftData")
     func insurancePauseAndResume45Days() throws {

@@ -139,9 +139,9 @@ public enum BureaucracyEngine: Sendable {
 
         if includeRoadTax {
             let taxAnchor = registrationDate ?? referenceDate
-            let nextTaxDate = nextRenewalInspectionDate(
-                from: taxAnchor,
-                recurrenceMonths: 12,
+            let nextTaxDate = suggestedNextRoadTaxDate(
+                anchorDate: taxAnchor,
+                referenceDate: referenceDate,
                 calendar: calendar
             )
             drafts.append(
@@ -282,6 +282,35 @@ public enum BureaucracyEngine: Sendable {
             let nextCandidate = nextRenewalInspectionDate(
                 from: candidate,
                 recurrenceMonths: 24,
+                calendar: calendar
+            )
+            if nextCandidate <= candidate {
+                break
+            }
+            candidate = nextCandidate
+        }
+
+        return candidate
+    }
+
+    /// Finds the next upcoming (or today-due) road tax renewal: end of month one year after
+    /// `anchorDate`, advancing in +12-month increments while strictly earlier than `referenceDate`.
+    public static func suggestedNextRoadTaxDate(
+        anchorDate: Date,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> Date {
+        let targetDay = calendar.startOfDay(for: referenceDate)
+        var candidate = nextRenewalInspectionDate(
+            from: anchorDate,
+            recurrenceMonths: 12,
+            calendar: calendar
+        )
+
+        while calendar.startOfDay(for: candidate) < targetDay {
+            let nextCandidate = nextRenewalInspectionDate(
+                from: candidate,
+                recurrenceMonths: 12,
                 calendar: calendar
             )
             if nextCandidate <= candidate {
