@@ -362,6 +362,76 @@ struct QuickEntryParsedData: Sendable, Hashable {
     }
 }
 
+/// Aggregated garage spend and maintenance context passed to on-device Apple Intelligence for insights.
+struct GarageInsightsInput: Sendable, Hashable {
+    let periodLabel: String
+    let vehicleCount: Int
+    let filteredVehicleName: String?
+    let currencyCode: String
+    let totalSpend: Double
+    let ordinarySpend: Double
+    let unexpectedRepairSpend: Double
+    let bureaucracySpend: Double
+    let trackSeasonSpend: Double
+    let estimatedSavings: Double
+    let costPerUnitFormatted: String?
+    let overdueComponentNames: [String]
+    let upcomingComponentNames: [String]
+    let language: AppLanguage
+
+    init(
+        periodLabel: String,
+        vehicleCount: Int,
+        filteredVehicleName: String? = nil,
+        currencyCode: String = "EUR",
+        totalSpend: Double,
+        ordinarySpend: Double = 0,
+        unexpectedRepairSpend: Double = 0,
+        bureaucracySpend: Double = 0,
+        trackSeasonSpend: Double = 0,
+        estimatedSavings: Double = 0,
+        costPerUnitFormatted: String? = nil,
+        overdueComponentNames: [String] = [],
+        upcomingComponentNames: [String] = [],
+        language: AppLanguage = .en
+    ) {
+        self.periodLabel = periodLabel
+        self.vehicleCount = vehicleCount
+        self.filteredVehicleName = filteredVehicleName
+        self.currencyCode = currencyCode
+        self.totalSpend = totalSpend
+        self.ordinarySpend = ordinarySpend
+        self.unexpectedRepairSpend = unexpectedRepairSpend
+        self.bureaucracySpend = bureaucracySpend
+        self.trackSeasonSpend = trackSeasonSpend
+        self.estimatedSavings = estimatedSavings
+        self.costPerUnitFormatted = costPerUnitFormatted
+        self.overdueComponentNames = overdueComponentNames
+        self.upcomingComponentNames = upcomingComponentNames
+        self.language = language
+    }
+}
+
+/// Cached or freshly generated garage insights payload displayed on the Analytics screen.
+struct GarageInsightsResult: Sendable, Hashable, Codable {
+    let insights: [String]
+    let generatedAt: Date
+    let isAIGenerated: Bool
+    let cacheKey: String
+
+    init(
+        insights: [String],
+        generatedAt: Date,
+        isAIGenerated: Bool,
+        cacheKey: String
+    ) {
+        self.insights = insights
+        self.generatedAt = generatedAt
+        self.isAIGenerated = isAIGenerated
+        self.cacheKey = cacheKey
+    }
+}
+
 /// Protocol abstracting on-device Apple Intelligence generation for deterministic CI testing.
 protocol LocalAIServiceProviding: Sendable {
     func availability() -> AIAvailabilityStatus
@@ -369,6 +439,13 @@ protocol LocalAIServiceProviding: Sendable {
     func suggestMaintenancePlan(_ request: SetupAdvisorRequest) async throws -> SetupAdvisorPlan
     func parseInvoice(ocrText: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> ParsedInvoiceData
     func parseQuickEntry(text: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> QuickEntryParsedData
+    func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String]
+}
+
+extension LocalAIServiceProviding {
+    func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
+        throw AIServiceError.unavailable(.unknown)
+    }
 }
 
 /// Conservative token-budget and bilingual prompt-instruction utilities keeping requests within Apple's 4,096-token window.
@@ -674,6 +751,77 @@ struct LocalAIService: LocalAIServiceProviding {
         }
     }
 
+    func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
+        try ensureAvailable()
+
+        let languageRule = currentPromptLanguageInstruction(for: input.language)
+        let outputLanguageName = input.language == .it ? "Italian (it-IT)" : "English (en-US)"
+        let instructions = """
+        You are an automotive and motorcycle garage advisor analyzing ownership spend and wear alerts for Overstint.
+        Write 2 to 3 concise, factual, practical insights in \(outputLanguageName).
+        Reference only numbers and component names present in the provided metrics; never invent data.
+        \(languageRule)
+        """
+
+        let scopeLine = input.filteredVehicleName.map { "Filtered Vehicle: \($0)" }
+            ?? "Scope: All vehicles (\(input.vehicleCount))"
+        let overdueLine = input.overdueComponentNames.isEmpty
+            ? "None"
+            : input.overdueComponentNames.prefix(8).joined(separator: ", ")
+        let upcomingLine = input.upcomingComponentNames.isEmpty
+            ? "None"
+            : input.upcomingComponentNames.prefix(8).joined(separator: ", ")
+
+        let rawPrompt = """
+        Period: \(input.periodLabel)
+        \(scopeLine)
+        Currency: \(input.currencyCode)
+        Total Spend: \(String(format: "%.2f", input.totalSpend))
+        Ordinary Maintenance: \(String(format: "%.2f", input.ordinarySpend))
+        Unexpected Repairs: \(String(format: "%.2f", input.unexpectedRepairSpend))
+        Bureaucracy (Tax/Insurance/Inspection): \(String(format: "%.2f", input.bureaucracySpend))
+        Track Season: \(String(format: "%.2f", input.trackSeasonSpend))
+        Estimated DIY + Warranty Savings: \(String(format: "%.2f", input.estimatedSavings))
+        Cost Per Unit: \(input.costPerUnitFormatted ?? "Unavailable")
+        Overdue Components: \(overdueLine)
+        Upcoming Components: \(upcomingLine)
+        """
+        let promptText = AIPromptBudget.truncate(rawPrompt, maxTokens: AIPromptBudget.maxInputEstimatedTokens)
+
+        do {
+            let session = LanguageModelSession(instructions: instructions)
+            let response = try await session.respond(
+                to: Prompt(promptText),
+                generating: GenerableGarageInsights.self
+            )
+            var seen: Set<String> = []
+            var sanitized: [String] = []
+            for rawInsight in response.content.insights {
+                guard let cleaned = AIParsingHelpers.sanitizedOptionalText(rawInsight) else {
+                    continue
+                }
+                let dedupeKey = cleaned.lowercased()
+                guard seen.insert(dedupeKey).inserted else {
+                    continue
+                }
+                sanitized.append(cleaned)
+                if sanitized.count == 3 {
+                    break
+                }
+            }
+            guard !sanitized.isEmpty else {
+                throw AIServiceError.decodingFailed
+            }
+            return sanitized
+        } catch let generationError as LanguageModelSession.GenerationError {
+            throw mapGenerationError(generationError)
+        } catch let serviceError as AIServiceError {
+            throw serviceError
+        } catch {
+            throw AIServiceError.generationFailed(error.localizedDescription)
+        }
+    }
+
     private func ensureAvailable() throws {
         let status = availability()
         guard case .available = status else {
@@ -845,6 +993,12 @@ struct LocalAIService: LocalAIServiceProviding {
         @Guide(description: "Concise remaining notes in the requested output language, or nil")
         var notes: String?
     }
+
+    @Generable
+    struct GenerableGarageInsights {
+        @Guide(description: "2 to 3 concise, practical vehicle ownership and maintenance insights in the requested output language", .maximumCount(3))
+        var insights: [String]
+    }
     #else
     func availability() -> AIAvailabilityStatus {
         .unavailable(.frameworkUnavailable)
@@ -867,6 +1021,10 @@ struct LocalAIService: LocalAIServiceProviding {
         vehicleContext: AIVehicleContext,
         language: AppLanguage
     ) async throws -> QuickEntryParsedData {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
         throw AIServiceError.unavailable(.frameworkUnavailable)
     }
     #endif
