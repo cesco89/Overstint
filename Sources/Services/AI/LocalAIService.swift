@@ -718,7 +718,7 @@ struct LocalAIService: LocalAIServiceProviding {
     }
 
     @Generable
-    private struct GenerableSetupAdvisorPlan {
+    struct GenerableSetupAdvisorPlan {
         @Guide(description: "Recommended scheduled service interval in the vehicle's usage unit, or nil if unknown")
         var serviceIntervalUsage: Double?
 
@@ -754,7 +754,7 @@ struct LocalAIService: LocalAIServiceProviding {
     }
 
     @Generable
-    private struct GenerableParsedInvoiceData {
+    struct GenerableParsedInvoiceData {
         @Guide(description: "Service log category token", .anyOf(["ordinary", "unexpectedRepair", "warranty"]))
         var category: String
 
@@ -796,7 +796,7 @@ struct LocalAIService: LocalAIServiceProviding {
     }
 
     @Generable
-    private struct GenerableQuickEntryParsedData {
+    struct GenerableQuickEntryParsedData {
         @Guide(description: "Service log category token", .anyOf(["ordinary", "unexpectedRepair", "warranty"]))
         var category: String
 
