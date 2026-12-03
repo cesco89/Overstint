@@ -33,7 +33,7 @@ $RequiredProjectYmlSnippets = @(
     "Tests"
 )
 
-$PlaceholderRegex = [regex]'%(?:\d+\$)?(?:lld|ld|d|u|f|\.\d+f|@)'
+$PlaceholderRegex = [regex]'%(?:(\d+)\$)?(lld|ld|d|u|f|\.\d+f|@)'
 
 function Strip-SwiftCommentsAndStrings {
     param([string]$Source)
@@ -129,11 +129,21 @@ function Strip-SwiftCommentsAndStrings {
 function Get-Placeholders {
     param([string]$Value)
 
+    # Specifiers without an explicit position consume arguments in order of appearance,
+    # so '%@ %lld' and '%lld %@' are different layouts. Explicit positions ('%1$@') may
+    # be reordered freely by a translation.
     $cleaned = $Value.Replace("%%", "")
     $regexMatches = $PlaceholderRegex.Matches($cleaned)
     $list = New-Object System.Collections.Generic.List[string]
+    $implicitPosition = 0
     foreach ($m in $regexMatches) {
-        [void]$list.Add($m.Value)
+        if ($m.Groups[1].Success) {
+            $position = [int]$m.Groups[1].Value
+        } else {
+            $implicitPosition += 1
+            $position = $implicitPosition
+        }
+        [void]$list.Add(("{0:D3}:%{1}" -f $position, $m.Groups[2].Value))
     }
     $list.Sort()
     return ($list -join "|")
