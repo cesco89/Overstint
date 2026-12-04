@@ -20,6 +20,7 @@ struct PolicySuspensionSheet: View {
     @State private var hasManuallyEditedCustomDate: Bool = false
     @State private var isShowingSaveError: Bool = false
     @State private var saveErrorMessage: String = ""
+    @State private var saveSuccessToken: Int = 0
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -125,6 +126,7 @@ struct PolicySuspensionSheet: View {
                 Text(saveErrorMessage)
             }
         }
+        .sensoryFeedback(.success, trigger: saveSuccessToken)
     }
 
     // MARK: - Sections
@@ -312,6 +314,7 @@ struct PolicySuspensionSheet: View {
                 preferences: preferences,
                 language: activeLanguage
             )
+            saveSuccessToken += 1
             dismiss()
         } catch {
             saveErrorMessage = L10n.string("policy.save_error.message", language: activeLanguage)

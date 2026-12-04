@@ -19,8 +19,12 @@ struct ComponentDetailView: View {
 
     @State private var copiedField: CopiedField? = nil
     @State private var copyToken: Int = 0
+    @State private var pauseHapticToken: Int = 0
+    @State private var copyHapticToken: Int = 0
     @State private var isShowingSaveError: Bool = false
     @State private var saveErrorMessage: String = ""
+
+    @ScaledMetric(relativeTo: .title2) private var progressRingSize: CGFloat = 72
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -198,6 +202,8 @@ struct ComponentDetailView: View {
         }
         .navigationTitle(resolvedNavigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.selection, trigger: pauseHapticToken)
+        .sensoryFeedback(.success, trigger: copyHapticToken)
         .task(id: copyToken) {
             guard copyToken > 0 else { return }
             try? await Task.sleep(for: .seconds(1.8))
@@ -315,6 +321,9 @@ struct ComponentDetailView: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(component.isPaused ? .green : .orange)
             }
+            .accessibilityHint(
+                L10n.string("accessibility.hint.toggle_component_pause", language: activeLanguage)
+            )
         } header: {
             Text(L10n.string("component.status.section", language: activeLanguage))
         } footer: {
@@ -354,7 +363,7 @@ struct ComponentDetailView: View {
                     .foregroundStyle(.primary)
             }
         }
-        .frame(width: 72, height: 72)
+        .frame(width: progressRingSize, height: progressRingSize)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.string(evaluation.status.localizationKey, language: activeLanguage))
         .accessibilityValue(pctLabel)
@@ -721,6 +730,7 @@ struct ComponentDetailView: View {
             UIPasteboard.general.string = value
             copiedField = field
             copyToken += 1
+            copyHapticToken += 1
         } label: {
             Label(
                 L10n.string(
@@ -916,10 +926,13 @@ struct ComponentDetailView: View {
         } else {
             WearEngine.pause(component: component, currentCounter: vehicle.currentCounter)
         }
-        saveChanges()
+        if saveChanges() {
+            pauseHapticToken += 1
+        }
     }
 
-    private func saveChanges() {
+    @discardableResult
+    private func saveChanges() -> Bool {
         do {
             try modelContext.save()
             NotificationScheduler.triggerReschedule(
@@ -927,9 +940,11 @@ struct ComponentDetailView: View {
                 preferences: preferences,
                 language: activeLanguage
             )
+            return true
         } catch {
             saveErrorMessage = L10n.string("component.save_error.message", language: activeLanguage)
             isShowingSaveError = true
+            return false
         }
     }
 
