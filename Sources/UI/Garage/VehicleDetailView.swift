@@ -637,7 +637,11 @@ struct VehicleDetailView: View {
 
             Menu {
                 Button {
-                    WearEngine.setPaused(!item.component.isPaused, for: item.component)
+                    if item.component.isPaused {
+                        WearEngine.resume(component: item.component, currentCounter: vehicle.currentCounter)
+                    } else {
+                        WearEngine.pause(component: item.component, currentCounter: vehicle.currentCounter)
+                    }
                     _ = saveChanges()
                 } label: {
                     Label(
