@@ -753,10 +753,10 @@ struct AnalyticsEngineTests {
     }
 
     @Test("Insurance and Road Tax costs count toward bureaucracy and total spend across periods")
-    func insuranceAndRoadTaxCostsAppearAcrossPeriods() {
-        let referenceDate = Self.makeDate(year: 2026, month: 12, day: 5)
-        let futureInsurance = Self.makeDate(year: 2028, month: 2, day: 14)
-        let futureRoadTax = Self.makeDate(year: 2027, month: 6, day: 30)
+    func insuranceAndRoadTaxCostsAppearAcrossPeriods() throws {
+        let referenceDate = try Self.makeDate(year: 2026, month: 12, day: 5)
+        let futureInsurance = try Self.makeDate(year: 2028, month: 2, day: 14)
+        let futureRoadTax = try Self.makeDate(year: 2027, month: 6, day: 30)
 
         let vehicle = AnalyticsVehicleInput(
             name: "Super Duke",
