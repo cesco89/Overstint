@@ -90,8 +90,9 @@ struct AnalyticsView: View {
     private var populatedAnalyticsView: some View {
         let activeFilterID = effectiveSelectedVehicleID
         let currencyCode = effectiveCurrencyCode
+        let referenceDate = Date.now
         let vehicleSnapshots = vehicles.map {
-            AnalyticsVehicleInput(vehicle: $0, calendar: calendar)
+            AnalyticsVehicleInput(vehicle: $0, referenceDate: referenceDate, calendar: calendar)
         }
         let targetSnapshots = activeFilterID.map { id in
             vehicleSnapshots.filter { $0.id == id }
@@ -103,7 +104,13 @@ struct AnalyticsView: View {
             selectedVehicleID: activeFilterID,
             period: selectedPeriod,
             includeTrackSeason: includeTrackSeason,
+            referenceDate: referenceDate,
             calendar: calendar
+        )
+        let filteredTrackDays = scopedTrackDays(
+            selectedVehicleID: activeFilterID,
+            period: selectedPeriod,
+            referenceDate: referenceDate
         )
 
         let cacheKey = GarageInsightsAI.makeCacheKey(
@@ -139,6 +146,15 @@ struct AnalyticsView: View {
                     report: report,
                     currencyCode: currencyCode
                 )
+
+                if report.kpis.hasTrackData && includeTrackSeason && !filteredTrackDays.isEmpty {
+                    trackSeasonActivityCard(
+                        items: Array(filteredTrackDays.prefix(5)),
+                        totalTrackDayCount: filteredTrackDays.count,
+                        showsVehicleName: activeFilterID == nil && vehicles.count > 1,
+                        currencyCode: currencyCode
+                    )
+                }
 
                 insightsCard(
                     report: report,
@@ -718,6 +734,182 @@ struct AnalyticsView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, OverstintSpacing.md)
+    }
+
+    // MARK: - Track Season Deep Links
+
+    private func trackSeasonActivityCard(
+        items: [(vehicle: Vehicle, trackDay: TrackDay)],
+        totalTrackDayCount: Int,
+        showsVehicleName: Bool,
+        currencyCode: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                Label(
+                    L10n.string("analytics.track_season.recent_title", language: activeLanguage),
+                    systemImage: "flag.checkered.2.crossed"
+                )
+                .font(.headline)
+                .foregroundStyle(.primary)
+
+                Spacer(minLength: OverstintSpacing.xs)
+
+                Text(
+                    L10n.format(
+                        "analytics.kpi.activity_track_days",
+                        language: activeLanguage,
+                        Int64(totalTrackDayCount)
+                    )
+                )
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.purple)
+            }
+
+            VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
+                ForEach(Array(items.enumerated()), id: \.element.trackDay.id) { index, item in
+                    trackSeasonDayRow(
+                        item: item,
+                        showsVehicleName: showsVehicleName,
+                        currencyCode: currencyCode
+                    )
+                    if index < items.count - 1 {
+                        Divider()
+                    }
+                }
+            }
+
+            if totalTrackDayCount > items.count {
+                Text(
+                    L10n.format(
+                        "analytics.track_season.recent_overflow_format",
+                        language: activeLanguage,
+                        Int64(items.count),
+                        Int64(totalTrackDayCount)
+                    )
+                )
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    private func trackSeasonDayRow(
+        item: (vehicle: Vehicle, trackDay: TrackDay),
+        showsVehicleName: Bool,
+        currencyCode: String
+    ) -> some View {
+        let trackDay = item.trackDay
+        let vehicle = item.vehicle
+        let trimmedCircuit = trackDay.circuitName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let displayCircuit = trimmedCircuit.isEmpty
+            ? L10n.string("analytics.category.track_season", language: activeLanguage)
+            : trimmedCircuit
+        let dateText = trackDay.date.formatted(
+            Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+        )
+        let bestLapText = TrackEngine.bestLapSeconds(for: trackDay).map {
+            TrackEngine.formatLapTime($0)
+        }
+        let registrationCost = trackDay.registrationCost.isFinite ? max(0, trackDay.registrationCost) : 0
+        let logisticsCost = trackDay.logisticsCost.isFinite ? max(0, trackDay.logisticsCost) : 0
+        let daySpendText = OverstintFormatters.currency(
+            registrationCost + logisticsCost,
+            currencyCode: currencyCode,
+            locale: locale
+        )
+
+        return NavigationLink {
+            TrackDayDetailView(vehicle: vehicle, trackDay: trackDay)
+        } label: {
+            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                VStack(alignment: .leading, spacing: 3) {
+                    if showsVehicleName {
+                        HStack(spacing: OverstintSpacing.xs) {
+                            Circle()
+                                .fill(Color(hex: vehicle.accentHexColor))
+                                .frame(width: 7, height: 7)
+                                .accessibilityHidden(true)
+
+                            Text(vehicleDisplayName(for: vehicle))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+
+                    Text(displayCircuit)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+
+                    Text(dateText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: OverstintSpacing.xs)
+
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text(daySpendText)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.primary)
+
+                    if let bestLapText {
+                        OverstintPillBadge(
+                            verbatim: bestLapText,
+                            systemImage: "stopwatch.fill",
+                            tint: .purple
+                        )
+                    }
+                }
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, OverstintSpacing.xs)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func scopedTrackDays(
+        selectedVehicleID: UUID?,
+        period: AnalyticsPeriod,
+        referenceDate: Date
+    ) -> [(vehicle: Vehicle, trackDay: TrackDay)] {
+        let targetVehicles: [Vehicle]
+        if let selectedVehicleID {
+            targetVehicles = vehicles.filter { $0.id == selectedVehicleID }
+        } else {
+            targetVehicles = vehicles
+        }
+
+        let periodStart = period.startDate(relativeTo: referenceDate, calendar: calendar)
+        var matches: [(vehicle: Vehicle, trackDay: TrackDay)] = []
+
+        for vehicle in targetVehicles {
+            for trackDay in vehicle.trackDays {
+                if let periodStart {
+                    guard trackDay.date >= periodStart && trackDay.date <= referenceDate else {
+                        continue
+                    }
+                }
+                matches.append((vehicle: vehicle, trackDay: trackDay))
+            }
+        }
+
+        return matches.sorted { lhs, rhs in
+            if lhs.trackDay.date != rhs.trackDay.date {
+                return lhs.trackDay.date > rhs.trackDay.date
+            }
+            return lhs.trackDay.id.uuidString < rhs.trackDay.id.uuidString
+        }
     }
 
     // MARK: - GarageInsightsAI Card
