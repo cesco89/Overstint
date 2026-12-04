@@ -751,4 +751,43 @@ struct AnalyticsEngineTests {
         #expect(!excludedCategories.contains(.trackSeason))
         #expect(!excludedReport.monthlySeries.contains { $0.category == .trackSeason })
     }
+
+    @Test("Insurance and Road Tax costs count toward bureaucracy and total spend across periods")
+    func insuranceAndRoadTaxCostsAppearAcrossPeriods() {
+        let referenceDate = Self.makeDate(year: 2026, month: 12, day: 5)
+        let futureInsurance = Self.makeDate(year: 2028, month: 2, day: 14)
+        let futureRoadTax = Self.makeDate(year: 2027, month: 6, day: 30)
+
+        let vehicle = AnalyticsVehicleInput(
+            name: "Super Duke",
+            trackUsageMode: .roadOnly,
+            usageUnit: .kilometers,
+            currentCounter: 10_000,
+            deadlines: [
+                AnalyticsDeadlineInput(
+                    kind: .assicurazione,
+                    expiryDate: futureInsurance,
+                    recurrenceMonths: nil,
+                    estimatedCost: 650
+                ),
+                AnalyticsDeadlineInput(
+                    kind: .bollo,
+                    expiryDate: futureRoadTax,
+                    recurrenceMonths: 12,
+                    estimatedCost: 140
+                )
+            ]
+        )
+
+        for period in [AnalyticsPeriod.threeMonths, .sixMonths, .oneYear, .all] {
+            let report = AnalyticsEngine.evaluate(
+                vehicles: [vehicle],
+                period: period,
+                referenceDate: referenceDate,
+                calendar: Self.utcCalendar
+            )
+            #expect(report.kpis.bureaucracySpend == 790)
+            #expect(report.kpis.totalSpend == 790)
+        }
+    }
 }

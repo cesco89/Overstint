@@ -34,7 +34,7 @@ struct AddVehicleWizardView: View {
 
     // Step 1: Identity & Visuals
     @State private var name: String = ""
-    @State private var vehicleType: VehicleType = .car
+    @State private var vehicleType: VehicleType = .motorcycle
     @State private var trackUsageMode: TrackUsageMode = .roadOnly
     @State private var brand: String = ""
     @State private var model: String = ""
@@ -44,7 +44,7 @@ struct AddVehicleWizardView: View {
     @State private var usageUnit: UsageUnit = .kilometers
     @State private var currentCounter: Double = 0
     @State private var visualStyle: VehicleVisualStyle = .silhouette
-    @State private var silhouetteCategory: SilhouetteCategory = .sedan
+    @State private var silhouetteCategory: SilhouetteCategory = .nakedMoto
     @State private var hasCustomSilhouette: Bool = false
     @State private var hasCustomUsageUnit: Bool = false
     @State private var accentHexColor: String = VehicleAccentPalette.defaultHex
@@ -61,7 +61,7 @@ struct AddVehicleWizardView: View {
     @State private var bureaucracyDraft: WizardBureaucracyDraft = .makeDefault(for: .roadOnly)
 
     // Step 4: Road Baseline & Reminder Readiness
-    @State private var roadBaselineDraft: WizardRoadBaselineDraft = .makeDefault(for: .car)
+    @State private var roadBaselineDraft: WizardRoadBaselineDraft = .makeDefault(for: .motorcycle)
     @State private var hasCustomizedRoadBaseline: Bool = false
     @State private var enableReminderPreview: Bool = true
 
@@ -787,6 +787,9 @@ struct AddVehicleWizardView: View {
                 )
                 insuranceDeadline.providerName = sanitizedOptional(bureaucracyDraft.insuranceProvider)
                 insuranceDeadline.policyOrContractNumber = sanitizedOptional(bureaucracyDraft.insurancePolicyNumber)
+                if let cost = bureaucracyDraft.insuranceCost, cost.isFinite, cost > 0 {
+                    insuranceDeadline.estimatedCost = cost
+                }
                 vehicle.deadlines.append(insuranceDeadline)
             }
 
@@ -799,6 +802,9 @@ struct AddVehicleWizardView: View {
                     from: roadTaxDraft,
                     vehicle: vehicle
                 )
+                if let cost = bureaucracyDraft.roadTaxCost, cost.isFinite, cost > 0 {
+                    roadTaxDeadline.estimatedCost = cost
+                }
                 vehicle.deadlines.append(roadTaxDeadline)
             }
         }

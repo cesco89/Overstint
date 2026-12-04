@@ -13,6 +13,7 @@ struct ComponentDetailView: View {
     let vehicle: Vehicle
     @Bindable var component: MaintenanceComponent
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
     @Environment(AppPreferences.self) private var preferences: AppPreferences?
@@ -23,6 +24,7 @@ struct ComponentDetailView: View {
     @State private var copyHapticToken: Int = 0
     @State private var isShowingSaveError: Bool = false
     @State private var saveErrorMessage: String = ""
+    @State private var isShowingDeleteConfirm: Bool = false
 
     @ScaledMetric(relativeTo: .title2) private var progressRingSize: CGFloat = 72
 
@@ -199,6 +201,18 @@ struct ComponentDetailView: View {
             }
             technicalSpecsSection
             costHistorySection(history: costHistory)
+
+            Section {
+                Button(role: .destructive) {
+                    isShowingDeleteConfirm = true
+                } label: {
+                    Label(
+                        L10n.string("vehicle.component.delete_button", language: activeLanguage),
+                        systemImage: "trash"
+                    )
+                    .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
         }
         .navigationTitle(resolvedNavigationTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -231,6 +245,39 @@ struct ComponentDetailView: View {
             Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
         } message: {
             Text(saveErrorMessage)
+        }
+        .alert(
+            L10n.string("vehicle.component.delete_confirm_title", language: activeLanguage),
+            isPresented: $isShowingDeleteConfirm
+        ) {
+            Button(
+                L10n.string("common.delete", language: activeLanguage),
+                role: .destructive
+            ) {
+                vehicle.components.removeAll { $0.id == component.id }
+                modelContext.delete(component)
+                do {
+                    try modelContext.save()
+                    NotificationScheduler.triggerReschedule(
+                        in: modelContext,
+                        preferences: preferences,
+                        language: activeLanguage
+                    )
+                    dismiss()
+                } catch {
+                    saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+                    isShowingSaveError = true
+                }
+            }
+            Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {}
+        } message: {
+            Text(
+                L10n.format(
+                    "vehicle.component.delete_confirm_message",
+                    language: activeLanguage,
+                    resolvedNavigationTitle
+                )
+            )
         }
     }
 

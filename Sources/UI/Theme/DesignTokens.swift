@@ -62,6 +62,7 @@ extension ServiceCategory {
     var color: Color {
         switch self {
         case .ordinary: .blue
+        case .generalMaintenance: .indigo
         case .unexpectedRepair: .orange
         case .warranty: .teal
         }
@@ -71,6 +72,7 @@ extension ServiceCategory {
     var systemImage: String {
         switch self {
         case .ordinary: "wrench.and.screwdriver.fill"
+        case .generalMaintenance: "wrench.adjustable.fill"
         case .unexpectedRepair: "exclamationmark.triangle.fill"
         case .warranty: "checkmark.shield.fill"
         }

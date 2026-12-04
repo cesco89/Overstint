@@ -58,6 +58,8 @@ struct VehicleDetailView: View {
     @State private var logbookFilter: ServiceLogFilter = .all
     @State private var isShowingAddComponent = false
     @State private var isShowingAddDeadline = false
+    @State private var deadlineBeingEdited: DocumentDeadline? = nil
+    @State private var componentPendingDeletion: MaintenanceComponent? = nil
     @State private var isShowingVisualEditor = false
     @State private var policyForSuspensionSheet: DocumentDeadline?
     @State private var isShowingPausedComponents = false
@@ -243,6 +245,9 @@ struct VehicleDetailView: View {
         .sheet(isPresented: $isShowingAddDeadline) {
             AddDeadlineSheet(vehicle: vehicle)
         }
+        .sheet(item: $deadlineBeingEdited) { deadline in
+            AddDeadlineSheet(vehicle: vehicle, editingDeadline: deadline)
+        }
         .sheet(isPresented: $isShowingVisualEditor) {
             VehicleVisualSheet(vehicle: vehicle, worstStatus: summary.worstStatus)
         }
@@ -291,6 +296,32 @@ struct VehicleDetailView: View {
             Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
         } message: {
             Text(pdfExportErrorMessage)
+        }
+        .alert(
+            L10n.string("vehicle.component.delete_confirm_title", language: activeLanguage),
+            isPresented: Binding(
+                get: { componentPendingDeletion != nil },
+                set: { if !$0 { componentPendingDeletion = nil } }
+            ),
+            presenting: componentPendingDeletion
+        ) { component in
+            Button(
+                L10n.string("common.delete", language: activeLanguage),
+                role: .destructive
+            ) {
+                deleteComponent(component)
+            }
+            Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {
+                componentPendingDeletion = nil
+            }
+        } message: { component in
+            Text(
+                L10n.format(
+                    "vehicle.component.delete_confirm_message",
+                    language: activeLanguage,
+                    component.name
+                )
+            )
         }
     }
 
@@ -586,22 +617,73 @@ struct VehicleDetailView: View {
     }
 
     private func componentNavigationRow(_ item: EvaluatedComponentItem) -> some View {
-        NavigationLink {
-            ComponentDetailView(vehicle: vehicle, component: item.component)
-        } label: {
-            HStack(spacing: OverstintSpacing.sm) {
-                WearGaugeRow(
-                    component: item.component,
-                    evaluation: item.evaluation,
-                    projection: item.projection
+        HStack(spacing: OverstintSpacing.xs) {
+            NavigationLink {
+                ComponentDetailView(vehicle: vehicle, component: item.component)
+            } label: {
+                HStack(spacing: OverstintSpacing.sm) {
+                    WearGaugeRow(
+                        component: item.component,
+                        evaluation: item.evaluation,
+                        projection: item.projection
+                    )
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(.plain)
+
+            Menu {
+                Button {
+                    WearEngine.setPaused(!item.component.isPaused, for: item.component)
+                    _ = saveChanges()
+                } label: {
+                    Label(
+                        L10n.string(
+                            item.component.isPaused ? "component.action.resume" : "component.action.pause",
+                            language: activeLanguage
+                        ),
+                        systemImage: item.component.isPaused ? "play.circle" : "pause.circle"
+                    )
+                }
+
+                Button(role: .destructive) {
+                    componentPendingDeletion = item.component
+                } label: {
+                    Label(
+                        L10n.string("common.delete", language: activeLanguage),
+                        systemImage: "trash"
+                    )
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 28, minHeight: 28)
+            }
+            .accessibilityLabel(
+                L10n.string("vehicle.component.actions_accessibility", language: activeLanguage)
+            )
+        }
+        .contextMenu {
+            Button(role: .destructive) {
+                componentPendingDeletion = item.component
+            } label: {
+                Label(
+                    L10n.string("common.delete", language: activeLanguage),
+                    systemImage: "trash"
                 )
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
             }
         }
-        .buttonStyle(.plain)
+    }
+
+    private func deleteComponent(_ component: MaintenanceComponent) {
+        vehicle.components.removeAll { $0.id == component.id }
+        modelContext.delete(component)
+        componentPendingDeletion = nil
+        _ = saveChanges()
     }
 
     // MARK: - Tab 2: Logbook
@@ -673,16 +755,28 @@ struct VehicleDetailView: View {
                     }
                 }
 
-                Picker(
-                    L10n.string("vehicle.logbook.filter_label", language: activeLanguage),
-                    selection: $logbookFilter
-                ) {
-                    ForEach(ServiceLogFilter.allCases) { filter in
-                        Text(L10n.string(filter.localizationKey, language: activeLanguage))
-                            .tag(filter)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: OverstintSpacing.xs) {
+                        ForEach(ServiceLogFilter.allCases) { filter in
+                            let isSelected = logbookFilter == filter
+                            Button {
+                                logbookFilter = filter
+                            } label: {
+                                Text(L10n.string(filter.localizationKey, language: activeLanguage))
+                                    .font(.caption.weight(.semibold))
+                                    .padding(.horizontal, OverstintSpacing.sm)
+                                    .padding(.vertical, 6)
+                                    .background(
+                                        Capsule()
+                                            .fill(isSelected ? Color.accentColor : Color.secondary.opacity(0.14))
+                                    )
+                                    .foregroundStyle(isSelected ? Color.white : Color.primary)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
+                    .padding(.vertical, 2)
                 }
-                .pickerStyle(.segmented)
 
                 if filteredLogs.isEmpty {
                     VStack(spacing: OverstintSpacing.sm) {
@@ -1002,6 +1096,17 @@ struct VehicleDetailView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
 
+            if let cost = deadline.estimatedCost, cost > 0 {
+                Text(
+                    cost.formatted(
+                        .currency(code: effectiveCurrencyCode).locale(locale)
+                    )
+                )
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+                .monospacedDigit()
+            }
+
             if let warrantyStatus {
                 warrantyDetailLine(deadline: deadline, status: warrantyStatus)
             }
@@ -1060,6 +1165,15 @@ struct VehicleDetailView: View {
 
     private func deadlineActionsMenu(for deadline: DocumentDeadline) -> some View {
         Menu {
+            Button {
+                deadlineBeingEdited = deadline
+            } label: {
+                Label(
+                    L10n.string("common.edit", language: activeLanguage),
+                    systemImage: "pencil"
+                )
+            }
+
             if deadline.kind == .assicurazione {
                 Button {
                     policyForSuspensionSheet = deadline

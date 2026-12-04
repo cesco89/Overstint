@@ -349,6 +349,7 @@ struct AddComponentSheet: View {
 /// Modal form creating a new `DocumentDeadline` (inspection, insurance, road tax, warranty, or custom) on a `Vehicle`.
 struct AddDeadlineSheet: View {
     let vehicle: Vehicle
+    var editingDeadline: DocumentDeadline? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -360,6 +361,7 @@ struct AddDeadlineSheet: View {
     @State private var title: String = ""
     @State private var hasManuallyEditedTitle: Bool = false
     @State private var expiryDate: Date = .now
+    @State private var estimatedCost: Double? = nil
     @State private var counterLimit: Double? = nil
     @State private var hasRecurrence: Bool = false
     @State private var recurrenceMonths: Int = 12
@@ -420,6 +422,19 @@ struct AddDeadlineSheet: View {
                         selection: $expiryDate,
                         displayedComponents: .date
                     )
+
+                    HStack(spacing: OverstintSpacing.sm) {
+                        Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
+                        Spacer()
+                        TextField(
+                            "0",
+                            value: $estimatedCost,
+                            format: .number.precision(.fractionLength(0...2))
+                        )
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                    }
 
                     if kind == .revisione, let registrationDate = vehicle.registrationDate {
                         Button {
@@ -499,7 +514,12 @@ struct AddDeadlineSheet: View {
                     .lineLimit(2...4)
                 }
             }
-            .navigationTitle(L10n.string("vehicle.deadline_add.nav_title", language: activeLanguage))
+            .navigationTitle(
+                L10n.string(
+                    editingDeadline == nil ? "vehicle.deadline_add.nav_title" : "vehicle.deadline_edit.nav_title",
+                    language: activeLanguage
+                )
+            )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -532,6 +552,25 @@ struct AddDeadlineSheet: View {
     private func initializeIfNeeded() {
         guard !hasInitialized else { return }
         hasInitialized = true
+
+        if let existing = editingDeadline {
+            kind = existing.kind
+            title = existing.title
+            hasManuallyEditedTitle = true
+            expiryDate = existing.expiryDate
+            estimatedCost = existing.estimatedCost
+            counterLimit = existing.counterLimit
+            if let months = existing.recurrenceMonths, months > 0 {
+                hasRecurrence = true
+                recurrenceMonths = months
+            } else {
+                hasRecurrence = false
+            }
+            providerName = existing.providerName ?? ""
+            policyOrContractNumber = existing.policyOrContractNumber ?? ""
+            notes = existing.notes ?? ""
+            return
+        }
 
         let initialKind: DeadlineKind = BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode)
             ? .assicurazione
@@ -585,14 +624,44 @@ struct AddDeadlineSheet: View {
         let resolvedTitle = trimmedTitle.isEmpty
             ? L10n.string(kind.localizationKey, language: activeLanguage)
             : trimmedTitle
+        let resolvedCost = estimatedCost.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        let resolvedCounterLimit = isWarrantyKind ? counterLimit.flatMap { $0 > 0 ? $0 : nil } : nil
+        let resolvedRecurrence = hasRecurrence ? max(1, recurrenceMonths) : nil
+
+        if let existing = editingDeadline {
+            existing.kind = kind
+            existing.title = resolvedTitle
+            existing.expiryDate = expiryDate
+            existing.estimatedCost = resolvedCost
+            existing.counterLimit = resolvedCounterLimit
+            existing.recurrenceMonths = resolvedRecurrence
+            existing.policyOrContractNumber = sanitizedOptional(policyOrContractNumber)
+            existing.providerName = sanitizedOptional(providerName)
+            existing.notes = sanitizedOptional(notes)
+
+            do {
+                try modelContext.save()
+                NotificationScheduler.triggerReschedule(
+                    in: modelContext,
+                    preferences: preferences,
+                    language: activeLanguage
+                )
+                dismiss()
+            } catch {
+                saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+                isShowingSaveError = true
+            }
+            return
+        }
 
         let deadline = DocumentDeadline(
             vehicle: vehicle,
             kind: kind,
             title: resolvedTitle,
             expiryDate: expiryDate,
-            counterLimit: isWarrantyKind ? counterLimit.flatMap { $0 > 0 ? $0 : nil } : nil,
-            recurrenceMonths: hasRecurrence ? max(1, recurrenceMonths) : nil,
+            counterLimit: resolvedCounterLimit,
+            recurrenceMonths: resolvedRecurrence,
+            estimatedCost: resolvedCost,
             policyOrContractNumber: sanitizedOptional(policyOrContractNumber),
             providerName: sanitizedOptional(providerName),
             notes: sanitizedOptional(notes)

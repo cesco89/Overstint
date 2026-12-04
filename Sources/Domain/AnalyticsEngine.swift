@@ -403,7 +403,7 @@ enum AnalyticsEngine: Sendable {
                 let cost = nonNegativeFinite(log.totalCost)
 
                 switch log.category {
-                case .ordinary:
+                case .ordinary, .generalMaintenance:
                     recordSpend(cost, category: .ordinary, date: log.date)
                     if log.performedBy == .diy && nonNegativeFinite(log.laborCost) == 0 {
                         let parts = nonNegativeFinite(log.partsCost)
@@ -564,9 +564,17 @@ enum AnalyticsEngine: Sendable {
         if deadline.expiryDate <= referenceDate {
             return deadline.expiryDate
         }
-        if let recurrenceMonths = deadline.recurrenceMonths, recurrenceMonths > 0 {
-            return calendar.date(byAdding: .month, value: -recurrenceMonths, to: deadline.expiryDate)
+        let monthsBack: Int? = if let recurrenceMonths = deadline.recurrenceMonths, recurrenceMonths > 0 {
+            recurrenceMonths
+        } else if isRoadDeadline(deadline.kind) {
+            12
+        } else {
+            nil
+        }
+        if let monthsBack {
+            let candidate = calendar.date(byAdding: .month, value: -monthsBack, to: deadline.expiryDate)
                 ?? deadline.expiryDate
+            return min(candidate, calendar.startOfDay(for: referenceDate))
         }
         return deadline.expiryDate
     }

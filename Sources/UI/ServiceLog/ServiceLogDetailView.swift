@@ -291,7 +291,7 @@ struct ServiceLogDetailView: View {
     @ViewBuilder
     private var categorySpecificCard: some View {
         switch serviceLog.category {
-        case .ordinary:
+        case .ordinary, .generalMaintenance:
             componentsResetCard
         case .unexpectedRepair:
             unexpectedRepairCard

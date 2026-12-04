@@ -683,7 +683,7 @@ struct AddServiceLogView: View {
     @ViewBuilder
     private func categorySpecificSection(for vehicle: Vehicle) -> some View {
         switch category {
-        case .ordinary:
+        case .ordinary, .generalMaintenance:
             ordinaryComponentsSection(for: vehicle)
         case .unexpectedRepair:
             unexpectedRepairSection

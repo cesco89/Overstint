@@ -2,9 +2,9 @@ import Foundation
 
 /// Broad vehicle categories supported by Overstint.
 public enum VehicleType: String, Codable, CaseIterable, Sendable, Hashable {
-    case car
     case motorcycle
     case scooter
+    case car
     case other
 
     /// Localization key in `Localizable.xcstrings` for this vehicle type.
@@ -265,6 +265,7 @@ public enum DeadlineKind: String, Codable, CaseIterable, Sendable, Hashable {
 /// Three-in-one service log entry category.
 public enum ServiceCategory: String, Codable, CaseIterable, Sendable, Hashable {
     case ordinary
+    case generalMaintenance
     case unexpectedRepair
     case warranty
 
@@ -272,6 +273,7 @@ public enum ServiceCategory: String, Codable, CaseIterable, Sendable, Hashable {
     public var localizationKey: String {
         switch self {
         case .ordinary: "enum.service_category.ordinary"
+        case .generalMaintenance: "enum.service_category.general_maintenance"
         case .unexpectedRepair: "enum.service_category.unexpected_repair"
         case .warranty: "enum.service_category.warranty"
         }

@@ -1401,6 +1401,7 @@ enum PDFLogbookExporter: Sendable {
         )
         let categoryColor: UIColor = switch record.category {
         case .ordinary: accentColor
+        case .generalMaintenance: UIColor(red: 0.35, green: 0.34, blue: 0.84, alpha: 1.0)
         case .unexpectedRepair: UIColor(red: 0.80, green: 0.42, blue: 0.05, alpha: 1.0)
         case .warranty: UIColor(red: 0.06, green: 0.52, blue: 0.56, alpha: 1.0)
         }

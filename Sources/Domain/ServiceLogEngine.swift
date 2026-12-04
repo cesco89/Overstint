@@ -5,6 +5,7 @@ import SwiftData
 enum ServiceLogFilter: String, CaseIterable, Sendable, Hashable, Identifiable {
     case all
     case ordinary
+    case generalMaintenance
     case unexpectedRepair
     case warranty
 
@@ -15,6 +16,7 @@ enum ServiceLogFilter: String, CaseIterable, Sendable, Hashable, Identifiable {
         switch self {
         case .all: "service.filter.all"
         case .ordinary: ServiceCategory.ordinary.localizationKey
+        case .generalMaintenance: ServiceCategory.generalMaintenance.localizationKey
         case .unexpectedRepair: ServiceCategory.unexpectedRepair.localizationKey
         case .warranty: ServiceCategory.warranty.localizationKey
         }
@@ -25,6 +27,7 @@ enum ServiceLogFilter: String, CaseIterable, Sendable, Hashable, Identifiable {
         switch self {
         case .all: nil
         case .ordinary: .ordinary
+        case .generalMaintenance: .generalMaintenance
         case .unexpectedRepair: .unexpectedRepair
         case .warranty: .warranty
         }

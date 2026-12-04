@@ -80,10 +80,12 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     var hasManualInspectionOverride: Bool
     var enableInsurance: Bool
     var insuranceDate: Date
+    var insuranceCost: Double?
     var insuranceProvider: String
     var insurancePolicyNumber: String
     var enableRoadTax: Bool
     var roadTaxDate: Date
+    var roadTaxCost: Double?
     var enableManufacturerWarranty: Bool
     var manufacturerWarrantyDate: Date
     var manufacturerWarrantyCounterLimit: Double?
@@ -116,10 +118,12 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
             hasManualInspectionOverride: false,
             enableInsurance: false,
             insuranceDate: oneYearAhead,
+            insuranceCost: nil,
             insuranceProvider: "",
             insurancePolicyNumber: "",
             enableRoadTax: false,
             roadTaxDate: oneYearAhead,
+            roadTaxCost: nil,
             enableManufacturerWarranty: false,
             manufacturerWarrantyDate: twoYearsAhead,
             manufacturerWarrantyCounterLimit: nil,
@@ -1203,6 +1207,22 @@ struct WizardBureaucracyStepView: View {
                     text: $draft.insurancePolicyNumber
                 )
                 .textFieldStyle(.roundedBorder)
+
+                HStack {
+                    Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
+                        .font(.subheadline)
+                    Spacer()
+                    TextField(
+                        "0",
+                        value: $draft.insuranceCost,
+                        format: .number.precision(.fractionLength(0...2))
+                    )
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 120)
+                }
             }
         }
         .padding(OverstintSpacing.lg)
@@ -1235,6 +1255,22 @@ struct WizardBureaucracyStepView: View {
                     displayedComponents: .date
                 )
                 .font(.subheadline)
+
+                HStack {
+                    Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
+                        .font(.subheadline)
+                    Spacer()
+                    TextField(
+                        "0",
+                        value: $draft.roadTaxCost,
+                        format: .number.precision(.fractionLength(0...2))
+                    )
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 120)
+                }
             }
         }
         .padding(OverstintSpacing.lg)
