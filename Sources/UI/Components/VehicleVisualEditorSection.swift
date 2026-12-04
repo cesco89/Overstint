@@ -197,6 +197,8 @@ struct VehicleVisualEditorSection: View {
 
     @ViewBuilder
     private var mediaActionsSection: some View {
+        let pickPhotoTitle = L10n.string("visual.editor.pick_photo", language: activeLanguage)
+
         VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
             HStack(spacing: OverstintSpacing.sm) {
                 PhotosPicker(
@@ -205,7 +207,7 @@ struct VehicleVisualEditorSection: View {
                     photoLibrary: .shared()
                 ) {
                     Label(
-                        L10n.string("visual.editor.pick_photo", language: activeLanguage),
+                        pickPhotoTitle,
                         systemImage: "photo.on.rectangle.angled"
                     )
                     .font(.subheadline.weight(.semibold))

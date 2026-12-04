@@ -13,6 +13,8 @@ struct AnalyticsView: View {
     @Environment(AppPreferences.self) private var preferences: AppPreferences?
     @Environment(AppRouter.self) private var router: AppRouter?
 
+    @ScaledMetric(relativeTo: .caption) private var kpiIconSize: CGFloat = 24
+
     @State private var selectedPeriod: AnalyticsPeriod = .oneYear
     @State private var selectedVehicleID: UUID?
     @State private var includeTrackSeason: Bool = true
@@ -271,7 +273,8 @@ struct AnalyticsView: View {
                 Text(title)
                     .font(.subheadline.weight(isSelected ? .semibold : .medium))
                     .foregroundStyle(isSelected ? .primary : .secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
             }
             .padding(.horizontal, OverstintSpacing.md)
             .padding(.vertical, OverstintSpacing.sm)
@@ -446,7 +449,7 @@ struct AnalyticsView: View {
                 Image(systemName: systemImage)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(tint)
-                    .frame(width: 24, height: 24)
+                    .frame(width: kpiIconSize, height: kpiIconSize)
                     .background(
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(tint.opacity(0.14))
@@ -821,49 +824,67 @@ struct AnalyticsView: View {
             locale: locale
         )
 
+        let infoColumn = VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+            if showsVehicleName {
+                HStack(spacing: OverstintSpacing.xs) {
+                    Circle()
+                        .fill(Color(hex: vehicle.accentHexColor))
+                        .frame(width: 7, height: 7)
+                        .accessibilityHidden(true)
+
+                    Text(vehicleDisplayName(for: vehicle))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                }
+            }
+
+            Text(displayCircuit)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+
+            Text(dateText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+
+        let spendAndLapSummary = VStack(
+            alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing,
+            spacing: OverstintSpacing.xs
+        ) {
+            Text(daySpendText)
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.primary)
+
+            if let bestLapText {
+                OverstintPillBadge(
+                    verbatim: bestLapText,
+                    systemImage: "stopwatch.fill",
+                    tint: .purple
+                )
+            }
+        }
+
         return NavigationLink {
             TrackDayDetailView(vehicle: vehicle, trackDay: trackDay)
         } label: {
             HStack(alignment: .center, spacing: OverstintSpacing.sm) {
-                VStack(alignment: .leading, spacing: 3) {
-                    if showsVehicleName {
-                        HStack(spacing: OverstintSpacing.xs) {
-                            Circle()
-                                .fill(Color(hex: vehicle.accentHexColor))
-                                .frame(width: 7, height: 7)
-                                .accessibilityHidden(true)
-
-                            Text(vehicleDisplayName(for: vehicle))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
+                        infoColumn
+                        spendAndLapSummary
                     }
 
-                    Text(displayCircuit)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
+                    Spacer(minLength: OverstintSpacing.xs)
+                } else {
+                    infoColumn
 
-                    Text(dateText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                    Spacer(minLength: OverstintSpacing.xs)
 
-                Spacer(minLength: OverstintSpacing.xs)
-
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text(daySpendText)
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(.primary)
-
-                    if let bestLapText {
-                        OverstintPillBadge(
-                            verbatim: bestLapText,
-                            systemImage: "stopwatch.fill",
-                            tint: .purple
-                        )
-                    }
+                    spendAndLapSummary
                 }
 
                 Image(systemName: "chevron.right")
@@ -933,42 +954,57 @@ struct AnalyticsView: View {
             cacheKey: ""
         )
 
+        let titleLabel = Label(
+            L10n.string("analytics.insights.title", language: activeLanguage),
+            systemImage: "sparkles"
+        )
+        .font(.headline)
+        .foregroundStyle(displayedResult.isAIGenerated ? .purple : .primary)
+
+        let modeBadge = OverstintPillBadge(
+            titleKey: displayedResult.isAIGenerated
+                ? "analytics.insights.badge.ai"
+                : "analytics.insights.badge.offline",
+            systemImage: displayedResult.isAIGenerated
+                ? "sparkles"
+                : "chart.line.uptrend.xyaxis",
+            tint: displayedResult.isAIGenerated ? .purple : .secondary
+        )
+
+        let refreshButton = Button {
+            manualRefreshToken += 1
+        } label: {
+            if isLoadingInsights {
+                ProgressView()
+                    .controlSize(.small)
+            } else {
+                Image(systemName: "arrow.clockwise")
+                    .font(.subheadline.weight(.semibold))
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(isLoadingInsights)
+        .accessibilityLabel(L10n.string("analytics.insights.refresh", language: activeLanguage))
+        .accessibilityHint(L10n.string("accessibility.hint.refresh_insights", language: activeLanguage))
+
         return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
-            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
-                Label(
-                    L10n.string("analytics.insights.title", language: activeLanguage),
-                    systemImage: "sparkles"
-                )
-                .font(.headline)
-                .foregroundStyle(displayedResult.isAIGenerated ? .purple : .primary)
-
-                Spacer(minLength: OverstintSpacing.xs)
-
-                OverstintPillBadge(
-                    titleKey: displayedResult.isAIGenerated
-                        ? "analytics.insights.badge.ai"
-                        : "analytics.insights.badge.offline",
-                    systemImage: displayedResult.isAIGenerated
-                        ? "sparkles"
-                        : "chart.line.uptrend.xyaxis",
-                    tint: displayedResult.isAIGenerated ? .purple : .secondary
-                )
-
-                Button {
-                    manualRefreshToken += 1
-                } label: {
-                    if isLoadingInsights {
-                        ProgressView()
-                            .controlSize(.small)
-                    } else {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.subheadline.weight(.semibold))
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
+                    titleLabel
+                    HStack(spacing: OverstintSpacing.sm) {
+                        modeBadge
+                        Spacer(minLength: OverstintSpacing.xs)
+                        refreshButton
                     }
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .disabled(isLoadingInsights)
-                .accessibilityLabel(L10n.string("analytics.insights.refresh", language: activeLanguage))
+            } else {
+                HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                    titleLabel
+                    Spacer(minLength: OverstintSpacing.xs)
+                    modeBadge
+                    refreshButton
+                }
             }
 
             if isLoadingInsights && insightsResult == nil {

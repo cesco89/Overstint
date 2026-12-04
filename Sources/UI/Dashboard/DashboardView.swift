@@ -10,6 +10,9 @@ struct DashboardView: View {
     @Environment(\.calendar) private var calendar
     @Environment(AppRouter.self) private var router
 
+    @ScaledMetric(relativeTo: .subheadline) private var rowIconSize: CGFloat = 30
+    @ScaledMetric(relativeTo: .title2) private var allClearIconSize: CGFloat = 36
+
     @State private var selectedVehicleID: UUID?
     @State private var isHealthyExpanded: Bool = false
     @State private var didInitializeHealthyExpansion: Bool = false
@@ -103,6 +106,7 @@ struct DashboardView: View {
                 systemImage: "plus"
             )
         }
+        .accessibilityHint(L10n.string("accessibility.hint.dashboard_actions", language: activeLanguage))
     }
 
     // MARK: - Empty State
@@ -271,7 +275,8 @@ struct DashboardView: View {
                 Text(title)
                     .font(.subheadline.weight(isSelected ? .semibold : .medium))
                     .foregroundStyle(isSelected ? .primary : .secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
             }
             .padding(.horizontal, OverstintSpacing.md)
             .padding(.vertical, OverstintSpacing.sm)
@@ -346,7 +351,8 @@ struct DashboardView: View {
             Text(vehicleDisplayName(for: vehicle))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
-                .lineLimit(1)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
         }
         .padding(.horizontal, OverstintSpacing.md)
         .padding(.vertical, OverstintSpacing.xs)
@@ -393,6 +399,7 @@ struct DashboardView: View {
             .buttonStyle(.borderedProminent)
             .tint(accentTint)
             .controlSize(.large)
+            .accessibilityHint(L10n.string("accessibility.hint.update_odometer", language: activeLanguage))
 
             Button {
                 router.presentAddServiceLog(vehicleID: targetID)
@@ -406,6 +413,7 @@ struct DashboardView: View {
             }
             .buttonStyle(.bordered)
             .controlSize(.regular)
+            .accessibilityHint(L10n.string("accessibility.hint.log_service", language: activeLanguage))
         }
         .padding(OverstintSpacing.md)
         .overstintSurfaceCard()
@@ -418,7 +426,7 @@ struct DashboardView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.title2)
                 .foregroundStyle(.green)
-                .frame(width: 36, height: 36)
+                .frame(width: allClearIconSize, height: allClearIconSize)
                 .background(
                     Circle()
                         .fill(Color.green.opacity(0.14))
@@ -607,7 +615,7 @@ struct DashboardView: View {
                 Image(systemName: category.systemImage)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(evaluation.status.color)
-                    .frame(width: 30, height: 30)
+                    .frame(width: rowIconSize, height: rowIconSize)
                     .background(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(evaluation.status.color.opacity(0.14))
@@ -706,7 +714,7 @@ struct DashboardView: View {
                 Image(systemName: deadlineIcon(for: kind))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(iconTint)
-                    .frame(width: 30, height: 30)
+                    .frame(width: rowIconSize, height: rowIconSize)
                     .background(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(iconTint.opacity(0.14))
