@@ -875,7 +875,9 @@ struct SessionLoggerSheet: View {
     // MARK: - Tire Photos Card
 
     private var photosCard: some View {
-        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+        let pickLibraryTitle = L10n.string("track.session.photos.pick_library", language: activeLanguage)
+
+        return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
             HStack {
                 sectionHeaderLabel("track.session.section.photos")
                 Spacer()
@@ -903,7 +905,7 @@ struct SessionLoggerSheet: View {
                     photoLibrary: .shared()
                 ) {
                     Label(
-                        L10n.string("track.session.photos.pick_library", language: activeLanguage),
+                        pickLibraryTitle,
                         systemImage: "photo.on.rectangle.angled"
                     )
                     .font(.subheadline.weight(.semibold))
