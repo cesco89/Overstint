@@ -217,6 +217,16 @@ final class AppPreferences {
         )
     }
 
+    /// Converts canonical `bar` pressure into the user's active pressure unit.
+    func convertPressureFromBar(_ bar: Double, locale: Locale = .current) -> Double {
+        TrackEngine.convertPressureFromBar(bar, to: effectivePressureUnit(locale: locale))
+    }
+
+    /// Converts a pressure reading in the user's active pressure unit back to canonical `bar`.
+    func convertPressureToBar(_ value: Double, locale: Locale = .current) -> Double {
+        TrackEngine.convertPressureToBar(value, from: effectivePressureUnit(locale: locale))
+    }
+
     /// Converts canonical `°C` temperature to the active unit and formats with localized unit symbol.
     func formatTemperature(
         fromCelsius celsius: Double,
@@ -229,6 +239,22 @@ final class AppPreferences {
             locale: locale,
             defaultsSuiteName: defaultsSuiteName,
             bundle: bundle
+        )
+    }
+
+    /// Converts canonical `°C` temperature into the user's active temperature unit.
+    func convertTemperatureFromCelsius(_ celsius: Double, locale: Locale = .current) -> Double {
+        OverstintFormatters.convertTemperatureFromCelsius(
+            celsius,
+            to: effectiveTemperatureUnit(locale: locale)
+        )
+    }
+
+    /// Converts a temperature reading in the user's active temperature unit back to canonical `°C`.
+    func convertTemperatureToCelsius(_ value: Double, locale: Locale = .current) -> Double {
+        OverstintFormatters.convertTemperatureToCelsius(
+            value,
+            from: effectiveTemperatureUnit(locale: locale)
         )
     }
 

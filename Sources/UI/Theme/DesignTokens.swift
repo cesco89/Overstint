@@ -430,6 +430,19 @@ enum OverstintFormatters: Sendable {
         }
     }
 
+    /// Converts a temperature reading from `unit` back to canonical `°C`.
+    static func convertTemperatureToCelsius(
+        _ value: Double,
+        from unit: TemperatureUnitPreference
+    ) -> Double {
+        switch unit {
+        case .celsius:
+            return value
+        case .fahrenheit:
+            return (value - 32.0) * 5.0 / 9.0
+        }
+    }
+
     /// Converts canonical `°C` temperature to the target display unit and formats with localized unit symbol.
     static func temperature(
         fromCelsius celsius: Double,
