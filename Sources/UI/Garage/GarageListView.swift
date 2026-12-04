@@ -110,11 +110,13 @@ struct GarageListView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AppRouter.self) private var router
 
     @State private var vehiclePendingDeletion: Vehicle?
     @State private var isShowingDeleteError = false
     @State private var deleteErrorMessage = ""
+    @State private var deleteHapticToken: Int = 0
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -151,6 +153,9 @@ struct GarageListView: View {
                             systemImage: "plus"
                         )
                     }
+                    .accessibilityHint(
+                        L10n.string("accessibility.hint.add_vehicle", language: activeLanguage)
+                    )
                 }
             }
             .confirmationDialog(
@@ -186,6 +191,7 @@ struct GarageListView: View {
                 Text(deleteErrorMessage)
             }
         }
+        .sensoryFeedback(.warning, trigger: deleteHapticToken)
     }
 
     // MARK: - Subviews
@@ -224,6 +230,9 @@ struct GarageListView: View {
                         vehicleRowCard(for: vehicle, summary: summary)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityHint(
+                        L10n.string("accessibility.hint.open_vehicle", language: activeLanguage)
+                    )
                     .contextMenu {
                         Button(role: .destructive) {
                             vehiclePendingDeletion = vehicle
@@ -246,65 +255,77 @@ struct GarageListView: View {
         VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
             VehicleHeroCard(vehicle: vehicle, worstStatus: summary.worstStatus)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: OverstintSpacing.xs) {
-                    if summary.overdueCount > 0 {
-                        OverstintPillBadge(
-                            verbatim: L10n.format(
-                                "garage.summary.overdue_count",
-                                language: activeLanguage,
-                                Int64(summary.overdueCount)
-                            ),
-                            systemImage: WearStatus.overdue.systemImage,
-                            tint: WearStatus.overdue.color
-                        )
-                    }
-
-                    if summary.warningCount > 0 {
-                        OverstintPillBadge(
-                            verbatim: L10n.format(
-                                "garage.summary.warning_count",
-                                language: activeLanguage,
-                                Int64(summary.warningCount)
-                            ),
-                            systemImage: WearStatus.warning.systemImage,
-                            tint: WearStatus.warning.color
-                        )
-                    }
-
-                    if summary.overdueCount == 0 && summary.warningCount == 0 && summary.activeCount > summary.pausedCount {
-                        OverstintPillBadge(
-                            titleKey: "garage.summary.all_clear",
-                            systemImage: WearStatus.ok.systemImage,
-                            tint: WearStatus.ok.color
-                        )
-                    }
-
-                    if summary.pausedCount > 0 {
-                        OverstintPillBadge(
-                            verbatim: L10n.format(
-                                "garage.summary.paused_count",
-                                language: activeLanguage,
-                                Int64(summary.pausedCount)
-                            ),
-                            systemImage: WearStatus.paused.systemImage,
-                            tint: WearStatus.paused.color
-                        )
-                    }
-
-                    OverstintPillBadge(
-                        verbatim: L10n.format(
-                            "garage.summary.components_count",
-                            language: activeLanguage,
-                            Int64(summary.activeCount)
-                        ),
-                        systemImage: "wrench.and.screwdriver.fill",
-                        tint: .secondary
-                    )
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    summaryBadges(for: summary)
                 }
                 .padding(.horizontal, OverstintSpacing.xs)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: OverstintSpacing.xs) {
+                        summaryBadges(for: summary)
+                    }
+                    .padding(.horizontal, OverstintSpacing.xs)
+                }
             }
         }
+    }
+
+    @ViewBuilder
+    private func summaryBadges(for summary: VehicleWearSummary) -> some View {
+        if summary.overdueCount > 0 {
+            OverstintPillBadge(
+                verbatim: L10n.format(
+                    "garage.summary.overdue_count",
+                    language: activeLanguage,
+                    Int64(summary.overdueCount)
+                ),
+                systemImage: WearStatus.overdue.systemImage,
+                tint: WearStatus.overdue.color
+            )
+        }
+
+        if summary.warningCount > 0 {
+            OverstintPillBadge(
+                verbatim: L10n.format(
+                    "garage.summary.warning_count",
+                    language: activeLanguage,
+                    Int64(summary.warningCount)
+                ),
+                systemImage: WearStatus.warning.systemImage,
+                tint: WearStatus.warning.color
+            )
+        }
+
+        if summary.overdueCount == 0 && summary.warningCount == 0 && summary.activeCount > summary.pausedCount {
+            OverstintPillBadge(
+                titleKey: "garage.summary.all_clear",
+                systemImage: WearStatus.ok.systemImage,
+                tint: WearStatus.ok.color
+            )
+        }
+
+        if summary.pausedCount > 0 {
+            OverstintPillBadge(
+                verbatim: L10n.format(
+                    "garage.summary.paused_count",
+                    language: activeLanguage,
+                    Int64(summary.pausedCount)
+                ),
+                systemImage: WearStatus.paused.systemImage,
+                tint: WearStatus.paused.color
+            )
+        }
+
+        OverstintPillBadge(
+            verbatim: L10n.format(
+                "garage.summary.components_count",
+                language: activeLanguage,
+                Int64(summary.activeCount)
+            ),
+            systemImage: "wrench.and.screwdriver.fill",
+            tint: .secondary
+        )
     }
 
     // MARK: - Deletion
@@ -322,6 +343,8 @@ struct GarageListView: View {
             isShowingDeleteError = true
             return
         }
+
+        deleteHapticToken += 1
 
         if router.selectedVehicleID == deletedVehicleID {
             router.selectedVehicleID = nil
