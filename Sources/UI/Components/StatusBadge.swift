@@ -15,6 +15,7 @@ struct OverstintPillBadge: View {
     private let customAccessibilityLabel: String?
 
     @Environment(\.locale) private var locale
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Creates a pill badge displaying a localized string key from `Localizable.xcstrings`.
     init(
@@ -68,6 +69,7 @@ struct OverstintPillBadge: View {
     }
 
     var body: some View {
+        let foregroundTint = useGlass ? tint.adaptiveGlassForeground(for: colorScheme) : tint
         let pillContent = HStack(spacing: OverstintSpacing.xs) {
             if let systemImage {
                 Image(systemName: systemImage)
@@ -77,15 +79,19 @@ struct OverstintPillBadge: View {
             Text(resolvedTitle)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
-        .foregroundStyle(tint)
+        .foregroundStyle(foregroundTint)
         .padding(.horizontal, OverstintSpacing.sm)
         .padding(.vertical, OverstintSpacing.xs)
 
         Group {
             if useGlass {
                 pillContent
-                    .overstintGlassPill(tint: tint.opacity(0.22))
+                    .overstintGlassPill(
+                        tint: tint.opacity(colorScheme == .dark ? 0.22 : 0.18),
+                        borderTint: tint
+                    )
             } else {
                 pillContent
                     .background(Capsule().fill(tint.opacity(0.14)))

@@ -165,6 +165,62 @@ extension Color {
         return VehicleAccentPalette.defaultHex
     }
 
+    /// Returns a contrast-safe foreground color for Light/Dark Liquid Glass pill badges,
+    /// deepening bright Light-mode hues (such as cyan, green, or orange) and boosting translucent grays.
+    @MainActor
+    func adaptiveGlassForeground(for colorScheme: ColorScheme) -> Color {
+        let style: UIUserInterfaceStyle = colorScheme == .dark ? .dark : .light
+        let resolved = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+
+        if resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
+            let effectiveAlpha = alpha < 0.85 ? 0.85 : alpha
+            if colorScheme == .light {
+                let luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+                if luminance > 0.36 {
+                    let scale: CGFloat = 0.72
+                    return Color(
+                        .sRGB,
+                        red: Double(red * scale),
+                        green: Double(green * scale),
+                        blue: Double(blue * scale),
+                        opacity: Double(effectiveAlpha)
+                    )
+                }
+            }
+            if effectiveAlpha != alpha {
+                return Color(
+                    .sRGB,
+                    red: Double(red),
+                    green: Double(green),
+                    blue: Double(blue),
+                    opacity: Double(effectiveAlpha)
+                )
+            }
+            return self
+        }
+
+        var white: CGFloat = 0
+        if resolved.getWhite(&white, alpha: &alpha) {
+            let effectiveAlpha = alpha < 0.85 ? 0.85 : alpha
+            if effectiveAlpha != alpha {
+                return Color(
+                    .sRGB,
+                    red: Double(white),
+                    green: Double(white),
+                    blue: Double(white),
+                    opacity: Double(effectiveAlpha)
+                )
+            }
+        }
+
+        return self
+    }
+
     private static func parseRGBAComponents(
         from rawHex: String
     ) -> (red: Double, green: Double, blue: Double, alpha: Double)? {
@@ -230,13 +286,45 @@ enum VehicleAccentPalette: Sendable {
 
 // MARK: - iOS 26 Liquid Glass & Grouped Card Surface Helpers
 
+private struct OverstintGlassPillModifier: ViewModifier {
+    let tint: Color?
+    let interactive: Bool
+    let borderTint: Color?
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let baseGlass: Glass = tint.map { .regular.tint($0) } ?? .regular
+        let configuredGlass = interactive ? baseGlass.interactive() : baseGlass
+        let resolvedBorder: Color = borderTint.map {
+            $0.opacity(colorScheme == .dark ? 0.38 : 0.28)
+        } ?? Color.primary.opacity(colorScheme == .dark ? 0.16 : 0.10)
+
+        return content
+            .glassEffect(configuredGlass, in: Capsule())
+            .overlay(
+                Capsule()
+                    .strokeBorder(resolvedBorder, lineWidth: 0.75)
+                    .allowsHitTesting(false)
+            )
+    }
+}
+
 @MainActor
 extension View {
     /// Applies iOS 26 Liquid Glass capsule styling for floating controls, pills, and studio overlays.
-    func overstintGlassPill(tint: Color? = nil, interactive: Bool = false) -> some View {
-        let baseGlass: Glass = tint.map { .regular.tint($0) } ?? .regular
-        let configuredGlass = interactive ? baseGlass.interactive() : baseGlass
-        return self.glassEffect(configuredGlass, in: Capsule())
+    func overstintGlassPill(
+        tint: Color? = nil,
+        interactive: Bool = false,
+        borderTint: Color? = nil
+    ) -> some View {
+        modifier(
+            OverstintGlassPillModifier(
+                tint: tint,
+                interactive: interactive,
+                borderTint: borderTint
+            )
+        )
     }
 
     /// Applies a clean grouped card surface with a subtle hairline border for dense scrolling lists and forms.
