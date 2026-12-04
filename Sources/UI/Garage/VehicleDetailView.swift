@@ -50,6 +50,7 @@ struct VehicleDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AppPreferences.self) private var preferences: AppPreferences?
     @Environment(AppRouter.self) private var router
 
@@ -64,6 +65,10 @@ struct VehicleDetailView: View {
     @State private var isShowingDeleteVehicleConfirm = false
     @State private var copiedSpecField: CopiedSpecField?
     @State private var copyToken: Int = 0
+    @State private var storageHapticToken: Int = 0
+    @State private var tireSetHapticToken: Int = 0
+    @State private var deleteHapticToken: Int = 0
+    @State private var copyHapticToken: Int = 0
     @State private var isShowingSaveError = false
     @State private var saveErrorMessage = ""
     @State private var isExportingPDF = false
@@ -215,6 +220,10 @@ struct VehicleDetailView: View {
                 selectedTab = .wear
             }
         }
+        .sensoryFeedback(.impact(weight: .medium), trigger: storageHapticToken)
+        .sensoryFeedback(.success, trigger: tireSetHapticToken)
+        .sensoryFeedback(.warning, trigger: deleteHapticToken)
+        .sensoryFeedback(.selection, trigger: copyHapticToken)
         .task(id: copyToken) {
             guard copyToken > 0 else { return }
             try? await Task.sleep(for: .seconds(1.8))
@@ -305,22 +314,34 @@ struct VehicleDetailView: View {
             calendar: calendar
         )
 
+        let storageTitle = Label(
+            L10n.string("vehicle.storage.title", language: activeLanguage),
+            systemImage: isStored ? "snowflake" : "road.lanes"
+        )
+        .font(.headline)
+        .foregroundStyle(isStored ? .cyan : .primary)
+
+        let storageBadge = OverstintPillBadge(
+            titleKey: isStored ? "badge.seasonal_storage" : "vehicle.storage.status_active",
+            systemImage: isStored ? "snowflake" : "checkmark.circle.fill",
+            tint: isStored ? .cyan : .green
+        )
+
         return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
-            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
-                Label(
-                    L10n.string("vehicle.storage.title", language: activeLanguage),
-                    systemImage: isStored ? "snowflake" : "road.lanes"
-                )
-                .font(.headline)
-                .foregroundStyle(isStored ? .cyan : .primary)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                    storageTitle
+                        .fixedSize(horizontal: true, vertical: false)
 
-                Spacer()
+                    Spacer(minLength: OverstintSpacing.xs)
 
-                OverstintPillBadge(
-                    titleKey: isStored ? "badge.seasonal_storage" : "vehicle.storage.status_active",
-                    systemImage: isStored ? "snowflake" : "checkmark.circle.fill",
-                    tint: isStored ? .cyan : .green
-                )
+                    storageBadge
+                }
+
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    storageTitle
+                    storageBadge
+                }
             }
 
             if isStored, let durationDays {
@@ -346,7 +367,9 @@ struct VehicleDetailView: View {
 
             Button {
                 SeasonalStorageHelper.toggleStorage(vehicle: vehicle)
-                saveChanges()
+                if saveChanges() {
+                    storageHapticToken += 1
+                }
             } label: {
                 Label(
                     L10n.string(
@@ -360,6 +383,9 @@ struct VehicleDetailView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(isStored ? .green : .cyan)
+            .accessibilityHint(
+                L10n.string("accessibility.hint.toggle_seasonal_storage", language: activeLanguage)
+            )
         }
         .padding(OverstintSpacing.lg)
         .overstintSurfaceCard()
@@ -407,6 +433,9 @@ struct VehicleDetailView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Color(hex: vehicle.accentHexColor))
+                .accessibilityHint(
+                    L10n.string("accessibility.hint.toggle_tire_set", language: activeLanguage)
+                )
             } else if let singleSet = sets.first {
                 tireStatusRow(set: singleSet, isMounted: !singleSet.isPaused)
 
@@ -427,6 +456,9 @@ struct VehicleDetailView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(singleSet.isPaused ? .green : .orange)
+                .accessibilityHint(
+                    L10n.string("accessibility.hint.toggle_tire_set", language: activeLanguage)
+                )
             }
         }
         .padding(OverstintSpacing.lg)
@@ -925,46 +957,34 @@ struct VehicleDetailView: View {
             )
             : nil
 
-        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-            HStack(alignment: .center, spacing: OverstintSpacing.sm) {
-                Text(L10n.string(deadline.kind.localizationKey, language: activeLanguage))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+        let kindLabel = Text(L10n.string(deadline.kind.localizationKey, language: activeLanguage))
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
 
-                Spacer()
+        return VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                    kindLabel
+                        .fixedSize(horizontal: true, vertical: false)
 
-                deadlineStatusBadge(deadline: deadline, warrantyStatus: warrantyStatus)
+                    Spacer(minLength: OverstintSpacing.xs)
 
-                Menu {
-                    if deadline.kind == .assicurazione {
-                        Button {
-                            policyForSuspensionSheet = deadline
-                        } label: {
-                            Label(
-                                L10n.string(
-                                    deadline.isSuspended
-                                        ? "vehicle.deadlines.resume_policy"
-                                        : "vehicle.deadlines.pause_policy",
-                                    language: activeLanguage
-                                ),
-                                systemImage: deadline.isSuspended ? "play.circle" : "pause.circle"
-                            )
-                        }
+                    deadlineStatusBadge(deadline: deadline, warrantyStatus: warrantyStatus)
+
+                    deadlineActionsMenu(for: deadline)
+                }
+
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    HStack(alignment: .center, spacing: OverstintSpacing.sm) {
+                        kindLabel
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Spacer(minLength: OverstintSpacing.xs)
+
+                        deadlineActionsMenu(for: deadline)
                     }
 
-                    Button(role: .destructive) {
-                        deleteDeadline(deadline)
-                    } label: {
-                        Label(
-                            L10n.string("common.delete", language: activeLanguage),
-                            systemImage: "trash"
-                        )
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .frame(minWidth: 28, minHeight: 28)
+                    deadlineStatusBadge(deadline: deadline, warrantyStatus: warrantyStatus)
                 }
             }
 
@@ -1038,6 +1058,43 @@ struct VehicleDetailView: View {
         .padding(.vertical, OverstintSpacing.xs)
     }
 
+    private func deadlineActionsMenu(for deadline: DocumentDeadline) -> some View {
+        Menu {
+            if deadline.kind == .assicurazione {
+                Button {
+                    policyForSuspensionSheet = deadline
+                } label: {
+                    Label(
+                        L10n.string(
+                            deadline.isSuspended
+                                ? "vehicle.deadlines.resume_policy"
+                                : "vehicle.deadlines.pause_policy",
+                            language: activeLanguage
+                        ),
+                        systemImage: deadline.isSuspended ? "play.circle" : "pause.circle"
+                    )
+                }
+            }
+
+            Button(role: .destructive) {
+                deleteDeadline(deadline)
+            } label: {
+                Label(
+                    L10n.string("common.delete", language: activeLanguage),
+                    systemImage: "trash"
+                )
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 28, minHeight: 28)
+        }
+        .accessibilityLabel(
+            L10n.string("vehicle.deadlines.actions_accessibility", language: activeLanguage)
+        )
+    }
+
     private func deadlineStatusBadge(
         deadline: DocumentDeadline,
         warrantyStatus: BureaucracyEngine.WarrantyStatus?
@@ -1090,50 +1147,64 @@ struct VehicleDetailView: View {
         deadline: DocumentDeadline,
         status: BureaucracyEngine.WarrantyStatus
     ) -> some View {
-        HStack(spacing: OverstintSpacing.sm) {
-            if let limit = deadline.counterLimit {
-                let limitText = OverstintFormatters.counter(
-                    limit,
-                    unit: vehicle.usageUnit,
-                    language: activeLanguage
-                )
-                Text(
-                    L10n.format(
-                        "vehicle.deadlines.warranty.limit_format",
-                        language: activeLanguage,
-                        limitText
-                    )
-                )
-                .font(.caption)
-                .foregroundStyle(status.expiredByUsage ? .red : .secondary)
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                warrantyDetailItems(deadline: deadline, status: status)
             }
+        } else {
+            HStack(spacing: OverstintSpacing.sm) {
+                warrantyDetailItems(deadline: deadline, status: status)
+            }
+        }
+    }
 
-            if status.isCovered, let usageRemaining = status.usageRemaining {
-                let remainingText = OverstintFormatters.counter(
-                    usageRemaining,
-                    unit: vehicle.usageUnit,
-                    language: activeLanguage
+    @ViewBuilder
+    private func warrantyDetailItems(
+        deadline: DocumentDeadline,
+        status: BureaucracyEngine.WarrantyStatus
+    ) -> some View {
+        if let limit = deadline.counterLimit {
+            let limitText = OverstintFormatters.counter(
+                limit,
+                unit: vehicle.usageUnit,
+                language: activeLanguage
+            )
+            Text(
+                L10n.format(
+                    "vehicle.deadlines.warranty.limit_format",
+                    language: activeLanguage,
+                    limitText
                 )
-                Text(
-                    L10n.format(
-                        "vehicle.deadlines.warranty.remaining_usage",
-                        language: activeLanguage,
-                        remainingText
-                    )
+            )
+            .font(.caption)
+            .foregroundStyle(status.expiredByUsage ? .red : .secondary)
+        }
+
+        if status.isCovered, let usageRemaining = status.usageRemaining {
+            let remainingText = OverstintFormatters.counter(
+                usageRemaining,
+                unit: vehicle.usageUnit,
+                language: activeLanguage
+            )
+            Text(
+                L10n.format(
+                    "vehicle.deadlines.warranty.remaining_usage",
+                    language: activeLanguage,
+                    remainingText
                 )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            } else if status.isCovered, let daysRemaining = status.daysRemaining {
-                Text(
-                    L10n.format(
-                        "vehicle.deadlines.warranty.remaining_days",
-                        language: activeLanguage,
-                        Int64(daysRemaining)
-                    )
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        } else if status.isCovered, let daysRemaining = status.daysRemaining {
+            Text(
+                L10n.format(
+                    "vehicle.deadlines.warranty.remaining_days",
+                    language: activeLanguage,
+                    Int64(daysRemaining)
                 )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
     }
 
@@ -1166,11 +1237,7 @@ struct VehicleDetailView: View {
 
             Divider()
 
-            HStack {
-                Text(L10n.string("vehicle.specs.year", language: activeLanguage))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
+            adaptiveSpecRow(labelKey: "vehicle.specs.year") {
                 Picker(
                     L10n.string("vehicle.specs.year", language: activeLanguage),
                     selection: $vehicle.year
@@ -1184,11 +1251,7 @@ struct VehicleDetailView: View {
 
             Divider()
 
-            HStack {
-                Text(L10n.string("vehicle.specs.usage_unit", language: activeLanguage))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
+            adaptiveSpecRow(labelKey: "vehicle.specs.usage_unit") {
                 Picker(
                     L10n.string("vehicle.specs.usage_unit", language: activeLanguage),
                     selection: $vehicle.usageUnit
@@ -1203,19 +1266,31 @@ struct VehicleDetailView: View {
 
             Divider()
 
-            HStack {
-                Text(L10n.string("vehicle.specs.counter", language: activeLanguage))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(
-                    OverstintFormatters.counter(
-                        vehicle.currentCounter,
-                        unit: vehicle.usageUnit,
-                        language: activeLanguage
-                    )
+            let counterTitle = Text(L10n.string("vehicle.specs.counter", language: activeLanguage))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            let counterValue = Text(
+                OverstintFormatters.counter(
+                    vehicle.currentCounter,
+                    unit: vehicle.usageUnit,
+                    language: activeLanguage
                 )
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+            )
+            .font(.subheadline.weight(.semibold).monospacedDigit())
+
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    counterTitle
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: OverstintSpacing.sm)
+                    counterValue
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    counterTitle
+                    counterValue
+                }
             }
 
             Divider()
@@ -1250,15 +1325,13 @@ struct VehicleDetailView: View {
                 .font(.subheadline)
 
                 if let regDate = vehicle.registrationDate {
-                    HStack(spacing: OverstintSpacing.sm) {
+                    adaptiveCopyableControl(field: .registrationDate, copyValue: formattedDate(regDate)) {
                         DatePicker(
                             L10n.string("vehicle.specs.registration_date", language: activeLanguage),
                             selection: registrationDateBinding,
                             displayedComponents: .date
                         )
                         .font(.subheadline)
-
-                        specCopyButton(field: .registrationDate, value: formattedDate(regDate))
                     }
                 }
             }
@@ -1329,22 +1402,79 @@ struct VehicleDetailView: View {
         }
         .buttonStyle(.bordered)
         .tint(.red)
+        .accessibilityHint(
+            L10n.string("accessibility.hint.delete_vehicle", language: activeLanguage)
+        )
     }
 
+    @ViewBuilder
     private func labeledTextFieldRow(
         labelKey: String,
         placeholderKey: String,
         text: Binding<String>
     ) -> some View {
-        HStack(spacing: OverstintSpacing.sm) {
-            Text(L10n.string(labelKey, language: activeLanguage))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string(labelKey, language: activeLanguage))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
 
-            Spacer(minLength: OverstintSpacing.sm)
+                TextField(L10n.string(placeholderKey, language: activeLanguage), text: text)
+                    .textFieldStyle(.roundedBorder)
+            }
+        } else {
+            HStack(spacing: OverstintSpacing.sm) {
+                Text(L10n.string(labelKey, language: activeLanguage))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
-            TextField(L10n.string(placeholderKey, language: activeLanguage), text: text)
-                .multilineTextAlignment(.trailing)
+                Spacer(minLength: OverstintSpacing.sm)
+
+                TextField(L10n.string(placeholderKey, language: activeLanguage), text: text)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func adaptiveSpecRow<Trailing: View>(
+        labelKey: String,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        let labelView = Text(L10n.string(labelKey, language: activeLanguage))
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                labelView
+                trailing()
+            }
+        } else {
+            HStack(spacing: OverstintSpacing.sm) {
+                labelView
+                Spacer(minLength: OverstintSpacing.sm)
+                trailing()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func adaptiveCopyableControl<Content: View>(
+        field: CopiedSpecField,
+        copyValue: String?,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                content()
+                specCopyButton(field: field, value: copyValue)
+            }
+        } else {
+            HStack(spacing: OverstintSpacing.sm) {
+                content()
+                specCopyButton(field: field, value: copyValue)
+            }
         }
     }
 
@@ -1361,13 +1491,11 @@ struct VehicleDetailView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-            HStack(spacing: OverstintSpacing.sm) {
+            adaptiveCopyableControl(field: field, copyValue: copyValue) {
                 TextField(L10n.string(placeholderKey, language: activeLanguage), text: text)
                     .textInputAutocapitalization(autocapitalization)
                     .autocorrectionDisabled()
                     .textFieldStyle(.roundedBorder)
-
-                specCopyButton(field: field, value: copyValue)
             }
         }
     }
@@ -1379,6 +1507,7 @@ struct VehicleDetailView: View {
             UIPasteboard.general.string = value
             copiedSpecField = field
             copyToken += 1
+            copyHapticToken += 1
         } label: {
             Label(
                 L10n.string(
@@ -1469,7 +1598,9 @@ struct VehicleDetailView: View {
         } else {
             WearEngine.resume(component: summer, currentCounter: counter)
         }
-        saveChanges()
+        if saveChanges() {
+            tireSetHapticToken += 1
+        }
     }
 
     private func toggleSingleTireSet(_ tireSet: MaintenanceComponent) {
@@ -1478,13 +1609,17 @@ struct VehicleDetailView: View {
         } else {
             WearEngine.pause(component: tireSet, currentCounter: vehicle.currentCounter)
         }
-        saveChanges()
+        if saveChanges() {
+            tireSetHapticToken += 1
+        }
     }
 
     private func deleteDeadline(_ deadline: DocumentDeadline) {
         vehicle.deadlines.removeAll { $0.id == deadline.id }
         modelContext.delete(deadline)
-        saveChanges()
+        if saveChanges() {
+            deleteHapticToken += 1
+        }
     }
 
     private func deleteCurrentVehicle() {
@@ -1499,6 +1634,8 @@ struct VehicleDetailView: View {
             isShowingSaveError = true
             return
         }
+
+        deleteHapticToken += 1
 
         if router.selectedVehicleID == deletedVehicleID {
             router.selectedVehicleID = nil
@@ -1519,7 +1656,8 @@ struct VehicleDetailView: View {
         dismiss()
     }
 
-    private func saveChanges() {
+    @discardableResult
+    private func saveChanges() -> Bool {
         do {
             try modelContext.save()
             NotificationScheduler.triggerReschedule(
@@ -1527,9 +1665,11 @@ struct VehicleDetailView: View {
                 preferences: preferences,
                 language: activeLanguage
             )
+            return true
         } catch {
             saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
             isShowingSaveError = true
+            return false
         }
     }
 
