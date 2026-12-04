@@ -10,6 +10,7 @@ struct PolicySuspensionSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var selectedPauseDate: Date = .now
     @State private var resumeDate: Date = .now
@@ -306,6 +307,11 @@ struct PolicySuspensionSheet: View {
     private func saveAndDismiss() {
         do {
             try modelContext.save()
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
+            )
             dismiss()
         } catch {
             saveErrorMessage = L10n.string("policy.save_error.message", language: activeLanguage)

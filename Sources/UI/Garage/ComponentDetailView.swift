@@ -15,6 +15,7 @@ struct ComponentDetailView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var copiedField: CopiedField? = nil
     @State private var copyToken: Int = 0
@@ -23,6 +24,10 @@ struct ComponentDetailView: View {
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var effectiveCurrencyCode: String {
+        (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
     }
 
     private var resolvedNavigationTitle: String {
@@ -201,7 +206,16 @@ struct ComponentDetailView: View {
         }
         .onDisappear {
             if modelContext.hasChanges {
-                try? modelContext.save()
+                do {
+                    try modelContext.save()
+                    NotificationScheduler.triggerReschedule(
+                        in: modelContext,
+                        preferences: preferences,
+                        language: activeLanguage
+                    )
+                } catch {
+                    // Best-effort autosave on disappear; skip reschedule if save fails.
+                }
             }
         }
         .alert(
@@ -768,7 +782,13 @@ struct ComponentDetailView: View {
                     tint: .blue
                 )
                 Spacer()
-                Text(OverstintFormatters.currency(entry.totalCost, locale: locale))
+                Text(
+                    OverstintFormatters.currency(
+                        entry.totalCost,
+                        currencyCode: effectiveCurrencyCode,
+                        locale: locale
+                    )
+                )
                     .font(.title3.weight(.bold).monospacedDigit())
                     .foregroundStyle(.primary)
             }
@@ -815,7 +835,13 @@ struct ComponentDetailView: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                 Spacer()
-                Text(OverstintFormatters.currency(entry.totalCost, locale: locale))
+                Text(
+                    OverstintFormatters.currency(
+                        entry.totalCost,
+                        currencyCode: effectiveCurrencyCode,
+                        locale: locale
+                    )
+                )
                     .font(.subheadline.weight(.semibold).monospacedDigit())
             }
 
@@ -846,8 +872,16 @@ struct ComponentDetailView: View {
     ) -> some View {
         let partsLabel = L10n.string("component.cost_history.parts_label", language: activeLanguage)
         let laborLabel = L10n.string("component.cost_history.labor_label", language: activeLanguage)
-        let partsText = OverstintFormatters.currency(partsCost, locale: locale)
-        let laborText = OverstintFormatters.currency(laborCost, locale: locale)
+        let partsText = OverstintFormatters.currency(
+            partsCost,
+            currencyCode: effectiveCurrencyCode,
+            locale: locale
+        )
+        let laborText = OverstintFormatters.currency(
+            laborCost,
+            currencyCode: effectiveCurrencyCode,
+            locale: locale
+        )
         return HStack(spacing: OverstintSpacing.md) {
             Text("\(partsLabel): \(partsText)")
             Text("\(laborLabel): \(laborText)")
@@ -888,6 +922,11 @@ struct ComponentDetailView: View {
     private func saveChanges() {
         do {
             try modelContext.save()
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
+            )
         } catch {
             saveErrorMessage = L10n.string("component.save_error.message", language: activeLanguage)
             isShowingSaveError = true

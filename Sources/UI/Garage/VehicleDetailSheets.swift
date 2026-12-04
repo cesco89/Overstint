@@ -10,6 +10,7 @@ struct AddComponentSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var category: ComponentCategory = .custom
     @State private var name: String = ""
@@ -328,6 +329,11 @@ struct AddComponentSheet: View {
         vehicle.components.append(component)
         do {
             try modelContext.save()
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
+            )
             dismiss()
         } catch {
             vehicle.components.removeAll { $0.id == component.id }
@@ -347,6 +353,7 @@ struct AddDeadlineSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
     @Environment(\.calendar) private var calendar
 
     @State private var kind: DeadlineKind = .assicurazione
@@ -594,6 +601,11 @@ struct AddDeadlineSheet: View {
         vehicle.deadlines.append(deadline)
         do {
             try modelContext.save()
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
+            )
             dismiss()
         } catch {
             vehicle.deadlines.removeAll { $0.id == deadline.id }
