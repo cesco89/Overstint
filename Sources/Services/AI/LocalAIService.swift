@@ -432,6 +432,143 @@ struct GarageInsightsResult: Sendable, Hashable, Codable {
     }
 }
 
+/// Structured fields extracted from a natural-language or dictated paddock session note.
+struct PaddockSessionNoteParsedData: Sendable, Hashable {
+    let frontPressureHot: Double?
+    let rearPressureHot: Double?
+    let frontPressureReturn: Double?
+    let rearPressureReturn: Double?
+    let pressureUnitToken: String?
+    let bestLapText: String?
+    let bestLapSeconds: Double?
+    let riderFeedback: String?
+    let setupDeltaNotes: String?
+
+    init(
+        frontPressureHot: Double? = nil,
+        rearPressureHot: Double? = nil,
+        frontPressureReturn: Double? = nil,
+        rearPressureReturn: Double? = nil,
+        pressureUnitToken: String? = nil,
+        bestLapText: String? = nil,
+        bestLapSeconds: Double? = nil,
+        riderFeedback: String? = nil,
+        setupDeltaNotes: String? = nil
+    ) {
+        self.frontPressureHot = frontPressureHot
+        self.rearPressureHot = rearPressureHot
+        self.frontPressureReturn = frontPressureReturn
+        self.rearPressureReturn = rearPressureReturn
+        self.pressureUnitToken = pressureUnitToken
+        self.bestLapText = bestLapText
+        self.bestLapSeconds = bestLapSeconds
+        self.riderFeedback = riderFeedback
+        self.setupDeltaNotes = setupDeltaNotes
+    }
+}
+
+/// Pure `Sendable` telemetry and setup snapshot passed into pre-circuit briefing generation.
+struct CircuitBriefingInput: Sendable, Hashable {
+    let vehicleName: String
+    let vehicleType: VehicleType
+    let usageUnit: UsageUnit
+    let circuitName: String
+    let weatherCondition: TrackWeather
+    let ambientTempC: Double?
+    let trackTempC: Double?
+    let pressureUnit: TrackEngine.PressureUnitPreference
+    let temperatureUnit: TemperatureUnitPreference
+    let activeSetupName: String?
+    let activeSetupTargetsSummary: String?
+    let previousCircuitSessionsCount: Int
+    let bestCircuitLapSeconds: Double?
+    let lastHotFrontBar: Double?
+    let lastHotRearBar: Double?
+    let lastReturnFrontBar: Double?
+    let lastReturnRearBar: Double?
+    let lastFeedbackNotes: String?
+    let tireHeatCyclesSummary: String?
+    let uncheckedPreTrackCount: Int
+    let language: AppLanguage
+
+    init(
+        vehicleName: String,
+        vehicleType: VehicleType = .motorcycle,
+        usageUnit: UsageUnit = .kilometers,
+        circuitName: String,
+        weatherCondition: TrackWeather = .sunny,
+        ambientTempC: Double? = nil,
+        trackTempC: Double? = nil,
+        pressureUnit: TrackEngine.PressureUnitPreference = .bar,
+        temperatureUnit: TemperatureUnitPreference = .celsius,
+        activeSetupName: String? = nil,
+        activeSetupTargetsSummary: String? = nil,
+        previousCircuitSessionsCount: Int = 0,
+        bestCircuitLapSeconds: Double? = nil,
+        lastHotFrontBar: Double? = nil,
+        lastHotRearBar: Double? = nil,
+        lastReturnFrontBar: Double? = nil,
+        lastReturnRearBar: Double? = nil,
+        lastFeedbackNotes: String? = nil,
+        tireHeatCyclesSummary: String? = nil,
+        uncheckedPreTrackCount: Int = 0,
+        language: AppLanguage = .en
+    ) {
+        self.vehicleName = vehicleName
+        self.vehicleType = vehicleType
+        self.usageUnit = usageUnit
+        self.circuitName = circuitName
+        self.weatherCondition = weatherCondition
+        self.ambientTempC = ambientTempC
+        self.trackTempC = trackTempC
+        self.pressureUnit = pressureUnit
+        self.temperatureUnit = temperatureUnit
+        self.activeSetupName = activeSetupName
+        self.activeSetupTargetsSummary = activeSetupTargetsSummary
+        self.previousCircuitSessionsCount = previousCircuitSessionsCount
+        self.bestCircuitLapSeconds = bestCircuitLapSeconds
+        self.lastHotFrontBar = lastHotFrontBar
+        self.lastHotRearBar = lastHotRearBar
+        self.lastReturnFrontBar = lastReturnFrontBar
+        self.lastReturnRearBar = lastReturnRearBar
+        self.lastFeedbackNotes = lastFeedbackNotes
+        self.tireHeatCyclesSummary = tireHeatCyclesSummary
+        self.uncheckedPreTrackCount = uncheckedPreTrackCount
+        self.language = language
+    }
+}
+
+/// Raw pre-circuit briefing payload returned by `LocalAIServiceProviding` or offline fallback.
+struct CircuitBriefingGeneratedPayload: Sendable, Hashable {
+    let summary: String
+    let bulletPoints: [String]
+
+    init(summary: String = "", bulletPoints: [String] = []) {
+        self.summary = summary
+        self.bulletPoints = bulletPoints
+    }
+}
+
+/// Final pre-circuit briefing result displayed in the Track & Paddock UI.
+struct CircuitBriefingResult: Sendable, Hashable, Codable {
+    let summary: String
+    let bulletPoints: [String]
+    let isAIGenerated: Bool
+    let generatedAt: Date
+
+    init(
+        summary: String,
+        bulletPoints: [String],
+        isAIGenerated: Bool,
+        generatedAt: Date = .now
+    ) {
+        self.summary = summary
+        self.bulletPoints = bulletPoints
+        self.isAIGenerated = isAIGenerated
+        self.generatedAt = generatedAt
+    }
+}
+
 /// Protocol abstracting on-device Apple Intelligence generation for deterministic CI testing.
 protocol LocalAIServiceProviding: Sendable {
     func availability() -> AIAvailabilityStatus
@@ -440,10 +577,28 @@ protocol LocalAIServiceProviding: Sendable {
     func parseInvoice(ocrText: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> ParsedInvoiceData
     func parseQuickEntry(text: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> QuickEntryParsedData
     func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String]
+    func parsePaddockSessionNote(
+        text: String,
+        pressureUnit: TrackEngine.PressureUnitPreference,
+        language: AppLanguage
+    ) async throws -> PaddockSessionNoteParsedData
+    func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload
 }
 
 extension LocalAIServiceProviding {
     func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
+        throw AIServiceError.unavailable(.unknown)
+    }
+
+    func parsePaddockSessionNote(
+        text: String,
+        pressureUnit: TrackEngine.PressureUnitPreference,
+        language: AppLanguage
+    ) async throws -> PaddockSessionNoteParsedData {
+        throw AIServiceError.unavailable(.unknown)
+    }
+
+    func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
         throw AIServiceError.unavailable(.unknown)
     }
 }
@@ -822,6 +977,200 @@ struct LocalAIService: LocalAIServiceProviding {
         }
     }
 
+    func parsePaddockSessionNote(
+        text: String,
+        pressureUnit: TrackEngine.PressureUnitPreference,
+        language: AppLanguage
+    ) async throws -> PaddockSessionNoteParsedData {
+        try ensureAvailable()
+
+        let trimmedInput = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedInput.isEmpty else {
+            throw AIServiceError.emptyInput
+        }
+
+        let languageRule = currentPromptLanguageInstruction(for: language)
+        let instructions = """
+        You convert an Italian or English track-day paddock voice/text note into structured session telemetry and rider feedback.
+        Be conservative: return nil for any field not clearly stated in the note.
+        The user's default pressure unit is \(pressureUnit.rawValue). Set pressureUnitToken to 'bar' or 'psi' only if explicitly stated in the note, else nil.
+        Extract hot pressures (on warmers / grid) separately from return pressures (off-track / pit-in).
+        Preserve bestLapText as written (for example '1:58.42') and also convert it to total seconds in bestLapSeconds when clear.
+        \(languageRule)
+        """
+
+        let contextHeader = "Default Pressure Unit: \(pressureUnit.rawValue)"
+        let remainingTokens = max(
+            512,
+            AIPromptBudget.maxInputEstimatedTokens - AIPromptBudget.estimatedTokenCount(for: contextHeader)
+        )
+        let truncatedNote = AIPromptBudget.truncate(trimmedInput, maxTokens: remainingTokens)
+
+        let promptText = """
+        \(contextHeader)
+
+        Paddock Session Note:
+        \(truncatedNote)
+        """
+
+        do {
+            let session = LanguageModelSession(instructions: instructions)
+            let response = try await session.respond(
+                to: Prompt(promptText),
+                generating: GenerablePaddockSessionNote.self
+            )
+            let generated = response.content
+            return PaddockSessionNoteParsedData(
+                frontPressureHot: sanitizedPositiveFinite(generated.frontPressureHot),
+                rearPressureHot: sanitizedPositiveFinite(generated.rearPressureHot),
+                frontPressureReturn: sanitizedPositiveFinite(generated.frontPressureReturn),
+                rearPressureReturn: sanitizedPositiveFinite(generated.rearPressureReturn),
+                pressureUnitToken: AIParsingHelpers.sanitizedOptionalText(generated.pressureUnitToken),
+                bestLapText: AIParsingHelpers.sanitizedOptionalText(generated.bestLapText),
+                bestLapSeconds: sanitizedPositiveFinite(generated.bestLapSeconds),
+                riderFeedback: AIParsingHelpers.sanitizedOptionalText(generated.riderFeedback),
+                setupDeltaNotes: AIParsingHelpers.sanitizedOptionalText(generated.setupDeltaNotes)
+            )
+        } catch let generationError as LanguageModelSession.GenerationError {
+            throw mapGenerationError(generationError)
+        } catch let serviceError as AIServiceError {
+            throw serviceError
+        } catch {
+            throw AIServiceError.generationFailed(error.localizedDescription)
+        }
+    }
+
+    func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
+        try ensureAvailable()
+
+        let languageRule = currentPromptLanguageInstruction(for: input.language)
+        let outputLanguageName = input.language == .it ? "Italian (it-IT)" : "English (en-US)"
+        let temperatureUnitLabel = input.temperatureUnit == .celsius ? "°C" : "°F"
+        let instructions = """
+        You are an expert track-day race engineer advising an Overstint rider or driver before a track session.
+        Write a concise 1-2 sentence summary and 2 to 4 practical, actionable paddock reminder bullet points in \(outputLanguageName).
+        Reference only data provided in the telemetry snapshot (pressures in \(input.pressureUnit.rawValue), temperatures in \(temperatureUnitLabel), lap times, setup targets, tire heat cycles, and checklist items); never invent numbers.
+        \(languageRule)
+        """
+
+        let promptLocale = L10n.locale(for: input.language)
+        let circuitDisplay = AIParsingHelpers.sanitizedOptionalText(input.circuitName) ?? "Unspecified Circuit"
+        let ambientDisplay = input.ambientTempC.map {
+            OverstintFormatters.temperature(
+                fromCelsius: $0,
+                temperatureUnit: input.temperatureUnit,
+                locale: promptLocale
+            )
+        } ?? "Unknown"
+        let trackDisplay = input.trackTempC.map {
+            OverstintFormatters.temperature(
+                fromCelsius: $0,
+                temperatureUnit: input.temperatureUnit,
+                locale: promptLocale
+            )
+        } ?? "Unknown"
+        let bestLapDisplay = input.bestCircuitLapSeconds.map {
+            TrackEngine.formatLapTime($0)
+        } ?? "None"
+        let hotPressuresDisplay = formattedPromptPressurePair(
+            frontBar: input.lastHotFrontBar,
+            rearBar: input.lastHotRearBar,
+            unit: input.pressureUnit,
+            locale: promptLocale
+        )
+        let returnPressuresDisplay = formattedPromptPressurePair(
+            frontBar: input.lastReturnFrontBar,
+            rearBar: input.lastReturnRearBar,
+            unit: input.pressureUnit,
+            locale: promptLocale
+        )
+
+        let rawPrompt = """
+        Vehicle: \(input.vehicleName) (\(input.vehicleType.rawValue), \(input.usageUnit.rawValue))
+        Circuit: \(circuitDisplay)
+        Weather: \(input.weatherCondition.rawValue) | Ambient: \(ambientDisplay) | Track: \(trackDisplay)
+        Pressure Unit: \(input.pressureUnit.rawValue) | Temperature Unit: \(temperatureUnitLabel)
+        Active Setup: \(AIParsingHelpers.sanitizedOptionalText(input.activeSetupName) ?? "None")
+        Active Setup Targets: \(AIParsingHelpers.sanitizedOptionalText(input.activeSetupTargetsSummary) ?? "None")
+        Previous Circuit Sessions: \(input.previousCircuitSessionsCount)
+        Best Previous Circuit Lap: \(bestLapDisplay)
+        Last Hot Pressures: \(hotPressuresDisplay)
+        Last Return Pressures: \(returnPressuresDisplay)
+        Last Session Notes: \(AIParsingHelpers.sanitizedOptionalText(input.lastFeedbackNotes) ?? "None")
+        Tire Heat Cycles: \(AIParsingHelpers.sanitizedOptionalText(input.tireHeatCyclesSummary) ?? "None")
+        Unchecked Pre-Track Checklist Items: \(input.uncheckedPreTrackCount)
+        """
+        let promptText = AIPromptBudget.truncate(rawPrompt, maxTokens: AIPromptBudget.maxInputEstimatedTokens)
+
+        do {
+            let session = LanguageModelSession(instructions: instructions)
+            let response = try await session.respond(
+                to: Prompt(promptText),
+                generating: GenerableCircuitBriefing.self
+            )
+            let summary = AIParsingHelpers.sanitizedOptionalText(response.content.summary)
+            var seen: Set<String> = []
+            var bullets: [String] = []
+            for rawBullet in response.content.bulletPoints {
+                guard let cleaned = AIParsingHelpers.sanitizedOptionalText(rawBullet) else {
+                    continue
+                }
+                let dedupeKey = cleaned.lowercased()
+                guard seen.insert(dedupeKey).inserted else {
+                    continue
+                }
+                bullets.append(cleaned)
+                if bullets.count == 4 {
+                    break
+                }
+            }
+            guard summary != nil || !bullets.isEmpty else {
+                throw AIServiceError.decodingFailed
+            }
+            return CircuitBriefingGeneratedPayload(
+                summary: summary ?? "",
+                bulletPoints: bullets
+            )
+        } catch let generationError as LanguageModelSession.GenerationError {
+            throw mapGenerationError(generationError)
+        } catch let serviceError as AIServiceError {
+            throw serviceError
+        } catch {
+            throw AIServiceError.generationFailed(error.localizedDescription)
+        }
+    }
+
+    private func sanitizedPositiveFinite(_ value: Double?) -> Double? {
+        guard let value, value.isFinite, value > 0 else {
+            return nil
+        }
+        return value
+    }
+
+    private func formattedPromptPressurePair(
+        frontBar: Double?,
+        rearBar: Double?,
+        unit: TrackEngine.PressureUnitPreference,
+        locale: Locale
+    ) -> String {
+        let frontText = frontBar.map {
+            "F " + OverstintFormatters.pressure(fromBar: $0, pressureUnit: unit, locale: locale)
+        }
+        let rearText = rearBar.map {
+            "R " + OverstintFormatters.pressure(fromBar: $0, pressureUnit: unit, locale: locale)
+        }
+        switch (frontText, rearText) {
+        case let (f?, r?):
+            return "\(f) / \(r)"
+        case let (f?, nil):
+            return f
+        case let (nil, r?):
+            return r
+        case (nil, nil):
+            return "None"
+        }
+    }
+
     private func ensureAvailable() throws {
         let status = availability()
         guard case .available = status else {
@@ -999,6 +1348,45 @@ struct LocalAIService: LocalAIServiceProviding {
         @Guide(description: "2 to 3 concise, practical vehicle ownership and maintenance insights in the requested output language", .maximumCount(3))
         var insights: [String]
     }
+
+    @Generable
+    struct GenerablePaddockSessionNote {
+        @Guide(description: "Front tire hot pressure (on warmers / grid) mentioned in the note as a number without unit, or nil if absent")
+        var frontPressureHot: Double?
+
+        @Guide(description: "Rear tire hot pressure (on warmers / grid) mentioned in the note as a number without unit, or nil if absent")
+        var rearPressureHot: Double?
+
+        @Guide(description: "Front tire return pressure immediately off-track mentioned in the note as a number without unit, or nil if absent")
+        var frontPressureReturn: Double?
+
+        @Guide(description: "Rear tire return pressure immediately off-track mentioned in the note as a number without unit, or nil if absent")
+        var rearPressureReturn: Double?
+
+        @Guide(description: "Explicit pressure unit stated in the note ('bar' or 'psi'), or nil if omitted")
+        var pressureUnitToken: String?
+
+        @Guide(description: "Best lap time string as written (for example '1:58.42'), or nil if absent")
+        var bestLapText: String?
+
+        @Guide(description: "Best lap time converted to total seconds (for example 118.42 for 1:58.42), or nil if absent")
+        var bestLapSeconds: Double?
+
+        @Guide(description: "Concise rider handling, grip, or braking feedback in the requested output language, or nil")
+        var riderFeedback: String?
+
+        @Guide(description: "Concise setup adjustments or click changes mentioned in the note in the requested output language, or nil")
+        var setupDeltaNotes: String?
+    }
+
+    @Generable
+    struct GenerableCircuitBriefing {
+        @Guide(description: "Concise 1-2 sentence pre-circuit briefing summary in the requested output language")
+        var summary: String
+
+        @Guide(description: "2 to 4 concise, practical paddock reminder bullet points in the requested output language", .maximumCount(4))
+        var bulletPoints: [String]
+    }
     #else
     func availability() -> AIAvailabilityStatus {
         .unavailable(.frameworkUnavailable)
@@ -1025,6 +1413,18 @@ struct LocalAIService: LocalAIServiceProviding {
     }
 
     func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parsePaddockSessionNote(
+        text: String,
+        pressureUnit: TrackEngine.PressureUnitPreference,
+        language: AppLanguage
+    ) async throws -> PaddockSessionNoteParsedData {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
         throw AIServiceError.unavailable(.frameworkUnavailable)
     }
     #endif
