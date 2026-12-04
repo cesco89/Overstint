@@ -204,6 +204,7 @@ struct SetupEditorDiffView: View {
                 } label: {
                     activeSetupBannerContent(for: activeSetup)
                 }
+                .accessibilityHint(L10n.string("accessibility.hint.edit_setup", language: activeLanguage))
             } else {
                 Text(L10n.string("common.none", language: activeLanguage))
                     .foregroundStyle(.secondary)
@@ -299,10 +300,16 @@ struct SetupEditorDiffView: View {
     private var circuitSetupsSection: some View {
         Section {
             if circuitSetups.isEmpty {
-                Text(L10n.string("track.setup.circuit_setups.empty", language: activeLanguage))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, OverstintSpacing.xs)
+                ContentUnavailableView {
+                    Label(
+                        L10n.string("track.setup.circuit_setups.empty_title", language: activeLanguage),
+                        systemImage: "slider.horizontal.3"
+                    )
+                } description: {
+                    Text(L10n.string("track.setup.circuit_setups.empty", language: activeLanguage))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, OverstintSpacing.xs)
             } else {
                 ForEach(circuitSetups, id: \.id) { setup in
                     setupRow(setup, baseline: roadBaseline)
@@ -370,6 +377,7 @@ struct SetupEditorDiffView: View {
             }
             .padding(.vertical, OverstintSpacing.xs)
         }
+        .accessibilityHint(L10n.string("accessibility.hint.edit_setup", language: activeLanguage))
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             if !isActive {
                 Button {

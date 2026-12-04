@@ -116,6 +116,7 @@ struct TrackChecklistView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+                .accessibilityLabel(L10n.string("track.checklist.more_actions", language: activeLanguage))
             }
         }
         .sheet(isPresented: $isShowingAddItemSheet) {
@@ -367,7 +368,7 @@ struct TrackChecklistView: View {
         } label: {
             HStack(alignment: .center, spacing: OverstintSpacing.md) {
                 Image(systemName: item.isChecked ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 28, weight: .semibold))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(checkmarkColor(isChecked: item.isChecked))
                     .accessibilityHidden(true)
 
@@ -402,6 +403,7 @@ struct TrackChecklistView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(item.isChecked ? [.isSelected] : [])
+        .accessibilityHint(L10n.string("accessibility.hint.toggle_checklist_item", language: activeLanguage))
     }
 
     @ViewBuilder
