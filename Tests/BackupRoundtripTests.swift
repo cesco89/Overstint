@@ -975,4 +975,193 @@ struct BackupRoundtripTests {
         #expect(try await mediaStore.loadData(relativePath: "vehicles/existing.bin") == existingBytes)
         #expect(BackupPreferencesDTO.capture(defaultsSuiteName: suiteName) == existingPrefs)
     }
+
+    @MainActor
+    @Test("TrackEngine-applied TrackDay, heat cycles, and track_sessions media round-trip cleanly")
+    func trackSessionMediaAndAppliedWearRoundtrip() async throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (mediaStore, tempMediaDir) = Self.makeIsolatedMediaStore()
+        let backupTempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("OverstintTrackBackupTests-\(UUID().uuidString)", isDirectory: true)
+        let suiteName = "com.local.overstint.tests.backup.track.\(UUID().uuidString)"
+
+        defer {
+            try? FileManager.default.removeItem(at: tempMediaDir)
+            try? FileManager.default.removeItem(at: backupTempDir)
+            UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        }
+
+        let resetDate = try Self.makeDate(year: 2026, month: 4, day: 1)
+        let trackDayDate = try Self.makeDate(year: 2026, month: 6, day: 20)
+        let sessionDate = try Self.makeDate(year: 2026, month: 6, day: 20, hour: 11, minute: 30)
+        let attachmentDate = try Self.makeDate(year: 2026, month: 6, day: 20, hour: 12, minute: 0)
+        let exportDate = try Self.makeDate(year: 2026, month: 6, day: 21, hour: 9, minute: 0)
+
+        let vehicle = Vehicle(
+            name: "Aprilia RSV4",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 8_500
+        )
+        context.insert(vehicle)
+
+        let rearTire = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Pirelli SC1 Rear",
+            category: .tiresRear,
+            triggerMode: .usageOnly,
+            usageInterval: 2_000,
+            lastResetCounter: 8_000,
+            lastResetDate: resetDate,
+            trackWearMultiplier: 3.5,
+            maxHeatCycles: 10,
+            isActive: true
+        )
+        context.insert(rearTire)
+        vehicle.components = [rearTire]
+
+        let trackDay = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Imola",
+            date: trackDayDate,
+            trackUsageAmount: 160,
+            ambientTempC: 26.0,
+            trackTempC: 41.0,
+            weatherCondition: .sunny,
+            registrationCost: 280,
+            logisticsCost: 110
+        )
+        context.insert(trackDay)
+        vehicle.trackDays = [trackDay]
+
+        // Simulate TrackDayDetailView "Apply Track Wear"
+        TrackEngine.applyTrackDay(trackDay, to: vehicle)
+        #expect(trackDay.multiplierApplied == true)
+        #expect(abs(rearTire.trackWearBonusUsage - 400) < 1e-9)
+        #expect(abs(vehicle.currentCounter - 8_660) < 1e-9)
+
+        // Simulate SessionLoggerSheet logging a heat-cycled session with a tire photo under "track_sessions/"
+        let session = TrackSession(
+            trackDay: trackDay,
+            sessionNumber: 1,
+            recordedAt: sessionDate,
+            frontPressureHotBar: 2.30,
+            rearPressureHotBar: 1.75,
+            frontPressureReturnBar: 2.26,
+            rearPressureReturnBar: 1.71,
+            manualBestLapSeconds: 115.64,
+            countedAsHeatCycle: true,
+            riderFeedback: "Strong rear drive out of Rivazza",
+            setupDeltaNotes: "+1 click shock compression"
+        )
+        context.insert(session)
+        trackDay.sessions = [session]
+
+        TrackEngine.applyHeatCycleIfNeeded(
+            countedAsHeatCycle: session.countedAsHeatCycle,
+            to: vehicle.components
+        )
+        #expect(rearTire.currentHeatCycles == 1)
+
+        let samplePNG = Self.makeSamplePNGData(color: .systemOrange)
+        let relativePath = try await mediaStore.saveImageData(
+            samplePNG,
+            subdirectory: "track_sessions",
+            maxPixelSize: 512
+        )
+        #expect(relativePath.hasPrefix("track_sessions/"))
+        let expectedMediaBytes = try await mediaStore.loadData(relativePath: relativePath)
+
+        let sessionAttachment = MediaAttachment(
+            relativePath: relativePath,
+            caption: "Rear tire wear post Session 1",
+            createdAt: attachmentDate,
+            vehicle: nil,
+            serviceLog: nil,
+            trackSession: session
+        )
+        context.insert(sessionAttachment)
+        session.attachments = [sessionAttachment]
+        try context.save()
+
+        let archiveURL = backupTempDir.appendingPathComponent("Overstint-Track-Backup.zip")
+        let exportedURL = try await BackupManager.exportBackupArchive(
+            from: context,
+            to: archiveURL,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName,
+            appVersion: "1.0.0",
+            now: exportDate
+        )
+        #expect(exportedURL == archiveURL)
+
+        let preview = try BackupManager.previewBackup(at: archiveURL)
+        #expect(preview.vehicleCount == 1)
+        #expect(preview.trackDayCount == 1)
+        #expect(preview.trackSessionCount == 1)
+        #expect(preview.mediaAttachmentCount == 1)
+        #expect(preview.mediaFileCount == 1)
+        #expect(preview.totalMediaBytes == expectedMediaBytes.count)
+
+        // Wipe database and LocalMediaStore completely before restore
+        try BackupManager.deleteAllModels(in: context)
+        #expect(try context.fetch(FetchDescriptor<Vehicle>()).isEmpty)
+        #expect(try context.fetch(FetchDescriptor<TrackDay>()).isEmpty)
+        #expect(try context.fetch(FetchDescriptor<MediaAttachment>()).isEmpty)
+
+        try await mediaStore.removeAll()
+        #expect(try await mediaStore.listAllRelativePaths().isEmpty)
+
+        let restorePreview = try await BackupManager.restoreBackup(
+            from: archiveURL,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+        #expect(restorePreview == preview)
+
+        let restoredVehicles = try context.fetch(FetchDescriptor<Vehicle>())
+        #expect(restoredVehicles.count == 1)
+        let restoredVehicle = try #require(restoredVehicles.first)
+        #expect(restoredVehicle.id == vehicle.id)
+        #expect(abs(restoredVehicle.currentCounter - 8_660) < 1e-9)
+        #expect(restoredVehicle.attachments.isEmpty)
+        #expect(restoredVehicle.odometerLogs.count == 1)
+        #expect(restoredVehicle.odometerLogs.first?.source == .trackDay)
+
+        let restoredComponent = try #require(
+            restoredVehicle.components.first { $0.id == rearTire.id }
+        )
+        #expect(restoredComponent.trackWearBonusUsage > 0)
+        #expect(abs(restoredComponent.trackWearBonusUsage - 400) < 1e-9)
+        #expect(restoredComponent.currentHeatCycles == 1)
+
+        let restoredTrackDay = try #require(restoredVehicle.trackDays.first)
+        #expect(restoredTrackDay.id == trackDay.id)
+        #expect(restoredTrackDay.circuitName == "Imola")
+        #expect(restoredTrackDay.multiplierApplied == true)
+        #expect(restoredTrackDay.registrationCost == 280)
+        #expect(restoredTrackDay.logisticsCost == 110)
+
+        let restoredSession = try #require(restoredTrackDay.sessions.first)
+        #expect(restoredSession.id == session.id)
+        #expect(restoredSession.countedAsHeatCycle == true)
+        #expect(restoredSession.manualBestLapSeconds == 115.64)
+        let expectedSessionAttachmentIDs = [sessionAttachment.id]
+        #expect(restoredSession.attachments.map { $0.id } == expectedSessionAttachmentIDs)
+
+        let restoredAttachments = try context.fetch(FetchDescriptor<MediaAttachment>())
+        #expect(restoredAttachments.count == 1)
+        let restoredSessionAttachment = try #require(restoredAttachments.first)
+        #expect(restoredSessionAttachment.id == sessionAttachment.id)
+        #expect(restoredSessionAttachment.relativePath == relativePath)
+        #expect(restoredSessionAttachment.vehicle == nil)
+        #expect(restoredSessionAttachment.serviceLog == nil)
+        #expect(restoredSessionAttachment.trackSession?.id == session.id)
+
+        let restoredMediaBytes = try await mediaStore.loadData(relativePath: restoredSessionAttachment.relativePath)
+        #expect(restoredMediaBytes == expectedMediaBytes)
+    }
 }

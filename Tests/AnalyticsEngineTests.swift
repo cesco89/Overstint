@@ -619,4 +619,136 @@ struct AnalyticsEngineTests {
         #expect(report.kpis.costPerUnitUnit == .kilometers)
         #expect(report.kpis.trackDayCount == 1)
     }
+
+    @MainActor
+    @Test("SwiftData Vehicle + TrackEngine.applyTrackDay feeds AnalyticsEngine Track Season KPIs and series")
+    func swiftDataTrackDayIntegration() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+
+        let janDate = try Self.makeDate(year: 2026, month: 1, day: 10)
+        let febDate = try Self.makeDate(year: 2026, month: 2, day: 14)
+        let mayDate = try Self.makeDate(year: 2026, month: 5, day: 22)
+        let referenceDate = try Self.makeDate(year: 2026, month: 6, day: 15)
+
+        let vehicle = Vehicle(
+            name: "Aprilia RSV4 Factory",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 12_000
+        )
+        context.insert(vehicle)
+
+        let rearTire = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Pirelli SC1 Rear",
+            category: .tiresRear,
+            triggerMode: .usageOnly,
+            usageInterval: 2_000,
+            lastResetCounter: 12_000,
+            lastResetDate: janDate,
+            trackWearMultiplier: 4.0,
+            maxHeatCycles: 12,
+            isActive: true
+        )
+        context.insert(rearTire)
+        vehicle.components = [rearTire]
+
+        let initialOdometer = OdometerLog(
+            vehicle: vehicle,
+            value: 12_000,
+            recordedAt: janDate,
+            source: .manual,
+            note: "Season baseline"
+        )
+        context.insert(initialOdometer)
+        vehicle.odometerLogs = [initialOdometer]
+
+        let serviceLog = ServiceLog(
+            vehicle: vehicle,
+            category: .ordinary,
+            title: "Pre-season Service",
+            date: febDate,
+            counterAtService: 12_000,
+            performedBy: .workshop,
+            partsCost: 120,
+            laborCost: 80
+        )
+        context.insert(serviceLog)
+        vehicle.serviceLogs = [serviceLog]
+
+        let trackDay = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Imola",
+            date: mayDate,
+            trackUsageAmount: 140,
+            registrationCost: 260,
+            logisticsCost: 90
+        )
+        context.insert(trackDay)
+        vehicle.trackDays = [trackDay]
+
+        TrackEngine.applyTrackDay(trackDay, to: vehicle)
+        TrackEngine.applyHeatCycleIfNeeded(countedAsHeatCycle: true, to: vehicle.components)
+        try context.save()
+
+        #expect(trackDay.multiplierApplied == true)
+        #expect(abs(vehicle.currentCounter - 12_140) < 1e-9)
+        #expect(abs(rearTire.trackWearBonusUsage - 420) < 1e-9)
+        #expect(rearTire.currentHeatCycles == 1)
+        #expect(vehicle.odometerLogs.count == 2)
+        #expect(vehicle.odometerLogs.contains { $0.source == .trackDay && abs($0.value - 12_140) < 1e-9 })
+
+        let includedReport = AnalyticsEngine.evaluate(
+            vehicles: [vehicle],
+            period: .all,
+            includeTrackSeason: true,
+            referenceDate: referenceDate,
+            calendar: Self.utcCalendar
+        )
+
+        #expect(includedReport.kpis.hasTrackData == true)
+        #expect(includedReport.kpis.trackSeasonSpend == 350)
+        #expect(includedReport.kpis.trackDayCount == 1)
+        #expect(includedReport.kpis.ordinarySpend == 200)
+        #expect(includedReport.kpis.totalSpend == 550)
+        #expect(includedReport.kpis.costPerUnitUsageDelta == 140)
+        #expect(includedReport.kpis.costPerUnitUnit == .kilometers)
+        let expectedCostPerUnit = 550.0 / 140.0
+        #expect(abs((includedReport.kpis.costPerUnit ?? 0) - expectedCostPerUnit) < 0.0001)
+
+        let includedCategories = includedReport.categorySlices.map { $0.category }
+        #expect(includedCategories.contains(.trackSeason))
+        #expect(includedCategories.contains(.ordinary))
+
+        let mayMonthStart = try Self.makeDate(year: 2026, month: 5, day: 1)
+        let febMonthStart = try Self.makeDate(year: 2026, month: 2, day: 1)
+        let trackPoint = includedReport.monthlySeries.first {
+            $0.monthStart == mayMonthStart && $0.category == .trackSeason
+        }
+        let ordinaryPoint = includedReport.monthlySeries.first {
+            $0.monthStart == febMonthStart && $0.category == .ordinary
+        }
+        #expect(trackPoint?.amount == 350)
+        #expect(ordinaryPoint?.amount == 200)
+        #expect(includedReport.monthlyTotals.count == 2)
+
+        let excludedReport = AnalyticsEngine.evaluate(
+            vehicles: [vehicle],
+            period: .all,
+            includeTrackSeason: false,
+            referenceDate: referenceDate,
+            calendar: Self.utcCalendar
+        )
+
+        #expect(excludedReport.kpis.hasTrackData == true)
+        #expect(excludedReport.kpis.trackSeasonSpend == 0)
+        #expect(excludedReport.kpis.trackDayCount == 0)
+        #expect(excludedReport.kpis.totalSpend == 200)
+        #expect(excludedReport.kpis.costPerUnitUsageDelta == 140)
+        let excludedCategories = excludedReport.categorySlices.map { $0.category }
+        #expect(!excludedCategories.contains(.trackSeason))
+        #expect(!excludedReport.monthlySeries.contains { $0.category == .trackSeason })
+    }
 }
