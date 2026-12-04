@@ -972,7 +972,9 @@ struct AddServiceLogView: View {
     // MARK: - Section 5: Notes & Photo Attachments
 
     private var notesAndAttachmentsSection: some View {
-        Section {
+        let pickPhotosTitle = L10n.string("service.add.attachments.pick_photos", language: activeLanguage)
+
+        return Section {
             VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
                 Text(L10n.string("service.add.field.notes", language: activeLanguage))
                     .font(.caption)
@@ -995,7 +997,7 @@ struct AddServiceLogView: View {
                     photoLibrary: .shared()
                 ) {
                     Label(
-                        L10n.string("service.add.attachments.pick_photos", language: activeLanguage),
+                        pickPhotosTitle,
                         systemImage: "photo.on.rectangle.angled"
                     )
                     .font(.subheadline.weight(.semibold))

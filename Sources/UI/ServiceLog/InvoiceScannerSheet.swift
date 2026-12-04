@@ -165,14 +165,16 @@ struct InvoiceScannerSheet: View {
     }
 
     private var sourcePickersSection: some View {
-        Section(L10n.string("service.ai.invoice.section.source", language: activeLanguage)) {
+        let pickPhotoTitle = L10n.string("service.ai.invoice.pick_photo", language: activeLanguage)
+
+        return Section(L10n.string("service.ai.invoice.section.source", language: activeLanguage)) {
             PhotosPicker(
                 selection: $selectedPhotoItem,
                 matching: .images,
                 photoLibrary: .shared()
             ) {
                 Label(
-                    L10n.string("service.ai.invoice.pick_photo", language: activeLanguage),
+                    pickPhotoTitle,
                     systemImage: "photo.on.rectangle.angled"
                 )
                 .font(.subheadline.weight(.semibold))
