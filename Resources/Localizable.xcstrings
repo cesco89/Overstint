@@ -1351,6 +1351,42 @@
         }
       }
     },
+    "analytics.track_season.recent_overflow_format" : {
+      "comment" : "Footer showing how many recent track days are displayed out of the period total in Analytics",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %lld most recent of %lld track days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrate le %lld più recenti su %lld giornate in pista"
+          }
+        }
+      }
+    },
+    "analytics.track_season.recent_title" : {
+      "comment" : "Card header for recent track days with deep links in Analytics",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Track Days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giornate in Pista Recenti"
+          }
+        }
+      }
+    },
     "analytics.track_season.toggle_subtitle" : {
       "comment" : "Subtitle under track season toggle in Analytics",
       "extractionState" : "manual",
@@ -10171,6 +10207,2580 @@
         }
       }
     },
+    "track.ai_note.analyze_button" : {
+      "comment" : "Primary button to parse a paddock voice/text note with on-device Apple Intelligence",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyze with AI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizza con AI"
+          }
+        }
+      }
+    },
+    "track.ai_note.analyzing" : {
+      "comment" : "Button label while on-device paddock note parsing is running",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyzing..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analisi in corso..."
+          }
+        }
+      }
+    },
+    "track.ai_note.apply_button" : {
+      "comment" : "Button applying parsed AI telemetry and feedback into the session logger form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to Session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica al Turno"
+          }
+        }
+      }
+    },
+    "track.ai_note.clear" : {
+      "comment" : "Button clearing the paddock AI note input text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svuota"
+          }
+        }
+      }
+    },
+    "track.ai_note.example_pressures" : {
+      "comment" : "Clickable bilingual example paddock note focusing on tire pressures and best lap",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot 2.15 / 1.85 bar, return 2.35 / 2.02 bar, best 1:58.42, front stable on braking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A caldo 2.15 / 1.85 bar, rientro 2.35 / 2.02 bar, best 1:58.42, anteriore stabile in staccata."
+          }
+        }
+      }
+    },
+    "track.ai_note.example_setup" : {
+      "comment" : "Clickable bilingual example paddock note focusing on lap time and suspension setup changes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best lap 1:56.80, rear pumps on exit, added +2 clicks shock rebound and -1 click fork compression."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior giro 1:56.80, posteriore pompa in uscita, aggiunti +2 click estensione mono e -1 click compressione forcella."
+          }
+        }
+      }
+    },
+    "track.ai_note.examples_title" : {
+      "comment" : "Section title above tappable paddock AI note examples",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examples (Tap to Fill)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esempi (Tocca per Inserire)"
+          }
+        }
+      }
+    },
+    "track.ai_note.input_footer" : {
+      "comment" : "Footer explaining dictation and strictly on-device processing for paddock notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type or use iOS keyboard dictation in English or Italian. Everything stays on your device."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi o usa la dettatura della tastiera iOS in italiano o inglese. Tutto resta sul dispositivo."
+          }
+        }
+      }
+    },
+    "track.ai_note.nav_title" : {
+      "comment" : "Navigation bar title for AI paddock session note parser sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Paddock Note"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota Paddock AI"
+          }
+        }
+      }
+    },
+    "track.ai_note.placeholder" : {
+      "comment" : "Placeholder inside multiline paddock note input field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictate or write pressures, best lap, rider feedback, or click changes..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detta o scrivi pressioni, miglior giro, sensazioni di guida o variazioni click..."
+          }
+        }
+      }
+    },
+    "track.ai_note.preview.best_lap" : {
+      "comment" : "Preview row label for extracted best lap time",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best Lap"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior Giro"
+          }
+        }
+      }
+    },
+    "track.ai_note.preview.hot_front" : {
+      "comment" : "Preview row label for extracted front hot tire pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot Front"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteriore a Caldo"
+          }
+        }
+      }
+    },
+    "track.ai_note.preview.hot_rear" : {
+      "comment" : "Preview row label for extracted rear hot tire pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot Rear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteriore a Caldo"
+          }
+        }
+      }
+    },
+    "track.ai_note.preview.return_front" : {
+      "comment" : "Preview row label for extracted front off-track return pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return Front"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteriore al Rientro"
+          }
+        }
+      }
+    },
+    "track.ai_note.preview.return_rear" : {
+      "comment" : "Preview row label for extracted rear off-track return pressure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return Rear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteriore al Rientro"
+          }
+        }
+      }
+    },
+    "track.ai_note.preview.rider_feedback" : {
+      "comment" : "Preview label for extracted rider or driver feedback notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rider / Driver Feedback"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback Pilota"
+          }
+        }
+      }
+    },
+    "track.ai_note.preview.setup_deltas" : {
+      "comment" : "Preview label for extracted setup adjustment notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Adjustments"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regolazioni Assetto"
+          }
+        }
+      }
+    },
+    "track.ai_note.section.input" : {
+      "comment" : "Section header for the paddock note input box",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paddock Note"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota Paddock"
+          }
+        }
+      }
+    },
+    "track.ai_note.section.preview" : {
+      "comment" : "Section header for the structured telemetry preview before applying",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Structured Telemetry Preview"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima Telemetria Strutturata"
+          }
+        }
+      }
+    },
+    "track.ai_note.unavailable_hint" : {
+      "comment" : "Hint shown when Apple Intelligence is unavailable, explaining direct feedback fallback",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is unavailable here, but you can still type or dictate your note and apply it directly to Rider Feedback."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence non è disponibile qui, ma puoi comunque scrivere o dettare la nota e inserirla direttamente nel Feedback Pilota."
+          }
+        }
+      }
+    },
+    "track.ai_note.use_as_feedback" : {
+      "comment" : "Fallback button inserting typed note directly into rider feedback when AI is unavailable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Text as Feedback"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Testo come Feedback"
+          }
+        }
+      }
+    },
+    "track.briefing.badge.ai" : {
+      "comment" : "Badge indicating Pre-Circuit Briefing was generated by on-device Apple Intelligence",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-Device AI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Locale"
+          }
+        }
+      }
+    },
+    "track.briefing.badge.offline" : {
+      "comment" : "Badge indicating Pre-Circuit Briefing was generated by deterministic offline fallback",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline Briefing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefing Offline"
+          }
+        }
+      }
+    },
+    "track.briefing.badge.preparing" : {
+      "comment" : "Badge indicating Pre-Circuit Briefing is being prepared",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparazione..."
+          }
+        }
+      }
+    },
+    "track.briefing.circuit_input_label" : {
+      "comment" : "Field label for selecting or typing the target circuit in Pre-Circuit Briefing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuito"
+          }
+        }
+      }
+    },
+    "track.briefing.circuit_input_placeholder" : {
+      "comment" : "Placeholder for circuit name input in Pre-Circuit Briefing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Mugello, Misano, Imola"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Mugello, Misano, Imola"
+          }
+        }
+      }
+    },
+    "track.briefing.circuit_unselected" : {
+      "comment" : "Header title when no specific circuit is selected in Pre-Circuit Briefing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Circuits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i Circuiti"
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_baseline_reminder" : {
+      "comment" : "Offline briefing bullet when no previous sessions exist for the circuit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No previous sessions logged here yet — start from cold target pressures and verify return delta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun turno precedente qui: parti dalle pressioni a freddo target e verifica il delta al rientro."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_checklist_pending" : {
+      "comment" : "Offline briefing bullet reminding user of remaining unchecked Track Ready checklist items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Ready checklist has %lld unchecked items — complete safety and torque checks first."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La checklist Pronto Pista ha %lld voci da completare — esegui prima i controlli di sicurezza e coppie."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_conditions_ambient" : {
+      "comment" : "Offline briefing bullet summarizing weather and ambient temperature",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track conditions: %@ (ambient %@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condizioni pista: %@ (aria %@)."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_conditions_full" : {
+      "comment" : "Offline briefing bullet summarizing weather, ambient temp, and track temp",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track conditions: %@ (ambient %@, track %@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condizioni pista: %@ (aria %@, asfalto %@)."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_conditions_track" : {
+      "comment" : "Offline briefing bullet summarizing weather and track surface temperature",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track conditions: %@ (track %@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condizioni pista: %@ (asfalto %@)."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_conditions_weather" : {
+      "comment" : "Offline briefing bullet summarizing forecast weather condition only",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast weather: %@ — recheck tire temperatures and pressures after the opening stint."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meteo previsto: %@ — ricontrolla temperature e pressioni dopo il primo turno."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_heat_cycles" : {
+      "comment" : "Offline briefing bullet reporting active tire heat cycles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire heat cycles: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cicli termici gomme: %@."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_last_feedback" : {
+      "comment" : "Offline briefing bullet quoting the most recent rider feedback and setup deltas",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last session note: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota ultimo turno: %@"
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_setup_only" : {
+      "comment" : "Offline briefing bullet naming the active setup when target pressures are unset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active setup %@ — review suspension clicks and gearing before rolling out."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto attivo %@ — verifica i click delle sospensioni e i rapporti prima di entrare."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_setup_with_targets" : {
+      "comment" : "Offline briefing bullet naming active setup and target cold/hot tire pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active setup %@ — targets: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto attivo %@ — target: %@."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_targets_only" : {
+      "comment" : "Offline briefing bullet showing target tire pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target tire pressures: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressioni pneumatici target: %@."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_telemetry_lap_only" : {
+      "comment" : "Offline briefing bullet showing best circuit lap when pressures were not logged",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best circuit lap %@. Log hot and return pressures to refine targets."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior giro su questo circuito %@. Registra pressioni a caldo e al rientro per affinare i target."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_telemetry_lap_pressures" : {
+      "comment" : "Offline briefing bullet combining best circuit lap and recent pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best circuit lap %@ (%@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior giro su questo circuito %@ (%@)."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.bullet_telemetry_pressures_only" : {
+      "comment" : "Offline briefing bullet showing recent circuit tire pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent circuit pressures: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressioni recenti su questo circuito: %@."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.circuit_default" : {
+      "comment" : "Fallback circuit name used when user opens Pre-Circuit Briefing without typing a circuit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuito"
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.pressures_hot_only" : {
+      "comment" : "Pressure fragment showing only last hot pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last hot %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ultime a caldo %@"
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.pressures_hot_return" : {
+      "comment" : "Pressure fragment combining last hot and off-track return pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last hot %@, return %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ultime a caldo %@, rientro %@"
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.pressures_return_only" : {
+      "comment" : "Pressure fragment showing only last return pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last return %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ultime al rientro %@"
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.summary_first_visit" : {
+      "comment" : "Offline briefing summary for first recorded visit without an active setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — first logged visit. Log pressures and notes after Session 1."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — prima uscita registrata. Registra pressioni e sensazioni dopo il Turno 1."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.summary_first_visit_with_setup" : {
+      "comment" : "Offline briefing summary for first recorded visit with an active setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — first logged visit. Active setup: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — prima uscita registrata. Assetto attivo: %@."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.summary_with_history" : {
+      "comment" : "Offline briefing summary when prior circuit sessions exist without an active setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — %lld previous sessions recorded."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — %lld turni precedenti registrati."
+          }
+        }
+      }
+    },
+    "track.briefing.fallback.summary_with_history_and_setup" : {
+      "comment" : "Offline briefing summary when prior circuit sessions and an active setup exist",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — %lld previous sessions recorded. Active setup: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — %lld turni precedenti registrati. Assetto attivo: %@."
+          }
+        }
+      }
+    },
+    "track.briefing.header.ambient_format" : {
+      "comment" : "Pill badge format for ambient air temperature in briefing and track day detail headers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Air %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aria %@"
+          }
+        }
+      }
+    },
+    "track.briefing.header.setup_none_format" : {
+      "comment" : "Pill badge format when no active setup is configured",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto: %@"
+          }
+        }
+      }
+    },
+    "track.briefing.header.track_format" : {
+      "comment" : "Pill badge format for track asphalt temperature in briefing and track day detail headers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asfalto %@"
+          }
+        }
+      }
+    },
+    "track.briefing.loading_label" : {
+      "comment" : "Loading status message while generating Pre-Circuit Briefing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generating briefing..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generazione briefing..."
+          }
+        }
+      }
+    },
+    "track.briefing.nav_title" : {
+      "comment" : "Navigation bar title for Pre-Circuit Briefing sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre-Circuit Briefing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefing Pre-Pista"
+          }
+        }
+      }
+    },
+    "track.briefing.on_device_note" : {
+      "comment" : "Privacy note explaining that circuit briefings are computed locally on device",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefings are computed strictly on-device using your vehicle's setup, tire heat cycles, checklist status, and prior circuit sessions."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il briefing viene elaborato interamente sul dispositivo usando assetto, cicli termici gomme, checklist e sessioni precedenti sul circuito."
+          }
+        }
+      }
+    },
+    "track.briefing.pressure_front" : {
+      "comment" : "Abbreviated front tire pressure label with value",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ant %@"
+          }
+        }
+      }
+    },
+    "track.briefing.pressure_pair" : {
+      "comment" : "Abbreviated front and rear tire pressure pair",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F %@ / R %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ant %@ / Post %@"
+          }
+        }
+      }
+    },
+    "track.briefing.pressure_rear" : {
+      "comment" : "Abbreviated rear tire pressure label with value",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "R %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post %@"
+          }
+        }
+      }
+    },
+    "track.briefing.refresh" : {
+      "comment" : "Action button to regenerate the Pre-Circuit Briefing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna"
+          }
+        }
+      }
+    },
+    "track.briefing.reminders_title" : {
+      "comment" : "Section title above numbered paddock reminder bullets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paddock Reminders"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria Paddock"
+          }
+        }
+      }
+    },
+    "track.briefing.target.cold" : {
+      "comment" : "Label prefix for cold target tire pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cold"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freddo"
+          }
+        }
+      }
+    },
+    "track.briefing.target.hot" : {
+      "comment" : "Label prefix for hot target tire pressures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caldo"
+          }
+        }
+      }
+    },
+    "track.checklist.add_item" : {
+      "comment" : "Button to add a custom item to the current paddock checklist",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Check"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Controllo"
+          }
+        }
+      }
+    },
+    "track.checklist.add_sheet.item_section" : {
+      "comment" : "Form section header when adding a new checklist check",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist Item"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voce Checklist"
+          }
+        }
+      }
+    },
+    "track.checklist.add_sheet.title" : {
+      "comment" : "Navigation bar title for Add Checklist Item sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Check"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo Controllo"
+          }
+        }
+      }
+    },
+    "track.checklist.add_sheet.title_label" : {
+      "comment" : "Field label for checklist item description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Description"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descrizione Controllo"
+          }
+        }
+      }
+    },
+    "track.checklist.add_sheet.title_placeholder" : {
+      "comment" : "Placeholder for custom checklist item title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Torque front axle pinch bolts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Controlla serraggio piedini forcella"
+          }
+        }
+      }
+    },
+    "track.checklist.add_sheet.torque_hint" : {
+      "comment" : "Footer hint explaining optional Nm torque spec formatting",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Enter a number like 45 (auto-formatted as Nm) or a full specification like 45 Nm."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo. Inserisci un numero come 45 (formattato in Nm) oppure una specifica completa come 45 Nm."
+          }
+        }
+      }
+    },
+    "track.checklist.add_sheet.torque_label" : {
+      "comment" : "Field label for optional Nm torque specification",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torque Spec (Nm)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coppia di Serraggio (Nm)"
+          }
+        }
+      }
+    },
+    "track.checklist.add_sheet.torque_placeholder" : {
+      "comment" : "Placeholder for Nm torque specification input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 45 Nm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. 45 Nm"
+          }
+        }
+      }
+    },
+    "track.checklist.all_ready" : {
+      "comment" : "Completion badge shown when every checklist item is checked",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto Pronto"
+          }
+        }
+      }
+    },
+    "track.checklist.empty_subtitle" : {
+      "comment" : "Empty-state explanation when a checklist phase has no items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add custom paddock checks or restore the default technical checklist for this vehicle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi controlli personalizzati oppure ripristina la checklist tecnica predefinita per questo veicolo."
+          }
+        }
+      }
+    },
+    "track.checklist.empty_title" : {
+      "comment" : "Empty-state title when a checklist phase has no items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Checklist Items"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Controllo in Checklist"
+          }
+        }
+      }
+    },
+    "track.checklist.error_title" : {
+      "comment" : "Alert title when saving checklist changes fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist Save Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Salvataggio Checklist"
+          }
+        }
+      }
+    },
+    "track.checklist.navigation_title" : {
+      "comment" : "Navigation bar title for TrackChecklistView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paddock Checklists"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist Paddock"
+          }
+        }
+      }
+    },
+    "track.checklist.phase_picker_label" : {
+      "comment" : "Accessibility label for segmented phase picker (Track Ready vs Back to Road)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist Phase"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase Checklist"
+          }
+        }
+      }
+    },
+    "track.checklist.pit_mode.banner_hint" : {
+      "comment" : "Subtitle explaining high-contrast sunlight Pit Mode in TrackChecklistView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-contrast sunlight view with oversized touch targets and Nm torque badges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità ad alto contrasto per sole diretto con pulsanti grandi e badge coppia Nm."
+          }
+        }
+      }
+    },
+    "track.checklist.pit_mode.toggle_off" : {
+      "comment" : "Label to turn Pit Mode on in checklist view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Pit Mode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva Modalità Box"
+          }
+        }
+      }
+    },
+    "track.checklist.pit_mode.toggle_on" : {
+      "comment" : "Label shown when Pit Mode is currently active in checklist view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pit Mode Active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità Box Attiva"
+          }
+        }
+      }
+    },
+    "track.checklist.progress_title" : {
+      "comment" : "Label above completed checklist item ratio",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed Checks"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlli Completati"
+          }
+        }
+      }
+    },
+    "track.checklist.reset_all" : {
+      "comment" : "Button unchecking all items in the active checklist",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset All"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azzera Tutti"
+          }
+        }
+      }
+    },
+    "track.checklist.restore_defaults" : {
+      "comment" : "Button restoring default preset checklist items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Default Checks"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina Controlli Predefiniti"
+          }
+        }
+      }
+    },
+    "track.checklist.torque_accessibility_format" : {
+      "comment" : "VoiceOver accessibility label for checklist torque badge",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torque specification %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coppia di serraggio %@"
+          }
+        }
+      }
+    },
+    "track.day.briefing_button" : {
+      "comment" : "Action row title launching Pre-Circuit AI Briefing from TrackDayDetailView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre-Circuit AI Briefing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefing AI Pre-Pista"
+          }
+        }
+      }
+    },
+    "track.day.briefing_subtitle" : {
+      "comment" : "Action row subtitle explaining Pre-Circuit AI Briefing contents",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lap history, setup targets, heat cycles, and checklist reminders."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storico tempi, target pressioni, cicli termici e promemoria checklist."
+          }
+        }
+      }
+    },
+    "track.day.detail.error_title" : {
+      "comment" : "Alert title when saving or deleting in TrackDayDetailView fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Day Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Giornata Pista"
+          }
+        }
+      }
+    },
+    "track.day.detail.metric.applied_setup" : {
+      "comment" : "Metric label for the setup profile linked to a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto Applicato"
+          }
+        }
+      }
+    },
+    "track.day.detail.metric.best_lap" : {
+      "comment" : "Metric label for fastest session lap of the track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best Lap"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior Giro"
+          }
+        }
+      }
+    },
+    "track.day.detail.metric.cost_breakdown_format" : {
+      "comment" : "Breakdown line showing registration fee and logistics cost for a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registration %@ • Logistics %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iscrizione %@ • Logistica %@"
+          }
+        }
+      }
+    },
+    "track.day.detail.metric.total_cost" : {
+      "comment" : "Metric label for combined registration and logistics cost of a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Day Cost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costo Totale Giornata"
+          }
+        }
+      }
+    },
+    "track.day.detail.metric.usage" : {
+      "comment" : "Metric label for track distance or engine hours logged on a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Usage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzo in Pista"
+          }
+        }
+      }
+    },
+    "track.day.detail.notes_label" : {
+      "comment" : "Section label for general track day notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Day Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note Giornata"
+          }
+        }
+      }
+    },
+    "track.day.form.ambient_temp_label" : {
+      "comment" : "Form label for ambient air temperature",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambient Temp"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temp. Aria"
+          }
+        }
+      }
+    },
+    "track.day.form.apply_wear_hint" : {
+      "comment" : "Hint explaining real odometer advance and accelerated component wear multipliers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies real odometer delta and component track-wear multipliers (e.g. 2.5x–3x) without doubling real mileage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica il delta reale al contachilometri e i moltiplicatori di usura pista ai componenti (es. 2,5x–3x) senza alterare i km reali."
+          }
+        }
+      }
+    },
+    "track.day.form.apply_wear_toggle" : {
+      "comment" : "Toggle option to apply track wear immediately on creating a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply Track Wear Now"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica Usura Pista Ora"
+          }
+        }
+      }
+    },
+    "track.day.form.circuit_label" : {
+      "comment" : "Form label for circuit name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit Name"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome Circuito"
+          }
+        }
+      }
+    },
+    "track.day.form.circuit_placeholder" : {
+      "comment" : "Placeholder for circuit name input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Mugello, Misano, Monza"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Mugello, Misano, Monza"
+          }
+        }
+      }
+    },
+    "track.day.form.cost_placeholder" : {
+      "comment" : "Numeric placeholder for registration or logistics monetary amounts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.00"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0,00"
+          }
+        }
+      }
+    },
+    "track.day.form.date_label" : {
+      "comment" : "Form label for track day date picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "track.day.form.error_save_message" : {
+      "comment" : "Error alert body when saving a track day fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to save track day changes. Please verify your inputs and try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare le modifiche della giornata in pista. Verifica i dati e riprova."
+          }
+        }
+      }
+    },
+    "track.day.form.error_title" : {
+      "comment" : "Error alert title in TrackDayFormSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Day Save Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Salvataggio Giornata"
+          }
+        }
+      }
+    },
+    "track.day.form.invalid_number_hint" : {
+      "comment" : "Inline validation hint for invalid numeric fields in TrackDayFormSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid number."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un numero valido."
+          }
+        }
+      }
+    },
+    "track.day.form.logistics_cost_label" : {
+      "comment" : "Form label for track day logistics and travel cost",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logistics & Travel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logistica e Trasferta"
+          }
+        }
+      }
+    },
+    "track.day.form.nav_title_edit" : {
+      "comment" : "Navigation bar title when editing an existing track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Track Day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica Giornata Pista"
+          }
+        }
+      }
+    },
+    "track.day.form.nav_title_new" : {
+      "comment" : "Navigation bar title when creating a new track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Track Day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova Giornata Pista"
+          }
+        }
+      }
+    },
+    "track.day.form.notes_label" : {
+      "comment" : "Form label for track day notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "track.day.form.notes_placeholder" : {
+      "comment" : "Placeholder for track day notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track grip, weather shifts, fuel or transport notes..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aderenza pista, meteo, note rifornimento o trasferta..."
+          }
+        }
+      }
+    },
+    "track.day.form.recent_circuits" : {
+      "comment" : "Label above quick-pick chips for previously visited circuits",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Circuits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuiti Recenti"
+          }
+        }
+      }
+    },
+    "track.day.form.registration_cost_label" : {
+      "comment" : "Form label for track day entry/registration fee",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Fee"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iscrizione Pista"
+          }
+        }
+      }
+    },
+    "track.day.form.section.circuit_date" : {
+      "comment" : "Form section header for circuit name and date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit & Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuito e Data"
+          }
+        }
+      }
+    },
+    "track.day.form.section.conditions" : {
+      "comment" : "Form section header for weather and temperatures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather & Temperatures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meteo e Temperature"
+          }
+        }
+      }
+    },
+    "track.day.form.section.costs_notes" : {
+      "comment" : "Form section header for costs and notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs & Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costi e Note"
+          }
+        }
+      }
+    },
+    "track.day.form.section.usage_setup" : {
+      "comment" : "Form section header for track usage and setup selection",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage & Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzo e Assetto"
+          }
+        }
+      }
+    },
+    "track.day.form.setup_picker_label" : {
+      "comment" : "Form picker label for selecting the vehicle setup used",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Used"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto Usato"
+          }
+        }
+      }
+    },
+    "track.day.form.temp_placeholder" : {
+      "comment" : "Numeric placeholder for temperature inputs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 24"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. 24"
+          }
+        }
+      }
+    },
+    "track.day.form.track_temp_label" : {
+      "comment" : "Form label for asphalt/track surface temperature",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Temp"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temp. Asfalto"
+          }
+        }
+      }
+    },
+    "track.day.form.usage_label" : {
+      "comment" : "Form label for track distance or engine hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Usage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzo Pista"
+          }
+        }
+      }
+    },
+    "track.day.form.usage_placeholder" : {
+      "comment" : "Numeric placeholder for track usage input",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 120"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. 120"
+          }
+        }
+      }
+    },
+    "track.day.form.weather_label" : {
+      "comment" : "Form picker label for track weather condition",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meteo"
+          }
+        }
+      }
+    },
+    "track.day.pit_mode_cta" : {
+      "comment" : "Sticky bottom CTA button launching Pit Mode SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Session (Pit Mode)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Turno (Modalità Box)"
+          }
+        }
+      }
+    },
+    "track.day.session.delete_action" : {
+      "comment" : "Destructive button label to delete a logged session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina Turno"
+          }
+        }
+      }
+    },
+    "track.day.session.delete_message" : {
+      "comment" : "Confirmation alert message before deleting a session and reverting any counted tire heat cycle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Session %lld? If this session counted as a tire heat cycle, it will be reverted automatically."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare il Turno %lld? Se il turno era conteggiato come ciclo termico gomme, verrà annullato automaticamente."
+          }
+        }
+      }
+    },
+    "track.day.session.delete_title" : {
+      "comment" : "Confirmation alert title before deleting a session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Session?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare il Turno?"
+          }
+        }
+      }
+    },
+    "track.day.session.feedback_label" : {
+      "comment" : "Session row label above rider/driver feedback",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rider / Driver Feedback"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback Pilota"
+          }
+        }
+      }
+    },
+    "track.day.session.heat_cycle_badge" : {
+      "comment" : "Pill badge indicating session counted as a tire heat cycle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heat Cycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo Termico"
+          }
+        }
+      }
+    },
+    "track.day.session.number_format" : {
+      "comment" : "Session row header showing session number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turno %lld"
+          }
+        }
+      }
+    },
+    "track.day.session.pressure_pair_format" : {
+      "comment" : "Compact front and rear pressure pair shown in session row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F %@ • R %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ant %@ • Post %@"
+          }
+        }
+      }
+    },
+    "track.day.session.pressures_hot_label" : {
+      "comment" : "Prefix label for hot tire pressures in session row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A caldo:"
+          }
+        }
+      }
+    },
+    "track.day.session.pressures_return_label" : {
+      "comment" : "Prefix label for return tire pressures in session row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rientro:"
+          }
+        }
+      }
+    },
+    "track.day.session.setup_deltas_label" : {
+      "comment" : "Session row label above setup adjustment notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Adjustments"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiche Assetto"
+          }
+        }
+      }
+    },
+    "track.day.sessions.count_format" : {
+      "comment" : "Badge or header count of logged sessions in a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sessions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld turni"
+          }
+        }
+      }
+    },
+    "track.day.sessions.empty_cta" : {
+      "comment" : "Empty-state button to log the first session of a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log First Session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Primo Turno"
+          }
+        }
+      }
+    },
+    "track.day.sessions.empty_subtitle" : {
+      "comment" : "Empty-state explanation when no sessions have been logged for a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap below to record hot/return pressures, best lap time, tire photos, and heat cycles in Pit Mode."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca qui sotto per registrare pressioni a caldo e rientro, miglior giro, foto gomme e cicli termici in Modalità Box."
+          }
+        }
+      }
+    },
+    "track.day.sessions.empty_title" : {
+      "comment" : "Empty-state title when no sessions exist for a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Sessions Logged"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Turno Registrato"
+          }
+        }
+      }
+    },
+    "track.day.sessions.section_title" : {
+      "comment" : "Section header for logged sessions in TrackDayDetailView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turni"
+          }
+        }
+      }
+    },
+    "track.day.usage_locked_after_apply" : {
+      "comment" : "Notice shown in TrackDayFormSheet when track wear has already been applied and usage is locked",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage locked after track wear was applied to vehicle components."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzo bloccato dopo l'applicazione dell'usura pista ai componenti."
+          }
+        }
+      }
+    },
+    "track.day.wear_applied_badge" : {
+      "comment" : "Status badge indicating track wear and multipliers have been applied",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear Applied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usura Applicata"
+          }
+        }
+      }
+    },
+    "track.day.wear_applied_subtitle" : {
+      "comment" : "Subtitle explaining idempotent track wear application has already run",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track usage and accelerated component wear multipliers have already been applied for this track day."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'utilizzo in pista e i moltiplicatori di usura accelerata sui componenti sono già stati applicati per questa giornata."
+          }
+        }
+      }
+    },
+    "track.day.wear_card.apply_button" : {
+      "comment" : "Button applying track usage delta and component multipliers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply Track Wear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica Usura Pista"
+          }
+        }
+      }
+    },
+    "track.day.wear_card.explanation_format" : {
+      "comment" : "Explanation showing real counter delta and number of active components receiving track-wear multipliers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds %@ to odometer and applies track-wear multipliers to %lld active components."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunge %@ al contachilometri e applica i moltiplicatori di usura pista a %lld componenti attivi."
+          }
+        }
+      }
+    },
+    "track.day.wear_card.explanation_road_only" : {
+      "comment" : "Explanation when track wear cannot be applied because vehicle is set to Road Only",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch this vehicle to Mixed Road & Track or Track Only to apply track wear multipliers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta il veicolo su Misto Strada e Pista o Solo Pista per applicare i moltiplicatori di usura pista."
+          }
+        }
+      }
+    },
+    "track.day.wear_card.explanation_zero_usage" : {
+      "comment" : "Explanation when track wear cannot be applied because track usage is zero",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit this track day and enter track usage (> 0) to apply accelerated wear."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica questa giornata e inserisci l'utilizzo in pista (> 0) per applicare l'usura accelerata."
+          }
+        }
+      }
+    },
+    "track.day.wear_card.title" : {
+      "comment" : "Card title for idempotent track wear application",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Wear & Multipliers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usura Pista e Moltiplicatori"
+          }
+        }
+      }
+    },
     "track.diff.anti_wheelie" : {
       "comment" : "Setup diff label: anti-wheelie",
       "extractionState" : "manual",
@@ -10491,6 +13101,2130 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controllo Trazione"
+          }
+        }
+      }
+    },
+    "track.hub.active_setup_label" : {
+      "comment" : "Label above the currently active setup name in TrackHubView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto Attivo"
+          }
+        }
+      }
+    },
+    "track.hub.day.best_lap_label" : {
+      "comment" : "Compact metric label for best lap on a TrackDay row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best Lap"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior Giro"
+          }
+        }
+      }
+    },
+    "track.hub.day.cost_label" : {
+      "comment" : "Compact metric label for total cost on a TrackDay row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Cost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costo Totale"
+          }
+        }
+      }
+    },
+    "track.hub.day.usage_label" : {
+      "comment" : "Compact metric label for distance/hours on a TrackDay row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzo"
+          }
+        }
+      }
+    },
+    "track.hub.days.empty_cta" : {
+      "comment" : "Empty-state CTA button to create the first track day in TrackHubView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log First Track Day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Prima Giornata"
+          }
+        }
+      }
+    },
+    "track.hub.days.empty_subtitle" : {
+      "comment" : "Empty-state description when no track days exist for a vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track days, Pit Mode sessions, tire heat cycles, and lap times will appear here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giornate in pista, turni in Modalità Box, cicli termici gomme e tempi sul giro appariranno qui."
+          }
+        }
+      }
+    },
+    "track.hub.days.empty_title" : {
+      "comment" : "Empty-state title when no track days exist for a vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Track Days Yet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna Giornata in Pista"
+          }
+        }
+      }
+    },
+    "track.hub.days_section.title" : {
+      "comment" : "Section title above chronological track days list in TrackHubView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giornate in Pista"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.action" : {
+      "comment" : "Context/swipe action to delete a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Track Day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina Giornata"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.confirm_action" : {
+      "comment" : "Confirmation button to permanently delete a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Track Day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina Giornata"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.confirm_message_format" : {
+      "comment" : "Confirmation message warning that sessions and tire photos of the deleted track day will be removed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete \"%@\" and its %lld logged sessions? Any saved tire photos will also be removed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare \"%@\" e i relativi %lld turni registrati? Anche le foto pneumatici salvate verranno rimosse."
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.confirm_title" : {
+      "comment" : "Confirmation dialog title before deleting a track day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Track Day?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare la Giornata in Pista?"
+          }
+        }
+      }
+    },
+    "track.hub.error_title" : {
+      "comment" : "Error alert title in TrackHubView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Hub Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Hub Pista"
+          }
+        }
+      }
+    },
+    "track.hub.new_day_button" : {
+      "comment" : "Button creating a new track day from TrackHubView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova Giornata"
+          }
+        }
+      }
+    },
+    "track.hub.stat.best_lap" : {
+      "comment" : "Overview tile label for overall best lap time across track days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best Lap"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior Giro"
+          }
+        }
+      }
+    },
+    "track.hub.stat.sessions" : {
+      "comment" : "Overview tile label for total logged sessions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turni"
+          }
+        }
+      }
+    },
+    "track.hub.stat.track_days" : {
+      "comment" : "Overview tile label for total logged track days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giornate Pista"
+          }
+        }
+      }
+    },
+    "track.hub.stat.track_usage" : {
+      "comment" : "Overview tile label for cumulative track distance or hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Usage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzo Pista"
+          }
+        }
+      }
+    },
+    "track.hub.tires_section.title" : {
+      "comment" : "Card header for tire heat cycles, compounds, and dominant wear sides in TrackHubView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire Heat Cycles & Compounds"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cicli Termici e Mescole Gomme"
+          }
+        }
+      }
+    },
+    "track.hub.tool.briefing_hint" : {
+      "comment" : "Subtitle on Pre-Circuit Briefing shortcut tile when no circuit history exists yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI briefing & targets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefing AI e target"
+          }
+        }
+      }
+    },
+    "track.hub.tool.pre_circuit_briefing" : {
+      "comment" : "Quick tool card title launching Pre-Circuit AI Briefing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre-Circuit Briefing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briefing Pre-Pista"
+          }
+        }
+      }
+    },
+    "track.hub.tool.setups_count_format" : {
+      "comment" : "Subtitle showing number of saved vehicle setups when diff count is zero",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld setups"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld assetti"
+          }
+        }
+      }
+    },
+    "track.hub.tool.setups_diff" : {
+      "comment" : "Quick tool card title launching SetupEditorDiffView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setups & Diff"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetti e Diff"
+          }
+        }
+      }
+    },
+    "track.hub.wear_pending_badge" : {
+      "comment" : "Pill badge on TrackDay row indicating wear multipliers have not yet been applied",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear Pending"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usura da Applicare"
+          }
+        }
+      }
+    },
+    "track.pit.mode_subtitle" : {
+      "comment" : "Subtitle explaining high-contrast sunlight Pit Mode in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-contrast sunlight layout with large buttons and glove-friendly controls."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interfaccia ad alto contrasto per sole diretto con tasti grandi adatti ai guanti."
+          }
+        }
+      }
+    },
+    "track.pit.mode_toggle" : {
+      "comment" : "Toggle title for high-contrast Pit Mode in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pit Mode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità Box"
+          }
+        }
+      }
+    },
+    "track.session.ai_button" : {
+      "comment" : "Button opening PaddockNoteAISheet inside SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill from Voice / Text Note"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compila da Nota Vocale / Testo"
+          }
+        }
+      }
+    },
+    "track.session.best_lap_hint" : {
+      "comment" : "Hint listing supported lap time formats under Best Lap field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formats supported: 1:58.42, 1'58.42, or 118.42"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formati supportati: 1:58.42, 1'58.42 oppure 118.42"
+          }
+        }
+      }
+    },
+    "track.session.best_lap_invalid" : {
+      "comment" : "Validation error when entered lap time string cannot be parsed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid lap time like 1:58.42"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un tempo valido come 1:58.42"
+          }
+        }
+      }
+    },
+    "track.session.best_lap_parsed_format" : {
+      "comment" : "Confirmation line showing canonical parsed lap time",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parsed: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconosciuto: %@"
+          }
+        }
+      }
+    },
+    "track.session.best_lap_placeholder" : {
+      "comment" : "Centered example placeholder in Best Lap input field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1:58.42"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1:58.42"
+          }
+        }
+      }
+    },
+    "track.session.error.photo_message" : {
+      "comment" : "Error message when importing or saving tire photos fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to import one or more tire photos. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile importare una o più foto pneumatici. Riprova."
+          }
+        }
+      }
+    },
+    "track.session.error.photo_title" : {
+      "comment" : "Error alert title when importing tire photos fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Import Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Importazione Foto"
+          }
+        }
+      }
+    },
+    "track.session.error.save_message" : {
+      "comment" : "Error message when saving a TrackSession fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to save session changes. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare i dati del turno. Riprova."
+          }
+        }
+      }
+    },
+    "track.session.error.save_title" : {
+      "comment" : "Error alert title when saving a TrackSession fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session Save Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Salvataggio Turno"
+          }
+        }
+      }
+    },
+    "track.session.field.number_format" : {
+      "comment" : "Session number display inside SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turno %lld"
+          }
+        }
+      }
+    },
+    "track.session.field.recorded_at" : {
+      "comment" : "Date/time picker label for session timestamp",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session Time"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora Turno"
+          }
+        }
+      }
+    },
+    "track.session.field.rider_feedback" : {
+      "comment" : "Field label for rider/driver session feedback",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rider / Driver Feedback"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensazioni Pilota"
+          }
+        }
+      }
+    },
+    "track.session.field.rider_feedback_placeholder" : {
+      "comment" : "Placeholder for rider/driver session feedback notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grip, chatter, braking stability, corner exit traction..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aderenza, chattering, stabilità in staccata, trazione in uscita..."
+          }
+        }
+      }
+    },
+    "track.session.field.setup_deltas" : {
+      "comment" : "Field label for setup adjustments recorded during the session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Changes Made"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiche Assetto Eseguite"
+          }
+        }
+      }
+    },
+    "track.session.field.setup_deltas_placeholder" : {
+      "comment" : "Placeholder for setup adjustment notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. +2 clicks fork compression, -1 turn shock preload..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. +2 click compressione forcella, -1 giro precarico mono..."
+          }
+        }
+      }
+    },
+    "track.session.fill_hot_targets" : {
+      "comment" : "Quick-fill button populating hot pressure fields from active setup targets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefill from Setup Hot Targets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compila da Target a Caldo Assetto"
+          }
+        }
+      }
+    },
+    "track.session.heat_cycle_count_format" : {
+      "comment" : "Description telling user how many active tire components gain 1 heat cycle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increments heat cycles on %lld active tire components."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incrementa di 1 i cicli termici su %lld componenti pneumatici attivi."
+          }
+        }
+      }
+    },
+    "track.session.heat_cycle_no_components" : {
+      "comment" : "Description when no active tire components are configured for heat cycles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active tire components configured for heat-cycle tracking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun componente pneumatico attivo configurato per i cicli termici."
+          }
+        }
+      }
+    },
+    "track.session.heat_cycle_skipped_hint" : {
+      "comment" : "Description when heat-cycle counting is toggled off for this session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This session will not increment tire heat cycles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo turno non incrementerà i cicli termici degli pneumatici."
+          }
+        }
+      }
+    },
+    "track.session.heat_cycle_toggle" : {
+      "comment" : "Toggle label to count this session toward tire heat cycles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count as Tire Heat Cycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta come Ciclo Termico Gomme"
+          }
+        }
+      }
+    },
+    "track.session.nav_title_edit" : {
+      "comment" : "Navigation bar title when editing an existing track session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica Turno"
+          }
+        }
+      }
+    },
+    "track.session.nav_title_new" : {
+      "comment" : "Navigation bar title when logging a new track session",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra Turno"
+          }
+        }
+      }
+    },
+    "track.session.number_decrement_accessibility" : {
+      "comment" : "Accessibility label for button decrementing session number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrease session number"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riduci numero turno"
+          }
+        }
+      }
+    },
+    "track.session.number_increment_accessibility" : {
+      "comment" : "Accessibility label for button incrementing session number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase session number"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumenta numero turno"
+          }
+        }
+      }
+    },
+    "track.session.photo_caption" : {
+      "comment" : "Default MediaAttachment caption saved on tire condition photos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire wear check"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo usura gomme"
+          }
+        }
+      }
+    },
+    "track.session.photos.count_format" : {
+      "comment" : "Counter showing attached tire photos out of max allowed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld"
+          }
+        }
+      }
+    },
+    "track.session.photos.pick_library" : {
+      "comment" : "Button picking tire condition photos from the Photo Library",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo Library"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libreria Foto"
+          }
+        }
+      }
+    },
+    "track.session.photos.remove_accessibility" : {
+      "comment" : "Accessibility label for removing an attached tire photo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove tire photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi foto gomme"
+          }
+        }
+      }
+    },
+    "track.session.photos.take_camera" : {
+      "comment" : "Button taking a tire condition photo with the camera",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotocamera"
+          }
+        }
+      }
+    },
+    "track.session.pressure.decrease_accessibility" : {
+      "comment" : "Accessibility label for decrementing a pressure field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrease %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riduci %@"
+          }
+        }
+      }
+    },
+    "track.session.pressure.hot_front" : {
+      "comment" : "Label for front hot tire pressure (on warmers / grid)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot Front"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteriore a Caldo"
+          }
+        }
+      }
+    },
+    "track.session.pressure.hot_rear" : {
+      "comment" : "Label for rear hot tire pressure (on warmers / grid)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot Rear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteriore a Caldo"
+          }
+        }
+      }
+    },
+    "track.session.pressure.increase_accessibility" : {
+      "comment" : "Accessibility label for incrementing a pressure field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumenta %@"
+          }
+        }
+      }
+    },
+    "track.session.pressure.invalid_hint" : {
+      "comment" : "Inline validation error for invalid or non-positive tire pressure inputs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter valid positive pressures."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci pressioni valide e positive."
+          }
+        }
+      }
+    },
+    "track.session.pressure.return_front" : {
+      "comment" : "Label for front tire return pressure off-track",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return Front"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteriore al Rientro"
+          }
+        }
+      }
+    },
+    "track.session.pressure.return_rear" : {
+      "comment" : "Label for rear tire return pressure off-track",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return Rear"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteriore al Rientro"
+          }
+        }
+      }
+    },
+    "track.session.save_cta" : {
+      "comment" : "Large bottom save button in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva Turno"
+          }
+        }
+      }
+    },
+    "track.session.section.best_lap" : {
+      "comment" : "Card header for manual best lap input in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best Lap"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglior Giro"
+          }
+        }
+      }
+    },
+    "track.session.section.header" : {
+      "comment" : "Card header for session number and timestamp in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session Info"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dati Turno"
+          }
+        }
+      }
+    },
+    "track.session.section.heat_cycles" : {
+      "comment" : "Card header for tire heat-cycle toggle in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire Heat Cycles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cicli Termici Gomme"
+          }
+        }
+      }
+    },
+    "track.session.section.notes" : {
+      "comment" : "Card header for rider feedback and setup deltas in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback & Setup Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensazioni e Note Assetto"
+          }
+        }
+      }
+    },
+    "track.session.section.photos" : {
+      "comment" : "Card header for tire condition photos in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire Condition Photos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto Condizione Gomme"
+          }
+        }
+      }
+    },
+    "track.session.section.pressures" : {
+      "comment" : "Card header for tire pressures in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire Pressures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressioni Pneumatici"
+          }
+        }
+      }
+    },
+    "track.session.setup_target_cold_format" : {
+      "comment" : "Reference strip showing active setup cold front and rear targets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Cold Targets: F %@ • R %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target Freddo Assetto: Ant %@ • Post %@"
+          }
+        }
+      }
+    },
+    "track.session.setup_target_hot_format" : {
+      "comment" : "Reference strip showing active setup hot front and rear targets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Hot Targets: F %@ • R %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target Caldo Assetto: Ant %@ • Post %@"
+          }
+        }
+      }
+    },
+    "track.session.weather_ambient_format" : {
+      "comment" : "Reference pill format for ambient temperature in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Air %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aria %@"
+          }
+        }
+      }
+    },
+    "track.session.weather_track_format" : {
+      "comment" : "Reference pill format for track surface temperature in SessionLoggerSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asfalto %@"
+          }
+        }
+      }
+    },
+    "track.setup.action.duplicate" : {
+      "comment" : "Swipe/context action duplicating a setup profile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplica"
+          }
+        }
+      }
+    },
+    "track.setup.action.set_active" : {
+      "comment" : "Swipe/context action marking a setup profile as active",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta Attivo"
+          }
+        }
+      }
+    },
+    "track.setup.action.set_active_setup" : {
+      "comment" : "Full button label marking the edited setup as the vehicle's active setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set as Active Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta come Assetto Attivo"
+          }
+        }
+      }
+    },
+    "track.setup.active_banner.title" : {
+      "comment" : "Section header for the active setup summary banner",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto Attivo"
+          }
+        }
+      }
+    },
+    "track.setup.active_setup_confirmed" : {
+      "comment" : "Status label when the currently edited setup is already the active setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently Active Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto Attualmente Attivo"
+          }
+        }
+      }
+    },
+    "track.setup.baseline_badge" : {
+      "comment" : "Pill badge identifying the Road Baseline setup profile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Baseline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Strada"
+          }
+        }
+      }
+    },
+    "track.setup.baseline_missing.subtitle" : {
+      "comment" : "Explanation when Road Baseline setup has not yet been created for the vehicle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your Road Baseline setup to track suspension, tire pressure, gearing, and electronic differences on track."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea il profilo Base Strada per confrontare variazioni di sospensioni, pressioni, rapporti ed elettronica in pista."
+          }
+        }
+      }
+    },
+    "track.setup.baseline_missing.title" : {
+      "comment" : "Warning title when Road Baseline setup is missing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Baseline Not Created"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Strada Non Creata"
+          }
+        }
+      }
+    },
+    "track.setup.baseline_section.title" : {
+      "comment" : "Section header for the vehicle's Road Baseline setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Baseline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Strada"
+          }
+        }
+      }
+    },
+    "track.setup.circuit_setups.empty" : {
+      "comment" : "Empty-state text when no circuit setups have been created yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No circuit setups yet. Tap + to create a circuit profile based on your Road Baseline."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun assetto pista ancora presente. Tocca + per creare un profilo circuito dalla tua Base Strada."
+          }
+        }
+      }
+    },
+    "track.setup.circuit_setups_section.title" : {
+      "comment" : "Section header above list of circuit setups",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit Setups"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetti Circuito"
+          }
+        }
+      }
+    },
+    "track.setup.clear_accessibility" : {
+      "comment" : "Accessibility label for clearing a setup parameter field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella %@"
+          }
+        }
+      }
+    },
+    "track.setup.create_road_baseline" : {
+      "comment" : "Button creating the default Road Baseline setup profile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Road Baseline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea Base Strada"
+          }
+        }
+      }
+    },
+    "track.setup.decrease_accessibility" : {
+      "comment" : "Accessibility label for decrementing a setup parameter field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrease %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riduci %@"
+          }
+        }
+      }
+    },
+    "track.setup.diff_card.changes_badge" : {
+      "comment" : "Badge showing live count of parameter changes vs. Road Baseline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld changes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld modifiche"
+          }
+        }
+      }
+    },
+    "track.setup.diff_card.title" : {
+      "comment" : "Section header for live Setup Diff vs. Road Baseline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Diff vs. Road Baseline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differenze vs. Base Strada"
+          }
+        }
+      }
+    },
+    "track.setup.diff_count_vs_baseline" : {
+      "comment" : "Compact pill badge showing number of differences compared to Road Baseline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld diff vs. Road"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld diff vs. Strada"
+          }
+        }
+      }
+    },
+    "track.setup.duplicate_name_format" : {
+      "comment" : "Name pattern when duplicating an existing setup profile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Copy)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Copia)"
+          }
+        }
+      }
+    },
+    "track.setup.editor.baseline_readonly_note" : {
+      "comment" : "Note explaining that Road Baseline is the permanent reference profile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Road Baseline is your reference profile for all Setup Diff comparisons and cannot be deleted."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Strada è il profilo di riferimento per tutti i confronti Setup Diff e non può essere eliminato."
+          }
+        }
+      }
+    },
+    "track.setup.editor.circuit_label" : {
+      "comment" : "Field label for optional circuit association on a setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit (Optional)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuito (Facoltativo)"
+          }
+        }
+      }
+    },
+    "track.setup.editor.circuit_placeholder" : {
+      "comment" : "Placeholder for optional circuit name on a setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Mugello, Misano, Imola"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Mugello, Misano, Imola"
+          }
+        }
+      }
+    },
+    "track.setup.editor.edit_title" : {
+      "comment" : "Navigation bar title when editing an existing setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica Assetto"
+          }
+        }
+      }
+    },
+    "track.setup.editor.identity_section" : {
+      "comment" : "Section header for setup name and circuit identity",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilo"
+          }
+        }
+      }
+    },
+    "track.setup.editor.name_label" : {
+      "comment" : "Field label for setup name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Name"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome Assetto"
+          }
+        }
+      }
+    },
+    "track.setup.editor.name_placeholder" : {
+      "comment" : "Placeholder for setup name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Mugello Dry, Rain Baseline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Mugello Asciutto, Base Pioggia"
+          }
+        }
+      }
+    },
+    "track.setup.editor.new_title" : {
+      "comment" : "Navigation bar title when creating a new circuit setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo Assetto"
+          }
+        }
+      }
+    },
+    "track.setup.editor.profile_circuit" : {
+      "comment" : "Pill badge label for a circuit-specific setup profile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit Profile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilo Circuito"
+          }
+        }
+      }
+    },
+    "track.setup.editor.profile_type" : {
+      "comment" : "LabeledContent title for setup profile type",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile Type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo Profilo"
+          }
+        }
+      }
+    },
+    "track.setup.electronics_placeholder" : {
+      "comment" : "Placeholder for rider-aid / electronics level inputs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Map A / Level 3"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Mappa A / Livello 3"
+          }
+        }
+      }
+    },
+    "track.setup.error_title" : {
+      "comment" : "Error alert title when saving or duplicating a setup fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Save Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Salvataggio Assetto"
+          }
+        }
+      }
+    },
+    "track.setup.front_sprocket" : {
+      "comment" : "Stepper row label for front sprocket tooth count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front Sprocket"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pignone"
+          }
+        }
+      }
+    },
+    "track.setup.gearing_ratio_format" : {
+      "comment" : "Display format for calculated final drive gearing ratio",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratio %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporto %@"
+          }
+        }
+      }
+    },
+    "track.setup.increase_accessibility" : {
+      "comment" : "Accessibility label for incrementing a setup parameter field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumenta %@"
+          }
+        }
+      }
+    },
+    "track.setup.matches_baseline" : {
+      "comment" : "Status label when circuit setup has zero differences from Road Baseline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches Road Baseline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uguale a Base Strada"
+          }
+        }
+      }
+    },
+    "track.setup.navigation_title" : {
+      "comment" : "Navigation bar title for SetupEditorDiffView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setups & Diff"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetti e Diff"
+          }
+        }
+      }
+    },
+    "track.setup.new_circuit_default_name" : {
+      "comment" : "Default initial name when creating a new circuit setup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Setup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assetto Pista"
+          }
+        }
+      }
+    },
+    "track.setup.notes_placeholder" : {
+      "comment" : "Placeholder for setup notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspension notes, sag measurements, tire compound pairing..."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note sospensioni, misure sag, abbinamento mescola..."
+          }
+        }
+      }
+    },
+    "track.setup.rear_sprocket" : {
+      "comment" : "Stepper row label for rear sprocket tooth count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rear Sprocket"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corona"
+          }
+        }
+      }
+    },
+    "track.setup.section.electronics" : {
+      "comment" : "Form section header for electronics parameters",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electronics"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elettronica"
+          }
+        }
+      }
+    },
+    "track.setup.section.gearing" : {
+      "comment" : "Form section header for final drive gearing parameters",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gearing"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporti"
+          }
+        }
+      }
+    },
+    "track.setup.section.notes" : {
+      "comment" : "Form section header for setup notes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "track.setup.section.pressures_format" : {
+      "comment" : "Form section header for cold/hot target pressures with unit symbol",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target Tire Pressures (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressioni Target Pneumatici (%@)"
+          }
+        }
+      }
+    },
+    "track.setup.section.suspension" : {
+      "comment" : "Form section header for fork and shock suspension parameters",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspension"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sospensioni"
+          }
+        }
+      }
+    },
+    "track.setup.teeth_unit" : {
+      "comment" : "Short unit symbol for sprocket teeth (T / D)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        }
+      }
+    },
+    "track.setup.unset_placeholder" : {
+      "comment" : "Placeholder inside unset optional numeric setup fields",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
           }
         }
       }
