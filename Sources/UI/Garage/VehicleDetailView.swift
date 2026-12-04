@@ -961,8 +961,7 @@ struct VehicleDetailView: View {
             .font(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
 
-        return VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-            ViewThatFits(in: .horizontal) {
+        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {$([char]10)            ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: OverstintSpacing.sm) {
                     kindLabel
                         .fixedSize(horizontal: true, vertical: false)
