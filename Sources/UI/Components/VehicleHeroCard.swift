@@ -191,6 +191,7 @@ struct VehicleHeroCard: View {
             metadataSection
         }
         .overstintSurfaceCard()
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -292,19 +293,23 @@ struct VehicleHeroCard: View {
                     Text(activeName)
                         .font(isCompact ? .headline : .title3.weight(.semibold))
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if let subtitleText {
                         Text(subtitleText)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
                 Spacer(minLength: OverstintSpacing.xs)
 
-                StatusBadge(status: worstStatus, prefixLabel: activeName)
+                StatusBadge(status: worstStatus, prefixLabel: activeName, useGlass: true)
             }
 
             HStack(alignment: .center, spacing: OverstintSpacing.sm) {

@@ -8,6 +8,7 @@ struct WearGaugeRow: View {
     var projection: ProjectionResult? = nil
 
     @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 30
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -60,13 +61,33 @@ struct WearGaugeRow: View {
         return L10n.format("wear.eta_prefix", language: activeLanguage, dateText)
     }
 
+    private var formattedProgressPercent: String {
+        clampedProgress.formatted(
+            .percent
+                .precision(.fractionLength(0))
+                .locale(locale)
+        )
+    }
+
+    private var accessibilityProgressValue: String {
+        var parts: [String] = []
+        if evaluation.dominantTrigger != nil {
+            parts.append(formattedProgressPercent)
+        }
+        parts.append(dominantSummaryText)
+        if let formattedETADate {
+            parts.append(formattedETADate)
+        }
+        return parts.joined(separator: ", ")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
             HStack(alignment: .center, spacing: OverstintSpacing.sm) {
                 Image(systemName: component.category.systemImage)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(evaluation.status.color)
-                    .frame(width: 30, height: 30)
+                    .frame(width: iconSize, height: iconSize)
                     .background(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(evaluation.status.color.opacity(0.14))
@@ -83,9 +104,10 @@ struct WearGaugeRow: View {
                 if showsStatusPill {
                     StatusBadge(status: evaluation.status, prefixLabel: component.name)
                 } else if evaluation.dominantTrigger != nil {
-                    Text(clampedProgress.formatted(.percent.precision(.fractionLength(0)).locale(locale)))
+                    Text(formattedProgressPercent)
                         .font(.caption.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
             }
 
@@ -124,6 +146,7 @@ struct WearGaugeRow: View {
 
             ProgressView(value: clampedProgress, total: 1.0)
                 .tint(evaluation.status.color)
+                .accessibilityHidden(true)
 
             HStack(alignment: .firstTextBaseline, spacing: OverstintSpacing.sm) {
                 Text(dominantSummaryText)
@@ -138,8 +161,10 @@ struct WearGaugeRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .accessibilityHidden(true)
         }
         .padding(.vertical, OverstintSpacing.xs)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(accessibilityProgressValue)
     }
 }
