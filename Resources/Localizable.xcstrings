@@ -145,6 +145,240 @@
         }
       }
     },
+    "accessibility.hint.add_vehicle" : {
+      "comment" : "VoiceOver accessibility hint for the add vehicle toolbar button in Garage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the guided assistant to add a new vehicle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre la procedura guidata per aggiungere un nuovo veicolo."
+          }
+        }
+      }
+    },
+    "accessibility.hint.dashboard_actions" : {
+      "comment" : "VoiceOver accessibility hint for the Dashboard quick actions menu",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens quick actions to update odometer, log service, or add a vehicle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre le azioni rapide per aggiornare il contachilometri, registrare un intervento o aggiungere un veicolo."
+          }
+        }
+      }
+    },
+    "accessibility.hint.delete_vehicle" : {
+      "comment" : "VoiceOver accessibility hint for the delete vehicle button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks for confirmation before permanently deleting this vehicle and its records."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiede conferma prima di eliminare definitivamente questo veicolo e i relativi dati."
+          }
+        }
+      }
+    },
+    "accessibility.hint.edit_setup" : {
+      "comment" : "VoiceOver accessibility hint for opening the setup profile editor",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the setup editor to review or adjust parameters."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre l'editor dell'assetto per consultare o modificare i parametri."
+          }
+        }
+      }
+    },
+    "accessibility.hint.log_service" : {
+      "comment" : "VoiceOver accessibility hint for the Dashboard log service button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the service log form for this vehicle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre il modulo per registrare un intervento su questo veicolo."
+          }
+        }
+      }
+    },
+    "accessibility.hint.open_pit_mode" : {
+      "comment" : "VoiceOver accessibility hint for the Pit Mode session logging button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Pit Mode to quickly log a track session with large controls."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre la Modalità Box per registrare rapidamente un turno con controlli grandi."
+          }
+        }
+      }
+    },
+    "accessibility.hint.open_vehicle" : {
+      "comment" : "VoiceOver accessibility hint for opening a vehicle detail card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens vehicle details, maintenance components, logbook, and deadlines."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre i dettagli del veicolo, i componenti, il registro interventi e le scadenze."
+          }
+        }
+      }
+    },
+    "accessibility.hint.refresh_insights" : {
+      "comment" : "VoiceOver accessibility hint for refreshing garage insights",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenerates maintenance and spending insights for the selected period."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rigenera l'analisi di manutenzione e spese per il periodo selezionato."
+          }
+        }
+      }
+    },
+    "accessibility.hint.toggle_checklist_item" : {
+      "comment" : "VoiceOver accessibility hint for toggling a paddock checklist item",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggles this check between completed and pending."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterna questo controllo tra completato e da completare."
+          }
+        }
+      }
+    },
+    "accessibility.hint.toggle_component_pause" : {
+      "comment" : "VoiceOver accessibility hint for pausing or resuming a maintenance component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauses or resumes wear tracking for this component."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mette in pausa o riprende il monitoraggio usura per questo componente."
+          }
+        }
+      }
+    },
+    "accessibility.hint.toggle_seasonal_storage" : {
+      "comment" : "VoiceOver accessibility hint for toggling vehicle seasonal storage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enters or exits seasonal storage and pauses calendar timers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva o disattiva la sosta stagionale sospendendo le scadenze a calendario."
+          }
+        }
+      }
+    },
+    "accessibility.hint.toggle_tire_set" : {
+      "comment" : "VoiceOver accessibility hint for swapping or pausing seasonal tire sets",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches the active seasonal tire set and pauses wear on the removed set."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia il treno di pneumatici stagionale attivo e sospende l'usura di quello smontato."
+          }
+        }
+      }
+    },
+    "accessibility.hint.update_odometer" : {
+      "comment" : "VoiceOver accessibility hint for the Dashboard update odometer button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the quick odometer sheet to record a new reading."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre il pannello rapido per aggiornare il valore del contachilometri."
+          }
+        }
+      }
+    },
     "ai.available" : {
       "comment" : "Status label indicating on-device Apple Intelligence is ready",
       "extractionState" : "manual",
@@ -1423,24 +1657,6 @@
         }
       }
     },
-    "app.name" : {
-      "comment" : "Application name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overstint"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overstint"
-          }
-        }
-      }
-    },
     "badge.seasonal_storage" : {
       "comment" : "Badge indicating vehicle is currently in seasonal storage",
       "extractionState" : "manual",
@@ -1725,24 +1941,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
-          }
-        }
-      }
-    },
-    "common.paused" : {
-      "comment" : "Paused state badge",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paused"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In pausa"
           }
         }
       }
@@ -5559,150 +5757,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giornata Pista"
-          }
-        }
-      }
-    },
-    "placeholder.analytics.subtitle" : {
-      "comment" : "Phase 1 analytics placeholder subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenance cost breakdowns and vehicle telemetry summaries will appear here."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il dettaglio dei costi di manutenzione e i riepiloghi dei veicoli appariranno qui."
-          }
-        }
-      }
-    },
-    "placeholder.analytics.title" : {
-      "comment" : "Phase 1 analytics placeholder title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analytics"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analisi"
-          }
-        }
-      }
-    },
-    "placeholder.dashboard.subtitle" : {
-      "comment" : "Phase 1 dashboard placeholder subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Real-time vehicle wear and priority maintenance status will appear here."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo stato di usura in tempo reale e gli interventi prioritari appariranno qui."
-          }
-        }
-      }
-    },
-    "placeholder.dashboard.title" : {
-      "comment" : "Phase 1 dashboard placeholder title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dashboard"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Panoramica"
-          }
-        }
-      }
-    },
-    "placeholder.garage.subtitle" : {
-      "comment" : "Phase 1 garage placeholder subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage your cars, motorcycles, service history, and deadlines here."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestisci qui le tue auto, moto, lo storico tagliandi e le scadenze."
-          }
-        }
-      }
-    },
-    "placeholder.garage.title" : {
-      "comment" : "Phase 1 garage placeholder title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Garage"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Garage"
-          }
-        }
-      }
-    },
-    "placeholder.settings.subtitle" : {
-      "comment" : "Phase 1 settings placeholder subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configure units, notifications, on-device AI, and backups here."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura qui unità di misura, notifiche, IA locale e backup."
-          }
-        }
-      }
-    },
-    "placeholder.settings.title" : {
-      "comment" : "Phase 1 settings placeholder title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impostazioni"
           }
         }
       }
@@ -11539,6 +11593,24 @@
         }
       }
     },
+    "track.checklist.more_actions" : {
+      "comment" : "Accessibility label for the paddock checklist toolbar actions menu",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist Actions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azioni Checklist"
+          }
+        }
+      }
+    },
     "track.checklist.navigation_title" : {
       "comment" : "Navigation bar title for TrackChecklistView",
       "extractionState" : "manual",
@@ -14599,6 +14671,24 @@
         }
       }
     },
+    "track.setup.circuit_setups.empty_title" : {
+      "comment" : "Empty state title when no circuit setups have been created yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Circuit Setups"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Assetto Circuito"
+          }
+        }
+      }
+    },
     "track.setup.circuit_setups_section.title" : {
       "comment" : "Section header above list of circuit setups",
       "extractionState" : "manual",
@@ -15301,24 +15391,6 @@
         }
       }
     },
-    "unit.days" : {
-      "comment" : "Time unit: days",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "days"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "giorni"
-          }
-        }
-      }
-    },
     "unit.fahrenheit" : {
       "comment" : "Temperature unit: degrees Fahrenheit",
       "extractionState" : "manual",
@@ -15801,6 +15873,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "es. Revisione Periodica"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.actions_accessibility" : {
+      "comment" : "Accessibility label for a bureaucracy deadline actions menu",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadline Actions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azioni Scadenza"
           }
         }
       }
@@ -17079,132 +17169,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treni Gomme Stagionali"
-          }
-        }
-      }
-    },
-    "vehicle.track_preview.active_setup" : {
-      "comment" : "Row label showing the active vehicle setup name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active Setup"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setup Attivo"
-          }
-        }
-      }
-    },
-    "vehicle.track_preview.checklists_section" : {
-      "comment" : "Card title listing configured paddock checklists",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paddock Checklists"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checklist Paddock"
-          }
-        }
-      }
-    },
-    "vehicle.track_preview.configured_setups" : {
-      "comment" : "Row label showing number of configured vehicle setups",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configured Setups"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setup Configurati"
-          }
-        }
-      }
-    },
-    "vehicle.track_preview.no_checklists" : {
-      "comment" : "Empty state text when no paddock checklists exist yet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No paddock checklists configured yet."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna checklist paddock configurata."
-          }
-        }
-      }
-    },
-    "vehicle.track_preview.readiness_note" : {
-      "comment" : "Note in Track & Setup preview tab explaining Track Hub capabilities",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Road Baseline, circuit setup diffs, session logging, and Pit Mode checklists are managed in the Track Hub."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assetto Stradale, differenze setup circuito, log sessioni e checklist Pit Mode sono gestiti nel Track Hub."
-          }
-        }
-      }
-    },
-    "vehicle.track_preview.title" : {
-      "comment" : "Card title in VehicleDetailView Track & Setup tab",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Track & Paddock Ready"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronto per Pista e Paddock"
-          }
-        }
-      }
-    },
-    "vehicle.track_preview.track_days_count" : {
-      "comment" : "Row label showing number of logged track days",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Track Days Logged"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giornate in Pista"
           }
         }
       }

@@ -1381,4 +1381,36 @@ struct LocalizationTests {
         #expect(enBriefingSummary == "Mugello — 6 previous sessions recorded. Active setup: Mugello Dry.")
         #expect(itBriefingSummary == "Mugello — 6 turni precedenti registrati. Assetto attivo: Mugello Dry.")
     }
+
+    @Test("Phase 7 Apple HIG accessibility labels, hints, and polished UI keys resolve distinct en and it translations")
+    func phase7HIGRuntimeStringResolution() {
+        let phase7Keys = [
+            "accessibility.hint.add_vehicle",
+            "accessibility.hint.dashboard_actions",
+            "accessibility.hint.delete_vehicle",
+            "accessibility.hint.edit_setup",
+            "accessibility.hint.log_service",
+            "accessibility.hint.open_pit_mode",
+            "accessibility.hint.open_vehicle",
+            "accessibility.hint.refresh_insights",
+            "accessibility.hint.toggle_checklist_item",
+            "accessibility.hint.toggle_component_pause",
+            "accessibility.hint.toggle_seasonal_storage",
+            "accessibility.hint.toggle_tire_set",
+            "accessibility.hint.update_odometer",
+            "track.checklist.more_actions",
+            "track.setup.circuit_setups.empty_title",
+            "vehicle.deadlines.actions_accessibility"
+        ]
+
+        for key in phase7Keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+    }
 }

@@ -432,6 +432,108 @@ if ($modelNames.Count -gt 0) {
     }
 }
 
+# 6. Static L10n key coverage, dead scaffold guard, %lld safety
+function Strip-SwiftCommentsOnly {
+    param([string]$Source)
+    $sb = New-Object System.Text.StringBuilder ($Source.Length)
+    $i = 0; $n = $Source.Length; $blockDepth = 0
+    $inLine = $false; $inStr = $false
+    while ($i -lt $n) {
+        $ch = $Source[$i]
+        $nxt = if (($i + 1) -lt $n) { $Source[$i + 1] } else { [char]0 }
+        if ($inLine) {
+            if ($ch -eq "`n") { $inLine = $false; [void]$sb.Append("`n") } else { [void]$sb.Append(" ") }
+            $i++; continue
+        }
+        if ($blockDepth -gt 0) {
+            if ($ch -eq "/" -and $nxt -eq "*") { $blockDepth++; [void]$sb.Append("  "); $i += 2 }
+            elseif ($ch -eq "*" -and $nxt -eq "/") { $blockDepth--; [void]$sb.Append("  "); $i += 2 }
+            elseif ($ch -eq "`n") { [void]$sb.Append("`n"); $i++ }
+            else { [void]$sb.Append(" "); $i++ }
+            continue
+        }
+        if ($inStr) {
+            if ($ch -eq "\") { [void]$sb.Append($ch); if (($i + 1) -lt $n) { [void]$sb.Append($nxt) }; $i += 2; continue }
+            if ($ch -eq '"' -or $ch -eq "`n") { $inStr = $false }
+            [void]$sb.Append($ch); $i++; continue
+        }
+        if ($ch -eq "/" -and $nxt -eq "/") { $inLine = $true; [void]$sb.Append("  "); $i += 2; continue }
+        if ($ch -eq "/" -and $nxt -eq "*") { $blockDepth = 1; [void]$sb.Append("  "); $i += 2; continue }
+        if ($ch -eq '"') { $inStr = $true }
+        [void]$sb.Append($ch); $i++
+    }
+    return $sb.ToString()
+}
+
+function Split-TopLevelArgs {
+    param([string]$Text)
+    $args2 = New-Object System.Collections.Generic.List[string]
+    $depth = 0; $cur = New-Object System.Text.StringBuilder; $inStr = $false; $i = 0
+    while ($i -lt $Text.Length) {
+        $ch = $Text[$i]
+        if ($inStr) {
+            [void]$cur.Append($ch)
+            if ($ch -eq "\" -and ($i + 1) -lt $Text.Length) { [void]$cur.Append($Text[$i + 1]); $i++ }
+            elseif ($ch -eq '"') { $inStr = $false }
+        } elseif ($ch -eq '"') { $inStr = $true; [void]$cur.Append($ch) }
+        elseif ("([{".Contains([string]$ch)) { $depth++; [void]$cur.Append($ch) }
+        elseif (")]}".Contains([string]$ch)) {
+            if ($depth -eq 0) { break }
+            $depth--; [void]$cur.Append($ch)
+        }
+        elseif ($ch -eq "," -and $depth -eq 0) { [void]$args2.Add($cur.ToString().Trim()); [void]$cur.Clear() }
+        else { [void]$cur.Append($ch) }
+        $i++
+    }
+    [void]$args2.Add($cur.ToString().Trim())
+    return $args2
+}
+
+$catalogFull = Join-Path $Root "Resources/Localizable.xcstrings"
+if ((Test-Path -LiteralPath $catalogFull -PathType Leaf) -and ($swiftFiles.Count -gt 0)) {
+    $catalog = [System.IO.File]::ReadAllText($catalogFull, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+    $catKeys = @{}
+    foreach ($p in $catalog.strings.PSObject.Properties) { $catKeys[$p.Name] = $p.Value }
+    foreach ($k in $catKeys.Keys) {
+        if ($k.StartsWith("placeholder.") -or $k.StartsWith("vehicle.track_preview.")) {
+            [void]$Errors.Add("Resources/Localizable.xcstrings: forbidden dead scaffold key '$k'")
+        }
+    }
+    $keyPatterns = @(
+        [regex]'L10n\s*\.\s*(?:string|format)\s*\(\s*"([^"\n\\]+)"',
+        [regex]'\bTab\s*\(\s*"([^"\n\\]+)"',
+        [regex]'OverstintPillBadge\s*\([^)]*?\btitleKey\s*:\s*"([^"\n\\]+)"',
+        [regex]'\b(?:labelKey|placeholderKey)\s*:\s*"([^"\n\\]+)"'
+    )
+    $formatRegex = [regex]'L10n\s*\.\s*format\s*\(\s*"([^"\n\\]+)"'
+    $riskyRegex = [regex]'^(?:\d+|[\w.]*\.count)$'
+    foreach ($file in $swiftFiles) {
+        $rel = $file.FullName.Substring($Root.Length + 1).Replace("\", "/")
+        $text = Strip-SwiftCommentsOnly -Source ([System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8))
+        foreach ($rx in $keyPatterns) {
+            foreach ($m in $rx.Matches($text)) {
+                $key = $m.Groups[1].Value
+                if (-not $catKeys.ContainsKey($key)) {
+                    $line = ($text.Substring(0, $m.Groups[1].Index) -split "`n").Count
+                    [void]$Errors.Add("${rel}:${line}: localization key '$key' missing from Localizable.xcstrings")
+                }
+            }
+        }
+        foreach ($m in $formatRegex.Matches($text)) {
+            $key = $m.Groups[1].Value
+            if (-not $catKeys.ContainsKey($key)) { continue }
+            $enJson = $catKeys[$key].localizations.en | ConvertTo-Json -Depth 10 -Compress
+            if (-not $enJson.Contains("%lld")) { continue }
+            foreach ($a in (Split-TopLevelArgs -Text $text.Substring($m.Index + $m.Length))) {
+                if ($riskyRegex.IsMatch($a)) {
+                    $line = ($text.Substring(0, $m.Index) -split "`n").Count
+                    [void]$Errors.Add("${rel}:${line}: '$key' uses %lld but passes uncast Int argument '$a' (wrap in Int64(...))")
+                }
+            }
+        }
+    }
+}
+
 Write-Host "Localizable keys: $localizableCount"
 Write-Host "InfoPlist keys: $infoPlistCount"
 Write-Host "Swift source files scanned: $($swiftFiles.Count)"

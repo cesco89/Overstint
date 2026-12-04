@@ -69,7 +69,8 @@ jobs:
 
       - name: Run unit tests
         run: |
-          rm -rf build/TestResults.xcresult
+          set -o pipefail
+          rm -rf build/TestResults.xcresult build/xcodebuild.log
           mkdir -p build
           xcodebuild test \
             -project Overstint.xcodeproj \
@@ -77,11 +78,23 @@ jobs:
             -configuration Debug \
             -destination "platform=iOS Simulator,id=${SIM_UDID}" \
             -resultBundlePath build/TestResults.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES 2>&1 | tee build/xcodebuild.log
+
+      - name: Zero-warning gate (Sources and Tests)
+        if: always() && hashFiles('build/xcodebuild.log') != ''
+        run: |
+          if grep -E '^.*/(Sources|Tests)/.*: warning:' build/xcodebuild.log; then
+            echo "::error::Project warnings detected in Sources/ or Tests/"
+            exit 1
+          fi
+          echo "Zero project warnings."
 
       - name: Upload test results on failure
         if: failure()
         uses: actions/upload-artifact@v6
         with:
           name: TestResults
-          path: build/TestResults.xcresult
+          path: |
+            build/TestResults.xcresult
+            build/xcodebuild.log

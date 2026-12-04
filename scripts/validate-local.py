@@ -378,6 +378,150 @@ def validate_sources(errors: list[str]) -> int:
     return len(swift_files)
 
 
+def strip_swift_comments_only(source: str) -> str:
+    """Blanks // and /* */ comments while keeping string literals intact."""
+    out: list[str] = []
+    i = 0
+    n = len(source)
+    block_depth = 0
+    in_line_comment = False
+    in_string = False
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+                out.append("\n")
+            else:
+                out.append(" ")
+            i += 1
+            continue
+        if block_depth > 0:
+            if ch == "/" and nxt == "*":
+                block_depth += 1
+                out.extend((" ", " "))
+                i += 2
+            elif ch == "*" and nxt == "/":
+                block_depth -= 1
+                out.extend((" ", " "))
+                i += 2
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+            continue
+        if in_string:
+            if ch == "\\":
+                out.extend((ch, nxt))
+                i += 2
+                continue
+            if ch == '"' or ch == "\n":
+                in_string = False
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            in_line_comment = True
+            out.extend((" ", " "))
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            block_depth = 1
+            out.extend((" ", " "))
+            i += 2
+            continue
+        if ch == '"':
+            in_string = True
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+L10N_KEY_PATTERNS = [
+    re.compile(r'L10n\s*\.\s*(?:string|format)\s*\(\s*"([^"\n\\]+)"'),
+    re.compile(r'\bTab\s*\(\s*"([^"\n\\]+)"'),
+    re.compile(r'OverstintPillBadge\s*\([^)]*?\btitleKey\s*:\s*"([^"\n\\]+)"'),
+    re.compile(r'\b(?:labelKey|placeholderKey)\s*:\s*"([^"\n\\]+)"'),
+]
+FORMAT_CALL_RE = re.compile(r'L10n\s*\.\s*format\s*\(\s*"([^"\n\\]+)"')
+RISKY_INT_ARG_RE = re.compile(r"^(?:\d+|[\w.]*\.count)$")
+
+
+def split_top_level_args(text: str) -> list[str]:
+    args: list[str] = []
+    depth = 0
+    cur: list[str] = []
+    in_str = False
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if in_str:
+            cur.append(ch)
+            if ch == "\\" and i + 1 < len(text):
+                cur.append(text[i + 1])
+                i += 1
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+            cur.append(ch)
+        elif ch in "([{":
+            depth += 1
+            cur.append(ch)
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            args.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    args.append("".join(cur).strip())
+    return args
+
+
+def validate_l10n_keys(errors: list[str]) -> None:
+    catalog_path = ROOT / "Resources/Localizable.xcstrings"
+    sources_dir = ROOT / "Sources"
+    if not catalog_path.is_file() or not sources_dir.is_dir():
+        return
+    try:
+        strings = json.loads(catalog_path.read_text(encoding="utf-8")).get("strings", {})
+    except Exception:
+        return
+    for key in strings:
+        if key.startswith("placeholder.") or key.startswith("vehicle.track_preview."):
+            errors.append(f"Resources/Localizable.xcstrings: forbidden dead scaffold key '{key}'")
+
+    def has_lld(key: str) -> bool:
+        loc = strings.get(key, {}).get("localizations", {}).get("en", {})
+        return "%lld" in json.dumps(loc)
+
+    for swift_file in sorted(sources_dir.rglob("*.swift")):
+        rel = swift_file.relative_to(ROOT).as_posix()
+        text = strip_swift_comments_only(swift_file.read_text(encoding="utf-8"))
+        for pattern in L10N_KEY_PATTERNS:
+            for m in pattern.finditer(text):
+                key = m.group(1)
+                if key not in strings:
+                    line = text.count("\n", 0, m.start(1)) + 1
+                    errors.append(f"{rel}:{line}: localization key '{key}' missing from Localizable.xcstrings")
+        for m in FORMAT_CALL_RE.finditer(text):
+            key = m.group(1)
+            if not has_lld(key):
+                continue
+            args = split_top_level_args(text[m.end():])
+            for arg in args:
+                if RISKY_INT_ARG_RE.match(arg):
+                    line = text.count("\n", 0, m.start()) + 1
+                    errors.append(
+                        f"{rel}:{line}: '{key}' uses %lld but passes uncast Int argument '{arg}' (wrap in Int64(...))"
+                    )
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -392,6 +536,7 @@ def main() -> int:
         "Resources/InfoPlist.xcstrings", errors, required_keys=REQUIRED_INFOPLIST_KEYS
     )
     swift_count = validate_sources(errors)
+    validate_l10n_keys(errors)
 
     print(f"Localizable keys: {localizable_count}")
     print(f"InfoPlist keys: {infoplist_count}")
