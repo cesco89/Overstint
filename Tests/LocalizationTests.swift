@@ -759,4 +759,626 @@ struct LocalizationTests {
         #expect(enBackupCount == "4")
         #expect(itBackupCount == "4")
     }
+
+    @Test("Phase 6 track, paddock, Pit Mode, setup diff, checklist, and AI briefing keys resolve distinct en and it translations")
+    func phase6TrackRuntimeStringAndFormatResolution() {
+        let weatherCases = TrackWeather.allCases
+        for weather in weatherCases {
+            let key = weather.localizationKey
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        let checklistPhases = ChecklistPhase.allCases
+        for phase in checklistPhases {
+            let key = phase.localizationKey
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        let tireWearSides = TireWearSide.allCases
+        for side in tireWearSides {
+            let key = side.localizationKey
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        let pressureUnits = TrackEngine.PressureUnitPreference.allCases
+        for unit in pressureUnits {
+            let key = unit.localizationKey
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue == unit.rawValue)
+            #expect(itValue == unit.rawValue)
+        }
+
+        let temperatureUnits = TemperatureUnitPreference.allCases
+        for unit in temperatureUnits {
+            let key = unit.localizationKey
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue == itValue)
+        }
+        #expect(L10n.string(TemperatureUnitPreference.celsius.localizationKey, language: .en, bundle: .main) == "°C")
+        #expect(L10n.string(TemperatureUnitPreference.fahrenheit.localizationKey, language: .it, bundle: .main) == "°F")
+
+        let trackHubKeys = [
+            "track.hub.active_setup_label",
+            "track.hub.stat.track_days",
+            "track.hub.stat.sessions",
+            "track.hub.stat.track_usage",
+            "track.hub.stat.best_lap",
+            "track.hub.tool.setups_diff",
+            "track.hub.tool.pre_circuit_briefing",
+            "track.hub.tool.briefing_hint",
+            "track.hub.tires_section.title",
+            "track.hub.days_section.title",
+            "track.hub.new_day_button",
+            "track.hub.days.empty_title",
+            "track.hub.days.empty_subtitle",
+            "track.hub.days.empty_cta",
+            "track.hub.wear_pending_badge",
+            "track.hub.day.usage_label",
+            "track.hub.day.best_lap_label",
+            "track.hub.day.cost_label",
+            "track.hub.delete_day.confirm_title",
+            "track.hub.delete_day.confirm_action",
+            "track.hub.delete_day.action",
+            "track.hub.error_title"
+        ]
+        let trackDayKeys = [
+            "track.day.form.nav_title_new",
+            "track.day.form.nav_title_edit",
+            "track.day.form.section.circuit_date",
+            "track.day.form.circuit_label",
+            "track.day.form.circuit_placeholder",
+            "track.day.form.recent_circuits",
+            "track.day.form.date_label",
+            "track.day.form.section.conditions",
+            "track.day.form.weather_label",
+            "track.day.form.ambient_temp_label",
+            "track.day.form.track_temp_label",
+            "track.day.form.temp_placeholder",
+            "track.day.form.section.usage_setup",
+            "track.day.form.usage_label",
+            "track.day.form.usage_placeholder",
+            "track.day.usage_locked_after_apply",
+            "track.day.form.setup_picker_label",
+            "track.day.form.apply_wear_toggle",
+            "track.day.form.apply_wear_hint",
+            "track.day.form.section.costs_notes",
+            "track.day.form.registration_cost_label",
+            "track.day.form.logistics_cost_label",
+            "track.day.form.cost_placeholder",
+            "track.day.form.notes_label",
+            "track.day.form.notes_placeholder",
+            "track.day.form.invalid_number_hint",
+            "track.day.form.error_title",
+            "track.day.form.error_save_message",
+            "track.day.detail.metric.usage",
+            "track.day.detail.metric.best_lap",
+            "track.day.detail.metric.total_cost",
+            "track.day.detail.metric.applied_setup",
+            "track.day.detail.notes_label",
+            "track.day.detail.error_title",
+            "track.day.wear_card.title",
+            "track.day.wear_applied_badge",
+            "track.day.wear_applied_subtitle",
+            "track.day.wear_card.explanation_road_only",
+            "track.day.wear_card.explanation_zero_usage",
+            "track.day.wear_card.apply_button",
+            "track.day.briefing_button",
+            "track.day.briefing_subtitle",
+            "track.day.sessions.section_title",
+            "track.day.sessions.empty_title",
+            "track.day.sessions.empty_subtitle",
+            "track.day.sessions.empty_cta",
+            "track.day.session.heat_cycle_badge",
+            "track.day.session.pressures_hot_label",
+            "track.day.session.pressures_return_label",
+            "track.day.session.feedback_label",
+            "track.day.session.setup_deltas_label",
+            "track.day.session.delete_title",
+            "track.day.session.delete_action",
+            "track.day.pit_mode_cta"
+        ]
+        let trackSessionPitKeys = [
+            "track.pit.mode_toggle",
+            "track.pit.mode_subtitle",
+            "track.session.nav_title_new",
+            "track.session.nav_title_edit",
+            "track.session.ai_button",
+            "track.session.section.header",
+            "track.session.field.recorded_at",
+            "track.session.number_decrement_accessibility",
+            "track.session.number_increment_accessibility",
+            "track.session.section.pressures",
+            "track.session.fill_hot_targets",
+            "track.session.pressure.hot_front",
+            "track.session.pressure.hot_rear",
+            "track.session.pressure.return_front",
+            "track.session.pressure.return_rear",
+            "track.session.pressure.invalid_hint",
+            "track.session.section.best_lap",
+            "track.session.best_lap_invalid",
+            "track.session.best_lap_hint",
+            "track.session.section.heat_cycles",
+            "track.session.heat_cycle_toggle",
+            "track.session.heat_cycle_no_components",
+            "track.session.heat_cycle_skipped_hint",
+            "track.session.section.notes",
+            "track.session.field.rider_feedback",
+            "track.session.field.rider_feedback_placeholder",
+            "track.session.field.setup_deltas",
+            "track.session.field.setup_deltas_placeholder",
+            "track.session.section.photos",
+            "track.session.photos.pick_library",
+            "track.session.photos.take_camera",
+            "track.session.photos.remove_accessibility",
+            "track.session.photo_caption",
+            "track.session.save_cta",
+            "track.session.error.photo_title",
+            "track.session.error.photo_message",
+            "track.session.error.save_title",
+            "track.session.error.save_message"
+        ]
+        let paddockAINoteKeys = [
+            "track.ai_note.nav_title",
+            "track.ai_note.unavailable_hint",
+            "track.ai_note.section.input",
+            "track.ai_note.placeholder",
+            "track.ai_note.clear",
+            "track.ai_note.input_footer",
+            "track.ai_note.examples_title",
+            "track.ai_note.example_pressures",
+            "track.ai_note.example_setup",
+            "track.ai_note.analyze_button",
+            "track.ai_note.analyzing",
+            "track.ai_note.use_as_feedback",
+            "track.ai_note.section.preview",
+            "track.ai_note.preview.hot_front",
+            "track.ai_note.preview.hot_rear",
+            "track.ai_note.preview.return_front",
+            "track.ai_note.preview.return_rear",
+            "track.ai_note.preview.best_lap",
+            "track.ai_note.preview.rider_feedback",
+            "track.ai_note.preview.setup_deltas",
+            "track.ai_note.apply_button"
+        ]
+        let briefingKeys = [
+            "track.briefing.nav_title",
+            "track.briefing.refresh",
+            "track.briefing.circuit_unselected",
+            "track.briefing.circuit_input_label",
+            "track.briefing.circuit_input_placeholder",
+            "track.briefing.badge.ai",
+            "track.briefing.badge.offline",
+            "track.briefing.badge.preparing",
+            "track.briefing.reminders_title",
+            "track.briefing.loading_label",
+            "track.briefing.on_device_note",
+            "track.briefing.target.cold",
+            "track.briefing.target.hot",
+            "track.briefing.fallback.circuit_default",
+            "track.briefing.fallback.bullet_baseline_reminder"
+        ]
+        let setupDiffKeys = [
+            "track.setup.navigation_title",
+            "track.setup.new_circuit_default_name",
+            "track.setup.active_banner.title",
+            "track.setup.baseline_badge",
+            "track.setup.baseline_missing.title",
+            "track.setup.baseline_missing.subtitle",
+            "track.setup.create_road_baseline",
+            "track.setup.baseline_section.title",
+            "track.setup.circuit_setups.empty",
+            "track.setup.circuit_setups_section.title",
+            "track.setup.action.set_active",
+            "track.setup.action.set_active_setup",
+            "track.setup.active_setup_confirmed",
+            "track.setup.action.duplicate",
+            "track.setup.matches_baseline",
+            "track.setup.editor.new_title",
+            "track.setup.editor.edit_title",
+            "track.setup.editor.profile_type",
+            "track.setup.editor.profile_circuit",
+            "track.setup.editor.name_label",
+            "track.setup.editor.name_placeholder",
+            "track.setup.editor.circuit_label",
+            "track.setup.editor.circuit_placeholder",
+            "track.setup.editor.baseline_readonly_note",
+            "track.setup.editor.identity_section",
+            "track.setup.diff_card.title",
+            "track.setup.section.suspension",
+            "track.setup.section.gearing",
+            "track.setup.front_sprocket",
+            "track.setup.rear_sprocket",
+            "track.setup.teeth_unit",
+            "track.setup.section.electronics",
+            "track.setup.electronics_placeholder",
+            "track.setup.section.notes",
+            "track.setup.notes_placeholder",
+            "track.setup.error_title",
+            "track.diff.fork_compression",
+            "track.diff.fork_rebound",
+            "track.diff.fork_preload",
+            "track.diff.fork_height",
+            "track.diff.shock_compression",
+            "track.diff.shock_rebound",
+            "track.diff.shock_preload",
+            "track.diff.cold_front_pressure",
+            "track.diff.cold_rear_pressure",
+            "track.diff.hot_front_pressure",
+            "track.diff.hot_rear_pressure",
+            "track.diff.sprockets",
+            "track.diff.engine_map",
+            "track.diff.traction_control",
+            "track.diff.engine_brake",
+            "track.diff.anti_wheelie"
+        ]
+        let checklistKeys = [
+            "track.checklist.navigation_title",
+            "track.checklist.pit_mode.toggle_on",
+            "track.checklist.pit_mode.toggle_off",
+            "track.checklist.pit_mode.banner_hint",
+            "track.checklist.add_item",
+            "track.checklist.restore_defaults",
+            "track.checklist.phase_picker_label",
+            "track.checklist.progress_title",
+            "track.checklist.all_ready",
+            "track.checklist.reset_all",
+            "track.checklist.empty_title",
+            "track.checklist.empty_subtitle",
+            "track.checklist.error_title",
+            "track.checklist.add_sheet.title",
+            "track.checklist.add_sheet.title_label",
+            "track.checklist.add_sheet.title_placeholder",
+            "track.checklist.add_sheet.torque_label",
+            "track.checklist.add_sheet.torque_placeholder",
+            "track.checklist.add_sheet.item_section",
+            "track.checklist.add_sheet.torque_hint"
+        ]
+        let analyticsTrackSeasonKeys = [
+            "analytics.track_season.toggle_title",
+            "analytics.track_season.toggle_subtitle",
+            "analytics.track_season.recent_title"
+        ]
+
+        var allPhase6Keys: [String] = []
+        allPhase6Keys.append(contentsOf: trackHubKeys)
+        allPhase6Keys.append(contentsOf: trackDayKeys)
+        allPhase6Keys.append(contentsOf: trackSessionPitKeys)
+        allPhase6Keys.append(contentsOf: paddockAINoteKeys)
+        allPhase6Keys.append(contentsOf: briefingKeys)
+        allPhase6Keys.append(contentsOf: setupDiffKeys)
+        allPhase6Keys.append(contentsOf: checklistKeys)
+        allPhase6Keys.append(contentsOf: analyticsTrackSeasonKeys)
+
+        for key in allPhase6Keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        let identicalTokens: [(key: String, expected: String)] = [
+            ("track.session.best_lap_placeholder", "1:58.42"),
+            ("track.setup.unset_placeholder", "—")
+        ]
+        for token in identicalTokens {
+            let enValue = L10n.string(token.key, language: .en, bundle: .main)
+            let itValue = L10n.string(token.key, language: .it, bundle: .main)
+            #expect(enValue == token.expected)
+            #expect(itValue == token.expected)
+            #expect(enValue != token.key)
+        }
+
+        let enClicksLabel = L10n.string("track.diff.fork_compression", language: .en, bundle: .main)
+        let itClicksLabel = L10n.string("track.diff.fork_compression", language: .it, bundle: .main)
+        let enClicksUnit = L10n.string("unit.clicks", language: .en, bundle: .main)
+        let itClicksUnit = L10n.string("unit.clicks", language: .it, bundle: .main)
+        let enEngineMapLabel = L10n.string("track.diff.engine_map", language: .en, bundle: .main)
+        let itEngineMapLabel = L10n.string("track.diff.engine_map", language: .it, bundle: .main)
+        let enNone = L10n.string("common.none", language: .en, bundle: .main)
+        let itNone = L10n.string("common.none", language: .it, bundle: .main)
+
+        let formattedPairs: [(en: String, it: String)] = [
+            (
+                L10n.format("track.session.field.number_format", language: .en, bundle: .main, Int64(2)),
+                L10n.format("track.session.field.number_format", language: .it, bundle: .main, Int64(2))
+            ),
+            (
+                L10n.format("track.day.session.number_format", language: .en, bundle: .main, Int64(3)),
+                L10n.format("track.day.session.number_format", language: .it, bundle: .main, Int64(3))
+            ),
+            (
+                L10n.format("track.day.sessions.count_format", language: .en, bundle: .main, Int64(4)),
+                L10n.format("track.day.sessions.count_format", language: .it, bundle: .main, Int64(4))
+            ),
+            (
+                L10n.format("track.day.session.delete_message", language: .en, bundle: .main, Int64(2)),
+                L10n.format("track.day.session.delete_message", language: .it, bundle: .main, Int64(2))
+            ),
+            (
+                L10n.format("track.day.session.pressure_pair_format", language: .en, bundle: .main, "2.15 bar", "1.85 bar"),
+                L10n.format("track.day.session.pressure_pair_format", language: .it, bundle: .main, "2,15 bar", "1,85 bar")
+            ),
+            (
+                L10n.format("track.day.detail.metric.cost_breakdown_format", language: .en, bundle: .main, "€180", "€95"),
+                L10n.format("track.day.detail.metric.cost_breakdown_format", language: .it, bundle: .main, "€180", "€95")
+            ),
+            (
+                L10n.format("track.day.wear_card.explanation_format", language: .en, bundle: .main, "140 km", Int64(5)),
+                L10n.format("track.day.wear_card.explanation_format", language: .it, bundle: .main, "140 km", Int64(5))
+            ),
+            (
+                L10n.format("track.hub.tool.setups_count_format", language: .en, bundle: .main, Int64(2)),
+                L10n.format("track.hub.tool.setups_count_format", language: .it, bundle: .main, Int64(2))
+            ),
+            (
+                L10n.format("track.hub.delete_day.confirm_message_format", language: .en, bundle: .main, "Mugello", Int64(3)),
+                L10n.format("track.hub.delete_day.confirm_message_format", language: .it, bundle: .main, "Mugello", Int64(3))
+            ),
+            (
+                L10n.format("track.setup.diff_count_vs_baseline", language: .en, bundle: .main, Int64(4)),
+                L10n.format("track.setup.diff_count_vs_baseline", language: .it, bundle: .main, Int64(4))
+            ),
+            (
+                L10n.format("track.setup.diff_card.changes_badge", language: .en, bundle: .main, Int64(4)),
+                L10n.format("track.setup.diff_card.changes_badge", language: .it, bundle: .main, Int64(4))
+            ),
+            (
+                L10n.format("track.setup.duplicate_name_format", language: .en, bundle: .main, "Mugello Dry"),
+                L10n.format("track.setup.duplicate_name_format", language: .it, bundle: .main, "Mugello Dry")
+            ),
+            (
+                L10n.format("track.setup.section.pressures_format", language: .en, bundle: .main, "bar"),
+                L10n.format("track.setup.section.pressures_format", language: .it, bundle: .main, "bar")
+            ),
+            (
+                L10n.format("track.setup.gearing_ratio_format", language: .en, bundle: .main, "2.80"),
+                L10n.format("track.setup.gearing_ratio_format", language: .it, bundle: .main, "2,80")
+            ),
+            (
+                L10n.format("track.setup.decrease_accessibility", language: .en, bundle: .main, enClicksLabel),
+                L10n.format("track.setup.decrease_accessibility", language: .it, bundle: .main, itClicksLabel)
+            ),
+            (
+                L10n.format("track.setup.increase_accessibility", language: .en, bundle: .main, enClicksLabel),
+                L10n.format("track.setup.increase_accessibility", language: .it, bundle: .main, itClicksLabel)
+            ),
+            (
+                L10n.format("track.setup.clear_accessibility", language: .en, bundle: .main, enEngineMapLabel),
+                L10n.format("track.setup.clear_accessibility", language: .it, bundle: .main, itEngineMapLabel)
+            ),
+            (
+                L10n.format("track.diff.format.delta_unit", language: .en, bundle: .main, enClicksLabel, "+2", enClicksUnit),
+                L10n.format("track.diff.format.delta_unit", language: .it, bundle: .main, itClicksLabel, "+2", itClicksUnit)
+            ),
+            (
+                L10n.format("track.diff.format.value_transition", language: .en, bundle: .main, enEngineMapLabel, "Road", "Race"),
+                L10n.format("track.diff.format.value_transition", language: .it, bundle: .main, itEngineMapLabel, "Road", "Race")
+            ),
+            (
+                L10n.format("track.checklist.torque_accessibility_format", language: .en, bundle: .main, "45 Nm"),
+                L10n.format("track.checklist.torque_accessibility_format", language: .it, bundle: .main, "45 Nm")
+            ),
+            (
+                L10n.format("wear.trigger.heat_cycles", language: .en, bundle: .main, Int64(3), Int64(12)),
+                L10n.format("wear.trigger.heat_cycles", language: .it, bundle: .main, Int64(3), Int64(12))
+            ),
+            (
+                L10n.format("component.track.heat_cycles_count_format", language: .en, bundle: .main, Int64(5)),
+                L10n.format("component.track.heat_cycles_count_format", language: .it, bundle: .main, Int64(5))
+            ),
+            (
+                L10n.format("track.session.heat_cycle_count_format", language: .en, bundle: .main, Int64(2)),
+                L10n.format("track.session.heat_cycle_count_format", language: .it, bundle: .main, Int64(2))
+            ),
+            (
+                L10n.format("track.session.best_lap_parsed_format", language: .en, bundle: .main, "1:58.42"),
+                L10n.format("track.session.best_lap_parsed_format", language: .it, bundle: .main, "1:58.42")
+            ),
+            (
+                L10n.format("track.session.setup_target_cold_format", language: .en, bundle: .main, "2.10 bar", "1.80 bar"),
+                L10n.format("track.session.setup_target_cold_format", language: .it, bundle: .main, "2,10 bar", "1,80 bar")
+            ),
+            (
+                L10n.format("track.session.setup_target_hot_format", language: .en, bundle: .main, "2.30 bar", "1.95 bar"),
+                L10n.format("track.session.setup_target_hot_format", language: .it, bundle: .main, "2,30 bar", "1,95 bar")
+            ),
+            (
+                L10n.format("track.session.weather_ambient_format", language: .en, bundle: .main, "24 °C"),
+                L10n.format("track.session.weather_ambient_format", language: .it, bundle: .main, "24 °C")
+            ),
+            (
+                L10n.format("track.session.weather_track_format", language: .en, bundle: .main, "38 °C"),
+                L10n.format("track.session.weather_track_format", language: .it, bundle: .main, "38 °C")
+            ),
+            (
+                L10n.format("track.session.pressure.decrease_accessibility", language: .en, bundle: .main, "Hot Front"),
+                L10n.format("track.session.pressure.decrease_accessibility", language: .it, bundle: .main, "Anteriore a Caldo")
+            ),
+            (
+                L10n.format("track.session.pressure.increase_accessibility", language: .en, bundle: .main, "Hot Front"),
+                L10n.format("track.session.pressure.increase_accessibility", language: .it, bundle: .main, "Anteriore a Caldo")
+            ),
+            (
+                L10n.format("track.briefing.header.ambient_format", language: .en, bundle: .main, "22 °C"),
+                L10n.format("track.briefing.header.ambient_format", language: .it, bundle: .main, "22 °C")
+            ),
+            (
+                L10n.format("track.briefing.header.track_format", language: .en, bundle: .main, "36 °C"),
+                L10n.format("track.briefing.header.track_format", language: .it, bundle: .main, "36 °C")
+            ),
+            (
+                L10n.format("track.briefing.header.setup_none_format", language: .en, bundle: .main, enNone),
+                L10n.format("track.briefing.header.setup_none_format", language: .it, bundle: .main, itNone)
+            ),
+            (
+                L10n.format("track.briefing.pressure_pair", language: .en, bundle: .main, "2.15 bar", "1.85 bar"),
+                L10n.format("track.briefing.pressure_pair", language: .it, bundle: .main, "2,15 bar", "1,85 bar")
+            ),
+            (
+                L10n.format("track.briefing.pressure_front", language: .en, bundle: .main, "2.15 bar"),
+                L10n.format("track.briefing.pressure_front", language: .it, bundle: .main, "2,15 bar")
+            ),
+            (
+                L10n.format("track.briefing.pressure_rear", language: .en, bundle: .main, "1.85 bar"),
+                L10n.format("track.briefing.pressure_rear", language: .it, bundle: .main, "1,85 bar")
+            ),
+            (
+                L10n.format("track.briefing.fallback.summary_with_history_and_setup", language: .en, bundle: .main, "Mugello", Int64(6), "Mugello Dry"),
+                L10n.format("track.briefing.fallback.summary_with_history_and_setup", language: .it, bundle: .main, "Mugello", Int64(6), "Mugello Dry")
+            ),
+            (
+                L10n.format("track.briefing.fallback.summary_with_history", language: .en, bundle: .main, "Mugello", Int64(4)),
+                L10n.format("track.briefing.fallback.summary_with_history", language: .it, bundle: .main, "Mugello", Int64(4))
+            ),
+            (
+                L10n.format("track.briefing.fallback.summary_first_visit_with_setup", language: .en, bundle: .main, "Imola", "Base Track"),
+                L10n.format("track.briefing.fallback.summary_first_visit_with_setup", language: .it, bundle: .main, "Imola", "Base Track")
+            ),
+            (
+                L10n.format("track.briefing.fallback.summary_first_visit", language: .en, bundle: .main, "Imola"),
+                L10n.format("track.briefing.fallback.summary_first_visit", language: .it, bundle: .main, "Imola")
+            ),
+            (
+                L10n.format("track.briefing.fallback.pressures_hot_return", language: .en, bundle: .main, "F 2.15 / R 1.85", "F 2.35 / R 2.00"),
+                L10n.format("track.briefing.fallback.pressures_hot_return", language: .it, bundle: .main, "Ant 2,15 / Post 1,85", "Ant 2,35 / Post 2,00")
+            ),
+            (
+                L10n.format("track.briefing.fallback.pressures_hot_only", language: .en, bundle: .main, "F 2.15"),
+                L10n.format("track.briefing.fallback.pressures_hot_only", language: .it, bundle: .main, "Ant 2,15")
+            ),
+            (
+                L10n.format("track.briefing.fallback.pressures_return_only", language: .en, bundle: .main, "R 2.00"),
+                L10n.format("track.briefing.fallback.pressures_return_only", language: .it, bundle: .main, "Post 2,00")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_telemetry_lap_pressures", language: .en, bundle: .main, "1:58.42", "last hot F 2.15"),
+                L10n.format("track.briefing.fallback.bullet_telemetry_lap_pressures", language: .it, bundle: .main, "1:58.42", "ultime a caldo Ant 2,15")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_telemetry_lap_only", language: .en, bundle: .main, "1:58.42"),
+                L10n.format("track.briefing.fallback.bullet_telemetry_lap_only", language: .it, bundle: .main, "1:58.42")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_telemetry_pressures_only", language: .en, bundle: .main, "last hot F 2.15"),
+                L10n.format("track.briefing.fallback.bullet_telemetry_pressures_only", language: .it, bundle: .main, "ultime a caldo Ant 2,15")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_setup_with_targets", language: .en, bundle: .main, "Mugello Dry", "Cold: F 2.00 / R 1.75"),
+                L10n.format("track.briefing.fallback.bullet_setup_with_targets", language: .it, bundle: .main, "Mugello Dry", "Freddo: Ant 2,00 / Post 1,75")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_setup_only", language: .en, bundle: .main, "Mugello Dry"),
+                L10n.format("track.briefing.fallback.bullet_setup_only", language: .it, bundle: .main, "Mugello Dry")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_targets_only", language: .en, bundle: .main, "Hot: F 2.25 / R 1.90"),
+                L10n.format("track.briefing.fallback.bullet_targets_only", language: .it, bundle: .main, "Caldo: Ant 2,25 / Post 1,90")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_heat_cycles", language: .en, bundle: .main, "Rear Tire: 3/12"),
+                L10n.format("track.briefing.fallback.bullet_heat_cycles", language: .it, bundle: .main, "Rear Tire: 3/12")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_checklist_pending", language: .en, bundle: .main, Int64(3)),
+                L10n.format("track.briefing.fallback.bullet_checklist_pending", language: .it, bundle: .main, Int64(3))
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_last_feedback", language: .en, bundle: .main, "Front stable"),
+                L10n.format("track.briefing.fallback.bullet_last_feedback", language: .it, bundle: .main, "Anteriore stabile")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_conditions_full", language: .en, bundle: .main, "Sunny", "24 °C", "39 °C"),
+                L10n.format("track.briefing.fallback.bullet_conditions_full", language: .it, bundle: .main, "Soleggiato", "24 °C", "39 °C")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_conditions_ambient", language: .en, bundle: .main, "Cloudy", "19 °C"),
+                L10n.format("track.briefing.fallback.bullet_conditions_ambient", language: .it, bundle: .main, "Nuvoloso", "19 °C")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_conditions_track", language: .en, bundle: .main, "Damp", "26 °C"),
+                L10n.format("track.briefing.fallback.bullet_conditions_track", language: .it, bundle: .main, "Umido", "26 °C")
+            ),
+            (
+                L10n.format("track.briefing.fallback.bullet_conditions_weather", language: .en, bundle: .main, "Wet"),
+                L10n.format("track.briefing.fallback.bullet_conditions_weather", language: .it, bundle: .main, "Bagnato")
+            ),
+            (
+                L10n.format("analytics.track_season.recent_overflow_format", language: .en, bundle: .main, Int64(5), Int64(8)),
+                L10n.format("analytics.track_season.recent_overflow_format", language: .it, bundle: .main, Int64(5), Int64(8))
+            ),
+            (
+                L10n.format("analytics.kpi.activity_track_days", language: .en, bundle: .main, Int64(6)),
+                L10n.format("analytics.kpi.activity_track_days", language: .it, bundle: .main, Int64(6))
+            )
+        ]
+
+        for pair in formattedPairs {
+            #expect(!pair.en.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!pair.it.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!pair.en.contains("%@") && !pair.en.contains("%lld"))
+            #expect(!pair.it.contains("%@") && !pair.it.contains("%lld"))
+            #expect(pair.en != pair.it)
+        }
+
+        let enPhotoCount = L10n.format("track.session.photos.count_format", language: .en, bundle: .main, Int64(2), Int64(5))
+        let itPhotoCount = L10n.format("track.session.photos.count_format", language: .it, bundle: .main, Int64(2), Int64(5))
+        #expect(enPhotoCount == "2 / 5")
+        #expect(itPhotoCount == "2 / 5")
+
+        let enSessionHeader = L10n.format("track.session.field.number_format", language: .en, bundle: .main, Int64(2))
+        let itSessionHeader = L10n.format("track.session.field.number_format", language: .it, bundle: .main, Int64(2))
+        #expect(enSessionHeader == "Session 2")
+        #expect(itSessionHeader == "Turno 2")
+
+        let enDiffBadge = L10n.format("track.setup.diff_count_vs_baseline", language: .en, bundle: .main, Int64(4))
+        let itDiffBadge = L10n.format("track.setup.diff_count_vs_baseline", language: .it, bundle: .main, Int64(4))
+        #expect(enDiffBadge == "4 diff vs. Road")
+        #expect(itDiffBadge == "4 diff vs. Strada")
+
+        let enHeatCycles = L10n.format("wear.trigger.heat_cycles", language: .en, bundle: .main, Int64(3), Int64(12))
+        let itHeatCycles = L10n.format("wear.trigger.heat_cycles", language: .it, bundle: .main, Int64(3), Int64(12))
+        #expect(enHeatCycles == "3/12 heat cycles")
+        #expect(itHeatCycles == "3/12 cicli termici")
+
+        let enChecklistPending = L10n.format("track.briefing.fallback.bullet_checklist_pending", language: .en, bundle: .main, Int64(3))
+        let itChecklistPending = L10n.format("track.briefing.fallback.bullet_checklist_pending", language: .it, bundle: .main, Int64(3))
+        #expect(enChecklistPending == "Track Ready checklist has 3 unchecked items — complete safety and torque checks first.")
+        #expect(itChecklistPending == "La checklist Pronto Pista ha 3 voci da completare — esegui prima i controlli di sicurezza e coppie.")
+
+        let enBriefingSummary = L10n.format("track.briefing.fallback.summary_with_history_and_setup", language: .en, bundle: .main, "Mugello", Int64(6), "Mugello Dry")
+        let itBriefingSummary = L10n.format("track.briefing.fallback.summary_with_history_and_setup", language: .it, bundle: .main, "Mugello", Int64(6), "Mugello Dry")
+        #expect(enBriefingSummary == "Mugello — 6 previous sessions recorded. Active setup: Mugello Dry.")
+        #expect(itBriefingSummary == "Mugello — 6 turni precedenti registrati. Assetto attivo: Mugello Dry.")
+    }
 }
