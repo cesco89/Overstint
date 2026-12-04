@@ -505,6 +505,888 @@
         }
       }
     },
+    "analytics.category.bureaucracy" : {
+      "comment" : "Spend analytics category for insurance, road tax, and inspection",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bureaucracy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burocrazia"
+          }
+        }
+      }
+    },
+    "analytics.category.ordinary" : {
+      "comment" : "Spend analytics category for routine scheduled maintenance",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinary Maintenance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manutenzione Ordinaria"
+          }
+        }
+      }
+    },
+    "analytics.category.track_season" : {
+      "comment" : "Spend analytics category for track days and paddock logistics",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Season"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stagione Pista"
+          }
+        }
+      }
+    },
+    "analytics.category.unexpected_repair" : {
+      "comment" : "Spend analytics category for unscheduled breakdowns and repairs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected Repairs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riparazioni Impreviste"
+          }
+        }
+      }
+    },
+    "analytics.chart.amount_axis" : {
+      "comment" : "Swift Charts Y-axis and angle label for monetary spend",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importo"
+          }
+        }
+      }
+    },
+    "analytics.chart.category_axis" : {
+      "comment" : "Swift Charts series label for spend category",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoria"
+          }
+        }
+      }
+    },
+    "analytics.chart.category_breakdown.title" : {
+      "comment" : "Card title for category spend breakdown donut chart",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spend by Category"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spese per Categoria"
+          }
+        }
+      }
+    },
+    "analytics.chart.empty_subtitle" : {
+      "comment" : "Empty state subtitle inside analytics chart cards",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record service entries, deadline costs, or track days to see trends here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra interventi, costi scadenze o giornate in pista per vedere i grafici qui."
+          }
+        }
+      }
+    },
+    "analytics.chart.empty_title" : {
+      "comment" : "Empty state title inside analytics chart cards",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Spend Data"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna Spesa nel Periodo"
+          }
+        }
+      }
+    },
+    "analytics.chart.entries_count" : {
+      "comment" : "Entry count caption in category breakdown legend",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld entries"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld voci"
+          }
+        }
+      }
+    },
+    "analytics.chart.month_axis" : {
+      "comment" : "Swift Charts X-axis label for calendar month",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mese"
+          }
+        }
+      }
+    },
+    "analytics.chart.monthly_spend.title" : {
+      "comment" : "Card title for monthly stacked spend bar chart",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly Spend"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spesa Mensile"
+          }
+        }
+      }
+    },
+    "analytics.empty.subtitle" : {
+      "comment" : "Analytics screen empty state subtitle when garage has no vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a vehicle to track maintenance expenses, cost per unit, and ownership insights."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un veicolo per monitorare spese di manutenzione, costo per unità e analisi."
+          }
+        }
+      }
+    },
+    "analytics.empty.title" : {
+      "comment" : "Analytics screen empty state title when garage has no vehicles",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Analytics Yet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna Analisi Disponibile"
+          }
+        }
+      }
+    },
+    "analytics.insight.cost_per_unit" : {
+      "comment" : "Offline insight showing calculated running cost per usage unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real running cost is %@ / %@ in this period."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il costo reale di esercizio è %@ / %@ in questo periodo."
+          }
+        }
+      }
+    },
+    "analytics.insight.dominant_category" : {
+      "comment" : "Offline insight highlighting the largest spend category",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ accounts for %@ of total spend (%@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rappresenta il %@ della spesa totale (%@)."
+          }
+        }
+      }
+    },
+    "analytics.insight.estimated_savings" : {
+      "comment" : "Offline insight summarizing estimated DIY and warranty savings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DIY work and warranty coverage saved an estimated %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai-da-te e copertura in garanzia hanno generato un risparmio stimato di %@."
+          }
+        }
+      }
+    },
+    "analytics.insight.log_odometer_tip" : {
+      "comment" : "Offline tip shown when spend exists without sufficient counter delta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log at least two odometer or hour readings to unlock real cost-per-unit tracking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra almeno due letture del contatore per calcolare il costo reale per unità."
+          }
+        }
+      }
+    },
+    "analytics.insight.no_overdue" : {
+      "comment" : "Offline insight when all active components are within normal intervals",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All active maintenance components are within scheduled intervals."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i componenti attivi rientrano negli intervalli di manutenzione."
+          }
+        }
+      }
+    },
+    "analytics.insight.no_spend" : {
+      "comment" : "Offline insight baseline when total spend in period is zero",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses recorded in this period yet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna spesa registrata in questo periodo."
+          }
+        }
+      }
+    },
+    "analytics.insight.overdue_multiple" : {
+      "comment" : "Offline insight warning about multiple overdue maintenance components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld components are overdue (%@). Prioritize servicing soon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld componenti risultano scaduti (%@). Pianifica gli interventi al più presto."
+          }
+        }
+      }
+    },
+    "analytics.insight.overdue_single" : {
+      "comment" : "Offline insight warning about a single overdue component",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is overdue—schedule maintenance soon to protect reliability."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è scaduto: pianifica la manutenzione per preservare l'affidabilità."
+          }
+        }
+      }
+    },
+    "analytics.insight.track_share" : {
+      "comment" : "Offline insight showing track season share of total spend",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track season expenses total %@ (%@ of overall spend)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le spese pista ammontano a %@ (%@ della spesa totale)."
+          }
+        }
+      }
+    },
+    "analytics.insight.unexpected_repairs" : {
+      "comment" : "Offline insight highlighting unexpected repair expenses",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected repairs represent %@ (%@ of spend in this window)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le riparazioni impreviste incidono per %@ (%@ della spesa nel periodo)."
+          }
+        }
+      }
+    },
+    "analytics.insights.badge.ai" : {
+      "comment" : "Pill badge indicating insights were generated on-device by Apple Intelligence",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-Device AI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Locale"
+          }
+        }
+      }
+    },
+    "analytics.insights.badge.offline" : {
+      "comment" : "Pill badge indicating insights use deterministic offline calculations",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Summary"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sintesi Locale"
+          }
+        }
+      }
+    },
+    "analytics.insights.footer_ai" : {
+      "comment" : "Footer showing timestamp of cached or fresh on-device AI insights",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generated on-device by Apple Intelligence • %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generato sul dispositivo da Apple Intelligence • %@"
+          }
+        }
+      }
+    },
+    "analytics.insights.footer_offline" : {
+      "comment" : "Footer showing timestamp of offline deterministic insights",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculated locally from your logbook • %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolato localmente dal tuo libretto • %@"
+          }
+        }
+      }
+    },
+    "analytics.insights.loading" : {
+      "comment" : "Loading status while generating garage insights",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyzing garage data…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analisi dati garage in corso…"
+          }
+        }
+      }
+    },
+    "analytics.insights.refresh" : {
+      "comment" : "Accessibility label for refreshing garage insights",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh Insights"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Analisi"
+          }
+        }
+      }
+    },
+    "analytics.insights.title" : {
+      "comment" : "Card title for AI and offline garage insights",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garage Insights"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analisi Garage"
+          }
+        }
+      }
+    },
+    "analytics.kpi.activity_events" : {
+      "comment" : "KPI card title for service log count in period",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged Services"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interventi Registrati"
+          }
+        }
+      }
+    },
+    "analytics.kpi.activity_repairs_claims" : {
+      "comment" : "KPI subtitle breaking down unexpected repairs and warranty claims",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld repairs • %lld warranty"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld guasti • %lld garanzie"
+          }
+        }
+      }
+    },
+    "analytics.kpi.activity_track_days" : {
+      "comment" : "KPI subtitle segment showing track day count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld track days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giornate pista"
+          }
+        }
+      }
+    },
+    "analytics.kpi.cost_per_unit" : {
+      "comment" : "KPI card title for real running cost per km, mile, or hour",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost per Unit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costo per Unità"
+          }
+        }
+      }
+    },
+    "analytics.kpi.cost_per_unit_delta" : {
+      "comment" : "KPI subtitle showing distance or hours covered in period",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over %@ tracked"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su %@ registrati"
+          }
+        }
+      }
+    },
+    "analytics.kpi.cost_per_unit_mixed_units" : {
+      "comment" : "KPI hint when selected vehicles use incompatible counter units",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by vehicle for mixed units"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtra un veicolo per unità miste"
+          }
+        }
+      }
+    },
+    "analytics.kpi.cost_per_unit_no_delta" : {
+      "comment" : "KPI hint when counter delta cannot yet be computed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs 2+ counter readings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servono 2+ letture contatore"
+          }
+        }
+      }
+    },
+    "analytics.kpi.estimated_savings" : {
+      "comment" : "KPI card title for DIY and warranty estimated savings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated Savings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risparmio Stimato"
+          }
+        }
+      }
+    },
+    "analytics.kpi.savings_breakdown" : {
+      "comment" : "KPI subtitle splitting DIY vs warranty estimated savings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DIY %@ • Warranty %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai-da-te %@ • Garanzia %@"
+          }
+        }
+      }
+    },
+    "analytics.kpi.savings_empty_hint" : {
+      "comment" : "KPI hint when no DIY or warranty savings exist in period",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log DIY or warranty work"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra fai-da-te o garanzie"
+          }
+        }
+      }
+    },
+    "analytics.kpi.total_spend" : {
+      "comment" : "KPI card title and donut center label for total period spend",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total Spend"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spesa Totale"
+          }
+        }
+      }
+    },
+    "analytics.period.1y" : {
+      "comment" : "Analytics 1-year segmented filter chip",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Yr"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Anno"
+          }
+        }
+      }
+    },
+    "analytics.period.3m" : {
+      "comment" : "Analytics 3-month segmented filter chip",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 Mo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 Mesi"
+          }
+        }
+      }
+    },
+    "analytics.period.6m" : {
+      "comment" : "Analytics 6-month segmented filter chip",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 Mo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 Mesi"
+          }
+        }
+      }
+    },
+    "analytics.period.all" : {
+      "comment" : "Analytics all-time segmented filter chip",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto"
+          }
+        }
+      }
+    },
+    "analytics.period.picker_label" : {
+      "comment" : "Accessibility label for analytics time period segmented control",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Period"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodo"
+          }
+        }
+      }
+    },
+    "analytics.track_season.toggle_subtitle" : {
+      "comment" : "Subtitle under track season toggle in Analytics",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include track day registration and logistics costs in totals."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includi iscrizioni e logistica pista nei totali di spesa."
+          }
+        }
+      }
+    },
+    "analytics.track_season.toggle_title" : {
+      "comment" : "Toggle label to include or exclude track day costs in Analytics",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Track Season"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includi Stagione Pista"
+          }
+        }
+      }
+    },
     "app.name" : {
       "comment" : "Application name",
       "extractionState" : "manual",
@@ -3421,6 +4303,186 @@
         }
       }
     },
+    "notification.component.due.body" : {
+      "comment" : "Notification body when a maintenance component reaches 100% due threshold",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is due for maintenance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha raggiunto la scadenza di manutenzione."
+          }
+        }
+      }
+    },
+    "notification.component.due.title" : {
+      "comment" : "Notification title when a maintenance component is due",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Maintenance Due"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Manutenzione Scaduta"
+          }
+        }
+      }
+    },
+    "notification.component.warning.body" : {
+      "comment" : "Notification body when a component hits its warning threshold percentage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ reached %lld%% of its interval."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha raggiunto il %lld%% dell'intervallo."
+          }
+        }
+      }
+    },
+    "notification.component.warning.title" : {
+      "comment" : "Notification title when a component enters warning threshold",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Maintenance Soon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Manutenzione Vicina"
+          }
+        }
+      }
+    },
+    "notification.deadline.due.body" : {
+      "comment" : "Notification body on the day a deadline expires",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ expires today."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ scade oggi."
+          }
+        }
+      }
+    },
+    "notification.deadline.due.title" : {
+      "comment" : "Notification title on the day a bureaucracy or warranty deadline expires",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Deadline Due Today"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Scadenza Oggi"
+          }
+        }
+      }
+    },
+    "notification.deadline.upcoming.body" : {
+      "comment" : "Notification body ahead of an upcoming bureaucracy or warranty deadline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ expires in %lld days."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ scade tra %lld giorni."
+          }
+        }
+      }
+    },
+    "notification.deadline.upcoming.title" : {
+      "comment" : "Notification title ahead of an upcoming bureaucracy or warranty deadline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Upcoming Deadline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Scadenza Imminente"
+          }
+        }
+      }
+    },
+    "notification.odometer.reminder.body" : {
+      "comment" : "Notification body for periodic odometer update reminder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has been %lld days—log your latest odometer or hours reading to keep projections accurate."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono passati %lld giorni: aggiorna contachilometri o contaore per stime precise."
+          }
+        }
+      }
+    },
+    "notification.odometer.reminder.title" : {
+      "comment" : "Notification title for periodic odometer update reminder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Odometer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Contachilometri"
+          }
+        }
+      }
+    },
     "odometer.delta.increase_format" : {
       "comment" : "Live feedback showing positive counter increase relative to current reading",
       "extractionState" : "manual",
@@ -3903,6 +4965,564 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questa lettura è inferiore di %@ rispetto al contatore attuale. Ti verrà chiesta conferma prima di salvare."
+          }
+        }
+      }
+    },
+    "pdf.dossier.generated_on" : {
+      "comment" : "Timestamp caption in Resale Dossier PDF cover banner",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generated %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generato il %@"
+          }
+        }
+      }
+    },
+    "pdf.dossier.kpi.no_active_components" : {
+      "comment" : "KPI subtitle when vehicle has no active unpaused components",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active items"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun componente"
+          }
+        }
+      }
+    },
+    "pdf.dossier.kpi.on_time" : {
+      "comment" : "KPI card label on Resale Dossier cover for on-time maintenance rate",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-Time Care"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manut. Puntuale"
+          }
+        }
+      }
+    },
+    "pdf.dossier.kpi.on_time_detail" : {
+      "comment" : "KPI subtitle showing on-time vs active component counts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld on time"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld su %lld in regola"
+          }
+        }
+      }
+    },
+    "pdf.dossier.kpi.service_records" : {
+      "comment" : "KPI card label on Resale Dossier cover for total logged services",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service Records"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interventi"
+          }
+        }
+      }
+    },
+    "pdf.dossier.kpi.total_spend" : {
+      "comment" : "KPI card label on Resale Dossier cover for total documented spend",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documented Spend"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spesa Documentata"
+          }
+        }
+      }
+    },
+    "pdf.dossier.kpi.warranty_claims" : {
+      "comment" : "KPI card label on Resale Dossier cover for warranty interventions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty Claims"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi Garanzia"
+          }
+        }
+      }
+    },
+    "pdf.dossier.no_odometer" : {
+      "comment" : "Empty state message for odometer history box on Resale Dossier cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No odometer or hour readings recorded yet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna lettura del contatore ancora registrata."
+          }
+        }
+      }
+    },
+    "pdf.dossier.no_warranty" : {
+      "comment" : "Empty state message for warranty interventions box on Resale Dossier cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No warranty or recall interventions recorded."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun intervento in garanzia o richiamo registrato."
+          }
+        }
+      }
+    },
+    "pdf.dossier.odometer_overflow" : {
+      "comment" : "Overflow note when cover odometer table displays most recent subset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing latest %lld of %lld chronological readings."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualizzate le ultime %lld di %lld letture cronologiche."
+          }
+        }
+      }
+    },
+    "pdf.dossier.odometer_title" : {
+      "comment" : "Section heading for chronological odometer history on Resale Dossier cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chronological Odometer History"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storico Cronologico Contatore"
+          }
+        }
+      }
+    },
+    "pdf.dossier.specs_title" : {
+      "comment" : "Header inside vehicle specifications card on Resale Dossier cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VEHICLE IDENTITY & SPECS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDENTITÀ E DATI VEICOLO"
+          }
+        }
+      }
+    },
+    "pdf.dossier.title" : {
+      "comment" : "Primary PDF cover banner title and PDF document title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resale Dossier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier di Rivendita"
+          }
+        }
+      }
+    },
+    "pdf.dossier.warranty_covered_total" : {
+      "comment" : "Right-aligned total estimated value covered under warranty on Resale Dossier cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covered value: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valore coperto: %@"
+          }
+        }
+      }
+    },
+    "pdf.dossier.warranty_overflow" : {
+      "comment" : "Overflow note when cover warranty summary is truncated",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing latest %lld of %lld warranty interventions (see full logbook)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualizzati gli ultimi %lld di %lld interventi in garanzia (vedi libretto completo)."
+          }
+        }
+      }
+    },
+    "pdf.dossier.warranty_title" : {
+      "comment" : "Section heading for warranty summary on Resale Dossier cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warranty & Recall History"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storico Garanzie e Richiami"
+          }
+        }
+      }
+    },
+    "pdf.footer.page" : {
+      "comment" : "Page footer label in exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagina %lld"
+          }
+        }
+      }
+    },
+    "pdf.logbook.col.category" : {
+      "comment" : "Table column header for service category in exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoria"
+          }
+        }
+      }
+    },
+    "pdf.logbook.col.cost" : {
+      "comment" : "Table column header for total service cost in exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costo"
+          }
+        }
+      }
+    },
+    "pdf.logbook.col.counter" : {
+      "comment" : "Table column header for vehicle counter reading in exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contatore"
+          }
+        }
+      }
+    },
+    "pdf.logbook.col.date" : {
+      "comment" : "Table column header for service date in exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "pdf.logbook.col.details" : {
+      "comment" : "Table column header for service description, parts, and notes in exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervention & Details"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervento e Dettagli"
+          }
+        }
+      }
+    },
+    "pdf.logbook.col.performer" : {
+      "comment" : "Table column header for DIY, workshop, or dealer performer in exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performed By"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eseguito Da"
+          }
+        }
+      }
+    },
+    "pdf.logbook.continued" : {
+      "comment" : "Continuation header on Page 3+ of exported PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service Logbook (Continued)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libretto Interventi (Continua)"
+          }
+        }
+      }
+    },
+    "pdf.logbook.empty" : {
+      "comment" : "Empty state message on Page 2 when vehicle has no service logs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No service log entries recorded for this vehicle yet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun intervento registrato finora per questo veicolo."
+          }
+        }
+      }
+    },
+    "pdf.logbook.title" : {
+      "comment" : "Page 2 heading for complete chronological service logbook",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service Logbook"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libretto Interventi"
+          }
+        }
+      }
+    },
+    "pdf.odometer.col.reading" : {
+      "comment" : "Odometer table column header for reading value on PDF cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura"
+          }
+        }
+      }
+    },
+    "pdf.odometer.col.source" : {
+      "comment" : "Odometer table column header for log source on PDF cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Origine"
+          }
+        }
+      }
+    },
+    "pdf.odometer.source.manual" : {
+      "comment" : "Odometer log source label for manual entry in PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuale"
+          }
+        }
+      }
+    },
+    "pdf.odometer.source.service_log" : {
+      "comment" : "Odometer log source label for service log entry in PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervento"
+          }
+        }
+      }
+    },
+    "pdf.odometer.source.track_day" : {
+      "comment" : "Odometer log source label for track day entry in PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Day"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giornata Pista"
           }
         }
       }
@@ -7201,6 +8821,1284 @@
         }
       }
     },
+    "settings.ai.apple_intelligence_title" : {
+      "comment" : "Row label for Apple Intelligence availability status in Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        }
+      }
+    },
+    "settings.ai.available_detail" : {
+      "comment" : "Detail explanation when Apple Intelligence is ready in Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup Advisor, Invoice Scanner, Quick Entry, and Garage Insights run 100% locally on your iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulente Configurazione, Scansione Fattura, Inserimento Rapido e Analisi Garage girano al 100% in locale sul tuo iPhone."
+          }
+        }
+      }
+    },
+    "settings.ai.reason_detail.device_not_eligible" : {
+      "comment" : "Detail explanation when device hardware does not support Apple Intelligence",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone model does not support Apple Intelligence. All manual tools, Vision OCR, and deterministic Garage Insights remain fully available."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo modello di iPhone non supporta Apple Intelligence. Tutti gli strumenti manuali, OCR Vision e Analisi Garage offline restano pienamente disponibili."
+          }
+        }
+      }
+    },
+    "settings.ai.reason_detail.framework_unavailable" : {
+      "comment" : "Detail explanation when FoundationModels framework is unavailable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-device language models are unavailable in this runtime. Manual entry, Vision OCR, and rule-based insights continue working normally."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I modelli linguistici locali non sono disponibili in questo ambiente. Inserimento manuale, OCR Vision e analisi offline funzionano regolarmente."
+          }
+        }
+      }
+    },
+    "settings.ai.reason_detail.model_not_ready" : {
+      "comment" : "Detail explanation when Apple Intelligence models are preparing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence models are still downloading or preparing on-device. Manual workflows and Vision OCR remain available."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I modelli di Apple Intelligence sono ancora in fase di download o preparazione. I flussi manuali e l'OCR Vision restano disponibili."
+          }
+        }
+      }
+    },
+    "settings.ai.reason_detail.not_enabled" : {
+      "comment" : "Detail explanation when Apple Intelligence is turned off in iOS Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Apple Intelligence in iOS Settings to unlock on-device Setup Advisor, Invoice AI, and Garage Insights. Manual fallbacks remain active."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva Apple Intelligence nelle Impostazioni iOS per sbloccare Consulente, AI Fatture e Analisi Garage. Le alternative manuali restano attive."
+          }
+        }
+      }
+    },
+    "settings.ai.reason_detail.unknown" : {
+      "comment" : "Fallback detail explanation when Apple Intelligence unavailability reason is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is temporarily unavailable. Manual workflows, Vision OCR, and local insights continue to work offline."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence non è al momento disponibile. I flussi manuali, l'OCR Vision e le analisi locali continuano a funzionare offline."
+          }
+        }
+      }
+    },
+    "settings.ai.section_title" : {
+      "comment" : "Settings section header for on-device Apple Intelligence and Vision status",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-Device Intelligence & Vision"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligenza Locale e Vision"
+          }
+        }
+      }
+    },
+    "settings.ai.vision_detail" : {
+      "comment" : "Detail text explaining on-device Apple Vision capabilities in Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle subject cutouts and IT/EN invoice OCR run strictly on-device via Apple Vision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scontorno veicoli e riconoscimento testo fatture IT/EN funzionano esclusivamente sul dispositivo tramite Apple Vision."
+          }
+        }
+      }
+    },
+    "settings.ai.vision_status_ready" : {
+      "comment" : "Pill badge confirming Apple Vision on-device readiness",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-Device Ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto sul Dispositivo"
+          }
+        }
+      }
+    },
+    "settings.ai.vision_title" : {
+      "comment" : "Row label for Apple Vision capabilities in Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Vision (Cutout & OCR)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Vision (Scontorno e OCR)"
+          }
+        }
+      }
+    },
+    "settings.backup.count_format" : {
+      "comment" : "Formatted integer count value in ExportedBackupSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "settings.backup.error.corrupt_database" : {
+      "comment" : "Error alert message when backup database.json fails decoding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup's database.json file is corrupted or unreadable."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file database.json nel backup è danneggiato o illeggibile."
+          }
+        }
+      }
+    },
+    "settings.backup.error.invalid_archive" : {
+      "comment" : "Error alert message when zip archive decoding or CRC fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected file is not a valid Overstint .zip backup archive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file selezionato non è un archivio di backup .zip Overstint valido."
+          }
+        }
+      }
+    },
+    "settings.backup.error.missing_database" : {
+      "comment" : "Error alert message when database.json is missing from zip archive",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This archive does not contain a database.json payload."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo archivio non contiene il file database.json."
+          }
+        }
+      }
+    },
+    "settings.backup.error.title" : {
+      "comment" : "Alert title for backup export or restore failures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup Error"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore Backup"
+          }
+        }
+      }
+    },
+    "settings.backup.error.unsafe_path" : {
+      "comment" : "Error alert message when zip archive contains path traversal",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup archive contains an unsafe file path and was rejected for security."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'archivio di backup contiene un percorso file non sicuro ed è stato bloccato."
+          }
+        }
+      }
+    },
+    "settings.backup.error.unsupported_schema" : {
+      "comment" : "Error alert message when backup schema version is unsupported",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup schema version %lld is not supported by this version of Overstint."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versione schema %lld del backup non è supportata da questa versione di Overstint."
+          }
+        }
+      }
+    },
+    "settings.backup.export_button" : {
+      "comment" : "Button label to generate and share a full .zip backup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Full Backup (.zip)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta Backup Completo (.zip)"
+          }
+        }
+      }
+    },
+    "settings.backup.export_sheet.share_button" : {
+      "comment" : "ShareLink button label inside ExportedBackupSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share or Save Archive"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi o Salva Archivio"
+          }
+        }
+      }
+    },
+    "settings.backup.export_sheet.share_footer" : {
+      "comment" : "Footer explanation inside ExportedBackupSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save this .zip archive to Files, AirDrop, or local storage. It contains all vehicles, logs, setups, preferences, and photos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva questo archivio .zip su File, AirDrop o archivio locale. Contiene tutti i veicoli, interventi, setup, preferenze e foto."
+          }
+        }
+      }
+    },
+    "settings.backup.export_sheet.summary_section" : {
+      "comment" : "Section title listing backed-up record counts in ExportedBackupSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive Contents"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenuto Archivio"
+          }
+        }
+      }
+    },
+    "settings.backup.export_sheet.title" : {
+      "comment" : "Navigation title for ExportedBackupSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup Ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup Pronto"
+          }
+        }
+      }
+    },
+    "settings.backup.exporting_status" : {
+      "comment" : "Progress button label while exporting .zip backup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating Backup Archive…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creazione Archivio Backup…"
+          }
+        }
+      }
+    },
+    "settings.backup.field.components" : {
+      "comment" : "Row label for component count in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Components"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Componenti"
+          }
+        }
+      }
+    },
+    "settings.backup.field.deadlines" : {
+      "comment" : "Row label for deadline count in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scadenze"
+          }
+        }
+      }
+    },
+    "settings.backup.field.exported_at" : {
+      "comment" : "Row label for export timestamp in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exported"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esportato"
+          }
+        }
+      }
+    },
+    "settings.backup.field.media_files" : {
+      "comment" : "Row label for media file count in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media Files"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Multimediali"
+          }
+        }
+      }
+    },
+    "settings.backup.field.media_size" : {
+      "comment" : "Row label for total media byte size in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media Size"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensione Media"
+          }
+        }
+      }
+    },
+    "settings.backup.field.schema_version" : {
+      "comment" : "Row label for schema and app version in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato"
+          }
+        }
+      }
+    },
+    "settings.backup.field.schema_version_format" : {
+      "comment" : "Formatted schema version and app version string in ExportedBackupSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schema v%lld (App %@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione schema %lld (App %@)"
+          }
+        }
+      }
+    },
+    "settings.backup.field.service_logs" : {
+      "comment" : "Row label for service log count in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service Logs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interventi"
+          }
+        }
+      }
+    },
+    "settings.backup.field.track_days" : {
+      "comment" : "Row label for track day count in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track Days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giornate Pista"
+          }
+        }
+      }
+    },
+    "settings.backup.field.vehicles" : {
+      "comment" : "Row label for vehicle count in backup summary",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veicoli"
+          }
+        }
+      }
+    },
+    "settings.backup.restore_button" : {
+      "comment" : "Button label to open file picker and restore from .zip backup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore from Backup (.zip)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina da Backup (.zip)"
+          }
+        }
+      }
+    },
+    "settings.backup.restore_confirm.action" : {
+      "comment" : "Destructive confirmation button for full backup restore",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace All Data"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituisci Tutti i Dati"
+          }
+        }
+      }
+    },
+    "settings.backup.restore_confirm.message_format" : {
+      "comment" : "Confirmation message showing validated backup contents before destructive replace-all restore",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schema v%lld (App %@) exported %@.\n\nContains %lld vehicles, %lld components, %lld service logs, %lld deadlines, %lld track days, and %lld media files.\n\nThis will permanently replace your current garage, preferences, and photos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schema v%lld (App %@) esportato il %@.\n\nContiene %lld veicoli, %lld componenti, %lld interventi, %lld scadenze, %lld giornate in pista e %lld file multimediali.\n\nQuesta operazione sostituirà definitivamente il garage, le preferenze e le foto attuali."
+          }
+        }
+      }
+    },
+    "settings.backup.restore_confirm.title" : {
+      "comment" : "Alert title asking user to confirm replace-all restore",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Backup?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristinare il Backup?"
+          }
+        }
+      }
+    },
+    "settings.backup.restore_success_format" : {
+      "comment" : "Inline success message after restoring a backup archive",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restored %lld vehicles, %lld service logs, and %lld media files."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristinati %lld veicoli, %lld interventi e %lld file multimediali."
+          }
+        }
+      }
+    },
+    "settings.backup.restoring_status" : {
+      "comment" : "Progress button label while restoring a backup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring Garage…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristino Garage…"
+          }
+        }
+      }
+    },
+    "settings.backup.section_footer" : {
+      "comment" : "Footer explaining .zip backup portability and restore behavior",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups are 100% local .zip files containing database.json, preferences, and all media photos. Restoring replaces all current data after previewing contents."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I backup sono file .zip al 100% locali con database.json, preferenze e foto. Il ripristino sostituisce i dati attuali dopo l'anteprima del contenuto."
+          }
+        }
+      }
+    },
+    "settings.backup.section_title" : {
+      "comment" : "Settings section header for full .zip backup and restore",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup & Restore (.zip)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup e Ripristino (.zip)"
+          }
+        }
+      }
+    },
+    "settings.backup.validating_status" : {
+      "comment" : "Progress button label while validating imported .zip backup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Validating Archive…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica Archivio…"
+          }
+        }
+      }
+    },
+    "settings.language.current_label" : {
+      "comment" : "Row label showing active app language",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Language"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua Attiva"
+          }
+        }
+      }
+    },
+    "settings.language.english" : {
+      "comment" : "Display name for English app language",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inglese"
+          }
+        }
+      }
+    },
+    "settings.language.italian" : {
+      "comment" : "Display name for Italian app language",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italian"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italiano"
+          }
+        }
+      }
+    },
+    "settings.language.open_ios_settings" : {
+      "comment" : "Button opening iOS per-app language settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Language in iOS Settings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia Lingua in Impostazioni iOS"
+          }
+        }
+      }
+    },
+    "settings.language.section_footer" : {
+      "comment" : "Footer explaining iOS per-app language switching",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstint follows your iOS per-app language preference (English or Italian)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overstint segue la lingua scelta per l'app nelle Impostazioni di iOS (Italiano o Inglese)."
+          }
+        }
+      }
+    },
+    "settings.language.section_title" : {
+      "comment" : "Settings section header for language preferences",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua"
+          }
+        }
+      }
+    },
+    "settings.notifications.enabled_toggle" : {
+      "comment" : "Master toggle for local maintenance and deadline notifications",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenance & Deadline Alerts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisi Manutenzione e Scadenze"
+          }
+        }
+      }
+    },
+    "settings.notifications.odometer_cadence" : {
+      "comment" : "Picker label for periodic odometer reminder cadence",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder Interval"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza Promemoria"
+          }
+        }
+      }
+    },
+    "settings.notifications.odometer_cadence_days" : {
+      "comment" : "Cadence option label in odometer reminder interval picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %lld days"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni %lld giorni"
+          }
+        }
+      }
+    },
+    "settings.notifications.odometer_reminder_toggle" : {
+      "comment" : "Toggle for periodic odometer update reminder notifications",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodic Odometer Reminder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria Periodico Contatore"
+          }
+        }
+      }
+    },
+    "settings.notifications.open_ios_settings" : {
+      "comment" : "Button opening iOS notification settings when permission was denied",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Notifications in iOS Settings"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti Notifiche in Impostazioni iOS"
+          }
+        }
+      }
+    },
+    "settings.notifications.pending_alerts_label" : {
+      "comment" : "Row label showing number of currently scheduled local notifications",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled Local Alerts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisi Locali Programmati"
+          }
+        }
+      }
+    },
+    "settings.notifications.pending_count_format" : {
+      "comment" : "Formatted scheduled count vs 60-notification iOS limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld su %lld"
+          }
+        }
+      }
+    },
+    "settings.notifications.permission_label" : {
+      "comment" : "Row label for iOS local notification authorization badge",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permesso"
+          }
+        }
+      }
+    },
+    "settings.notifications.preferred_hour" : {
+      "comment" : "Picker label for preferred local notification delivery hour",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivery Time"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orario di Invio"
+          }
+        }
+      }
+    },
+    "settings.notifications.request_permission" : {
+      "comment" : "Button requesting local notification permission from iOS",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Notification Permission"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva Permesso Notifiche"
+          }
+        }
+      }
+    },
+    "settings.notifications.section_footer" : {
+      "comment" : "Footer explaining local notification cap and seasonal storage exclusions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All reminders run locally on your iPhone (up to 60 soonest alerts) and automatically skip vehicles in seasonal storage or paused components."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i promemoria sono locali sul tuo iPhone (fino a 60 avvisi più imminenti) ed escludono automaticamente veicoli in sosta stagionale o componenti in pausa."
+          }
+        }
+      }
+    },
+    "settings.notifications.section_title" : {
+      "comment" : "Settings section header for local notifications and odometer reminders",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifiche"
+          }
+        }
+      }
+    },
+    "settings.notifications.status.authorized" : {
+      "comment" : "Notification permission status pill when authorized",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentite"
+          }
+        }
+      }
+    },
+    "settings.notifications.status.denied" : {
+      "comment" : "Notification permission status pill when denied",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negate"
+          }
+        }
+      }
+    },
+    "settings.notifications.status.not_determined" : {
+      "comment" : "Notification permission status pill before permission prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Requested"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non Richiesto"
+          }
+        }
+      }
+    },
+    "settings.units.auto_format" : {
+      "comment" : "Picker Auto option displaying locale-detected currency or unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico (%@)"
+          }
+        }
+      }
+    },
+    "settings.units.currency_label" : {
+      "comment" : "Picker label for manual currency override",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currency"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuta"
+          }
+        }
+      }
+    },
+    "settings.units.pressure_label" : {
+      "comment" : "Picker label for manual tire pressure unit override",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire Pressure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione Gomme"
+          }
+        }
+      }
+    },
+    "settings.units.preview_label" : {
+      "comment" : "Row label showing live formatted currency, pressure, and temperature preview",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Preview"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima"
+          }
+        }
+      }
+    },
+    "settings.units.section_footer" : {
+      "comment" : "Footer explaining ADR-005 locale auto-detection and manual overrides",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By default Overstint follows your device region. Overrides apply immediately across logs, paddock views, analytics, and PDF exports."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di base Overstint segue la regione del dispositivo. Le modifiche si applicano subito a interventi, paddock, analisi ed esportazioni PDF."
+          }
+        }
+      }
+    },
+    "settings.units.section_title" : {
+      "comment" : "Settings section header for currency, pressure, and temperature overrides",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units & Currency"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unità e Valuta"
+          }
+        }
+      }
+    },
+    "settings.units.temperature_label" : {
+      "comment" : "Picker label for manual temperature unit override",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperature"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
+          }
+        }
+      }
+    },
     "tab.analytics" : {
       "comment" : "Tab bar item: Analytics",
       "extractionState" : "manual",
@@ -8515,6 +11413,114 @@
         }
       }
     },
+    "vehicle.logbook.export_error_message" : {
+      "comment" : "Alert message when PDF logbook export fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not generate the PDF logbook. Please try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile generare il libretto PDF. Riprova."
+          }
+        }
+      }
+    },
+    "vehicle.logbook.export_error_title" : {
+      "comment" : "Alert title when PDF logbook export fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF Export Failed"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esportazione PDF Non Riuscita"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.export_pdf" : {
+      "comment" : "Full button label and accessibility label to export vehicle Resale Dossier PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export PDF Dossier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta Dossier PDF"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.export_pdf_compact" : {
+      "comment" : "Compact header button label to export vehicle Resale Dossier PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta PDF"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.exporting_pdf" : {
+      "comment" : "Progress label while rendering full PDF Resale Dossier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generating PDF Dossier…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creazione Dossier PDF…"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.exporting_pdf_compact" : {
+      "comment" : "Compact progress label while rendering PDF Resale Dossier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporting…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esportazione…"
+          }
+        }
+      }
+    },
     "vehicle.logbook.filter_label" : {
       "comment" : "Accessibility label for service logbook category filter",
       "extractionState" : "manual",
@@ -8551,6 +11557,24 @@
         }
       }
     },
+    "vehicle.logbook.pdf_preview.title" : {
+      "comment" : "Navigation title for modal PDFKit preview sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resale Dossier PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF Dossier di Rivendita"
+          }
+        }
+      }
+    },
     "vehicle.logbook.reset_components_count" : {
       "comment" : "Accessibility label for number of maintenance components reset in a service log",
       "extractionState" : "manual",
@@ -8583,6 +11607,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Storico Interventi"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.share_pdf" : {
+      "comment" : "ShareLink button label inside PDF preview sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi PDF"
           }
         }
       }
