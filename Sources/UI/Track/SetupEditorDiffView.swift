@@ -1060,7 +1060,7 @@ private struct SetupDetailEditorView: View {
         }
 
         Section {
-            if let existingSetup {
+            if existingSetup != nil {
                 if isCurrentlyActiveSetup {
                     Label(
                         L10n.string("track.setup.active_setup_confirmed", language: activeLanguage),

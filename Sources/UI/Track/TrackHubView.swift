@@ -703,7 +703,7 @@ struct TrackHubView: View {
 
                         Text(
                             trackDay.date.formatted(
-                                Date.FormatStyle(date: .medium, time: .omitted).locale(locale)
+                                Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
                             )
                         )
                         .font(.caption)
