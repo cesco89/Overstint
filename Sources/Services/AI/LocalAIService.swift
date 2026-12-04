@@ -1209,6 +1209,8 @@ struct LocalAIService: LocalAIServiceProviding {
             return .decodingFailed
         case .assetsUnavailable:
             return .unavailable(.modelNotReady)
+        case .unsupportedGuide, .rateLimited, .concurrentRequests:
+            return .generationFailed(error.localizedDescription)
         @unknown default:
             return .generationFailed(error.localizedDescription)
         }
