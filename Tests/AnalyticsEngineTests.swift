@@ -756,7 +756,7 @@ struct AnalyticsEngineTests {
     func insuranceAndRoadTaxCostsAppearAcrossPeriods() throws {
         let referenceDate = try Self.makeDate(year: 2026, month: 12, day: 5)
         let futureInsurance = try Self.makeDate(year: 2028, month: 2, day: 14)
-        let futureRoadTax = try Self.makeDate(year: 2027, month: 6, day: 30)
+        let futureRoadTax = try Self.makeDate(year: 2027, month: 11, day: 30)
 
         let vehicle = AnalyticsVehicleInput(
             name: "Super Duke",
