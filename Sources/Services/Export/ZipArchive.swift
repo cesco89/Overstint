@@ -449,60 +449,12 @@ enum ZipArchive: Sendable {
 
     private static func deflateRaw(_ data: Data) throws -> Data {
         guard !data.isEmpty else { return Data() }
-
-        var stream = compression_stream()
-        let initStatus = compression_stream_init(&stream, COMPRESSION_STREAM_ENCODE, COMPRESSION_ZLIB)
-        guard initStatus != COMPRESSION_STATUS_ERROR else {
-            throw ZipArchiveError.compressionFailed
-        }
-        defer {
-            _ = compression_stream_destroy(&stream)
-        }
-
-        let scratchSize = 64 * 1024
-        var scratch = [UInt8](repeating: 0, count: scratchSize)
-        var output = Data()
-
-        try data.withUnsafeBytes { inputRawBuffer in
-            guard let srcBase = inputRawBuffer.bindMemory(to: UInt8.self).baseAddress else {
-                throw ZipArchiveError.compressionFailed
-            }
-            stream.src_ptr = srcBase
-            stream.src_size = data.count
-
-            try scratch.withUnsafeMutableBufferPointer { dstBuffer in
-                guard let dstBase = dstBuffer.baseAddress else {
-                    throw ZipArchiveError.compressionFailed
-                }
-
-                while true {
-                    stream.dst_ptr = dstBase
-                    stream.dst_size = scratchSize
-
-                    let status = compression_stream_process(
-                        &stream,
-                        Int32(COMPRESSION_STREAM_FINALIZE.rawValue)
-                    )
-                    let produced = scratchSize - stream.dst_size
-                    if produced > 0 {
-                        output.append(dstBase, count: produced)
-                    }
-
-                    switch status {
-                    case COMPRESSION_STATUS_OK:
-                        if produced == 0 && stream.src_size == 0 {
-                            throw ZipArchiveError.compressionFailed
-                        }
-                    case COMPRESSION_STATUS_END:
-                        return
-                    default:
-                        throw ZipArchiveError.compressionFailed
-                    }
-                }
-            }
-        }
-
-        return output
+        return try processZlibStream(
+            data,
+            operation: COMPRESSION_STREAM_ENCODE,
+            maxOutputBytes: nil,
+            failureError: .compressionFailed
+        )
     }
 
     private static func inflateRaw(_ data: Data, maxOutputBytes: Int) throws -> Data {
@@ -512,31 +464,51 @@ enum ZipArchive: Sendable {
         guard maxOutputBytes >= 0 else {
             throw ZipArchiveError.sizeLimitExceeded
         }
+        return try processZlibStream(
+            data,
+            operation: COMPRESSION_STREAM_DECODE,
+            maxOutputBytes: maxOutputBytes,
+            failureError: .decompressionFailed
+        )
+    }
 
-        var stream = compression_stream()
-        let initStatus = compression_stream_init(&stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB)
-        guard initStatus != COMPRESSION_STATUS_ERROR else {
-            throw ZipArchiveError.decompressionFailed
-        }
-        defer {
-            _ = compression_stream_destroy(&stream)
-        }
-
+    private static func processZlibStream(
+        _ data: Data,
+        operation: compression_stream_operation,
+        maxOutputBytes: Int?,
+        failureError: ZipArchiveError
+    ) throws -> Data {
         let scratchSize = 64 * 1024
         var scratch = [UInt8](repeating: 0, count: scratchSize)
         var output = Data()
 
         try data.withUnsafeBytes { inputRawBuffer in
             guard let srcBase = inputRawBuffer.bindMemory(to: UInt8.self).baseAddress else {
-                throw ZipArchiveError.decompressionFailed
+                throw failureError
             }
-            stream.src_ptr = srcBase
-            stream.src_size = data.count
 
             try scratch.withUnsafeMutableBufferPointer { dstBuffer in
                 guard let dstBase = dstBuffer.baseAddress else {
-                    throw ZipArchiveError.decompressionFailed
+                    throw failureError
                 }
+
+                var stream = compression_stream(
+                    dst_ptr: dstBase,
+                    dst_size: scratchSize,
+                    src_ptr: srcBase,
+                    src_size: data.count,
+                    state: nil
+                )
+                let initStatus = compression_stream_init(&stream, operation, COMPRESSION_ZLIB)
+                guard initStatus != COMPRESSION_STATUS_ERROR else {
+                    throw failureError
+                }
+                defer {
+                    _ = compression_stream_destroy(&stream)
+                }
+
+                stream.src_ptr = srcBase
+                stream.src_size = data.count
 
                 while true {
                     stream.dst_ptr = dstBase
@@ -549,7 +521,7 @@ enum ZipArchive: Sendable {
                     )
                     let produced = scratchSize - stream.dst_size
                     if produced > 0 {
-                        guard output.count <= maxOutputBytes - produced else {
+                        if let maxOutputBytes, output.count > maxOutputBytes - produced {
                             throw ZipArchiveError.sizeLimitExceeded
                         }
                         output.append(dstBase, count: produced)
@@ -558,12 +530,12 @@ enum ZipArchive: Sendable {
                     switch status {
                     case COMPRESSION_STATUS_OK:
                         if produced == 0 && stream.src_size == previousSrcSize {
-                            throw ZipArchiveError.decompressionFailed
+                            throw failureError
                         }
                     case COMPRESSION_STATUS_END:
                         return
                     default:
-                        throw ZipArchiveError.decompressionFailed
+                        throw failureError
                     }
                 }
             }
