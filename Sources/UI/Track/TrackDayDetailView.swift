@@ -28,6 +28,7 @@ struct TrackDayDetailView: View {
     @State private var sessionPendingDeletion: TrackSession?
     @State private var photoPreviewItem: SessionPhotoPreviewItem?
     @State private var wearAppliedTrigger: Int = 0
+    @State private var sessionDeletedToken: Int = 0
     @State private var isShowingErrorAlert: Bool = false
     @State private var errorMessage: String = ""
 
@@ -218,6 +219,7 @@ struct TrackDayDetailView: View {
             Text(errorMessage)
         }
         .sensoryFeedback(.success, trigger: wearAppliedTrigger)
+        .sensoryFeedback(.warning, trigger: sessionDeletedToken)
     }
 
     // MARK: - Overview Section Rows
@@ -807,6 +809,7 @@ struct TrackDayDetailView: View {
                 )
             }
             .buttonStyle(.plain)
+            .accessibilityHint(L10n.string("accessibility.hint.open_pit_mode", language: activeLanguage))
             .padding(.horizontal, OverstintSpacing.lg)
             .padding(.vertical, OverstintSpacing.sm)
         }
@@ -868,6 +871,7 @@ struct TrackDayDetailView: View {
                 await VehicleMediaCleanup.deleteFiles(at: mediaPaths)
             }
         }
+        sessionDeletedToken += 1
     }
 
     private func formattedPressurePair(frontBar: Double?, rearBar: Double?) -> String? {
@@ -958,7 +962,7 @@ private struct SessionPhotoPreviewSheet: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, OverstintSpacing.lg)
                         .padding(.vertical, OverstintSpacing.sm)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .overstintGlassPill()
                         .padding(.bottom, OverstintSpacing.lg)
                 }
             }

@@ -25,6 +25,7 @@ struct ServiceLogDetailView: View {
     @State private var isDeleting: Bool = false
     @State private var isShowingDeleteError: Bool = false
     @State private var deleteErrorMessage: String = ""
+    @State private var deleteHapticToken: Int = 0
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -114,6 +115,7 @@ struct ServiceLogDetailView: View {
         } message: {
             Text(deleteErrorMessage)
         }
+        .sensoryFeedback(.warning, trigger: deleteHapticToken)
     }
 
     // MARK: - Main Content
@@ -650,6 +652,7 @@ struct ServiceLogDetailView: View {
                 from: vehicle,
                 in: modelContext
             )
+            deleteHapticToken += 1
             NotificationScheduler.triggerReschedule(
                 in: modelContext,
                 preferences: preferences,
@@ -716,7 +719,7 @@ private struct AttachmentPreviewSheet: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, OverstintSpacing.lg)
                         .padding(.vertical, OverstintSpacing.sm)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .overstintGlassPill()
                         .padding(.bottom, OverstintSpacing.lg)
                 }
             }
