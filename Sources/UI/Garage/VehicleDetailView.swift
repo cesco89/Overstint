@@ -1,3 +1,4 @@
+import PDFKit
 import SwiftData
 import SwiftUI
 import UIKit
@@ -37,12 +38,19 @@ struct VehicleDetailView: View {
         var id: UUID { component.id }
     }
 
+    private struct ExportedPDFSheetItem: Identifiable, Sendable {
+        let id = UUID()
+        let url: URL
+        let vehicleName: String
+    }
+
     @Bindable var vehicle: Vehicle
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
     @Environment(AppRouter.self) private var router
 
     @State private var selectedTab: VehicleDetailTab
@@ -58,6 +66,13 @@ struct VehicleDetailView: View {
     @State private var copyToken: Int = 0
     @State private var isShowingSaveError = false
     @State private var saveErrorMessage = ""
+    @State private var isExportingPDF = false
+    @State private var exportedPDFItem: ExportedPDFSheetItem?
+    @State private var lastExportedPDFURL: URL?
+    @State private var pdfExportTask: Task<Void, Never>?
+    @State private var pdfCleanupTask: Task<Void, Never>?
+    @State private var isShowingPDFExportError = false
+    @State private var pdfExportErrorMessage = ""
 
     /// Creates the vehicle detail view, optionally preselecting an initial segmented tab.
     init(vehicle: Vehicle, initialTab: VehicleDetailTab = .wear) {
@@ -71,6 +86,10 @@ struct VehicleDetailView: View {
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var effectiveCurrencyCode: String {
+        (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
     }
 
     private var availableTabs: [VehicleDetailTab] {
@@ -203,6 +222,8 @@ struct VehicleDetailView: View {
             copiedSpecField = nil
         }
         .onDisappear {
+            pdfExportTask?.cancel()
+            pdfExportTask = nil
             if modelContext.hasChanges {
                 try? modelContext.save()
             }
@@ -218,6 +239,12 @@ struct VehicleDetailView: View {
         }
         .sheet(item: $policyForSuspensionSheet) { deadline in
             PolicySuspensionSheet(deadline: deadline)
+        }
+        .sheet(item: $exportedPDFItem, onDismiss: cleanupTempPDF) { item in
+            PDFLogbookPreviewSheet(
+                url: item.url,
+                vehicleName: item.vehicleName
+            )
         }
         .confirmationDialog(
             L10n.string("garage.delete.confirm_title", language: activeLanguage),
@@ -247,6 +274,14 @@ struct VehicleDetailView: View {
             Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
         } message: {
             Text(saveErrorMessage)
+        }
+        .alert(
+            L10n.string("vehicle.logbook.export_error_title", language: activeLanguage),
+            isPresented: $isShowingPDFExportError
+        ) {
+            Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+        } message: {
+            Text(pdfExportErrorMessage)
         }
     }
 
@@ -550,15 +585,20 @@ struct VehicleDetailView: View {
             } description: {
                 Text(L10n.string("vehicle.logbook.empty_subtitle", language: activeLanguage))
             } actions: {
-                Button {
-                    router.presentAddServiceLog(vehicleID: vehicle.id)
-                } label: {
-                    Label(
-                        L10n.string("vehicle.logbook.add_service", language: activeLanguage),
-                        systemImage: "plus.circle.fill"
-                    )
+                VStack(spacing: OverstintSpacing.sm) {
+                    Button {
+                        router.presentAddServiceLog(vehicleID: vehicle.id)
+                    } label: {
+                        Label(
+                            L10n.string("vehicle.logbook.add_service", language: activeLanguage),
+                            systemImage: "plus.circle.fill"
+                        )
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                    exportPDFButton(compact: false)
+                        .buttonStyle(.bordered)
                 }
-                .buttonStyle(.borderedProminent)
             }
             .padding(OverstintSpacing.lg)
             .frame(maxWidth: .infinity)
@@ -570,20 +610,34 @@ struct VehicleDetailView: View {
             )
 
             VStack(alignment: .leading, spacing: OverstintSpacing.md) {
-                HStack {
-                    Text(L10n.string("vehicle.logbook.section", language: activeLanguage))
-                        .font(.headline)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: OverstintSpacing.sm) {
+                        Text(L10n.string("vehicle.logbook.section", language: activeLanguage))
+                            .font(.headline)
+                            .fixedSize(horizontal: true, vertical: false)
 
-                    Spacer()
+                        Spacer(minLength: OverstintSpacing.xs)
 
-                    Button {
-                        router.presentAddServiceLog(vehicleID: vehicle.id)
-                    } label: {
-                        Label(
-                            L10n.string("vehicle.logbook.add_service", language: activeLanguage),
-                            systemImage: "plus.circle.fill"
-                        )
-                        .font(.subheadline.weight(.semibold))
+                        exportPDFButton(compact: true)
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+
+                        addServiceLogButton
+                    }
+
+                    VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
+                        Text(L10n.string("vehicle.logbook.section", language: activeLanguage))
+                            .font(.headline)
+
+                        HStack(spacing: OverstintSpacing.sm) {
+                            exportPDFButton(compact: true)
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+
+                            Spacer(minLength: OverstintSpacing.xs)
+
+                            addServiceLogButton
+                        }
                     }
                 }
 
@@ -632,6 +686,53 @@ struct VehicleDetailView: View {
         }
     }
 
+    private var addServiceLogButton: some View {
+        Button {
+            router.presentAddServiceLog(vehicleID: vehicle.id)
+        } label: {
+            Label(
+                L10n.string("vehicle.logbook.add_service", language: activeLanguage),
+                systemImage: "plus.circle.fill"
+            )
+            .font(.subheadline.weight(.semibold))
+        }
+    }
+
+    private func exportPDFButton(compact: Bool) -> some View {
+        Button {
+            startPDFExport()
+        } label: {
+            if isExportingPDF {
+                HStack(spacing: OverstintSpacing.xs) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(
+                        L10n.string(
+                            compact
+                                ? "vehicle.logbook.exporting_pdf_compact"
+                                : "vehicle.logbook.exporting_pdf",
+                            language: activeLanguage
+                        )
+                    )
+                    .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
+                }
+            } else {
+                Label(
+                    L10n.string(
+                        compact
+                            ? "vehicle.logbook.export_pdf_compact"
+                            : "vehicle.logbook.export_pdf",
+                        language: activeLanguage
+                    ),
+                    systemImage: "doc.richtext"
+                )
+                .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
+            }
+        }
+        .disabled(isExportingPDF)
+        .accessibilityLabel(L10n.string("vehicle.logbook.export_pdf", language: activeLanguage))
+    }
+
     private func serviceLogRow(_ log: ServiceLog) -> some View {
         let resetCount = Set(log.resetComponentIDs).count
         let attachmentCount = log.attachments.count
@@ -647,7 +748,13 @@ struct VehicleDetailView: View {
 
                     Spacer()
 
-                    Text(OverstintFormatters.currency(log.totalCost, locale: locale))
+                    Text(
+                        OverstintFormatters.currency(
+                            log.totalCost,
+                            currencyCode: effectiveCurrencyCode,
+                            locale: locale
+                        )
+                    )
                         .font(.headline.monospacedDigit())
                         .foregroundStyle(.primary)
                 }
@@ -1482,6 +1589,12 @@ struct VehicleDetailView: View {
             router.selectedVehicleID = nil
         }
 
+        NotificationScheduler.triggerReschedule(
+            in: modelContext,
+            preferences: preferences,
+            language: activeLanguage
+        )
+
         if !mediaPaths.isEmpty {
             Task.detached(priority: .utility) {
                 await VehicleMediaCleanup.deleteFiles(at: mediaPaths)
@@ -1494,9 +1607,85 @@ struct VehicleDetailView: View {
     private func saveChanges() {
         do {
             try modelContext.save()
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
+            )
         } catch {
             saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
             isShowingSaveError = true
+        }
+    }
+
+    // MARK: - PDF Export Lifecycle
+
+    private func startPDFExport() {
+        guard !isExportingPDF else { return }
+        pdfExportTask?.cancel()
+        pdfExportTask = Task { @MainActor in
+            await exportPDFLogbook()
+            pdfExportTask = nil
+        }
+    }
+
+    @MainActor
+    private func exportPDFLogbook() async {
+        guard !isExportingPDF else { return }
+        isExportingPDF = true
+        defer { isExportingPDF = false }
+
+        if let pendingCleanup = pdfCleanupTask {
+            await pendingCleanup.value
+            pdfCleanupTask = nil
+        }
+
+        if let staleURL = lastExportedPDFURL {
+            lastExportedPDFURL = nil
+            try? FileManager.default.removeItem(at: staleURL)
+        }
+
+        let currencyCode = effectiveCurrencyCode
+        let snapshot = await VehicleLogbookSnapshot.buildSnapshot(
+            for: vehicle,
+            language: activeLanguage,
+            currencyCode: currencyCode,
+            calendar: calendar
+        )
+
+        guard !Task.isCancelled else { return }
+
+        do {
+            let exportedURL = try await Task.detached(priority: .userInitiated) {
+                try PDFLogbookExporter.exportTemporaryFile(snapshot: snapshot)
+            }.value
+
+            guard !Task.isCancelled else {
+                try? FileManager.default.removeItem(at: exportedURL)
+                return
+            }
+
+            lastExportedPDFURL = exportedURL
+            exportedPDFItem = ExportedPDFSheetItem(
+                url: exportedURL,
+                vehicleName: resolvedNavigationTitle
+            )
+        } catch is CancellationError {
+            return
+        } catch {
+            pdfExportErrorMessage = L10n.string(
+                "vehicle.logbook.export_error_message",
+                language: activeLanguage
+            )
+            isShowingPDFExportError = true
+        }
+    }
+
+    private func cleanupTempPDF() {
+        guard let url = lastExportedPDFURL else { return }
+        lastExportedPDFURL = nil
+        pdfCleanupTask = Task.detached(priority: .utility) {
+            try? FileManager.default.removeItem(at: url)
         }
     }
 
@@ -1522,5 +1711,87 @@ struct VehicleDetailView: View {
             return nil
         }
         return trimmed
+    }
+}
+
+/// Modal preview sheet displaying the generated Resale Dossier & Service Logbook PDF
+/// with native `PDFView` scrolling and system `ShareLink`.
+private struct PDFLogbookPreviewSheet: View {
+    let url: URL
+    let vehicleName: String
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
+
+    private var activeLanguage: AppLanguage {
+        L10n.activeAppLanguage(locale: locale)
+    }
+
+    var body: some View {
+        NavigationStack {
+            PDFKitRepresentedView(url: url)
+                .ignoresSafeArea(edges: .bottom)
+                .navigationTitle(L10n.string("vehicle.logbook.pdf_preview.title", language: activeLanguage))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L10n.string("common.done", language: activeLanguage)) {
+                            dismiss()
+                        }
+                        .fontWeight(.semibold)
+                    }
+
+                    ToolbarItem(placement: .primaryAction) {
+                        sharePDFLink(fullWidth: false)
+                    }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 0) {
+                        Divider()
+                        sharePDFLink(fullWidth: true)
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                            .padding(.horizontal, OverstintSpacing.lg)
+                            .padding(.vertical, OverstintSpacing.md)
+                    }
+                    .background(.bar)
+                }
+        }
+    }
+
+    private func sharePDFLink(fullWidth: Bool) -> some View {
+        ShareLink(
+            item: url,
+            subject: Text(vehicleName)
+        ) {
+            Label(
+                L10n.string("vehicle.logbook.share_pdf", language: activeLanguage),
+                systemImage: "square.and.arrow.up"
+            )
+            .font(fullWidth ? .subheadline.weight(.semibold) : .body)
+            .frame(maxWidth: fullWidth ? .infinity : nil)
+        }
+    }
+}
+
+/// `UIViewRepresentable` wrapper embedding Apple's native `PDFKit.PDFView` for instant multi-page preview.
+@MainActor
+private struct PDFKitRepresentedView: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> PDFView {
+        let pdfView = PDFView()
+        pdfView.autoScales = true
+        pdfView.displayMode = .singlePageContinuous
+        pdfView.displayDirection = .vertical
+        pdfView.backgroundColor = .systemGroupedBackground
+        pdfView.document = PDFDocument(url: url)
+        return pdfView
+    }
+
+    func updateUIView(_ uiView: PDFView, context: Context) {
+        if uiView.document?.documentURL != url {
+            uiView.document = PDFDocument(url: url)
+        }
     }
 }
