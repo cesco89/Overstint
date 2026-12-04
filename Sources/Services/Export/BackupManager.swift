@@ -873,7 +873,7 @@ enum BackupManager: Sendable {
 
     @MainActor
     private static func deleteAllInstances<T: PersistentModel>(
-        _ modelType: T.Type,
+        of modelType: T.Type,
         in modelContext: ModelContext
     ) throws {
         for instance in try modelContext.fetch(FetchDescriptor<T>()) {
