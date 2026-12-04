@@ -18,6 +18,7 @@ struct ServiceLogDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var previewItem: PhotoPreviewItem?
     @State private var isShowingDeleteConfirm: Bool = false
@@ -27,6 +28,10 @@ struct ServiceLogDetailView: View {
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
+    }
+
+    private var effectiveCurrencyCode: String {
+        (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
     }
 
     private var isModelUnavailable: Bool {
@@ -150,7 +155,13 @@ struct ServiceLogDetailView: View {
 
                 Spacer(minLength: OverstintSpacing.xs)
 
-                Text(OverstintFormatters.currency(serviceLog.totalCost, locale: locale))
+                Text(
+                    OverstintFormatters.currency(
+                        serviceLog.totalCost,
+                        currencyCode: effectiveCurrencyCode,
+                        locale: locale
+                    )
+                )
                     .font(.title2.weight(.bold).monospacedDigit())
                     .foregroundStyle(.primary)
             }
@@ -261,7 +272,13 @@ struct ServiceLogDetailView: View {
 
             Spacer()
 
-            Text(OverstintFormatters.currency(amount, locale: locale))
+            Text(
+                OverstintFormatters.currency(
+                    amount,
+                    currencyCode: effectiveCurrencyCode,
+                    locale: locale
+                )
+            )
                 .font((isEmphasized ? Font.headline : Font.subheadline).monospacedDigit())
                 .foregroundStyle(valueTint ?? .primary)
         }
@@ -455,7 +472,11 @@ struct ServiceLogDetailView: View {
                         detailMetadataRow(
                             labelKey: "service.detail.field.covered_value",
                             systemImage: "banknote.fill",
-                            value: OverstintFormatters.currency(coveredValue, locale: locale),
+                            value: OverstintFormatters.currency(
+                                coveredValue,
+                                currencyCode: effectiveCurrencyCode,
+                                locale: locale
+                            ),
                             valueTint: .teal
                         )
                     }
@@ -628,6 +649,11 @@ struct ServiceLogDetailView: View {
                 serviceLog,
                 from: vehicle,
                 in: modelContext
+            )
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
             )
             if !attachmentPaths.isEmpty {
                 Task.detached(priority: .utility) {

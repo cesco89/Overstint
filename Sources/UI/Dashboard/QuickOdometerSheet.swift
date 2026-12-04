@@ -27,6 +27,7 @@ struct QuickOdometerSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var selectedVehicleID: UUID?
     @State private var counterInputText: String = ""
@@ -578,6 +579,11 @@ struct QuickOdometerSheet: View {
 
         do {
             try modelContext.save()
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
+            )
             didSaveTrigger.toggle()
             onSaved?(vehicle)
             dismiss()

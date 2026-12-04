@@ -28,6 +28,7 @@ struct AddVehicleWizardView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var currentStep: WizardStep = .identityVisuals
 
@@ -882,6 +883,19 @@ struct AddVehicleWizardView: View {
             return
         }
 
+        let resolvedPreferences = preferences ?? AppPreferences()
+        let shouldRequestAuthorization = enableReminderPreview && resolvedPreferences.notificationsEnabled
+        let context = modelContext
+        let language = activeLanguage
+        Task { @MainActor in
+            _ = await NotificationScheduler.rescheduleAll(
+                in: context,
+                preferences: resolvedPreferences,
+                language: language,
+                requestAuthorizationIfNeeded: shouldRequestAuthorization
+            )
+        }
+
         // Delete any superseded temp files that were replaced before saving
         let supersededPaths = createdTempMediaPaths.filter { $0 != heroImagePath }
         await cleanupMediaPaths(supersededPaths)
@@ -929,13 +943,14 @@ struct WizardSummaryStepView: View {
     let onEditedRoadBaseline: @MainActor () -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
     }
 
     private var pressureUnit: TrackEngine.PressureUnitPreference {
-        OverstintFormatters.effectivePressureUnit(locale: locale)
+        (preferences ?? AppPreferences()).effectivePressureUnit(locale: locale)
     }
 
     private var activeComponentCount: Int {

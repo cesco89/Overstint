@@ -32,6 +32,7 @@ struct AddServiceLogView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var selectedVehicleID: UUID?
     @State private var category: ServiceCategory
@@ -111,7 +112,7 @@ struct AddServiceLogView: View {
     }
 
     private var effectiveCurrencyCode: String {
-        OverstintFormatters.effectiveCurrencyCode(locale: locale)
+        (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
     }
 
     private var selectedVehicle: Vehicle? {
@@ -921,9 +922,15 @@ struct AddServiceLogView: View {
                 )
             } else {
                 LabeledContent(L10n.string("service.add.field.calculated_total", language: activeLanguage)) {
-                    Text(OverstintFormatters.currency(resolvedCalculatedTotalCost, locale: locale))
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(.primary)
+                    Text(
+                        OverstintFormatters.currency(
+                            resolvedCalculatedTotalCost,
+                            currencyCode: effectiveCurrencyCode,
+                            locale: locale
+                        )
+                    )
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(.primary)
                 }
             }
 
@@ -1365,6 +1372,12 @@ struct AddServiceLogView: View {
             isShowingSaveError = true
             return
         }
+
+        NotificationScheduler.triggerReschedule(
+            in: modelContext,
+            preferences: preferences,
+            language: activeLanguage
+        )
 
         // Remove any session-created files no longer referenced (safety cleanup)
         let savedSet = Set(attachmentPaths)
