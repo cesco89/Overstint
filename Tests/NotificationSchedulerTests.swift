@@ -355,7 +355,7 @@ struct NotificationSchedulerTests {
             vehicles: [trackOnlyVehicle, storedVehicle],
             preferences: NotificationPreferencesSnapshot(
                 notificationsEnabled: true,
-                odometerReminderEnabled: true,
+                odometerReminderEnabled: false,
                 odometerReminderIntervalDays: 30,
                 notificationHour: 9
             ),
@@ -383,6 +383,25 @@ struct NotificationSchedulerTests {
         #expect(!hasAnyComponentAlert)
         #expect(!hasAnyOdometerAlert)
         #expect(allDatesFuture)
+
+        // When every vehicle is in seasonal storage, odometer reminders are suppressed even when enabled.
+        let storedOnlyInput = NotificationScheduleInput(
+            vehicles: [storedVehicle],
+            preferences: NotificationPreferencesSnapshot(
+                notificationsEnabled: true,
+                odometerReminderEnabled: true,
+                odometerReminderIntervalDays: 30,
+                notificationHour: 9
+            ),
+            language: .en,
+            referenceDate: refDate,
+            calendar: Self.utcCalendar
+        )
+        let storedOnlyDescriptors = NotificationScheduler.buildDescriptors(from: storedOnlyInput)
+        let storedOnlyIdentifiers = storedOnlyDescriptors.map { $0.identifier }
+        #expect(storedOnlyDescriptors.count == 2)
+        #expect(!storedOnlyIdentifiers.contains { $0.contains(".component.") })
+        #expect(!storedOnlyIdentifiers.contains { $0.contains(".odometer.") })
     }
 
     @Test("Computes projected warning and 100% due triggers chronologically for usage and time components")

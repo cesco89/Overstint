@@ -849,19 +849,36 @@ enum BackupManager: Sendable {
     }
 
     @MainActor
-    private static func deleteAllModels(in modelContext: ModelContext) throws {
-        try modelContext.delete(model: MediaAttachment.self)
-        try modelContext.delete(model: ChecklistItem.self)
-        try modelContext.delete(model: TrackChecklist.self)
-        try modelContext.delete(model: TrackSession.self)
-        try modelContext.delete(model: TrackDay.self)
-        try modelContext.delete(model: ServiceLog.self)
-        try modelContext.delete(model: DocumentDeadline.self)
-        try modelContext.delete(model: MaintenanceComponent.self)
-        try modelContext.delete(model: OdometerLog.self)
-        try modelContext.delete(model: VehicleSetup.self)
-        try modelContext.delete(model: Vehicle.self)
+    static func deleteAllModels(in modelContext: ModelContext) throws {
+        // Delete via fetched instances rather than `modelContext.delete(model:)` batch deletes,
+        // which fail with Core Data 134050 on inverse nullify relationships (`MediaAttachment/vehicle`).
+        try deleteAllInstances(of: Vehicle.self, in: modelContext)
         try modelContext.save()
+
+        // Sweep any unattached records in leaf-to-parent order.
+        try deleteAllInstances(of: MediaAttachment.self, in: modelContext)
+        try deleteAllInstances(of: ChecklistItem.self, in: modelContext)
+        try deleteAllInstances(of: TrackChecklist.self, in: modelContext)
+        try deleteAllInstances(of: TrackSession.self, in: modelContext)
+        try deleteAllInstances(of: TrackDay.self, in: modelContext)
+        try deleteAllInstances(of: ServiceLog.self, in: modelContext)
+        try deleteAllInstances(of: DocumentDeadline.self, in: modelContext)
+        try deleteAllInstances(of: MaintenanceComponent.self, in: modelContext)
+        try deleteAllInstances(of: OdometerLog.self, in: modelContext)
+        try deleteAllInstances(of: VehicleSetup.self, in: modelContext)
+        if modelContext.hasChanges {
+            try modelContext.save()
+        }
+    }
+
+    @MainActor
+    private static func deleteAllInstances<T: PersistentModel>(
+        _ modelType: T.Type,
+        in modelContext: ModelContext
+    ) throws {
+        for instance in try modelContext.fetch(FetchDescriptor<T>()) {
+            modelContext.delete(instance)
+        }
     }
 
     @MainActor

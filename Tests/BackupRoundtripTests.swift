@@ -690,19 +690,9 @@ struct BackupRoundtripTests {
         )
 
         // Wipe database, LocalMediaStore, and UserDefaults completely
-        try context.delete(model: MediaAttachment.self)
-        try context.delete(model: ChecklistItem.self)
-        try context.delete(model: TrackChecklist.self)
-        try context.delete(model: TrackSession.self)
-        try context.delete(model: TrackDay.self)
-        try context.delete(model: ServiceLog.self)
-        try context.delete(model: DocumentDeadline.self)
-        try context.delete(model: MaintenanceComponent.self)
-        try context.delete(model: OdometerLog.self)
-        try context.delete(model: VehicleSetup.self)
-        try context.delete(model: Vehicle.self)
-        try context.save()
+        try BackupManager.deleteAllModels(in: context)
         #expect(try context.fetch(FetchDescriptor<Vehicle>()).isEmpty)
+        #expect(try context.fetch(FetchDescriptor<MediaAttachment>()).isEmpty)
 
         try await mediaStore.removeAll()
         #expect(try await mediaStore.listAllRelativePaths().isEmpty)
@@ -809,6 +799,17 @@ struct BackupRoundtripTests {
 
         // Verify restored preferences
         #expect(BackupPreferencesDTO.capture(defaultsSuiteName: suiteName) == expectedPreferences)
+
+        // Verify restoreBackup cleanly replaces populated 11-model SwiftData state (no batch-delete inverse error)
+        let overwritePreview = try await BackupManager.restoreBackup(
+            from: archiveURL,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+        #expect(overwritePreview == preview)
+        #expect(try context.fetch(FetchDescriptor<Vehicle>()).count == 1)
+        #expect(try context.fetch(FetchDescriptor<MediaAttachment>()).count == 3)
     }
 
     @MainActor
