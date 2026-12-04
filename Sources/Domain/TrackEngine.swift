@@ -98,6 +98,103 @@ public enum TrackEngine: Sendable {
         }
     }
 
+    /// Pure `Sendable` projection of a `TrackSession` used for track-day summary analytics.
+    public struct TrackSessionSummaryInput: Sendable, Hashable, Identifiable {
+        public let id: UUID
+        public let sessionNumber: Int
+        public let recordedAt: Date
+        public let manualBestLapSeconds: Double?
+        public let countedAsHeatCycle: Bool
+
+        /// Creates an immutable track-session summary input.
+        public init(
+            id: UUID = UUID(),
+            sessionNumber: Int = 1,
+            recordedAt: Date = .now,
+            manualBestLapSeconds: Double? = nil,
+            countedAsHeatCycle: Bool = false
+        ) {
+            self.id = id
+            self.sessionNumber = sessionNumber
+            self.recordedAt = recordedAt
+            self.manualBestLapSeconds = manualBestLapSeconds
+            self.countedAsHeatCycle = countedAsHeatCycle
+        }
+    }
+
+    /// Pure `Sendable` projection of a `TrackDay` used for track-day summary analytics.
+    public struct TrackDaySummaryInput: Sendable, Hashable, Identifiable {
+        public let id: UUID
+        public let circuitName: String
+        public let date: Date
+        public let trackUsageAmount: Double
+        public let registrationCost: Double
+        public let logisticsCost: Double
+        public let multiplierApplied: Bool
+        public let sessions: [TrackSessionSummaryInput]
+
+        /// Creates an immutable track-day summary input.
+        public init(
+            id: UUID = UUID(),
+            circuitName: String,
+            date: Date = .now,
+            trackUsageAmount: Double = 0,
+            registrationCost: Double = 0,
+            logisticsCost: Double = 0,
+            multiplierApplied: Bool = false,
+            sessions: [TrackSessionSummaryInput] = []
+        ) {
+            self.id = id
+            self.circuitName = circuitName
+            self.date = date
+            self.trackUsageAmount = trackUsageAmount
+            self.registrationCost = registrationCost
+            self.logisticsCost = logisticsCost
+            self.multiplierApplied = multiplierApplied
+            self.sessions = sessions
+        }
+    }
+
+    /// Aggregated pure `Sendable` summary across a vehicle's track days and sessions.
+    public struct TrackSummaryReport: Sendable, Hashable {
+        public let totalTrackDays: Int
+        public let totalSessions: Int
+        public let totalTrackUsage: Double
+        public let totalCost: Double
+        public let overallBestLapSeconds: Double?
+        public let bestLapByCircuit: [String: Double]
+
+        /// Creates an immutable track-day summary report.
+        public init(
+            totalTrackDays: Int = 0,
+            totalSessions: Int = 0,
+            totalTrackUsage: Double = 0,
+            totalCost: Double = 0,
+            overallBestLapSeconds: Double? = nil,
+            bestLapByCircuit: [String: Double] = [:]
+        ) {
+            self.totalTrackDays = totalTrackDays
+            self.totalSessions = totalSessions
+            self.totalTrackUsage = totalTrackUsage
+            self.totalCost = totalCost
+            self.overallBestLapSeconds = overallBestLapSeconds
+            self.bestLapByCircuit = bestLapByCircuit
+        }
+
+        /// Returns the lowest recorded lap time for `circuitName` using trimmed case-insensitive matching.
+        public func bestLap(forCircuit circuitName: String) -> Double? {
+            let trimmed = circuitName.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            if let exact = bestLapByCircuit[trimmed] {
+                return exact
+            }
+            let lowercased = trimmed.lowercased()
+            return bestLapByCircuit.first {
+                $0.key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == lowercased
+            }?.value
+        }
+    }
+
     // MARK: - Track Wear Multiplier
 
     /// Computes the extra weighted track wear `Delta_u_extra = k_track * (m - 1)` without
@@ -152,6 +249,194 @@ public enum TrackEngine: Sendable {
         case .psi:
             return bar * barToPsiFactor
         }
+    }
+
+    /// Converts a pressure reading from `unit` back to canonical `bar`.
+    public static func convertPressureToBar(_ value: Double, from unit: PressureUnitPreference) -> Double {
+        switch unit {
+        case .bar:
+            return value
+        case .psi:
+            return value / barToPsiFactor
+        }
+    }
+
+    // MARK: - Lap Times & Track Summaries
+
+    /// Formats a positive lap time in seconds as `m:ss.ss` (or `m:ss.SSS` when `fractionalDigits == 3`),
+    /// carrying fractional rounding overflow cleanly across minute boundaries.
+    public static func formatLapTime(_ seconds: Double, fractionalDigits: Int = 2) -> String {
+        let digits = min(3, max(2, fractionalDigits))
+        let zeroFallback = digits == 3 ? "0:00.000" : "0:00.00"
+        guard seconds.isFinite, seconds > 0 else {
+            return zeroFallback
+        }
+
+        let intScale = digits == 3 ? 1000 : 100
+        let scale = Double(intScale)
+        let scaled = (seconds * scale).rounded()
+        guard scaled.isFinite, scaled >= 0, scaled < Double(Int.max) else {
+            return zeroFallback
+        }
+
+        let totalTicks = Int(scaled)
+        let totalWholeSeconds = totalTicks / intScale
+        let minutes = totalWholeSeconds / 60
+        let remSeconds = totalWholeSeconds % 60
+        let fraction = totalTicks % intScale
+        let formatPattern = digits == 3 ? "%d:%02d.%03d" : "%d:%02d.%02d"
+        return String(
+            format: formatPattern,
+            locale: Locale(identifier: "en_US_POSIX"),
+            minutes,
+            remSeconds,
+            fraction
+        )
+    }
+
+    /// Parses user-entered lap times (`m:ss.SSS`, `mm:ss.ss`, `m:ss`, `h:mm:ss.ss`, comma decimals,
+    /// apostrophe/prime minute separators, or plain seconds) into positive seconds.
+    public static func parseLapTime(_ raw: String) -> Double? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
+        let normalized = trimmed
+            .replacingOccurrences(of: ",", with: ".")
+            .replacingOccurrences(of: "'", with: ":")
+            .replacingOccurrences(of: "′", with: ":")
+            .replacingOccurrences(of: "’", with: ":")
+
+        let parts = normalized
+            .split(separator: ":", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+
+        let total: Double
+        switch parts.count {
+        case 1:
+            var secToken = parts[0]
+            if secToken.lowercased().hasSuffix("s") {
+                secToken = String(secToken.dropLast()).trimmingCharacters(in: .whitespaces)
+            }
+            guard !secToken.isEmpty,
+                  !secToken.hasPrefix("+"),
+                  let seconds = Double(secToken),
+                  seconds.isFinite else {
+                return nil
+            }
+            total = seconds
+
+        case 2:
+            let minStr = parts[0]
+            let secStr = parts[1]
+            guard !minStr.hasPrefix("+"),
+                  !secStr.hasPrefix("+"),
+                  let minutes = Int(minStr),
+                  minutes >= 0,
+                  let seconds = Double(secStr),
+                  seconds.isFinite,
+                  seconds >= 0,
+                  seconds < 60 else {
+                return nil
+            }
+            total = Double(minutes) * 60.0 + seconds
+
+        case 3:
+            let hrStr = parts[0]
+            let minStr = parts[1]
+            let secStr = parts[2]
+            guard !hrStr.hasPrefix("+"),
+                  !minStr.hasPrefix("+"),
+                  !secStr.hasPrefix("+"),
+                  let hours = Int(hrStr),
+                  hours >= 0,
+                  let minutes = Int(minStr),
+                  (0..<60).contains(minutes),
+                  let seconds = Double(secStr),
+                  seconds.isFinite,
+                  seconds >= 0,
+                  seconds < 60 else {
+                return nil
+            }
+            total = Double(hours) * 3600.0 + Double(minutes) * 60.0 + seconds
+
+        default:
+            return nil
+        }
+
+        guard total.isFinite, total > 0 else { return nil }
+        return total
+    }
+
+    /// Returns the lowest valid positive lap time recorded in `trackDay`.
+    public static func bestLapSeconds(for trackDay: TrackDaySummaryInput) -> Double? {
+        trackDay.sessions
+            .compactMap(\.manualBestLapSeconds)
+            .filter { $0.isFinite && $0 > 0 }
+            .min()
+    }
+
+    /// Aggregates track-day counts, session totals, usage, total cost, overall best lap,
+    /// and lowest positive lap time per circuit across pure `Sendable` track-day snapshots.
+    public static func summarizeTrackDays(_ days: [TrackDaySummaryInput]) -> TrackSummaryReport {
+        var totalSessions = 0
+        var totalTrackUsage = 0.0
+        var totalCost = 0.0
+        var overallBestLapSeconds: Double?
+        var canonicalCircuitByLowercased: [String: String] = [:]
+        var bestLapByLowercased: [String: Double] = [:]
+
+        for day in days {
+            totalSessions += day.sessions.count
+
+            if day.trackUsageAmount.isFinite, day.trackUsageAmount > 0 {
+                totalTrackUsage += day.trackUsageAmount
+            }
+
+            let registration = day.registrationCost.isFinite ? max(0, day.registrationCost) : 0
+            let logistics = day.logisticsCost.isFinite ? max(0, day.logisticsCost) : 0
+            totalCost += registration + logistics
+
+            let trimmedCircuit = day.circuitName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let normalizedCircuit = trimmedCircuit.lowercased()
+            if !normalizedCircuit.isEmpty, canonicalCircuitByLowercased[normalizedCircuit] == nil {
+                canonicalCircuitByLowercased[normalizedCircuit] = trimmedCircuit
+            }
+
+            for session in day.sessions {
+                guard let lap = session.manualBestLapSeconds, lap.isFinite, lap > 0 else {
+                    continue
+                }
+                if let currentOverall = overallBestLapSeconds {
+                    overallBestLapSeconds = min(currentOverall, lap)
+                } else {
+                    overallBestLapSeconds = lap
+                }
+
+                if !normalizedCircuit.isEmpty {
+                    if let currentCircuitBest = bestLapByLowercased[normalizedCircuit] {
+                        bestLapByLowercased[normalizedCircuit] = min(currentCircuitBest, lap)
+                    } else {
+                        bestLapByLowercased[normalizedCircuit] = lap
+                    }
+                }
+            }
+        }
+
+        var bestLapByCircuit: [String: Double] = [:]
+        for (normalizedCircuit, bestLap) in bestLapByLowercased {
+            if let canonicalCircuit = canonicalCircuitByLowercased[normalizedCircuit] {
+                bestLapByCircuit[canonicalCircuit] = bestLap
+            }
+        }
+
+        return TrackSummaryReport(
+            totalTrackDays: days.count,
+            totalSessions: totalSessions,
+            totalTrackUsage: totalTrackUsage,
+            totalCost: totalCost,
+            overallBestLapSeconds: overallBestLapSeconds,
+            bestLapByCircuit: bestLapByCircuit
+        )
     }
 
     /// Computes localized differences across all 16 suspension, target pressure, gearing,
@@ -611,6 +896,37 @@ extension TrackEngine.SetupSnapshot {
     }
 }
 
+extension TrackEngine.TrackSessionSummaryInput {
+    /// Creates an immutable `TrackSessionSummaryInput` from a SwiftData `TrackSession` model.
+    @MainActor
+    init(session: TrackSession) {
+        self.init(
+            id: session.id,
+            sessionNumber: session.sessionNumber,
+            recordedAt: session.recordedAt,
+            manualBestLapSeconds: session.manualBestLapSeconds,
+            countedAsHeatCycle: session.countedAsHeatCycle
+        )
+    }
+}
+
+extension TrackEngine.TrackDaySummaryInput {
+    /// Creates an immutable `TrackDaySummaryInput` from a SwiftData `TrackDay` model.
+    @MainActor
+    init(trackDay: TrackDay) {
+        self.init(
+            id: trackDay.id,
+            circuitName: trackDay.circuitName,
+            date: trackDay.date,
+            trackUsageAmount: trackDay.trackUsageAmount,
+            registrationCost: trackDay.registrationCost,
+            logisticsCost: trackDay.logisticsCost,
+            multiplierApplied: trackDay.multiplierApplied,
+            sessions: trackDay.sessions.map(TrackEngine.TrackSessionSummaryInput.init(session:))
+        )
+    }
+}
+
 extension TrackEngine {
     /// Applies a track day's real counter delta and component wear-multiplier bonus idempotently.
     /// Re-invoking on an already applied `TrackDay` (`multiplierApplied == true`) is a no-op.
@@ -662,6 +978,39 @@ extension TrackEngine {
         ) {
             component.currentHeatCycles += 1
         }
+    }
+
+    /// Safely decrements `currentHeatCycles` (clamped `>= 0`) on active, unpaused tire or
+    /// heat-cycle-tracked components when reverting a session that counted as a heat cycle.
+    static func revertHeatCycleIfNeeded(
+        countedAsHeatCycle: Bool,
+        from components: [MaintenanceComponent]
+    ) {
+        guard countedAsHeatCycle else { return }
+
+        for component in components where shouldCountHeatCycle(
+            category: component.category,
+            maxHeatCycles: component.maxHeatCycles,
+            isActive: component.isActive,
+            isPaused: component.isPaused
+        ) {
+            component.currentHeatCycles = max(0, component.currentHeatCycles - 1)
+        }
+    }
+
+    /// Aggregates a summary report directly from `@MainActor` SwiftData `TrackDay` models.
+    @MainActor
+    static func summarizeTrackDays(_ days: [TrackDay]) -> TrackSummaryReport {
+        summarizeTrackDays(days.map(TrackDaySummaryInput.init(trackDay:)))
+    }
+
+    /// Returns the lowest valid positive lap time recorded in a `@MainActor` SwiftData `TrackDay`.
+    @MainActor
+    static func bestLapSeconds(for trackDay: TrackDay) -> Double? {
+        trackDay.sessions
+            .compactMap(\.manualBestLapSeconds)
+            .filter { $0.isFinite && $0 > 0 }
+            .min()
     }
 
     /// Convenience adapter computing Setup Diff directly from `VehicleSetup` models.
