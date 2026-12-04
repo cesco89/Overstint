@@ -5,7 +5,10 @@ import SwiftUI
 @main
 struct OverstintApp: App {
     @State private var router = AppRouter()
+    @State private var preferences = AppPreferences()
     @State private var shouldOpenAddVehicleOnSheetDismiss = false
+
+    @Environment(\.scenePhase) private var scenePhase
 
     private let sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -41,21 +44,11 @@ struct OverstintApp: App {
                 }
 
                 Tab("tab.analytics", systemImage: AppTab.analytics.systemImage, value: AppTab.analytics) {
-                    placeholderScreen(
-                        tab: .analytics,
-                        navTitle: "tab.analytics",
-                        title: "placeholder.analytics.title",
-                        subtitle: "placeholder.analytics.subtitle"
-                    )
+                    AnalyticsView()
                 }
 
                 Tab("tab.settings", systemImage: AppTab.settings.systemImage, value: AppTab.settings) {
-                    placeholderScreen(
-                        tab: .settings,
-                        navTitle: "tab.settings",
-                        title: "placeholder.settings.title",
-                        subtitle: "placeholder.settings.subtitle"
-                    )
+                    SettingsBackupView()
                 }
             }
             .sheet(isPresented: $router.isShowingAddVehicle) {
@@ -101,23 +94,23 @@ struct OverstintApp: App {
             }
             .modelContainer(sharedModelContainer)
             .environment(router)
-        }
-    }
-
-    @ViewBuilder
-    private func placeholderScreen(
-        tab: AppTab,
-        navTitle: LocalizedStringKey,
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey
-    ) -> some View {
-        NavigationStack {
-            ContentUnavailableView(
-                title,
-                systemImage: tab.systemImage,
-                description: Text(subtitle)
-            )
-            .navigationTitle(navTitle)
+            .environment(preferences)
+            .task {
+                await NotificationScheduler.rescheduleAll(
+                    in: sharedModelContainer.mainContext,
+                    preferences: preferences,
+                    language: L10n.activeAppLanguage()
+                )
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    NotificationScheduler.triggerReschedule(
+                        in: sharedModelContainer.mainContext,
+                        preferences: preferences,
+                        language: L10n.activeAppLanguage()
+                    )
+                }
+            }
         }
     }
 }
