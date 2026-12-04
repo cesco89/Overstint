@@ -260,10 +260,9 @@ struct VehicleDetailView: View {
                 vehicleName: item.vehicleName
             )
         }
-        .confirmationDialog(
+        .alert(
             L10n.string("garage.delete.confirm_title", language: activeLanguage),
-            isPresented: $isShowingDeleteVehicleConfirm,
-            titleVisibility: .visible
+            isPresented: $isShowingDeleteVehicleConfirm
         ) {
             Button(
                 L10n.string("garage.delete.confirm_button", language: activeLanguage),

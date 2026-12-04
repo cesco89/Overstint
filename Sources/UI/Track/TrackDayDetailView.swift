@@ -240,45 +240,46 @@ struct TrackDayDetailView: View {
                 .foregroundStyle(.secondary)
             }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: OverstintSpacing.sm) {
-                    OverstintPillBadge(
-                        titleKey: trackDay.weatherCondition.localizationKey,
-                        systemImage: weatherSymbol(for: trackDay.weatherCondition),
-                        tint: .cyan
+            OverstintFlowLayout(
+                horizontalSpacing: OverstintSpacing.sm,
+                verticalSpacing: OverstintSpacing.xs
+            ) {
+                OverstintPillBadge(
+                    titleKey: trackDay.weatherCondition.localizationKey,
+                    systemImage: weatherSymbol(for: trackDay.weatherCondition),
+                    tint: .cyan
+                )
+
+                if let ambientTempC = trackDay.ambientTempC {
+                    let ambientText = resolvedPreferences.formatTemperature(
+                        fromCelsius: ambientTempC,
+                        locale: locale
                     )
+                    OverstintPillBadge(
+                        verbatim: L10n.format(
+                            "track.briefing.header.ambient_format",
+                            language: activeLanguage,
+                            ambientText
+                        ),
+                        systemImage: "thermometer.medium",
+                        tint: .orange
+                    )
+                }
 
-                    if let ambientTempC = trackDay.ambientTempC {
-                        let ambientText = resolvedPreferences.formatTemperature(
-                            fromCelsius: ambientTempC,
-                            locale: locale
-                        )
-                        OverstintPillBadge(
-                            verbatim: L10n.format(
-                                "track.briefing.header.ambient_format",
-                                language: activeLanguage,
-                                ambientText
-                            ),
-                            systemImage: "thermometer.medium",
-                            tint: .orange
-                        )
-                    }
-
-                    if let trackTempC = trackDay.trackTempC {
-                        let trackText = resolvedPreferences.formatTemperature(
-                            fromCelsius: trackTempC,
-                            locale: locale
-                        )
-                        OverstintPillBadge(
-                            verbatim: L10n.format(
-                                "track.briefing.header.track_format",
-                                language: activeLanguage,
-                                trackText
-                            ),
-                            systemImage: "road.lanes",
-                            tint: .red
-                        )
-                    }
+                if let trackTempC = trackDay.trackTempC {
+                    let trackText = resolvedPreferences.formatTemperature(
+                        fromCelsius: trackTempC,
+                        locale: locale
+                    )
+                    OverstintPillBadge(
+                        verbatim: L10n.format(
+                            "track.briefing.header.track_format",
+                            language: activeLanguage,
+                            trackText
+                        ),
+                        systemImage: "road.lanes",
+                        tint: .red
+                    )
                 }
             }
 
@@ -604,14 +605,21 @@ struct TrackDayDetailView: View {
     }
 
     private var emptySessionsRow: some View {
-        ContentUnavailableView {
-            Label(
-                L10n.string("track.day.sessions.empty_title", language: activeLanguage),
-                systemImage: "stopwatch"
-            )
-        } description: {
+        VStack(spacing: OverstintSpacing.md) {
+            Image(systemName: "stopwatch")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+
+            Text(L10n.string("track.day.sessions.empty_title", language: activeLanguage))
+                .font(.headline)
+                .multilineTextAlignment(.center)
+
             Text(L10n.string("track.day.sessions.empty_subtitle", language: activeLanguage))
-        } actions: {
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+
             Button {
                 isShowingNewSessionSheet = true
             } label: {
@@ -620,12 +628,15 @@ struct TrackDayDetailView: View {
                     systemImage: "bolt.shield.fill"
                 )
                 .font(.subheadline.weight(.semibold))
-                .frame(minHeight: PitModeTokens.minTouchTarget - 8)
+                .padding(.horizontal, OverstintSpacing.md)
+                .padding(.vertical, OverstintSpacing.xs)
             }
             .buttonStyle(.borderedProminent)
             .tint(.purple)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, OverstintSpacing.sm)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, OverstintSpacing.md)
     }
 
     private func sessionRow(for session: TrackSession) -> some View {

@@ -220,7 +220,7 @@ struct SettingsBackupView: View {
             }
             .fileImporter(
                 isPresented: $isShowingBackupImporter,
-                allowedContentTypes: [.zip],
+                allowedContentTypes: [.zip, .archive, .data],
                 allowsMultipleSelection: false
             ) { result in
                 handleBackupFileImporterCompletion(result)

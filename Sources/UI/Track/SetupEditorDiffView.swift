@@ -632,11 +632,11 @@ private struct SetupDetailEditorView: View {
     }
 
     private var pressureStepDisplay: Double {
-        activePressureUnit == .bar ? 0.05 : 0.5
+        0.1
     }
 
     private var pressureMaxDecimals: Int {
-        activePressureUnit == .bar ? 2 : 1
+        1
     }
 
     private var pressureSeedDisplay: Double {
@@ -1222,6 +1222,8 @@ private struct OptionalIntStepperField: View {
             Text(title)
                 .font(.subheadline)
                 .foregroundStyle(.primary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: OverstintSpacing.xs)
 
@@ -1273,22 +1275,26 @@ private struct OptionalIntStepperField: View {
                 Text(unitLabel)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-                    .frame(minWidth: 28, alignment: .leading)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(minWidth: 34, alignment: .leading)
 
-                if value != nil {
-                    Button {
-                        value = nil
-                        text = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.subheadline)
-                            .foregroundStyle(.tertiary)
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(
-                        L10n.format("track.setup.clear_accessibility", language: language, title)
-                    )
+                Button {
+                    value = nil
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.tertiary)
                 }
+                .buttonStyle(.borderless)
+                .frame(width: 22, height: 22)
+                .opacity(value != nil ? 1 : 0)
+                .disabled(value == nil)
+                .accessibilityHidden(value == nil)
+                .accessibilityLabel(
+                    L10n.format("track.setup.clear_accessibility", language: language, title)
+                )
             }
         }
         .onAppear {
@@ -1330,6 +1336,8 @@ private struct OptionalDoubleStepperField: View {
             Text(title)
                 .font(.subheadline)
                 .foregroundStyle(.primary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: OverstintSpacing.xs)
 
@@ -1382,22 +1390,26 @@ private struct OptionalDoubleStepperField: View {
                 Text(unitLabel)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-                    .frame(minWidth: 28, alignment: .leading)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(minWidth: 34, alignment: .leading)
 
-                if value != nil {
-                    Button {
-                        value = nil
-                        text = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.subheadline)
-                            .foregroundStyle(.tertiary)
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(
-                        L10n.format("track.setup.clear_accessibility", language: language, title)
-                    )
+                Button {
+                    value = nil
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.tertiary)
                 }
+                .buttonStyle(.borderless)
+                .frame(width: 22, height: 22)
+                .opacity(value != nil ? 1 : 0)
+                .disabled(value == nil)
+                .accessibilityHidden(value == nil)
+                .accessibilityLabel(
+                    L10n.format("track.setup.clear_accessibility", language: language, title)
+                )
             }
         }
         .onAppear {
@@ -1472,6 +1484,8 @@ private struct OptionalTextRow: View {
             Text(title)
                 .font(.subheadline)
                 .foregroundStyle(.primary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: OverstintSpacing.sm)
 
