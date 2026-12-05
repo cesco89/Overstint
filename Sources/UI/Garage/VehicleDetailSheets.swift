@@ -394,6 +394,18 @@ struct AddDeadlineSheet: View {
     @State private var isParsingDocument: Bool = false
     /// Add mode only: the vehicle's existing single-entry deadline the form is now editing.
     @State private var adoptedDeadline: DocumentDeadline? = nil
+    /// Fields the user typed in this sheet: a document read later never overwrites them.
+    @State private var editedFields: Set<DeadlineDocumentField> = []
+    /// Fields filled by the last document read (highlighted until edited).
+    @State private var filledFields: Set<DeadlineDocumentField> = []
+    @State private var readFeedback: DocumentReadFeedback? = nil
+    /// Older-document question: the read result and picked file waiting for the user's answer.
+    /// The picked file is not attached until the user chooses, so Save can never store it unasked.
+    @State private var pendingOlderFill: DeadlineDocumentFill? = nil
+    @State private var pendingDocumentPath: String? = nil
+    @State private var isShowingOlderDocumentQuestion: Bool = false
+    /// "Only archive": these documents go to the history on Save; saved values stay.
+    @State private var archiveOnlyDocuments: [ArchivedDeadlineDocument] = []
 
     @State private var hasInitialized: Bool = false
     @State private var isShowingSaveError: Bool = false
@@ -440,6 +452,31 @@ struct AddDeadlineSheet: View {
         )
     }
 
+    private func markEdited(_ field: DeadlineDocumentField) {
+        editedFields.insert(field)
+        filledFields.remove(field)
+    }
+
+    private var expiryDateBinding: Binding<Date> {
+        Binding(get: { expiryDate }, set: { expiryDate = $0; markEdited(.expiryDate) })
+    }
+
+    private var costBinding: Binding<Double?> {
+        Binding(get: { estimatedCost }, set: { estimatedCost = $0; markEdited(.cost) })
+    }
+
+    private var providerBinding: Binding<String> {
+        Binding(get: { providerName }, set: { providerName = $0; markEdited(.provider) })
+    }
+
+    private var policyBinding: Binding<String> {
+        Binding(get: { policyOrContractNumber }, set: { policyOrContractNumber = $0; markEdited(.policyNumber) })
+    }
+
+    private var notesBinding: Binding<String> {
+        Binding(get: { notes }, set: { notes = $0; markEdited(.notes) })
+    }
+
     /// Applies kind defaults only when the USER changes the kind; programmatic changes
     /// (initializeIfNeeded loading an existing deadline) never overwrite date or recurrence.
     /// In add mode, choosing a single-entry kind the vehicle already has opens that entry instead.
@@ -449,6 +486,9 @@ struct AddDeadlineSheet: View {
             set: { newKind in
                 guard newKind != kind else { return }
                 kind = newKind
+                filledFields = []
+                readFeedback = nil
+                archiveOnlyDocuments = []
                 guard editingDeadline == nil else {
                     applyDefaults(for: newKind, forceDateUpdate: false)
                     return
@@ -478,6 +518,8 @@ struct AddDeadlineSheet: View {
                                 .tag(option)
                         }
                     }
+                    // The older-document check is made against the entry of the kind being read.
+                    .disabled(isParsingDocument)
 
                     if adoptedDeadline != nil {
                         Text(L10n.string("vehicle.deadline_add.existing_hint", language: activeLanguage))
@@ -660,6 +702,7 @@ struct AddDeadlineSheet: View {
                         saveDeadline()
                     }
                     .fontWeight(.semibold)
+                    .disabled(isParsingDocument)
                 }
             }
             .onAppear(perform: initializeIfNeeded)
@@ -714,17 +757,21 @@ struct AddDeadlineSheet: View {
     /// Add mode: the chosen single-entry kind already exists, so the form switches to that entry.
     /// A document picked in this sheet before switching is kept (Save archives the old one).
     private func adopt(_ existing: DocumentDeadline) {
+        editedFields = []
         let newlyPickedDocument = adoptedDeadline == nil ? documentAttachmentPath : nil
         loadFields(from: existing)
         adoptedDeadline = existing
         if let newlyPickedDocument {
             documentAttachmentPath = newlyPickedDocument
         }
+        archiveOnlyDocuments = []
     }
 
     /// Add mode: leaving an adopted entry for a kind that does not exist yet starts a blank form.
     private func clearAdoptedFields() {
         adoptedDeadline = nil
+        editedFields = []
+        archiveOnlyDocuments = []
         title = ""
         hasManuallyEditedTitle = false
         estimatedCost = nil
@@ -793,29 +840,86 @@ struct AddDeadlineSheet: View {
 
     private func handleDeadlineDocumentPicked(data: Data, isPDF: Bool, fileExtension: String) {
         isParsingDocument = true
+        readFeedback = nil
+        let pickedKind = kind
         Task { @MainActor in
             defer { isParsingDocument = false }
-            if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
+            let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
                 data,
                 fileExtension: fileExtension
-            ) {
-                documentAttachmentPath = savedPath
-            }
+            )
 
-            if kind == .assicurazione || kind == .bollo,
-               let parsed = await DocumentParserAI.parseDeadline(
-                   data: data,
-                   isPDF: isPDF,
-                   kind: kind,
-                   aiService: LocalAIService.shared,
-                   language: activeLanguage
-               ) {
-                if let date = parsed.expiryDate { expiryDate = date }
-                if let cost = parsed.cost, cost > 0 { estimatedCost = cost }
-                if let provider = parsed.providerName, !provider.isEmpty { providerName = provider }
-                if let policy = parsed.policyOrContractNumber, !policy.isEmpty { policyOrContractNumber = policy }
+            guard pickedKind == .assicurazione || pickedKind == .bollo else {
+                if let savedPath { documentAttachmentPath = savedPath }
+                return
+            }
+            let parsed = await DocumentParserAI.parseDeadline(
+                data: data,
+                isPDF: isPDF,
+                kind: pickedKind,
+                aiService: LocalAIService.shared,
+                language: activeLanguage
+            )
+            // The kind picker is disabled while reading; if the kind changed anyway, apply nothing.
+            guard pickedKind == kind else { return }
+            // Form values and edits are read AFTER parsing, so typing during parsing is never overwritten.
+            let fill = DeadlineDocumentApplier.fill(
+                parsed: parsed,
+                kind: pickedKind,
+                form: DeadlineFormValues(
+                    expiryDate: expiryDate,
+                    cost: estimatedCost,
+                    providerName: providerName,
+                    policyNumber: policyOrContractNumber,
+                    notes: notes
+                ),
+                userEdited: editedFields,
+                recordedExpiryDate: targetDeadline?.expiryDate,
+                registrationDate: vehicle.registrationDate,
+                language: activeLanguage,
+                calendar: calendar
+            )
+            if fill.isOlderThanRecorded {
+                pendingOlderFill = fill
+                pendingDocumentPath = savedPath
+                isShowingOlderDocumentQuestion = true
+            } else {
+                if let savedPath { documentAttachmentPath = savedPath }
+                applyDocumentFill(fill)
             }
         }
+    }
+
+    /// Writes the values read from a document into the form (state only; Save persists them).
+    private func applyDocumentFill(_ fill: DeadlineDocumentFill) {
+        expiryDate = fill.values.expiryDate
+        estimatedCost = fill.values.cost
+        providerName = fill.values.providerName
+        policyOrContractNumber = fill.values.policyNumber
+        notes = fill.values.notes
+        filledFields = fill.filledFields
+        readFeedback = DocumentReadFeedback(fill: fill)
+    }
+
+    /// Older document, "Only archive": saved values and current attachment stay; Save adds it to the history.
+    private func archiveOnlyPickedDocument(_ fill: DeadlineDocumentFill) {
+        if let pickedPath = pendingDocumentPath, let documentDate = fill.documentDate {
+            archiveOnlyDocuments.append(
+                ArchivedDeadlineDocument(
+                    documentPath: pickedPath,
+                    expiryDate: documentDate,
+                    cost: fill.documentCost
+                )
+            )
+        }
+        filledFields = []
+        discardPickedDocument()
+    }
+
+    /// Older document, "Cancel": drop the picked document, change nothing else.
+    private func discardPickedDocument() {
+        pendingDocumentPath = nil
+        pendingOlderFill = nil
     }
 
     private func saveDeadline() {
@@ -835,6 +939,9 @@ struct AddDeadlineSheet: View {
                let oldPath = existing.documentAttachmentPath,
                newPath != oldPath {
                 existing.archiveCurrentDocumentIfPresent()
+            }
+            for archiveOnlyDocument in archiveOnlyDocuments {
+                existing.archiveOnly(archiveOnlyDocument)
             }
             existing.kind = kind
             existing.title = resolvedTitle
