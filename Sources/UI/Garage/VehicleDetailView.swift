@@ -344,7 +344,8 @@ struct VehicleDetailView: View {
     private var wearTabContent: some View {
         seasonalStorageCard
 
-        if !seasonalTireSets.isEmpty {
+        if seasonalTireSets.contains(where: { $0.category == .tireSetSummer })
+            && seasonalTireSets.contains(where: { $0.category == .tireSetWinter }) {
             seasonalTireSetCard(sets: seasonalTireSets)
         }
 

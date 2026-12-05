@@ -17,6 +17,7 @@ struct AddComponentSheet: View {
     @State private var hasManuallyEditedName: Bool = false
     @State private var triggerMode: TriggerMode = .bothFirstWins
     @State private var usageInterval: Double? = 10_000
+    @State private var initialWearUsed: Double? = nil
     @State private var hasTimeInterval: Bool = true
     @State private var timeIntervalMonths: Int = 12
     @State private var warningThresholdPct: Double = 0.85
@@ -112,6 +113,22 @@ struct AddComponentSheet: View {
                             TextField(
                                 L10n.string("component.config.usage_interval_placeholder", language: activeLanguage),
                                 value: $usageInterval,
+                                format: .number.precision(.fractionLength(0...1))
+                            )
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
+
+                            Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        HStack(spacing: OverstintSpacing.sm) {
+                            Text(L10n.string("component.config.current_wear_used", language: activeLanguage))
+                            Spacer()
+                            TextField(
+                                "0",
+                                value: $initialWearUsed,
                                 format: .number.precision(.fractionLength(0...1))
                             )
                             .keyboardType(.decimalPad)
@@ -308,6 +325,10 @@ struct AddComponentSheet: View {
             && TrackEngine.isTireComponentCategory(category)
             && usesTireWarmers
 
+        let safeUsed = max(0, initialWearUsed ?? 0)
+        let resolvedResetCounter = max(0, vehicle.currentCounter - safeUsed)
+        let overflowAccumulated = max(0, safeUsed - vehicle.currentCounter)
+
         let component = MaintenanceComponent(
             vehicle: vehicle,
             name: resolvedName,
@@ -315,8 +336,9 @@ struct AddComponentSheet: View {
             triggerMode: triggerMode,
             usageInterval: resolvedUsageInterval,
             timeIntervalMonths: resolvedTimeMonths,
-            lastResetCounter: vehicle.currentCounter,
+            lastResetCounter: resolvedResetCounter,
             lastResetDate: .now,
+            accumulatedUsageBeforePause: overflowAccumulated,
             trackWearMultiplier: resolvedMultiplier,
             maxHeatCycles: resolvedMaxHeatCycles,
             usesTireWarmers: resolvedTireWarmers,
@@ -460,6 +482,22 @@ struct AddDeadlineSheet: View {
                             TextField(
                                 L10n.string("vehicle.deadline_add.counter_limit_placeholder", language: activeLanguage),
                                 value: $counterLimit,
+                                format: .number.precision(.fractionLength(0...1))
+                            )
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
+
+                            Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        HStack(spacing: OverstintSpacing.sm) {
+                            Text(L10n.string("component.config.current_wear_used", language: activeLanguage))
+                            Spacer()
+                            TextField(
+                                "0",
+                                value: $initialWearUsed,
                                 format: .number.precision(.fractionLength(0...1))
                             )
                             .keyboardType(.decimalPad)
@@ -690,6 +728,11 @@ struct AddDeadlineSheet: View {
         let resolvedRecurrence = hasRecurrence ? max(1, recurrenceMonths) : nil
 
         if let existing = editingDeadline {
+            if let newPath = documentAttachmentPath,
+               let oldPath = existing.documentAttachmentPath,
+               newPath != oldPath {
+                existing.archiveCurrentDocumentIfPresent()
+            }
             existing.kind = kind
             existing.title = resolvedTitle
             existing.expiryDate = expiryDate

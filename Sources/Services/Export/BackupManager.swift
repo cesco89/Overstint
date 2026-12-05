@@ -216,6 +216,7 @@ struct DocumentDeadlineBackupDTO: Codable, Sendable, Equatable {
     var policyOrContractNumber: String?
     var providerName: String?
     var documentAttachmentPath: String? = nil
+    var archivedDocuments: [ArchivedDeadlineDocument]? = nil
     var notifyDaysBefore: [Int]
     var notes: String?
 }
@@ -389,9 +390,31 @@ enum BackupManager: Sendable {
             )
         ]
 
-        let relativeMediaPaths = try await mediaStore.listAllRelativePaths()
-        for relativePath in relativeMediaPaths {
-            let fileData = try await mediaStore.loadData(relativePath: relativePath)
+        var allMediaPaths = Set(try await mediaStore.listAllRelativePaths())
+        for vehicle in database.vehicles {
+            if let path = vehicle.heroImagePath, !path.isEmpty {
+                allMediaPaths.insert(path)
+            }
+            if let path = vehicle.registrationDocumentPath, !path.isEmpty {
+                allMediaPaths.insert(path)
+            }
+            for deadline in vehicle.deadlines {
+                if let path = deadline.documentAttachmentPath, !path.isEmpty {
+                    allMediaPaths.insert(path)
+                }
+                for archived in deadline.archivedDocuments ?? [] where !archived.documentPath.isEmpty {
+                    allMediaPaths.insert(archived.documentPath)
+                }
+            }
+        }
+        for attachment in database.mediaAttachments where !attachment.relativePath.isEmpty {
+            allMediaPaths.insert(attachment.relativePath)
+        }
+
+        for relativePath in allMediaPaths.sorted() {
+            guard let fileData = try? await mediaStore.loadData(relativePath: relativePath) else {
+                continue
+            }
             entries.append(
                 ZipEntry(
                     path: "\(mediaDirectoryPrefix)\(relativePath)",
@@ -604,6 +627,7 @@ enum BackupManager: Sendable {
                             policyOrContractNumber: deadline.policyOrContractNumber,
                             providerName: deadline.providerName,
                             documentAttachmentPath: deadline.documentAttachmentPath,
+                            archivedDocuments: deadline.archivedDocuments,
                             notifyDaysBefore: deadline.notifyDaysBefore,
                             notes: deadline.notes
                         )
@@ -810,6 +834,9 @@ enum BackupManager: Sendable {
                 if let docPath = deadline.documentAttachmentPath {
                     _ = try validateRelativeMediaPath(docPath, rawForError: docPath)
                 }
+                for archived in deadline.archivedDocuments ?? [] {
+                    _ = try validateRelativeMediaPath(archived.documentPath, rawForError: archived.documentPath)
+                }
             }
         }
         for attachment in database.mediaAttachments {
@@ -994,6 +1021,7 @@ enum BackupManager: Sendable {
                     policyOrContractNumber: deadlineDTO.policyOrContractNumber,
                     providerName: deadlineDTO.providerName,
                     documentAttachmentPath: deadlineDTO.documentAttachmentPath,
+                    archivedDocuments: deadlineDTO.archivedDocuments ?? [],
                     notifyDaysBefore: deadlineDTO.notifyDaysBefore,
                     notes: deadlineDTO.notes
                 )

@@ -114,6 +114,7 @@ struct DocumentUploadMenu: View {
 
     @Environment(\.locale) private var locale
     @State private var isShowingFileImporter = false
+    @State private var isShowingPhotoPicker = false
     @State private var selectedPhotoItem: PhotosPickerItem? = nil
 
     private var activeLanguage: AppLanguage {
@@ -132,10 +133,9 @@ struct DocumentUploadMenu: View {
                 )
             }
 
-            PhotosPicker(
-                selection: $selectedPhotoItem,
-                matching: .images
-            ) {
+            Button {
+                isShowingPhotoPicker = true
+            } label: {
                 Label(
                     L10n.string("documents.upload.choose_photo", language: lang),
                     systemImage: "photo.fill"
@@ -156,6 +156,11 @@ struct DocumentUploadMenu: View {
             }
         }
         .disabled(isProcessing)
+        .photosPicker(
+            isPresented: $isShowingPhotoPicker,
+            selection: $selectedPhotoItem,
+            matching: .images
+        )
         .fileImporter(
             isPresented: $isShowingFileImporter,
             allowedContentTypes: [.pdf, .image],
@@ -193,8 +198,10 @@ struct QuickDocumentsWalletSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(AppPreferences.self) private var preferences: AppPreferences?
 
     @State private var viewerItem: ViewerItem? = nil
+    @State private var processingDeadlineID: UUID? = nil
 
     private struct ViewerItem: Identifiable {
         let id = UUID()
@@ -257,49 +264,108 @@ struct QuickDocumentsWalletSheet: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(documentDeadlines) { deadline in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(deadline.title)
-                                        .font(.subheadline.weight(.semibold))
-                                    Text(
-                                        deadline.documentAttachmentPath != nil
-                                            ? L10n.string("documents.status.attached", language: activeLanguage)
-                                            : L10n.string("documents.status.missing", language: activeLanguage)
-                                    )
-                                    .font(.caption)
-                                    .foregroundStyle(deadline.documentAttachmentPath != nil ? .green : .secondary)
+                            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(deadline.title)
+                                            .font(.subheadline.weight(.semibold))
+                                        Text(
+                                            L10n.format(
+                                                "vehicle.deadlines.expires_on",
+                                                language: activeLanguage,
+                                                deadline.expiryDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+                                            )
+                                        )
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    }
+
+                                    Spacer()
+
+                                    if let docPath = deadline.documentAttachmentPath {
+                                        Button {
+                                            viewerItem = ViewerItem(title: deadline.title, path: docPath)
+                                        } label: {
+                                            Label(
+                                                L10n.string("documents.action.open", language: activeLanguage),
+                                                systemImage: "eye.fill"
+                                            )
+                                            .font(.caption.weight(.semibold))
+                                        }
+                                        .buttonStyle(.bordered)
+                                    }
                                 }
 
-                                Spacer()
-
-                                if let docPath = deadline.documentAttachmentPath {
-                                    Button {
-                                        viewerItem = ViewerItem(title: deadline.title, path: docPath)
-                                    } label: {
-                                        Label(
-                                            L10n.string("documents.action.open", language: activeLanguage),
-                                            systemImage: "eye.fill"
-                                        )
-                                        .font(.caption.weight(.semibold))
-                                    }
-                                    .buttonStyle(.bordered)
-                                } else {
+                                HStack {
                                     DocumentUploadMenu(
-                                        labelKey: "documents.action.attach",
-                                        isProcessing: false
-                                    ) { data, _, ext in
-                                        Task { @MainActor in
-                                            if let path = try? await LocalMediaStore.shared.saveDocumentData(
-                                                data,
-                                                fileExtension: ext
-                                            ) {
-                                                deadline.documentAttachmentPath = path
-                                                try? modelContext.save()
+                                        labelKey: deadline.documentAttachmentPath == nil
+                                            ? "documents.action.attach"
+                                            : "documents.action.update_renew",
+                                        isProcessing: processingDeadlineID == deadline.id
+                                    ) { data, isPDF, ext in
+                                        updateDeadlineDocument(
+                                            deadline: deadline,
+                                            data: data,
+                                            isPDF: isPDF,
+                                            fileExtension: ext
+                                        )
+                                    }
+                                    .font(.caption.weight(.semibold))
+
+                                    Spacer()
+
+                                    if let cost = deadline.estimatedCost, cost > 0 {
+                                        let code = (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
+                                        Text(cost.formatted(.currency(code: code).locale(locale)))
+                                            .font(.caption.weight(.semibold).monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+
+                                if !deadline.archivedDocuments.isEmpty {
+                                    DisclosureGroup(
+                                        L10n.format(
+                                            "documents.history.count_format",
+                                            language: activeLanguage,
+                                            Int64(deadline.archivedDocuments.count)
+                                        )
+                                    ) {
+                                        ForEach(deadline.archivedDocuments) { archived in
+                                            HStack {
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(
+                                                        archived.expiryDate.formatted(
+                                                            Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+                                                        )
+                                                    )
+                                                    .font(.caption.weight(.medium))
+                                                    if let c = archived.cost, c > 0 {
+                                                        let code = (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
+                                                        Text(c.formatted(.currency(code: code).locale(locale)))
+                                                            .font(.caption2)
+                                                            .foregroundStyle(.secondary)
+                                                    }
+                                                }
+                                                Spacer()
+                                                Button {
+                                                    viewerItem = ViewerItem(
+                                                        title: "\(deadline.title) (\(archived.expiryDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))))",
+                                                        path: archived.documentPath
+                                                    )
+                                                } label: {
+                                                    Text(L10n.string("documents.action.open", language: activeLanguage))
+                                                        .font(.caption)
+                                                }
+                                                .buttonStyle(.bordered)
                                             }
+                                            .padding(.vertical, 2)
                                         }
                                     }
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                                 }
                             }
+                            .padding(.vertical, 4)
                         }
                     }
                 }
@@ -316,6 +382,48 @@ struct QuickDocumentsWalletSheet: View {
             .sheet(item: $viewerItem) { item in
                 StoredDocumentViewerSheet(title: item.title, relativePath: item.path)
             }
+        }
+    }
+
+    private func updateDeadlineDocument(
+        deadline: DocumentDeadline,
+        data: Data,
+        isPDF: Bool,
+        fileExtension: String
+    ) {
+        processingDeadlineID = deadline.id
+        Task { @MainActor in
+            defer { processingDeadlineID = nil }
+            guard let newPath = try? await LocalMediaStore.shared.saveDocumentData(
+                data,
+                fileExtension: fileExtension
+            ) else {
+                return
+            }
+
+            deadline.archiveCurrentDocumentIfPresent()
+            deadline.documentAttachmentPath = newPath
+
+            if deadline.kind == .assicurazione || deadline.kind == .bollo,
+               let parsed = await DocumentParserAI.parseDeadline(
+                   data: data,
+                   isPDF: isPDF,
+                   kind: deadline.kind,
+                   aiService: LocalAIService.shared,
+                   language: activeLanguage
+               ) {
+                if let date = parsed.expiryDate { deadline.expiryDate = date }
+                if let cost = parsed.cost, cost > 0 { deadline.estimatedCost = cost }
+                if let provider = parsed.providerName, !provider.isEmpty { deadline.providerName = provider }
+                if let policy = parsed.policyOrContractNumber, !policy.isEmpty { deadline.policyOrContractNumber = policy }
+            }
+
+            try? modelContext.save()
+            NotificationScheduler.triggerReschedule(
+                in: modelContext,
+                preferences: preferences,
+                language: activeLanguage
+            )
         }
     }
 }

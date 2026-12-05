@@ -303,44 +303,104 @@ struct TrackDayComparisonSheet: View {
     }
 }
 
-// MARK: - Interactive Sag Calculator Sheet
+// MARK: - Interactive Sag Calculator Sheet (Front & Rear: Static + Dynamic)
 
 struct SagCalculatorSheet: View {
+    private enum SuspensionEnd: String, CaseIterable, Identifiable {
+        case front
+        case rear
+        var id: String { rawValue }
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
-    @State private var unloadedMm: Double? = nil
-    @State private var staticMm: Double? = nil
-    @State private var riderMm: Double? = nil
+    @State private var selectedEnd: SuspensionEnd = .rear
+
+    // Front Fork measurements (mm)
+    @State private var frontUnloadedMm: Double? = nil
+    @State private var frontStaticMm: Double? = nil
+    @State private var frontDynamicMm: Double? = nil
+
+    // Rear Shock measurements (mm)
+    @State private var rearUnloadedMm: Double? = nil
+    @State private var rearStaticMm: Double? = nil
+    @State private var rearDynamicMm: Double? = nil
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
     }
 
-    private var result: TrackEngine.SagCalculationResult? {
-        guard let l1 = unloadedMm, let l2 = staticMm, let l3 = riderMm else { return nil }
+    private var frontResult: TrackEngine.SagCalculationResult? {
+        guard let l1 = frontUnloadedMm, let l2 = frontStaticMm, let l3 = frontDynamicMm else { return nil }
+        return TrackEngine.calculateSag(unloadedMm: l1, staticMm: l2, riderMm: l3)
+    }
+
+    private var rearResult: TrackEngine.SagCalculationResult? {
+        guard let l1 = rearUnloadedMm, let l2 = rearStaticMm, let l3 = rearDynamicMm else { return nil }
         return TrackEngine.calculateSag(unloadedMm: l1, staticMm: l2, riderMm: l3)
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section(L10n.string("track.sag.measurements_section", language: activeLanguage)) {
-                    sagInputRow(labelKey: "track.sag.l1_unloaded", value: $unloadedMm)
-                    sagInputRow(labelKey: "track.sag.l2_static", value: $staticMm)
-                    sagInputRow(labelKey: "track.sag.l3_rider", value: $riderMm)
+                Section {
+                    Picker(
+                        L10n.string("track.sag.nav_title", language: activeLanguage),
+                        selection: $selectedEnd
+                    ) {
+                        Text(L10n.string("track.sag.end_front", language: activeLanguage))
+                            .tag(SuspensionEnd.front)
+                        Text(L10n.string("track.sag.end_rear", language: activeLanguage))
+                            .tag(SuspensionEnd.rear)
+                    }
+                    .pickerStyle(.segmented)
                 }
 
-                if let result {
+                Section(
+                    L10n.string(
+                        selectedEnd == .front ? "track.sag.front_measurements_section" : "track.sag.rear_measurements_section",
+                        language: activeLanguage
+                    )
+                ) {
+                    if selectedEnd == .front {
+                        sagInputRow(labelKey: "track.sag.l1_unloaded", value: $frontUnloadedMm)
+                        sagInputRow(labelKey: "track.sag.l2_static", value: $frontStaticMm)
+                        sagInputRow(labelKey: "track.sag.l3_rider", value: $frontDynamicMm)
+                    } else {
+                        sagInputRow(labelKey: "track.sag.l1_unloaded", value: $rearUnloadedMm)
+                        sagInputRow(labelKey: "track.sag.l2_static", value: $rearStaticMm)
+                        sagInputRow(labelKey: "track.sag.l3_rider", value: $rearDynamicMm)
+                    }
+                }
+
+                if let activeResult = (selectedEnd == .front ? frontResult : rearResult) {
                     Section(L10n.string("track.sag.results_section", language: activeLanguage)) {
                         LabeledContent(L10n.string("track.sag.static_sag", language: activeLanguage)) {
-                            Text("\(result.staticSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                            Text("\(activeResult.staticSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
                                 .font(.headline.monospacedDigit())
                         }
-                        LabeledContent(L10n.string("track.sag.rider_sag", language: activeLanguage)) {
-                            Text("\(result.riderSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                        LabeledContent(L10n.string("track.sag.dynamic_sag", language: activeLanguage)) {
+                            Text("\(activeResult.riderSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
                                 .font(.headline.monospacedDigit())
                                 .foregroundStyle(.purple)
+                        }
+                    }
+                }
+
+                if frontResult != nil || rearResult != nil {
+                    Section(L10n.string("track.sag.summary_both_section", language: activeLanguage)) {
+                        if let f = frontResult {
+                            LabeledContent(L10n.string("track.sag.end_front", language: activeLanguage)) {
+                                Text("S \(f.staticSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm · D \(f.riderSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                            }
+                        }
+                        if let r = rearResult {
+                            LabeledContent(L10n.string("track.sag.end_rear", language: activeLanguage)) {
+                                Text("S \(r.staticSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm · D \(r.riderSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                            }
                         }
                     }
                 }

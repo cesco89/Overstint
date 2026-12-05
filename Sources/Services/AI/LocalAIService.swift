@@ -1412,7 +1412,13 @@ struct LocalAIService: LocalAIServiceProviding {
         try ensureAvailable()
 
         let session = LanguageModelSession(instructions: """
-        Extract vehicle registration (Libretto di Circolazione) fields from OCR text.
+        Extract vehicle registration (Italian Carta di Circolazione / Documento Unico / EU registration certificate) fields from OCR text.
+        Follow standard EU/Italian harmonized field codes carefully:
+        - (A) = License plate (Targa). Italian format is 5-7 alphanumeric chars (e.g. AB123CD for cars, CD09876 for motorcycles). NEVER put a 17-character VIN in licensePlate.
+        - (B) = First registration date (Data di prima immatricolazione). Convert DD.MM.YYYY or DD/MM/YYYY to YYYY-MM-DD.
+        - (D.1) = Manufacturer brand (Marca), e.g. KTM, DUCATI, BMW, YAMAHA, APRILIA.
+        - (D.3) = Commercial model name (Denominazione commerciale). Prefer (D.3) over internal type code (D.2).
+        - (E) = Vehicle Identification Number / VIN / Numero di telaio. MUST be the 17-character alphanumeric chassis code (e.g. VBK..., ZDM..., WBA..., JYARN..., excluding I, O, Q). NEVER put the license plate (A), approval code (K), or document number into vin.
         Return only values clearly present in the text; leave missing fields nil.
         \(currentPromptLanguageInstruction(for: language))
         """)
@@ -1424,12 +1430,43 @@ struct LocalAIService: LocalAIServiceProviding {
         formatter.dateFormat = "yyyy-MM-dd"
         let parsedDate = generated.registrationDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)) }
 
+        var cleanedPlate = generated.licensePlate?
+            .replacingOccurrences(of: " ", with: "")
+            .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
+            .uppercased()
+        var cleanedVin = generated.vin?
+            .replacingOccurrences(of: " ", with: "")
+            .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
+            .uppercased()
+
+        // Sanity guard: never confuse a 17-char VIN with a short license plate
+        if let p = cleanedPlate, p.count >= 15 {
+            if cleanedVin == nil || (cleanedVin?.count ?? 0) < 15 {
+                cleanedVin = p
+            }
+            cleanedPlate = nil
+        }
+        if let v = cleanedVin, v.count < 11 {
+            if cleanedPlate == nil {
+                cleanedPlate = v
+            }
+            cleanedVin = nil
+        }
+
+        let resolvedYear: Int? = if let y = generated.year, y >= 1950 && y <= 2100 {
+            y
+        } else if let parsedDate {
+            Calendar.current.component(.year, from: parsedDate)
+        } else {
+            nil
+        }
+
         return ParsedRegistrationDocument(
             brand: generated.brand?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines),
             model: generated.model?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines),
-            year: generated.year,
-            licensePlate: generated.licensePlate?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines).uppercased(),
-            vin: generated.vin?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines).uppercased(),
+            year: resolvedYear,
+            licensePlate: cleanedPlate,
+            vin: cleanedVin,
             registrationDate: parsedDate
         )
     }

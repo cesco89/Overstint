@@ -83,9 +83,11 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     var insuranceCost: Double?
     var insuranceProvider: String
     var insurancePolicyNumber: String
+    var insuranceDocumentPath: String?
     var enableRoadTax: Bool
     var roadTaxDate: Date
     var roadTaxCost: Double?
+    var roadTaxDocumentPath: String?
     var enableManufacturerWarranty: Bool
     var manufacturerWarrantyDate: Date
     var manufacturerWarrantyCounterLimit: Double?
@@ -121,9 +123,11 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
             insuranceCost: nil,
             insuranceProvider: "",
             insurancePolicyNumber: "",
+            insuranceDocumentPath: nil,
             enableRoadTax: false,
             roadTaxDate: oneYearAhead,
             roadTaxCost: nil,
+            roadTaxDocumentPath: nil,
             enableManufacturerWarranty: false,
             manufacturerWarrantyDate: twoYearsAhead,
             manufacturerWarrantyCounterLimit: nil,
@@ -994,6 +998,8 @@ struct WizardBureaucracyStepView: View {
     let onSkipToSummary: @MainActor () -> Void
 
     @Environment(\.locale) private var locale
+    @State private var isParsingInsuranceDoc = false
+    @State private var isParsingRoadTaxDoc = false
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -1223,6 +1229,27 @@ struct WizardBureaucracyStepView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 120)
                 }
+
+                HStack {
+                    DocumentUploadMenu(
+                        labelKey: draft.insuranceDocumentPath == nil
+                            ? "documents.upload.add_certificate"
+                            : "documents.upload.replace",
+                        isProcessing: isParsingInsuranceDoc
+                    ) { data, isPDF, ext in
+                        handleWizardDeadlineDoc(data: data, isPDF: isPDF, ext: ext, kind: .assicurazione)
+                    }
+                    .font(.caption.weight(.semibold))
+                    Spacer()
+                    if draft.insuranceDocumentPath != nil {
+                        Label(
+                            L10n.string("documents.status.attached", language: activeLanguage),
+                            systemImage: "checkmark.circle.fill"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                    }
+                }
             }
         }
         .padding(OverstintSpacing.lg)
@@ -1271,10 +1298,64 @@ struct WizardBureaucracyStepView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 120)
                 }
+
+                HStack {
+                    DocumentUploadMenu(
+                        labelKey: draft.roadTaxDocumentPath == nil
+                            ? "documents.upload.add_certificate"
+                            : "documents.upload.replace",
+                        isProcessing: isParsingRoadTaxDoc
+                    ) { data, isPDF, ext in
+                        handleWizardDeadlineDoc(data: data, isPDF: isPDF, ext: ext, kind: .bollo)
+                    }
+                    .font(.caption.weight(.semibold))
+                    Spacer()
+                    if draft.roadTaxDocumentPath != nil {
+                        Label(
+                            L10n.string("documents.status.attached", language: activeLanguage),
+                            systemImage: "checkmark.circle.fill"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                    }
+                }
             }
         }
         .padding(OverstintSpacing.lg)
         .overstintSurfaceCard()
+    }
+
+    private func handleWizardDeadlineDoc(data: Data, isPDF: Bool, ext: String, kind: DeadlineKind) {
+        if kind == .assicurazione { isParsingInsuranceDoc = true } else { isParsingRoadTaxDoc = true }
+        Task { @MainActor in
+            defer {
+                if kind == .assicurazione { isParsingInsuranceDoc = false } else { isParsingRoadTaxDoc = false }
+            }
+            if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(data, fileExtension: ext) {
+                if kind == .assicurazione {
+                    draft.insuranceDocumentPath = savedPath
+                } else {
+                    draft.roadTaxDocumentPath = savedPath
+                }
+            }
+            if let parsed = await DocumentParserAI.parseDeadline(
+                data: data,
+                isPDF: isPDF,
+                kind: kind,
+                aiService: LocalAIService.shared,
+                language: activeLanguage
+            ) {
+                if kind == .assicurazione {
+                    if let d = parsed.expiryDate { draft.insuranceDate = d }
+                    if let c = parsed.cost, c > 0 { draft.insuranceCost = c }
+                    if let p = parsed.providerName, !p.isEmpty { draft.insuranceProvider = p }
+                    if let num = parsed.policyOrContractNumber, !num.isEmpty { draft.insurancePolicyNumber = num }
+                } else {
+                    if let d = parsed.expiryDate { draft.roadTaxDate = d }
+                    if let c = parsed.cost, c > 0 { draft.roadTaxCost = c }
+                }
+            }
+        }
     }
 
     @ViewBuilder

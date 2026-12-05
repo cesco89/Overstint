@@ -90,6 +90,31 @@ struct ComponentDetailView: View {
         )
     }
 
+    private var currentWearUsedBinding: Binding<Double> {
+        Binding(
+            get: {
+                let eval = WearEngine.evaluate(
+                    component: component,
+                    currentCounter: vehicle.currentCounter,
+                    usageUnit: vehicle.usageUnit
+                )
+                return max(0, eval.effectiveUsage)
+            },
+            set: { newUsed in
+                let safeUsed = max(0, newUsed.isFinite ? newUsed : 0)
+                if component.isPaused {
+                    component.accumulatedUsageBeforePause = safeUsed
+                    component.lastResetCounter = vehicle.currentCounter
+                    component.trackWearBonusUsage = 0
+                } else {
+                    component.lastResetCounter = max(0, vehicle.currentCounter - safeUsed)
+                    component.accumulatedUsageBeforePause = max(0, safeUsed - vehicle.currentCounter)
+                    component.trackWearBonusUsage = 0
+                }
+            }
+        )
+    }
+
     private var hasTimeIntervalBinding: Binding<Bool> {
         let source = $component.timeIntervalMonths
         return Binding(
@@ -532,6 +557,21 @@ struct ComponentDetailView: View {
                     TextField(
                         L10n.string("component.config.usage_interval_placeholder", language: activeLanguage),
                         value: usageIntervalBinding,
+                        format: .number.precision(.fractionLength(0...1))
+                    )
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+                    Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                        .foregroundStyle(.secondary)
+                }
+
+                HStack(spacing: OverstintSpacing.sm) {
+                    Text(L10n.string("component.config.current_wear_used", language: activeLanguage))
+                    Spacer()
+                    TextField(
+                        "0",
+                        value: currentWearUsedBinding,
                         format: .number.precision(.fractionLength(0...1))
                     )
                     .keyboardType(.decimalPad)
