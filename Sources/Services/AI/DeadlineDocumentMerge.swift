@@ -28,6 +28,23 @@ enum DeadlineDocumentMerge: Sendable {
         )
     }
 
+    /// True when the rules found every field the AI is asked for: insurance expiry, cost, insurer, policy
+    /// number and payment date; road tax cost and payment date. Then the AI is not called.
+    static func hasEssentialFields(_ document: ParsedDeadlineDocument, kind: DeadlineKind) -> Bool {
+        switch kind {
+        case .assicurazione:
+            return document.expiryDate != nil
+                && document.cost != nil
+                && nonEmpty(document.providerName) != nil
+                && nonEmpty(document.policyOrContractNumber) != nil
+                && document.paymentDate != nil
+        case .bollo:
+            return document.cost != nil && document.paymentDate != nil
+        case .revisione, .warrantyManufacturer, .warrantyExtended, .custom:
+            return true
+        }
+    }
+
     /// Nil when nothing usable remains, or for kinds other than insurance and road tax.
     static func merge(
         deterministic: ParsedDeadlineDocument,

@@ -157,8 +157,9 @@ enum DocumentTextExtractor: Sendable {
 }
 
 /// On-device parsing of vehicle registration, insurance and road tax documents.
-/// Deterministic label parsing always runs (also without Apple Intelligence); the AI only fills
-/// fields the parser did not find, and deterministic values win.
+/// Deterministic label parsing always runs (also without Apple Intelligence). The AI only fills fields the
+/// rules did not find, is skipped when they found the essential ones, and is waited for at most
+/// `DocumentAIRequest.defaultTimeout`; deterministic values win.
 enum DocumentParserAI: Sendable {
     static func parseRegistration(
         data: Data,
@@ -172,21 +173,25 @@ enum DocumentParserAI: Sendable {
         return await parseRegistration(ocrText: text, aiService: aiService, language: language)
     }
 
-    /// Testable entry point: deterministic (B)/(D.1)/(D.3) parsing first, optional AI second,
-    /// deterministic values win. Works when Apple Intelligence is unavailable.
+    /// Testable entry point: deterministic (B)/(D.1)/(D.3) parsing first, optional AI second (at most
+    /// `aiTimeout`), deterministic values win. Works when Apple Intelligence is unavailable or stuck.
     static func parseRegistration(
         ocrText: String,
         aiService: any LocalAIServiceProviding,
         language: AppLanguage,
         referenceDate: Date = .now,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        aiTimeout: Duration = DocumentAIRequest.defaultTimeout,
+        aiGate: DocumentAIGate = .shared
     ) async -> ParsedRegistrationDocument? {
         let trimmed = ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         let deterministic = RegistrationTextParser.parse(trimmed, referenceDate: referenceDate, calendar: calendar)
         var aiResult: ParsedRegistrationDocument?
         if aiService.availability() == .available {
-            aiResult = try? await aiService.parseRegistrationDocument(ocrText: trimmed, language: language)
+            aiResult = await DocumentAIRequest.run(timeout: aiTimeout, gate: aiGate) {
+                try await aiService.parseRegistrationDocument(ocrText: trimmed, language: language)
+            }
         }
         return RegistrationTextParser.merge(
             deterministic: deterministic,
@@ -211,7 +216,8 @@ enum DocumentParserAI: Sendable {
         return await parseDeadline(ocrText: text, kind: kind, aiService: aiService, language: language)
     }
 
-    /// Testable entry point: Italian label parsing first, optional AI second, deterministic values win.
+    /// Testable entry point: Italian label parsing first; the AI only when essential fields are missing,
+    /// waited for at most `aiTimeout`; deterministic values win.
     /// Insurance and road tax only; nil for other kinds or when nothing usable is found.
     static func parseDeadline(
         ocrText: String,
@@ -219,7 +225,9 @@ enum DocumentParserAI: Sendable {
         aiService: any LocalAIServiceProviding,
         language: AppLanguage,
         referenceDate: Date = .now,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        aiTimeout: Duration = DocumentAIRequest.defaultTimeout,
+        aiGate: DocumentAIGate = .shared
     ) async -> ParsedDeadlineDocument? {
         let trimmed = ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
@@ -237,8 +245,11 @@ enum DocumentParserAI: Sendable {
             return nil
         }
         var aiResult: ParsedDeadlineDocument?
-        if aiService.availability() == .available {
-            aiResult = try? await aiService.parseInsuranceOrTaxDocument(ocrText: trimmed, kind: kind, language: language)
+        if !DeadlineDocumentMerge.hasEssentialFields(deterministic, kind: kind),
+           aiService.availability() == .available {
+            aiResult = await DocumentAIRequest.run(timeout: aiTimeout, gate: aiGate) {
+                try await aiService.parseInsuranceOrTaxDocument(ocrText: trimmed, kind: kind, language: language)
+            }
         }
         return DeadlineDocumentMerge.merge(
             deterministic: deterministic,
