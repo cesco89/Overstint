@@ -64,6 +64,8 @@ struct VehicleDetailView: View {
     @State private var isShowingVisualEditor = false
     @State private var policyForSuspensionSheet: DocumentDeadline?
     @State private var deadlineBeingCompleted: DocumentDeadline?
+    @State private var registrationReviewPending = false
+    @State private var isShowingRegistrationReview = false
     @State private var isShowingPausedComponents = false
     @State private var isShowingInactiveComponents = false
     @State private var isShowingDeleteVehicleConfirm = false
@@ -224,6 +226,17 @@ struct VehicleDetailView: View {
                 selectedTab = .wear
             }
         }
+        .onChange(of: vehicle.registrationDate) { oldValue, newValue in
+            guard BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode),
+                  let newValue else {
+                registrationReviewPending = false
+                return
+            }
+            if let oldValue, calendar.isDate(oldValue, inSameDayAs: newValue) {
+                return
+            }
+            registrationReviewPending = true
+        }
         .sensoryFeedback(.impact(weight: .medium), trigger: storageHapticToken)
         .sensoryFeedback(.success, trigger: tireSetHapticToken)
         .sensoryFeedback(.warning, trigger: deleteHapticToken)
@@ -271,6 +284,9 @@ struct VehicleDetailView: View {
         }
         .sheet(item: $deadlineBeingCompleted) { deadline in
             MarkDeadlineDoneSheet(deadline: deadline)
+        }
+        .sheet(isPresented: $isShowingRegistrationReview) {
+            RegistrationDeadlinesReviewSheet(vehicle: vehicle)
         }
         .sheet(item: $exportedPDFItem, onDismiss: cleanupTempPDF) { item in
             PDFLogbookPreviewSheet(
@@ -1260,6 +1276,19 @@ struct VehicleDetailView: View {
                 }
             }
 
+            if (deadline.kind == .revisione || deadline.kind == .bollo),
+               vehicle.registrationDate != nil,
+               BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode) {
+                Button {
+                    isShowingRegistrationReview = true
+                } label: {
+                    Label(
+                        L10n.string("vehicle.deadlines.recalculate_from_registration", language: activeLanguage),
+                        systemImage: "arrow.triangle.2.circlepath"
+                    )
+                }
+            }
+
             if deadline.kind == .assicurazione {
                 Button {
                     policyForSuspensionSheet = deadline
@@ -1533,6 +1562,28 @@ struct VehicleDetailView: View {
                         )
                         .font(.subheadline)
                     }
+                }
+
+                if registrationReviewPending && vehicle.registrationDate != nil {
+                    VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                        Label(
+                            L10n.string("vehicle.registration_review.prompt", language: activeLanguage),
+                            systemImage: "calendar.badge.exclamationmark"
+                        )
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.orange)
+
+                        Button {
+                            registrationReviewPending = false
+                            isShowingRegistrationReview = true
+                        } label: {
+                            Text(L10n.string("vehicle.registration_review.action", language: activeLanguage))
+                                .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    }
+                    .padding(.top, OverstintSpacing.xs)
                 }
             }
 
