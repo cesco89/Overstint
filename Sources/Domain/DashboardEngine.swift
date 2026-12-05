@@ -325,11 +325,14 @@ enum DashboardEngine: Sendable {
             }
 
             for deadline in vehicle.deadlines {
-                let expiryDay = calendar.startOfDay(for: deadline.expiryDate)
+                // Road tax counts to its payment deadline; every other kind to its expiry date.
+                let statusDay = calendar.startOfDay(
+                    for: BureaucracyEngine.statusDate(kind: deadline.kind, expiryDate: deadline.expiryDate, calendar: calendar)
+                )
                 let rawDaysRemaining = calendar.dateComponents(
                     [.day],
                     from: referenceDay,
-                    to: expiryDay
+                    to: statusDay
                 ).day ?? 0
 
                 if deadline.kind == .assicurazione && deadline.isSuspended {

@@ -120,7 +120,7 @@ struct DashboardEngineTests {
             id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000011")),
             kind: .bollo,
             title: "Road Tax",
-            expiryDate: try Self.makeDate(year: 2026, month: 5, day: 29) // -3 days
+            expiryDate: try Self.makeDate(year: 2026, month: 4, day: 30) // due April, payable until 31 May: -1 day
         )
         let dueTodayDeadline = DashboardDeadlineInput(
             id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000012")),
@@ -746,5 +746,56 @@ struct DashboardEngineTests {
             calendar: Self.utcCalendar
         )
         #expect(overdueSnapshot.overdueItems.map(\.title) == ["Oil & Filter"])
+    }
+
+    @Test("Road tax stays upcoming during its payment window and is overdue after it")
+    func roadTaxPaymentWindowBuckets() throws {
+        let refDate = try Self.makeDate(year: 2026, month: 12, day: 5)
+        let inWindow = DashboardDeadlineInput(
+            id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000201")),
+            kind: .bollo,
+            title: "Road Tax In Window",
+            expiryDate: try Self.makeDate(year: 2026, month: 11, day: 30) // payable until 31 Dec
+        )
+        let afterWindow = DashboardDeadlineInput(
+            id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000202")),
+            kind: .bollo,
+            title: "Road Tax Late",
+            expiryDate: try Self.makeDate(year: 2026, month: 10, day: 31) // payable until 30 Nov
+        )
+        let inspectionSameDay = DashboardDeadlineInput(
+            id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000203")),
+            kind: .revisione,
+            title: "Inspection Same Day",
+            expiryDate: try Self.makeDate(year: 2026, month: 11, day: 30)
+        )
+        let vehicle = DashboardVehicleInput(
+            id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000200")),
+            name: "Test Car",
+            deadlines: [inWindow, afterWindow, inspectionSameDay]
+        )
+
+        let snapshot = DashboardEngine.evaluate(
+            vehicles: [vehicle],
+            upcomingWindowDays: 30,
+            referenceDate: refDate,
+            calendar: Self.utcCalendar
+        )
+
+        #expect(snapshot.upcomingItems.map(\.title) == ["Road Tax In Window"])
+        #expect(Set(snapshot.overdueItems.map(\.title)) == ["Road Tax Late", "Inspection Same Day"])
+        let upcoming = try #require(snapshot.upcomingItems.first)
+        if case let .deadline(_, _, expiryDate, daysRemaining, _, _) = upcoming.kind {
+            #expect(daysRemaining == 26)
+            #expect(expiryDate == (try Self.makeDate(year: 2026, month: 11, day: 30)))
+        } else {
+            Issue.record("expected a deadline item")
+        }
+        let late = try #require(snapshot.overdueItems.first { $0.title == "Road Tax Late" })
+        if case let .deadline(_, _, _, daysRemaining, _, _) = late.kind {
+            #expect(daysRemaining == -5)
+        } else {
+            Issue.record("expected a deadline item")
+        }
     }
 }
