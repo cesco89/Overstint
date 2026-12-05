@@ -10,7 +10,9 @@ struct RegistrationTextFields: Sendable, Equatable {
 /// Deterministic, marker-based parser for the Italian registration certificate (libretto).
 enum RegistrationTextParser: Sendable {
     private static let firstRegistrationMarker = #"\(\s*B\s*\)|^B\s*\)|^\(\s*B(?![A-Za-z0-9.])"#
-    private static let anyFieldMarker = #"\(\s*[A-Z](?:\s*\.\s*\d+)*\s*\)"#
+    /// Common OCR misreads of the (B) marker, used only when no (B) date was found.
+    private static let lookalikeRegistrationMarker = #"\(\s*[8b]\s*\)|^[8b]\s*\)"#
+    private static let anyFieldMarker =#"\(\s*[A-Z](?:\s*\.\s*\d+)*\s*\)"#
     private static let brandMarker = #"\(\s*D\s*\.?\s*1\s*\)"#
     private static let modelMarker = #"\(\s*D\s*\.?\s*3\s*\)"#
     private static let datePattern = #"(?<!\d)(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?!\d)"#
@@ -25,7 +27,8 @@ enum RegistrationTextParser: Sendable {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
 
-        let date = firstRegistrationDate(in: lines, referenceDate: referenceDate, calendar: calendar)
+        let date = firstRegistrationDate(markerPattern: firstRegistrationMarker, in: lines, referenceDate: referenceDate, calendar: calendar)
+            ?? firstRegistrationDate(markerPattern: lookalikeRegistrationMarker, in: lines, referenceDate: referenceDate, calendar: calendar)
         let brand = fieldValue(markerPattern: brandMarker, in: lines)
         let rawModel = fieldValue(markerPattern: modelMarker, in: lines)
 
@@ -54,6 +57,7 @@ enum RegistrationTextParser: Sendable {
         return nonEmpty(String(remainder.drop(while: isSeparator)))
     }
 
+    /// Combines deterministic and AI fields. Deterministic values win; the registration date is never taken from the AI.
     static func merge(
         deterministic: RegistrationTextFields,
         ai: ParsedRegistrationDocument?,
@@ -61,13 +65,9 @@ enum RegistrationTextParser: Sendable {
         referenceDate: Date = .now,
         calendar: Calendar = .current
     ) -> ParsedRegistrationDocument? {
-        var date = deterministic.registrationDate
-        if date == nil,
-           let aiDate = ai?.registrationDate,
-           calendar.startOfDay(for: aiDate) <= calendar.startOfDay(for: referenceDate),
-           appearsLiterally(aiDate, in: ocrText, calendar: calendar) {
-            date = aiDate
-        }
+        // Only the deterministic (B) date is used. The AI date is ignored on purpose: the certificate
+        // also prints the owner's date of birth, and the AI cannot be trusted to tell them apart.
+        let date = deterministic.registrationDate
 
         let year = date.map { calendar.component(.year, from: $0) }
         let brand = nonEmpty(deterministic.brand) ?? nonEmpty(ai?.brand)
@@ -88,19 +88,22 @@ enum RegistrationTextParser: Sendable {
         )
     }
 
-    /// First valid date attached to a (B) marker. Dates without that marker are never considered,
-    /// because the certificate also prints the owner's date of birth.
+    /// First valid date attached to a registration marker. Dates without that marker are never
+    /// considered, because the certificate also prints the owner's date of birth. Same-line text
+    /// stops at the next field marker; following lines are read only when no other field starts
+    /// on the marker line and stop at the next marker.
     private static func firstRegistrationDate(
+        markerPattern: String,
         in lines: [String],
         referenceDate: Date,
         calendar: Calendar
     ) -> Date? {
         for (index, line) in lines.enumerated() {
-            guard let marker = firstMatch(of: firstRegistrationMarker, in: line) else { continue }
+            guard let marker = firstMatch(of: markerPattern, in: line) else { continue }
 
-            let rest = String(line[marker.upperBound...])
-            var candidates = [rest]
-            if firstMatch(of: datePattern, in: rest) == nil {
+            let sameLine = sameLineValue(after: marker, in: line)
+            var candidates = [sameLine.text]
+            if firstMatch(of: datePattern, in: sameLine.text) == nil, !sameLine.hasLaterMarker {
                 for following in lines.dropFirst(index + 1).prefix(2) {
                     if firstMatch(of: anyFieldMarker, in: following) != nil { break }
                     candidates.append(following)
@@ -163,10 +166,13 @@ enum RegistrationTextParser: Sendable {
         for (index, line) in lines.enumerated() {
             guard let marker = firstMatch(of: markerPattern, in: line) else { continue }
 
-            let sameLine = line[marker.upperBound...]
-                .drop(while: { $0.isWhitespace || $0 == ":" || $0 == "-" })
-            if let value = nonEmpty(String(sameLine)) {
+            let sameLine = sameLineValue(after: marker, in: line)
+            let trimmedSameLine = sameLine.text.drop(while: { $0.isWhitespace || $0 == ":" || $0 == "-" })
+            if let value = nonEmpty(String(trimmedSameLine)) {
                 return value
+            }
+            if sameLine.hasLaterMarker {
+                return nil
             }
             guard let following = lines.dropFirst(index + 1).first,
                   firstMatch(of: anyFieldMarker, in: following) == nil
@@ -178,19 +184,14 @@ enum RegistrationTextParser: Sendable {
         return nil
     }
 
-    private static func appearsLiterally(_ date: Date, in text: String, calendar: Calendar) -> Bool {
-        let components = calendar.dateComponents([.year, .month, .day], from: date)
-        guard let year = components.year, let month = components.month, let day = components.day else {
-            return false
+    /// Text after a marker on the same line, cut at the next field marker (if any).
+    /// `hasLaterMarker` is true when another field starts on the same line.
+    private static func sameLineValue(after marker: Range<String.Index>, in line: String) -> (text: String, hasLaterMarker: Bool) {
+        let rest = String(line[marker.upperBound...])
+        guard let next = firstMatch(of: anyFieldMarker, in: rest) else {
+            return (rest, false)
         }
-        let separators: [String] = [".", "/", "-"]
-        let spellings = separators.flatMap { (separator: String) -> [String] in
-            return [
-                String(format: "%02d\(separator)%02d\(separator)%04d", day, month, year),
-                "\(day)\(separator)\(month)\(separator)\(year)"
-            ]
-        }
-        return spellings.contains { text.contains($0) }
+        return (String(rest[..<next.lowerBound]), true)
     }
 
     private static func firstMatch(of pattern: String, in text: String) -> Range<String.Index>? {
