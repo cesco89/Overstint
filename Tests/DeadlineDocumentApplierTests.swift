@@ -404,4 +404,54 @@ struct DeadlineDocumentApplierTests {
         )
         #expect(third.values.notes.hasPrefix("Own note\nAgency: AGENZIA TEST SRL\nPaid on "))
     }
+
+    @Test("F11: feedback says nothing changed when values were read but every target field was typed")
+    func feedbackSummary() throws {
+        let expiry = try Self.makeDate(year: 2027, month: 12, day: 5)
+        let receiptWithoutDate = ParsedDeadlineDocument(
+            expiryDate: nil,
+            cost: 187.45,
+            providerName: nil,
+            policyOrContractNumber: nil,
+            paymentDate: nil,
+            intermediaryName: nil
+        )
+        var typedForm = Self.emptyForm(expiry: expiry)
+        typedForm.cost = 190
+        let typed = DeadlineDocumentApplier.fill(
+            parsed: receiptWithoutDate,
+            kind: .bollo,
+            form: typedForm,
+            userEdited: [.cost],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(DocumentReadFeedback(fill: typed).summary == .nothingChanged)
+
+        let filled = DeadlineDocumentApplier.fill(
+            parsed: receiptWithoutDate,
+            kind: .bollo,
+            form: Self.emptyForm(expiry: expiry),
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(DocumentReadFeedback(fill: filled).summary == .filled(1))
+
+        let nothing = DeadlineDocumentApplier.fill(
+            parsed: nil,
+            kind: .bollo,
+            form: Self.emptyForm(expiry: expiry),
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(DocumentReadFeedback(fill: nothing).summary == .nothingFound)
+    }
 }
