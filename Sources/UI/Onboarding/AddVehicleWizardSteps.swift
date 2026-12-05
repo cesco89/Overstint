@@ -100,6 +100,12 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     var roadTaxSchedule: BureaucracyEngine.ScheduledDueDate? = nil
     var roadTaxChoice: BureaucracyEngine.PastDueChoice? = nil
     var hasManualRoadTaxOverride: Bool = false
+    var insuranceNotes: String = ""
+    var roadTaxNotes: String = ""
+    /// Fields the user typed in each card: a document read later never overwrites them.
+    /// Kept in the draft so they survive moving between wizard steps.
+    var insuranceEditedFields: Set<DeadlineDocumentField> = []
+    var roadTaxEditedFields: Set<DeadlineDocumentField> = []
 
     /// Builds smart bureaucracy defaults using `BureaucracyEngine` for the chosen `TrackUsageMode`.
     static func makeDefault(
@@ -1114,6 +1120,11 @@ struct WizardBureaucracyStepView: View {
     @Environment(\.locale) private var locale
     @State private var isParsingInsuranceDoc = false
     @State private var isParsingRoadTaxDoc = false
+    /// Fields filled by the last document read (highlighted until edited).
+    @State private var insuranceFilledFields: Set<DeadlineDocumentField> = []
+    @State private var roadTaxFilledFields: Set<DeadlineDocumentField> = []
+    @State private var insuranceReadFeedback: DocumentReadFeedback? = nil
+    @State private var roadTaxReadFeedback: DocumentReadFeedback? = nil
 
     private var activeLanguage: AppLanguage {
         L10n.activeAppLanguage(locale: locale)
@@ -1159,6 +1170,31 @@ struct WizardBureaucracyStepView: View {
                 draft.hasManualRoadTaxOverride = true
                 draft.roadTaxSchedule = nil
                 draft.roadTaxChoice = nil
+                draft.roadTaxEditedFields.insert(.expiryDate)
+                roadTaxFilledFields.remove(.expiryDate)
+            }
+        )
+    }
+
+    /// Binding to a draft field that records a user edit (a later document read keeps it) and drops its highlight.
+    /// Writes of the unchanged value (a text field gaining or losing focus) are not edits.
+    private func tracked<Value: Equatable & Sendable>(
+        _ keyPath: WritableKeyPath<WizardBureaucracyDraft, Value> & Sendable,
+        _ field: DeadlineDocumentField,
+        kind: DeadlineKind
+    ) -> Binding<Value> {
+        Binding(
+            get: { draft[keyPath: keyPath] },
+            set: { newValue in
+                guard newValue != draft[keyPath: keyPath] else { return }
+                draft[keyPath: keyPath] = newValue
+                if kind == .assicurazione {
+                    draft.insuranceEditedFields.insert(field)
+                    insuranceFilledFields.remove(field)
+                } else {
+                    draft.roadTaxEditedFields.insert(field)
+                    roadTaxFilledFields.remove(field)
+                }
             }
         )
     }
@@ -1359,22 +1395,25 @@ struct WizardBureaucracyStepView: View {
 
                 DatePicker(
                     L10n.string("wizard.bureaucracy.expiry_date", language: activeLanguage),
-                    selection: $draft.insuranceDate,
+                    selection: tracked(\.insuranceDate, .expiryDate, kind: .assicurazione),
                     displayedComponents: .date
                 )
                 .font(.subheadline)
+                .documentReadHighlight(insuranceFilledFields.contains(.expiryDate), language: activeLanguage)
 
                 TextField(
                     L10n.string("wizard.bureaucracy.insurance_provider", language: activeLanguage),
-                    text: $draft.insuranceProvider
+                    text: tracked(\.insuranceProvider, .provider, kind: .assicurazione)
                 )
                 .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(insuranceFilledFields.contains(.provider), language: activeLanguage)
 
                 TextField(
                     L10n.string("wizard.bureaucracy.insurance_policy_number", language: activeLanguage),
-                    text: $draft.insurancePolicyNumber
+                    text: tracked(\.insurancePolicyNumber, .policyNumber, kind: .assicurazione)
                 )
                 .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(insuranceFilledFields.contains(.policyNumber), language: activeLanguage)
 
                 HStack {
                     Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
@@ -1382,7 +1421,7 @@ struct WizardBureaucracyStepView: View {
                     Spacer()
                     TextField(
                         "0",
-                        value: $draft.insuranceCost,
+                        value: tracked(\.insuranceCost, .cost, kind: .assicurazione),
                         format: .number.precision(.fractionLength(0...2))
                     )
                     .keyboardType(.decimalPad)
@@ -1391,6 +1430,16 @@ struct WizardBureaucracyStepView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 120)
                 }
+                .documentReadHighlight(insuranceFilledFields.contains(.cost), language: activeLanguage)
+
+                TextField(
+                    L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
+                    text: tracked(\.insuranceNotes, .notes, kind: .assicurazione),
+                    axis: .vertical
+                )
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(insuranceFilledFields.contains(.notes), language: activeLanguage)
 
                 HStack {
                     DocumentUploadMenu(
@@ -1411,6 +1460,10 @@ struct WizardBureaucracyStepView: View {
                         .font(.caption)
                         .foregroundStyle(.green)
                     }
+                }
+
+                if let insuranceReadFeedback {
+                    DocumentReadFeedbackView(feedback: insuranceReadFeedback, locale: locale, language: activeLanguage)
                 }
             }
         }
@@ -1444,6 +1497,7 @@ struct WizardBureaucracyStepView: View {
                     displayedComponents: .date
                 )
                 .font(.subheadline)
+                .documentReadHighlight(roadTaxFilledFields.contains(.expiryDate), language: activeLanguage)
 
                 if let schedule = draft.roadTaxSchedule, schedule.isPastDue, !draft.hasManualRoadTaxOverride {
                     PastDueQuestionView(
@@ -1482,6 +1536,7 @@ struct WizardBureaucracyStepView: View {
                     if draft.hasRegistrationDate && draft.hasManualRoadTaxOverride {
                         Button(L10n.string("vehicle.deadlines.recalculate_from_registration", language: activeLanguage)) {
                             draft.hasManualRoadTaxOverride = false
+                            roadTaxFilledFields.remove(.expiryDate)
                             draft.recalculateRoadDeadlines()
                         }
                         .font(.caption.weight(.semibold))
@@ -1494,7 +1549,7 @@ struct WizardBureaucracyStepView: View {
                     Spacer()
                     TextField(
                         "0",
-                        value: $draft.roadTaxCost,
+                        value: tracked(\.roadTaxCost, .cost, kind: .bollo),
                         format: .number.precision(.fractionLength(0...2))
                     )
                     .keyboardType(.decimalPad)
@@ -1503,6 +1558,16 @@ struct WizardBureaucracyStepView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 120)
                 }
+                .documentReadHighlight(roadTaxFilledFields.contains(.cost), language: activeLanguage)
+
+                TextField(
+                    L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
+                    text: tracked(\.roadTaxNotes, .notes, kind: .bollo),
+                    axis: .vertical
+                )
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(roadTaxFilledFields.contains(.notes), language: activeLanguage)
 
                 HStack {
                     DocumentUploadMenu(
@@ -1524,6 +1589,10 @@ struct WizardBureaucracyStepView: View {
                         .foregroundStyle(.green)
                     }
                 }
+
+                if let roadTaxReadFeedback {
+                    DocumentReadFeedbackView(feedback: roadTaxReadFeedback, locale: locale, language: activeLanguage)
+                }
             }
         }
         .padding(OverstintSpacing.lg)
@@ -1543,27 +1612,64 @@ struct WizardBureaucracyStepView: View {
                     draft.roadTaxDocumentPath = savedPath
                 }
             }
-            if let parsed = await DocumentParserAI.parseDeadline(
+            let parsed = await DocumentParserAI.parseDeadline(
                 data: data,
                 isPDF: isPDF,
                 kind: kind,
                 aiService: LocalAIService.shared,
                 language: activeLanguage
-            ) {
-                if kind == .assicurazione {
-                    if let d = parsed.expiryDate { draft.insuranceDate = d }
-                    if let c = parsed.cost, c > 0 { draft.insuranceCost = c }
-                    if let p = parsed.providerName, !p.isEmpty { draft.insuranceProvider = p }
-                    if let num = parsed.policyOrContractNumber, !num.isEmpty { draft.insurancePolicyNumber = num }
-                } else {
-                    if let d = parsed.expiryDate {
-                        draft.roadTaxDate = d
-                        draft.hasManualRoadTaxOverride = true
-                        draft.roadTaxSchedule = nil
-                        draft.roadTaxChoice = nil
-                    }
-                    if let c = parsed.cost, c > 0 { draft.roadTaxCost = c }
+            )
+            // Form values and user edits are read AFTER parsing, so typing during parsing is never overwritten.
+            if kind == .assicurazione {
+                let fill = DeadlineDocumentApplier.fill(
+                    parsed: parsed,
+                    kind: .assicurazione,
+                    form: DeadlineFormValues(
+                        expiryDate: draft.insuranceDate,
+                        cost: draft.insuranceCost,
+                        providerName: draft.insuranceProvider,
+                        policyNumber: draft.insurancePolicyNumber,
+                        notes: draft.insuranceNotes
+                    ),
+                    userEdited: draft.insuranceEditedFields,
+                    recordedExpiryDate: nil,
+                    registrationDate: nil,
+                    language: activeLanguage
+                )
+                draft.insuranceDate = fill.values.expiryDate
+                draft.insuranceCost = fill.values.cost
+                draft.insuranceProvider = fill.values.providerName
+                draft.insurancePolicyNumber = fill.values.policyNumber
+                draft.insuranceNotes = fill.values.notes
+                insuranceFilledFields = fill.filledFields
+                insuranceReadFeedback = DocumentReadFeedback(fill: fill)
+            } else {
+                let fill = DeadlineDocumentApplier.fill(
+                    parsed: parsed,
+                    kind: .bollo,
+                    form: DeadlineFormValues(
+                        expiryDate: draft.resolvedRoadTaxDate(),
+                        cost: draft.roadTaxCost,
+                        providerName: "",
+                        policyNumber: "",
+                        notes: draft.roadTaxNotes
+                    ),
+                    userEdited: draft.roadTaxEditedFields,
+                    recordedExpiryDate: nil,
+                    registrationDate: draft.hasRegistrationDate ? draft.registrationDate : nil,
+                    language: activeLanguage
+                )
+                if fill.filledFields.contains(.expiryDate) {
+                    // Next due date of the registration month: kept as a manual date ("Recalculate" restores the rule).
+                    draft.roadTaxDate = fill.values.expiryDate
+                    draft.hasManualRoadTaxOverride = true
+                    draft.roadTaxSchedule = nil
+                    draft.roadTaxChoice = nil
                 }
+                draft.roadTaxCost = fill.values.cost
+                draft.roadTaxNotes = fill.values.notes
+                roadTaxFilledFields = fill.filledFields
+                roadTaxReadFeedback = DocumentReadFeedback(fill: fill)
             }
         }
     }
