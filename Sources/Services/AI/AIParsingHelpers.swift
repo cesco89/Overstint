@@ -151,7 +151,7 @@ enum AIParsingHelpers: Sendable {
     }
 
     /// Parses ISO-8601 dates, relative Italian/English tokens (`today`/`oggi`, `yesterday`/`ieri`),
-    /// and European numeric dates (`dd/MM/yyyy`, `dd-MM-yyyy`), rejecting years outside `1950...2100`.
+    /// and European numeric dates (`dd/MM/yyyy`, `dd-MM-yyyy`, `dd.MM.yyyy`), rejecting years outside `1950...2100`.
     static func parseDate(
         _ raw: String?,
         referenceDate: Date = .now,
@@ -170,7 +170,7 @@ enum AIParsingHelpers: Sendable {
             return calendar.date(byAdding: .day, value: -1, to: todayStart)
         }
 
-        let formats = ["yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy", "yyyy/MM/dd"]
+        let formats = ["yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy", "dd.MM.yyyy", "yyyy/MM/dd"]
         for format in formats {
             let formatter = DateFormatter()
             formatter.locale = posixLocale
