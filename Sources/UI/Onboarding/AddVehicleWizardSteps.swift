@@ -1196,6 +1196,7 @@ struct WizardBureaucracyStepView: View {
             set: { enabled in
                 draft.hasRegistrationDate = enabled
                 draft.recalculateRoadDeadlines()
+                refreshRoadTaxFromLoadedReceipt()
             }
         )
     }
@@ -1205,7 +1206,9 @@ struct WizardBureaucracyStepView: View {
             get: { draft.registrationDate },
             set: { newDate in
                 draft.registrationDate = newDate
+                draft.isRegistrationDateSet = true
                 draft.recalculateRoadDeadlines()
+                refreshRoadTaxFromLoadedReceipt()
             }
         )
     }
@@ -1230,6 +1233,7 @@ struct WizardBureaucracyStepView: View {
                 draft.hasManualRoadTaxOverride = true
                 draft.roadTaxSchedule = nil
                 draft.roadTaxChoice = nil
+                draft.isRoadTaxDateFromReceipt = false
                 draft.roadTaxEditedFields.insert(.expiryDate)
                 roadTaxFilledFields.remove(.expiryDate)
             }
@@ -1596,6 +1600,7 @@ struct WizardBureaucracyStepView: View {
                     if draft.hasRegistrationDate && draft.hasManualRoadTaxOverride {
                         Button(L10n.string("vehicle.deadlines.recalculate_from_registration", language: activeLanguage)) {
                             draft.hasManualRoadTaxOverride = false
+                            draft.isRoadTaxDateFromReceipt = false
                             roadTaxFilledFields.remove(.expiryDate)
                             draft.recalculateRoadDeadlines()
                         }
@@ -1659,6 +1664,21 @@ struct WizardBureaucracyStepView: View {
         .overstintSurfaceCard()
     }
 
+    /// After a registration date change: the road tax receipt already read is placed in the registration month.
+    private func refreshRoadTaxFromLoadedReceipt() {
+        guard draft.roadTaxReceiptPaymentDate != nil else { return }
+        draft.applyLoadedRoadTaxReceipt()
+        if draft.isRoadTaxDateFromReceipt {
+            roadTaxFilledFields.insert(.expiryDate)
+        } else {
+            roadTaxFilledFields.remove(.expiryDate)
+        }
+        if let outcome = draft.loadedRoadTaxReceiptOutcome() {
+            roadTaxReadFeedback?.roadTaxOutcome = outcome
+            roadTaxReadFeedback?.roadTaxDueMonthUnknown = false
+        }
+    }
+
     private func handleWizardDeadlineDoc(data: Data, isPDF: Bool, ext: String, kind: DeadlineKind) {
         if kind == .assicurazione { isParsingInsuranceDoc = true } else { isParsingRoadTaxDoc = true }
         Task { @MainActor in
@@ -1716,15 +1736,17 @@ struct WizardBureaucracyStepView: View {
                     ),
                     userEdited: draft.roadTaxEditedFields,
                     recordedExpiryDate: nil,
-                    registrationDate: draft.hasRegistrationDate ? draft.registrationDate : nil,
+                    registrationDate: draft.registrationDateForReceipts,
                     language: activeLanguage
                 )
+                draft.roadTaxReceiptPaymentDate = parsed?.paymentDate
                 if fill.filledFields.contains(.expiryDate) {
-                    // Next due date of the registration month: kept as a manual date ("Recalculate" restores the rule).
+                    // Next due date of the registration month: a receipt date (it follows registration changes; "Recalculate" restores the rule).
                     draft.roadTaxDate = fill.values.expiryDate
                     draft.hasManualRoadTaxOverride = true
                     draft.roadTaxSchedule = nil
                     draft.roadTaxChoice = nil
+                    draft.isRoadTaxDateFromReceipt = true
                 }
                 draft.roadTaxCost = fill.values.cost
                 draft.roadTaxNotes = fill.values.notes

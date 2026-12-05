@@ -733,7 +733,9 @@ struct AddVehicleWizardView: View {
                 if let parsedDate = parsed.registrationDate {
                     bureaucracyDraft.hasRegistrationDate = true
                     bureaucracyDraft.registrationDate = parsedDate
+                    bureaucracyDraft.isRegistrationDateSet = true
                     bureaucracyDraft.recalculateRoadDeadlines()
+                    bureaucracyDraft.applyLoadedRoadTaxReceipt()
                 }
                 if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     let combined = [brand, model].filter { !$0.isEmpty }.joined(separator: " ")
