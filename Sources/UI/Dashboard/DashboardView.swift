@@ -733,6 +733,7 @@ struct DashboardView: View {
 
                     Text(deadlineSummaryText(
                         item: item,
+                        kind: kind,
                         expiryDate: expiryDate,
                         daysRemaining: daysRemaining,
                         isSuspended: isSuspended,
@@ -891,6 +892,7 @@ struct DashboardView: View {
 
     private func deadlineSummaryText(
         item: DashboardItem,
+        kind: DeadlineKind,
         expiryDate: Date,
         daysRemaining: Int,
         isSuspended: Bool,
@@ -902,11 +904,24 @@ struct DashboardView: View {
             formattedDate(expiryDate)
         )
 
-        if isSuspended {
-            return expiresText
+        let dateParts: [String] = if kind == .bollo {
+            [
+                RoadTaxDueText.dueMonth(expiryDate, locale: locale, language: activeLanguage),
+                RoadTaxDueText.payableUntil(
+                    BureaucracyEngine.roadTaxPaymentDeadline(dueDate: expiryDate, calendar: calendar),
+                    locale: locale,
+                    language: activeLanguage
+                )
+            ]
+        } else {
+            [expiresText]
         }
 
-        var detailParts: [String] = [expiresText]
+        if isSuspended {
+            return dateParts.joined(separator: " · ")
+        }
+
+        var detailParts: [String] = dateParts
 
         if let warrantyStatus {
             if let usageRemaining = warrantyStatus.usageRemaining, warrantyStatus.isCovered {

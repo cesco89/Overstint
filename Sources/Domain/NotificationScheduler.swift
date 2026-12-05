@@ -389,7 +389,10 @@ enum NotificationScheduler: Sendable {
                 continue
             }
 
-            let expiryDay = calendar.startOfDay(for: deadline.expiryDate)
+            // Road tax reminders count down to the payment deadline; other kinds to the expiry date.
+            let expiryDay = calendar.startOfDay(
+                for: BureaucracyEngine.statusDate(kind: deadline.kind, expiryDate: deadline.expiryDate, calendar: calendar)
+            )
             let offsets = Set(deadline.notifyDaysBefore.filter { $0 >= 0 } + [0]).sorted(by: >)
 
             for daysBefore in offsets {
@@ -414,12 +417,21 @@ enum NotificationScheduler: Sendable {
                         bundle: bundle,
                         vehicle.name
                     )
-                    body = L10n.format(
-                        "notification.deadline.due.body",
-                        language: input.language,
-                        bundle: bundle,
-                        deadline.title
-                    )
+                    if deadline.kind == .bollo {
+                        body = L10n.format(
+                            "notification.deadline.road_tax_due.body",
+                            language: input.language,
+                            bundle: bundle,
+                            deadline.title
+                        )
+                    } else {
+                        body = L10n.format(
+                            "notification.deadline.due.body",
+                            language: input.language,
+                            bundle: bundle,
+                            deadline.title
+                        )
+                    }
                 } else {
                     priority = .deadlineUpcoming
                     title = L10n.format(
@@ -428,13 +440,23 @@ enum NotificationScheduler: Sendable {
                         bundle: bundle,
                         vehicle.name
                     )
-                    body = L10n.format(
-                        "notification.deadline.upcoming.body",
-                        language: input.language,
-                        bundle: bundle,
-                        deadline.title,
-                        Int64(daysBefore)
-                    )
+                    if deadline.kind == .bollo {
+                        body = L10n.format(
+                            "notification.deadline.road_tax_upcoming.body",
+                            language: input.language,
+                            bundle: bundle,
+                            deadline.title,
+                            Int64(daysBefore)
+                        )
+                    } else {
+                        body = L10n.format(
+                            "notification.deadline.upcoming.body",
+                            language: input.language,
+                            bundle: bundle,
+                            deadline.title,
+                            Int64(daysBefore)
+                        )
+                    }
                 }
 
                 results.append(
