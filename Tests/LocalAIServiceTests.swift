@@ -166,6 +166,18 @@ struct LocalAIServiceTests {
         }
     }
 
+    @Test("AIParsingHelpers parses dotted European dates")
+    func dottedDateParsing() throws {
+        let referenceDate = try Self.makeDate(year: 2026, month: 12, day: 5)
+        let expected = try Self.makeDate(year: 2020, month: 2, day: 1)
+
+        let parsed = AIParsingHelpers.parseDate("01.02.2020", referenceDate: referenceDate, calendar: Self.utcCalendar)
+        let impossible = AIParsingHelpers.parseDate("31.02.2020", referenceDate: referenceDate, calendar: Self.utcCalendar)
+
+        #expect(parsed == expected)
+        #expect(impossible == nil)
+    }
+
     @Test("AIParsingHelpers resolves parts, labor, total override, and rejects negative or non-finite costs")
     func costSanitizationAndResolution() {
         let matchedSum = AIParsingHelpers.resolveCostFields(partsCost: 120.0, laborCost: 80.0, totalCost: 200.0)
