@@ -541,9 +541,10 @@ struct AddDeadlineSheet: View {
 
                     DatePicker(
                         L10n.string("vehicle.deadline_add.expiry_date", language: activeLanguage),
-                        selection: $expiryDate,
+                        selection: expiryDateBinding,
                         displayedComponents: .date
                     )
+                    .documentReadHighlight(filledFields.contains(.expiryDate), language: activeLanguage)
 
                     if kind == .bollo {
                         Text(RoadTaxDueText.payableUntil(
@@ -567,13 +568,14 @@ struct AddDeadlineSheet: View {
                         Spacer()
                         TextField(
                             "0",
-                            value: $estimatedCost,
+                            value: costBinding,
                             format: .number.precision(.fractionLength(0...2))
                         )
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .monospacedDigit()
                     }
+                    .documentReadHighlight(filledFields.contains(.cost), language: activeLanguage)
 
                     if kind == .revisione, let registrationDate = vehicle.registrationDate {
                         Button {
@@ -635,22 +637,25 @@ struct AddDeadlineSheet: View {
                 Section(L10n.string("vehicle.deadline_add.provider_section", language: activeLanguage)) {
                     TextField(
                         L10n.string("vehicle.deadline_add.provider", language: activeLanguage),
-                        text: $providerName
+                        text: providerBinding
                     )
+                    .documentReadHighlight(filledFields.contains(.provider), language: activeLanguage)
 
                     TextField(
                         L10n.string("vehicle.deadline_add.policy_number", language: activeLanguage),
-                        text: $policyOrContractNumber
+                        text: policyBinding
                     )
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.characters)
+                    .documentReadHighlight(filledFields.contains(.policyNumber), language: activeLanguage)
 
                     TextField(
                         L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
-                        text: $notes,
+                        text: notesBinding,
                         axis: .vertical
                     )
                     .lineLimit(2...4)
+                    .documentReadHighlight(filledFields.contains(.notes), language: activeLanguage)
                 }
 
                 Section(L10n.string("documents.deadline.section_title", language: activeLanguage)) {
@@ -661,6 +666,10 @@ struct AddDeadlineSheet: View {
                         isProcessing: isParsingDocument
                     ) { data, isPDF, ext in
                         handleDeadlineDocumentPicked(data: data, isPDF: isPDF, fileExtension: ext)
+                    }
+
+                    if let readFeedback {
+                        DocumentReadFeedbackView(feedback: readFeedback, locale: locale, language: activeLanguage)
                     }
 
                     if documentAttachmentPath != nil {
@@ -713,6 +722,33 @@ struct AddDeadlineSheet: View {
                 Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
             } message: {
                 Text(saveErrorMessage)
+            }
+            .confirmationDialog(
+                L10n.string("documents.read.older.title", language: activeLanguage),
+                isPresented: $isShowingOlderDocumentQuestion,
+                titleVisibility: .visible,
+                presenting: pendingOlderFill
+            ) { fill in
+                Button(L10n.string("documents.read.older.overwrite", language: activeLanguage)) {
+                    if let pendingDocumentPath { documentAttachmentPath = pendingDocumentPath }
+                    applyDocumentFill(fill)
+                    discardPickedDocument()
+                }
+                Button(L10n.string("documents.read.older.archive_only", language: activeLanguage)) {
+                    archiveOnlyPickedDocument(fill)
+                }
+                Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {
+                    discardPickedDocument()
+                }
+            } message: { fill in
+                Text(
+                    DocumentReadText.olderMessage(
+                        documentDate: fill.documentDate ?? expiryDate,
+                        recordedDate: targetDeadline?.expiryDate ?? expiryDate,
+                        locale: locale,
+                        language: activeLanguage
+                    )
+                )
             }
         }
     }
