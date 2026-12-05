@@ -626,6 +626,8 @@ enum AIPromptBudget: Sendable {
     static let maxContextTokens = 4_096
     static let reservedInstructionAndOutputTokens = 1_500
     static let maxInputEstimatedTokens = maxContextTokens - reservedInstructionAndOutputTokens
+    /// Output cap for document reading: the structured answer has at most 6 short fields.
+    static let documentMaxResponseTokens = 300
 
     private static let truncationSuffix = "\n..."
 
@@ -1408,6 +1410,13 @@ struct LocalAIService: LocalAIServiceProviding {
         var bulletPoints: [String]
     }
 
+    /// Caps the structured answer of a document read, so a runaway generation cannot go on.
+    private func documentGenerationOptions() -> GenerationOptions {
+        var options = GenerationOptions()
+        options.maximumResponseTokens = AIPromptBudget.documentMaxResponseTokens
+        return options
+    }
+
     func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
         try ensureAvailable()
 
@@ -1424,7 +1433,11 @@ struct LocalAIService: LocalAIServiceProviding {
         \(currentPromptLanguageInstruction(for: language))
         """)
         let clipped = String(ocrText.prefix(4000))
-        let response = try await session.respond(to: clipped, generating: GeneratedRegistration.self)
+        let response = try await session.respond(
+            to: clipped,
+            generating: GeneratedRegistration.self,
+            options: documentGenerationOptions()
+        )
         let generated = response.content
         let parsedDate = AIParsingHelpers.parseDate(generated.registrationDateISO)
 
@@ -1472,7 +1485,11 @@ struct LocalAIService: LocalAIServiceProviding {
 
         let session = LanguageModelSession(instructions: DeadlineDocumentMerge.aiInstructions(for: kind))
         let clipped = String(ocrText.prefix(4000))
-        let response = try await session.respond(to: clipped, generating: GeneratedDeadline.self)
+        let response = try await session.respond(
+            to: clipped,
+            generating: GeneratedDeadline.self,
+            options: documentGenerationOptions()
+        )
         let generated = response.content
 
         return ParsedDeadlineDocument(
