@@ -5,8 +5,6 @@ import SwiftUI
 /// Existing deadlines are updated only for the switches the user turns on (default off).
 struct RegistrationDeadlinesReviewSheet: View {
     @Bindable var vehicle: Vehicle
-    /// Deadline the user opened the review from (row menu); nil from the registration callout.
-    var focusedDeadlineID: UUID? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -17,8 +15,6 @@ struct RegistrationDeadlinesReviewSheet: View {
     @State private var inspectionChoice: BureaucracyEngine.PastDueChoice?
     @State private var inspectionCompletionDate: Date = .now
     @State private var roadTaxChoice: BureaucracyEngine.PastDueChoice?
-    @State private var inspectionTargetID: UUID?
-    @State private var roadTaxTargetID: UUID?
     @State private var applyInspection: Bool = false
     @State private var applyRoadTax: Bool = false
     @State private var hasInitialized: Bool = false
@@ -112,8 +108,6 @@ struct RegistrationDeadlinesReviewSheet: View {
         let existing = existingDeadline(of: .revisione)
 
         return Section(L10n.string("enum.deadline_kind.revisione", language: activeLanguage)) {
-            targetPicker(kind: .revisione, selection: $inspectionTargetID)
-
             dateRows(kind: .revisione, existing: existing, proposed: proposedInspectionDate)
 
             if let registration = vehicle.registrationDate,
@@ -146,8 +140,6 @@ struct RegistrationDeadlinesReviewSheet: View {
         let existing = existingDeadline(of: .bollo)
 
         return Section(L10n.string("enum.deadline_kind.bollo", language: activeLanguage)) {
-            targetPicker(kind: .bollo, selection: $roadTaxTargetID)
-
             dateRows(kind: .bollo, existing: existing, proposed: proposedRoadTaxDate)
 
             if let schedule = roadTaxSchedule,
@@ -201,61 +193,19 @@ struct RegistrationDeadlinesReviewSheet: View {
         }
     }
 
-    @ViewBuilder
-    private func targetPicker(kind: DeadlineKind, selection: Binding<UUID?>) -> some View {
-        let list = candidates(of: kind)
-        if list.count > 1 {
-            Picker(
-                L10n.string("vehicle.registration_review.target_picker", language: activeLanguage),
-                selection: selection
-            ) {
-                ForEach(list) { deadline in
-                    Text(verbatim: "\(deadline.title) · \(formattedDate(deadline.expiryDate))")
-                        .tag(Optional(deadline.id))
-                }
-            }
-
-            Text(L10n.string("vehicle.registration_review.duplicates_hint", language: activeLanguage))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
     // MARK: - Helpers & Actions
 
-    /// Deadlines of `kind`, latest expiry first (title as tie-break).
-    private func candidates(of kind: DeadlineKind) -> [DocumentDeadline] {
+    /// The vehicle's inspection / road tax entry. One per kind (Plan 1.15 merge); if an old
+    /// duplicate is still present, the latest expiry is the one that stays after the merge.
+    private func existingDeadline(of kind: DeadlineKind) -> DocumentDeadline? {
         vehicle.deadlines
             .filter { $0.kind == kind }
-            .sorted { lhs, rhs in
-                if lhs.expiryDate != rhs.expiryDate {
-                    return lhs.expiryDate > rhs.expiryDate
-                }
-                return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
-            }
-    }
-
-    /// The deadline the review updates: the selected one, else the latest expiry.
-    private func existingDeadline(of kind: DeadlineKind) -> DocumentDeadline? {
-        let list = candidates(of: kind)
-        let selectedID = kind == .bollo ? roadTaxTargetID : inspectionTargetID
-        return list.first { $0.id == selectedID } ?? list.first
-    }
-
-    private func defaultTargetID(of kind: DeadlineKind) -> UUID? {
-        let list = candidates(of: kind)
-        if let focusedDeadlineID, list.contains(where: { $0.id == focusedDeadlineID }) {
-            return focusedDeadlineID
-        }
-        return list.first?.id
+            .max { lhs, rhs in lhs.expiryDate < rhs.expiryDate }
     }
 
     private func initializeIfNeeded() {
         guard !hasInitialized else { return }
         hasInitialized = true
-        inspectionTargetID = defaultTargetID(of: .revisione)
-        roadTaxTargetID = defaultTargetID(of: .bollo)
-
         inspectionCompletionDate = inspectionSchedule?.date ?? .now
     }
 
