@@ -79,39 +79,6 @@ struct BureaucracyEngineTests {
         #expect(leapRenewal == (try Self.makeDate(year: 2026, month: 2, day: 28)))
     }
 
-    @Test("suggestedNextInspectionDate steps forward in +2y increments for vehicles older than 4 years")
-    func suggestedNextInspectionDateStepsForward() throws {
-        let reg2018 = try Self.makeDate(year: 2018, month: 5, day: 14)
-
-        // Past first (2022), second (2024), and third (2026-05-31) checks -> advances to 2028-05-31.
-        let afterMay2026 = try Self.makeDate(year: 2026, month: 6, day: 15)
-        let next2028 = BureaucracyEngine.suggestedNextInspectionDate(
-            registrationDate: reg2018,
-            referenceDate: afterMay2026,
-            calendar: Self.utcCalendar
-        )
-        #expect(next2028 == (try Self.makeDate(year: 2028, month: 5, day: 31)))
-
-        // On exact due day (2026-05-31), keeps today-due date rather than jumping ahead.
-        let exactDueDay = try Self.makeDate(year: 2026, month: 5, day: 31)
-        let dueToday = BureaucracyEngine.suggestedNextInspectionDate(
-            registrationDate: reg2018,
-            referenceDate: exactDueDay,
-            calendar: Self.utcCalendar
-        )
-        #expect(dueToday == exactDueDay)
-
-        // Leap-year registration steps from 2024-02-29 to 2026-02-28 when referenceDate is in 2025.
-        let regLeap = try Self.makeDate(year: 2020, month: 2, day: 29)
-        let march2025 = try Self.makeDate(year: 2025, month: 3, day: 1)
-        let nextLeapRenewal = BureaucracyEngine.suggestedNextInspectionDate(
-            registrationDate: regLeap,
-            referenceDate: march2025,
-            calendar: Self.utcCalendar
-        )
-        #expect(nextLeapRenewal == (try Self.makeDate(year: 2026, month: 2, day: 28)))
-    }
-
     @Test("trackOnly profile suppresses road bureaucracy defaults while road modes emit expected drafts")
     func trackOnlySuppressesRoadBureaucracyDefaults() throws {
         let registrationDate = try Self.makeDate(year: 2022, month: 5, day: 14)
@@ -449,6 +416,7 @@ struct BureaucracyEngineTests {
         let date20221201 = try Self.makeDate(year: 2022, month: 12, day: 1)
         let date20221205 = try Self.makeDate(year: 2022, month: 12, day: 5)
         let date20230115 = try Self.makeDate(year: 2023, month: 1, day: 15)
+        let date20240531 = try Self.makeDate(year: 2024, month: 5, day: 31)
         let date20241231 = try Self.makeDate(year: 2024, month: 12, day: 31)
         let date20260228 = try Self.makeDate(year: 2026, month: 2, day: 28)
         let date20260531 = try Self.makeDate(year: 2026, month: 5, day: 31)
@@ -506,6 +474,13 @@ struct BureaucracyEngineTests {
                 referenceDate: date20261205,
                 calendar: Self.utcCalendar
             ) == .pastDue(date20260531)
+        )
+        #expect(
+            BureaucracyEngine.inspectionSchedule(
+                registrationDate: date20180514,
+                referenceDate: date20260531,
+                calendar: Self.utcCalendar
+            ) == .pastDue(date20240531)
         )
         #expect(
             BureaucracyEngine.inspectionSchedule(

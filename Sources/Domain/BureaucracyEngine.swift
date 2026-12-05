@@ -290,60 +290,6 @@ public enum BureaucracyEngine: Sendable {
         return endOfMonth(for: advanced, calendar: calendar)
     }
 
-    /// Finds the next upcoming (or today-due) inspection date starting from the 4-year first check
-    /// and advancing in +24-month end-of-month increments while strictly earlier than `referenceDate`.
-    public static func suggestedNextInspectionDate(
-        registrationDate: Date,
-        referenceDate: Date = .now,
-        calendar: Calendar = .current
-    ) -> Date {
-        let targetDay = calendar.startOfDay(for: referenceDate)
-        var candidate = firstInspectionDate(registrationDate: registrationDate, calendar: calendar)
-
-        while calendar.startOfDay(for: candidate) < targetDay {
-            let nextCandidate = nextRenewalInspectionDate(
-                from: candidate,
-                recurrenceMonths: 24,
-                calendar: calendar
-            )
-            if nextCandidate <= candidate {
-                break
-            }
-            candidate = nextCandidate
-        }
-
-        return candidate
-    }
-
-    /// Finds the next upcoming (or today-due) road tax renewal: end of month one year after
-    /// `anchorDate`, advancing in +12-month increments while strictly earlier than `referenceDate`.
-    public static func suggestedNextRoadTaxDate(
-        anchorDate: Date,
-        referenceDate: Date = .now,
-        calendar: Calendar = .current
-    ) -> Date {
-        let targetDay = calendar.startOfDay(for: referenceDate)
-        var candidate = nextRenewalInspectionDate(
-            from: anchorDate,
-            recurrenceMonths: 12,
-            calendar: calendar
-        )
-
-        while calendar.startOfDay(for: candidate) < targetDay {
-            let nextCandidate = nextRenewalInspectionDate(
-                from: candidate,
-                recurrenceMonths: 12,
-                calendar: calendar
-            )
-            if nextCandidate <= candidate {
-                break
-            }
-            candidate = nextCandidate
-        }
-
-        return candidate
-    }
-
     // MARK: - Due Date Schedules (past-due aware)
 
     /// Inspection chain: first = end of month (registration + 4 years), then + 24 months (end of month).
