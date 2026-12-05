@@ -21263,38 +21263,56 @@
         }
       }
     },
-    "vehicle.registration_review.target_picker": {
-      "comment": "Picker choosing which duplicate deadline the review updates",
+    "vehicle.deadline_add.existing_hint": {
+      "comment": "Add Deadline sheet: the chosen kind already exists and the sheet edits it",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deadline to update"
+            "value": "This vehicle already has this deadline: saving updates it."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scadenza da aggiornare"
+            "value": "Questo veicolo ha già questa scadenza: salvando la aggiorni."
           }
         }
       }
     },
-    "vehicle.registration_review.duplicates_hint": {
-      "comment": "Hint under the duplicate-deadline picker",
+    "vehicle.deadline_add.single_kind_hint": {
+      "comment": "Edit Deadline sheet: why some kinds are not offered",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This vehicle has more than one deadline of this type: only the selected one changes."
+            "value": "Inspection, insurance and road tax can be added only once per vehicle."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo veicolo ha più scadenze di questo tipo: cambia solo quella selezionata."
+            "value": "Revisione, assicurazione e bollo si possono aggiungere una sola volta per veicolo."
+          }
+        }
+      }
+    },
+    "deadline.merge.note_format": {
+      "comment": "Note kept on a deadline after merging a duplicate with a cost; %@ = title, due date, cost",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merged duplicate: %@, due %@, cost %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicato unito: %@, scadenza %@, costo %@"
           }
         }
       }
