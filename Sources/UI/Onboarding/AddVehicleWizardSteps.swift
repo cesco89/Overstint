@@ -94,6 +94,12 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     var enableExtendedWarranty: Bool
     var extendedWarrantyDate: Date
     var extendedWarrantyCounterLimit: Double?
+    var inspectionSchedule: BureaucracyEngine.ScheduledDueDate? = nil
+    var inspectionChoice: BureaucracyEngine.PastDueChoice? = nil
+    var inspectionCompletionDate: Date = .now
+    var roadTaxSchedule: BureaucracyEngine.ScheduledDueDate? = nil
+    var roadTaxChoice: BureaucracyEngine.PastDueChoice? = nil
+    var hasManualRoadTaxOverride: Bool = false
 
     /// Builds smart bureaucracy defaults using `BureaucracyEngine` for the chosen `TrackUsageMode`.
     static func makeDefault(
@@ -103,20 +109,19 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     ) -> WizardBureaucracyDraft {
         let isRoadLegal = BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode)
         let startDay = calendar.startOfDay(for: referenceDate)
-        let suggestedInspection = BureaucracyEngine.suggestedNextInspectionDate(
-            registrationDate: startDay,
-            referenceDate: referenceDate,
-            calendar: calendar
-        )
         let oneYearAhead = calendar.date(byAdding: .year, value: 1, to: startDay) ?? startDay
         let twoYearsAhead = calendar.date(byAdding: .year, value: 2, to: startDay) ?? startDay
         let threeYearsAhead = calendar.date(byAdding: .year, value: 3, to: startDay) ?? startDay
 
-        return WizardBureaucracyDraft(
+        var draft = WizardBureaucracyDraft(
             hasRegistrationDate: isRoadLegal,
             registrationDate: startDay,
             enableInspection: isRoadLegal,
-            inspectionDate: suggestedInspection,
+            inspectionDate: BureaucracyEngine.inspectionSchedule(
+                registrationDate: startDay,
+                referenceDate: referenceDate,
+                calendar: calendar
+            ).date,
             hasManualInspectionOverride: false,
             enableInsurance: false,
             insuranceDate: oneYearAhead,
@@ -125,7 +130,11 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
             insurancePolicyNumber: "",
             insuranceDocumentPath: nil,
             enableRoadTax: false,
-            roadTaxDate: oneYearAhead,
+            roadTaxDate: BureaucracyEngine.roadTaxSchedule(
+                registrationDate: startDay,
+                referenceDate: referenceDate,
+                calendar: calendar
+            ).date,
             roadTaxCost: nil,
             roadTaxDocumentPath: nil,
             enableManufacturerWarranty: false,
@@ -134,6 +143,77 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
             enableExtendedWarranty: false,
             extendedWarrantyDate: threeYearsAhead,
             extendedWarrantyCounterLimit: nil
+        )
+        draft.recalculateRoadDeadlines(referenceDate: referenceDate, calendar: calendar)
+        return draft
+    }
+
+    /// Single entry point after any registration-date change. Respects manual overrides,
+    /// resets an answer when the past-due date it refers to changes.
+    mutating func recalculateRoadDeadlines(referenceDate: Date = .now, calendar: Calendar = .current) {
+        guard hasRegistrationDate else {
+            inspectionSchedule = nil
+            inspectionChoice = nil
+            roadTaxSchedule = nil
+            roadTaxChoice = nil
+            return
+        }
+
+        if hasManualInspectionOverride {
+            inspectionSchedule = nil
+            inspectionChoice = nil
+        } else {
+            let schedule = BureaucracyEngine.inspectionSchedule(
+                registrationDate: registrationDate,
+                referenceDate: referenceDate,
+                calendar: calendar
+            )
+            if schedule != inspectionSchedule {
+                inspectionChoice = nil
+                inspectionCompletionDate = schedule.date
+            }
+            inspectionSchedule = schedule
+            inspectionDate = schedule.date
+        }
+
+        if hasManualRoadTaxOverride {
+            roadTaxSchedule = nil
+            roadTaxChoice = nil
+        } else {
+            let schedule = BureaucracyEngine.roadTaxSchedule(
+                registrationDate: registrationDate,
+                referenceDate: referenceDate,
+                calendar: calendar
+            )
+            if schedule != roadTaxSchedule {
+                roadTaxChoice = nil
+            }
+            roadTaxSchedule = schedule
+            roadTaxDate = schedule.date
+        }
+    }
+
+    /// Inspection date to persist: the manual date, or the schedule resolved with the user's answer.
+    func resolvedInspectionDate(calendar: Calendar = .current) -> Date {
+        guard !hasManualInspectionOverride, let schedule = inspectionSchedule else { return inspectionDate }
+        return BureaucracyEngine.resolveDueDate(
+            kind: .revisione,
+            schedule: schedule,
+            choice: inspectionChoice,
+            completionDate: inspectionCompletionDate,
+            calendar: calendar
+        )
+    }
+
+    /// Road tax date to persist: the manual date, or the schedule resolved with the user's answer.
+    func resolvedRoadTaxDate(calendar: Calendar = .current) -> Date {
+        guard !hasManualRoadTaxOverride, let schedule = roadTaxSchedule else { return roadTaxDate }
+        return BureaucracyEngine.resolveDueDate(
+            kind: .bollo,
+            schedule: schedule,
+            choice: roadTaxChoice,
+            completionDate: roadTaxDate,
+            calendar: calendar
         )
     }
 
@@ -1010,11 +1090,7 @@ struct WizardBureaucracyStepView: View {
             get: { draft.hasRegistrationDate },
             set: { enabled in
                 draft.hasRegistrationDate = enabled
-                if enabled && !draft.hasManualInspectionOverride {
-                    draft.inspectionDate = BureaucracyEngine.suggestedNextInspectionDate(
-                        registrationDate: draft.registrationDate
-                    )
-                }
+                draft.recalculateRoadDeadlines()
             }
         )
     }
@@ -1024,11 +1100,7 @@ struct WizardBureaucracyStepView: View {
             get: { draft.registrationDate },
             set: { newDate in
                 draft.registrationDate = newDate
-                if !draft.hasManualInspectionOverride {
-                    draft.inspectionDate = BureaucracyEngine.suggestedNextInspectionDate(
-                        registrationDate: newDate
-                    )
-                }
+                draft.recalculateRoadDeadlines()
             }
         )
     }
@@ -1039,6 +1111,20 @@ struct WizardBureaucracyStepView: View {
             set: { newDate in
                 draft.inspectionDate = newDate
                 draft.hasManualInspectionOverride = true
+                draft.inspectionSchedule = nil
+                draft.inspectionChoice = nil
+            }
+        )
+    }
+
+    private var manualRoadTaxDateBinding: Binding<Date> {
+        Binding(
+            get: { draft.roadTaxDate },
+            set: { newDate in
+                draft.roadTaxDate = newDate
+                draft.hasManualRoadTaxOverride = true
+                draft.roadTaxSchedule = nil
+                draft.roadTaxChoice = nil
             }
         )
     }
@@ -1048,6 +1134,7 @@ struct WizardBureaucracyStepView: View {
             if !BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode) {
                 trackOnlySuppressionBanner
             } else {
+                registrationCard
                 inspectionCard
                 insuranceCard
                 roadTaxCard
@@ -1111,6 +1198,34 @@ struct WizardBureaucracyStepView: View {
     }
 
     @ViewBuilder
+    private var registrationCard: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            Label(
+                L10n.string("wizard.bureaucracy.registration_section", language: activeLanguage),
+                systemImage: "calendar"
+            )
+            .font(.headline)
+
+            Toggle(
+                L10n.string("wizard.bureaucracy.has_registration_date", language: activeLanguage),
+                isOn: hasRegistrationBinding
+            )
+            .font(.subheadline)
+
+            if draft.hasRegistrationDate {
+                DatePicker(
+                    L10n.string("wizard.bureaucracy.registration_date", language: activeLanguage),
+                    selection: registrationDateBinding,
+                    displayedComponents: .date
+                )
+                .font(.subheadline)
+            }
+        }
+        .padding(OverstintSpacing.lg)
+        .overstintSurfaceCard()
+    }
+
+    @ViewBuilder
     private var inspectionCard: some View {
         VStack(alignment: .leading, spacing: OverstintSpacing.md) {
             HStack {
@@ -1130,27 +1245,23 @@ struct WizardBureaucracyStepView: View {
             if draft.enableInspection {
                 Divider()
 
-                Toggle(
-                    L10n.string("wizard.bureaucracy.has_registration_date", language: activeLanguage),
-                    isOn: hasRegistrationBinding
-                )
-                .font(.subheadline)
-
-                if draft.hasRegistrationDate {
-                    DatePicker(
-                        L10n.string("wizard.bureaucracy.registration_date", language: activeLanguage),
-                        selection: registrationDateBinding,
-                        displayedComponents: .date
-                    )
-                    .font(.subheadline)
-                }
-
                 DatePicker(
                     L10n.string("wizard.bureaucracy.next_inspection", language: activeLanguage),
                     selection: manualInspectionDateBinding,
                     displayedComponents: .date
                 )
                 .font(.subheadline)
+
+                if let schedule = draft.inspectionSchedule, schedule.isPastDue, !draft.hasManualInspectionOverride {
+                    PastDueQuestionView(
+                        kind: .revisione,
+                        pastDueDate: schedule.date,
+                        choice: $draft.inspectionChoice,
+                        completionDate: $draft.inspectionCompletionDate,
+                        completionRange: draft.registrationDate...max(draft.registrationDate, Date.now),
+                        resultingDate: draft.resolvedInspectionDate()
+                    )
+                }
 
                 HStack(alignment: .center) {
                     Text(L10n.string("wizard.bureaucracy.inspection_rule_hint", language: activeLanguage))
@@ -1162,9 +1273,7 @@ struct WizardBureaucracyStepView: View {
                     if draft.hasRegistrationDate && draft.hasManualInspectionOverride {
                         Button(L10n.string("wizard.bureaucracy.recalculate_rule", language: activeLanguage)) {
                             draft.hasManualInspectionOverride = false
-                            draft.inspectionDate = BureaucracyEngine.suggestedNextInspectionDate(
-                                registrationDate: draft.registrationDate
-                            )
+                            draft.recalculateRoadDeadlines()
                         }
                         .font(.caption.weight(.semibold))
                     }
@@ -1278,10 +1387,37 @@ struct WizardBureaucracyStepView: View {
 
                 DatePicker(
                     L10n.string("wizard.bureaucracy.expiry_date", language: activeLanguage),
-                    selection: $draft.roadTaxDate,
+                    selection: manualRoadTaxDateBinding,
                     displayedComponents: .date
                 )
                 .font(.subheadline)
+
+                if let schedule = draft.roadTaxSchedule, schedule.isPastDue, !draft.hasManualRoadTaxOverride {
+                    PastDueQuestionView(
+                        kind: .bollo,
+                        pastDueDate: schedule.date,
+                        choice: $draft.roadTaxChoice,
+                        completionDate: .constant(schedule.date),
+                        completionRange: schedule.date...schedule.date,
+                        resultingDate: draft.resolvedRoadTaxDate()
+                    )
+                }
+
+                HStack(alignment: .center) {
+                    Text(L10n.string("wizard.bureaucracy.road_tax_rule_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Spacer()
+
+                    if draft.hasRegistrationDate && draft.hasManualRoadTaxOverride {
+                        Button(L10n.string("wizard.bureaucracy.recalculate_rule", language: activeLanguage)) {
+                            draft.hasManualRoadTaxOverride = false
+                            draft.recalculateRoadDeadlines()
+                        }
+                        .font(.caption.weight(.semibold))
+                    }
+                }
 
                 HStack {
                     Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
@@ -1351,7 +1487,12 @@ struct WizardBureaucracyStepView: View {
                     if let p = parsed.providerName, !p.isEmpty { draft.insuranceProvider = p }
                     if let num = parsed.policyOrContractNumber, !num.isEmpty { draft.insurancePolicyNumber = num }
                 } else {
-                    if let d = parsed.expiryDate { draft.roadTaxDate = d }
+                    if let d = parsed.expiryDate {
+                        draft.roadTaxDate = d
+                        draft.hasManualRoadTaxOverride = true
+                        draft.roadTaxSchedule = nil
+                        draft.roadTaxChoice = nil
+                    }
                     if let c = parsed.cost, c > 0 { draft.roadTaxCost = c }
                 }
             }
