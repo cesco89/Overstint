@@ -156,9 +156,9 @@ enum DocumentTextExtractor: Sendable {
     }
 }
 
-/// On-device parsing of vehicle registration & insurance/road-tax documents.
-/// Registration parsing reads field markers deterministically and works without Apple Intelligence;
-/// deadline parsing returns `nil` when it is unavailable so manual entry remains untouched.
+/// On-device parsing of vehicle registration, insurance and road tax documents.
+/// Deterministic label parsing always runs (also without Apple Intelligence); the AI only fills
+/// fields the parser did not find, and deterministic values win.
 enum DocumentParserAI: Sendable {
     static func parseRegistration(
         data: Data,
@@ -204,16 +204,48 @@ enum DocumentParserAI: Sendable {
         aiService: any LocalAIServiceProviding,
         language: AppLanguage
     ) async -> ParsedDeadlineDocument? {
-        guard aiService.availability() == .available else { return nil }
+        guard kind == .assicurazione || kind == .bollo else { return nil }
         let text = isPDF
             ? await DocumentTextExtractor.extractText(fromPDFData: data)
             : await DocumentTextExtractor.extractText(fromImageData: data)
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return await parseDeadline(ocrText: text, kind: kind, aiService: aiService, language: language)
+    }
+
+    /// Testable entry point: Italian label parsing first, optional AI second, deterministic values win.
+    /// Insurance and road tax only; nil for other kinds or when nothing usable is found.
+    static func parseDeadline(
+        ocrText: String,
+        kind: DeadlineKind,
+        aiService: any LocalAIServiceProviding,
+        language: AppLanguage,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) async -> ParsedDeadlineDocument? {
+        let trimmed = ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        return try? await aiService.parseInsuranceOrTaxDocument(
-            ocrText: trimmed,
+        let deterministic: ParsedDeadlineDocument
+        switch kind {
+        case .assicurazione:
+            deterministic = DeadlineDocumentMerge.document(
+                from: InsuranceTextParser.parse(trimmed, referenceDate: referenceDate, calendar: calendar)
+            )
+        case .bollo:
+            deterministic = DeadlineDocumentMerge.document(
+                from: RoadTaxReceiptTextParser.parse(trimmed, referenceDate: referenceDate, calendar: calendar)
+            )
+        case .revisione, .warrantyManufacturer, .warrantyExtended, .custom:
+            return nil
+        }
+        var aiResult: ParsedDeadlineDocument?
+        if aiService.availability() == .available {
+            aiResult = try? await aiService.parseInsuranceOrTaxDocument(ocrText: trimmed, kind: kind, language: language)
+        }
+        return DeadlineDocumentMerge.merge(
+            deterministic: deterministic,
+            ai: aiResult,
             kind: kind,
-            language: language
+            referenceDate: referenceDate,
+            calendar: calendar
         )
     }
 }

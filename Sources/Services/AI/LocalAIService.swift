@@ -1470,25 +1470,18 @@ struct LocalAIService: LocalAIServiceProviding {
     ) async throws -> ParsedDeadlineDocument {
         try ensureAvailable()
 
-        let kindLabel = kind == .assicurazione ? "Insurance Certificate" : "Road Tax Receipt"
-        let session = LanguageModelSession(instructions: """
-        Extract \(kindLabel) fields from OCR text.
-        Return only values clearly present in the text; leave missing fields nil.
-        \(currentPromptLanguageInstruction(for: language))
-        """)
+        let session = LanguageModelSession(instructions: DeadlineDocumentMerge.aiInstructions(for: kind))
         let clipped = String(ocrText.prefix(4000))
         let response = try await session.respond(to: clipped, generating: GeneratedDeadline.self)
         let generated = response.content
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        let parsedDate = generated.expiryDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)) }
 
         return ParsedDeadlineDocument(
-            expiryDate: parsedDate,
-            cost: generated.cost.flatMap { $0.isFinite && $0 > 0 ? $0 : nil },
-            providerName: generated.providerName?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines),
-            policyOrContractNumber: generated.policyOrContractNumber?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
+            expiryDate: AIParsingHelpers.parseDate(generated.expiryDateISO),
+            cost: generated.cost.flatMap { $0.isFinite && $0 != 0 ? abs($0) : nil },
+            providerName: AIParsingHelpers.sanitizedOptionalText(generated.providerName),
+            policyOrContractNumber: AIParsingHelpers.sanitizedOptionalText(generated.policyOrContractNumber),
+            paymentDate: AIParsingHelpers.parseDate(generated.paymentDateISO),
+            intermediaryName: AIParsingHelpers.sanitizedOptionalText(generated.intermediaryName)
         )
     }
 
@@ -1508,14 +1501,18 @@ struct LocalAIService: LocalAIServiceProviding {
 
     @Generable
     struct GeneratedDeadline {
-        @Guide(description: "Policy or tax expiry date in YYYY-MM-DD format")
+        @Guide(description: "Insurance: contract expiry date in YYYY-MM-DD. Road tax receipt: nil")
         var expiryDateISO: String?
-        @Guide(description: "Total amount paid as a decimal number")
+        @Guide(description: "Total amount actually paid, fees included, as a positive decimal number")
         var cost: Double?
-        @Guide(description: "Insurance company or tax authority name")
+        @Guide(description: "Insurance company (never the agency or broker). Road tax receipt: nil")
         var providerName: String?
-        @Guide(description: "Policy or receipt number")
+        @Guide(description: "Insurance policy number (never the IUR or producer code). Road tax receipt: nil")
         var policyOrContractNumber: String?
+        @Guide(description: "Date the premium or tax was paid, in YYYY-MM-DD")
+        var paymentDateISO: String?
+        @Guide(description: "Insurance agency, broker or intermediary name, if printed")
+        var intermediaryName: String?
     }
     #else
     func availability() -> AIAvailabilityStatus {
