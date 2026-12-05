@@ -91,8 +91,9 @@ enum DocumentTextExtractor: Sendable {
     }
 }
 
-/// Optional on-device AI accelerator for vehicle registration & insurance/road-tax documents.
-/// When Apple Intelligence is unavailable, returns `nil` so manual entry remains untouched.
+/// On-device parsing of vehicle registration & insurance/road-tax documents.
+/// Registration parsing reads field markers deterministically and works without Apple Intelligence;
+/// deadline parsing returns `nil` when it is unavailable so manual entry remains untouched.
 enum DocumentParserAI: Sendable {
     static func parseRegistration(
         data: Data,
@@ -100,13 +101,35 @@ enum DocumentParserAI: Sendable {
         aiService: any LocalAIServiceProviding,
         language: AppLanguage
     ) async -> ParsedRegistrationDocument? {
-        guard aiService.availability() == .available else { return nil }
         let text = isPDF
             ? await DocumentTextExtractor.extractText(fromPDFData: data)
             : await DocumentTextExtractor.extractText(fromImageData: data)
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return await parseRegistration(ocrText: text, aiService: aiService, language: language)
+    }
+
+    /// Testable entry point: deterministic (B)/(D.1)/(D.3) parsing first, optional AI second,
+    /// deterministic values win. Works when Apple Intelligence is unavailable.
+    static func parseRegistration(
+        ocrText: String,
+        aiService: any LocalAIServiceProviding,
+        language: AppLanguage,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) async -> ParsedRegistrationDocument? {
+        let trimmed = ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        return try? await aiService.parseRegistrationDocument(ocrText: trimmed, language: language)
+        let deterministic = RegistrationTextParser.parse(trimmed, referenceDate: referenceDate, calendar: calendar)
+        var aiResult: ParsedRegistrationDocument?
+        if aiService.availability() == .available {
+            aiResult = try? await aiService.parseRegistrationDocument(ocrText: trimmed, language: language)
+        }
+        return RegistrationTextParser.merge(
+            deterministic: deterministic,
+            ai: aiResult,
+            ocrText: trimmed,
+            referenceDate: referenceDate,
+            calendar: calendar
+        )
     }
 
     static func parseDeadline(

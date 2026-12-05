@@ -63,6 +63,9 @@ struct VehicleDetailView: View {
     @State private var componentPendingDeletion: MaintenanceComponent? = nil
     @State private var isShowingVisualEditor = false
     @State private var policyForSuspensionSheet: DocumentDeadline?
+    @State private var deadlineBeingCompleted: DocumentDeadline?
+    @State private var registrationReviewPending = false
+    @State private var isShowingRegistrationReview = false
     @State private var isShowingPausedComponents = false
     @State private var isShowingInactiveComponents = false
     @State private var isShowingDeleteVehicleConfirm = false
@@ -223,6 +226,17 @@ struct VehicleDetailView: View {
                 selectedTab = .wear
             }
         }
+        .onChange(of: vehicle.registrationDate) { oldValue, newValue in
+            guard BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode),
+                  let newValue else {
+                registrationReviewPending = false
+                return
+            }
+            if let oldValue, calendar.isDate(oldValue, inSameDayAs: newValue) {
+                return
+            }
+            registrationReviewPending = true
+        }
         .sensoryFeedback(.impact(weight: .medium), trigger: storageHapticToken)
         .sensoryFeedback(.success, trigger: tireSetHapticToken)
         .sensoryFeedback(.warning, trigger: deleteHapticToken)
@@ -267,6 +281,12 @@ struct VehicleDetailView: View {
         }
         .sheet(item: $policyForSuspensionSheet) { deadline in
             PolicySuspensionSheet(deadline: deadline)
+        }
+        .sheet(item: $deadlineBeingCompleted) { deadline in
+            MarkDeadlineDoneSheet(deadline: deadline)
+        }
+        .sheet(isPresented: $isShowingRegistrationReview) {
+            RegistrationDeadlinesReviewSheet(vehicle: vehicle)
         }
         .sheet(item: $exportedPDFItem, onDismiss: cleanupTempPDF) { item in
             PDFLogbookPreviewSheet(
@@ -982,8 +1002,10 @@ struct VehicleDetailView: View {
 
     private var deadlinesCard: some View {
         let sortedDeadlines = vehicle.deadlines.sorted { lhs, rhs in
-            if lhs.expiryDate != rhs.expiryDate {
-                return lhs.expiryDate < rhs.expiryDate
+            let lhsDay = statusDay(for: lhs)
+            let rhsDay = statusDay(for: rhs)
+            if lhsDay != rhsDay {
+                return lhsDay < rhsDay
             }
             return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
         }
@@ -1034,6 +1056,17 @@ struct VehicleDetailView: View {
                                             language: activeLanguage
                                         ),
                                         systemImage: deadline.isSuspended ? "play.circle" : "pause.circle"
+                                    )
+                                }
+                            }
+
+                            if canMarkDeadlineDone(deadline) {
+                                Button {
+                                    deadlineBeingCompleted = deadline
+                                } label: {
+                                    Label(
+                                        L10n.string(markDoneLabelKey(for: deadline.kind), language: activeLanguage),
+                                        systemImage: "checkmark.circle"
                                     )
                                 }
                             }
@@ -1104,15 +1137,28 @@ struct VehicleDetailView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
 
-            Text(
-                L10n.format(
-                    "vehicle.deadlines.expires_on",
-                    language: activeLanguage,
-                    formattedDate(deadline.expiryDate)
+            if deadline.kind == .bollo {
+                Text(RoadTaxDueText.dueMonth(deadline.expiryDate, locale: locale, language: activeLanguage))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(RoadTaxDueText.payableUntil(
+                    BureaucracyEngine.roadTaxPaymentDeadline(dueDate: deadline.expiryDate, calendar: calendar),
+                    locale: locale,
+                    language: activeLanguage
+                ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            } else {
+                Text(
+                    L10n.format(
+                        "vehicle.deadlines.expires_on",
+                        language: activeLanguage,
+                        formattedDate(deadline.expiryDate)
+                    )
                 )
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
 
             if let cost = deadline.estimatedCost, cost > 0 {
                 Text(
@@ -1172,6 +1218,22 @@ struct VehicleDetailView: View {
                 .padding(.top, 2)
             }
 
+            if canMarkDeadlineDone(deadline) && isDueSoonOrOverdue(deadline) {
+                Button {
+                    deadlineBeingCompleted = deadline
+                } label: {
+                    Label(
+                        L10n.string(markDoneLabelKey(for: deadline.kind), language: activeLanguage),
+                        systemImage: "checkmark.circle.fill"
+                    )
+                    .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(.green)
+                .padding(.top, 2)
+            }
+
             if let providerLine = formattedProviderLine(for: deadline) {
                 Text(providerLine)
                     .font(.caption)
@@ -1179,6 +1241,39 @@ struct VehicleDetailView: View {
             }
         }
         .padding(.vertical, OverstintSpacing.xs)
+    }
+
+    private func canMarkDeadlineDone(_ deadline: DocumentDeadline) -> Bool {
+        if deadline.kind == .assicurazione && deadline.isSuspended { return false }
+        return BureaucracyEngine.nextDueDateAfterCompletion(
+            kind: deadline.kind,
+            currentExpiryDate: deadline.expiryDate,
+            completedOn: .now,
+            recurrenceMonths: deadline.recurrenceMonths,
+            calendar: calendar
+        ) != nil
+    }
+
+    private func markDoneLabelKey(for kind: DeadlineKind) -> String {
+        switch kind {
+        case .revisione: "vehicle.deadlines.mark_done"
+        case .bollo: "vehicle.deadlines.mark_paid"
+        case .assicurazione, .custom, .warrantyManufacturer, .warrantyExtended: "vehicle.deadlines.mark_renewed"
+        }
+    }
+
+    /// Day that decides status and order: road tax uses its payment deadline.
+    private func statusDay(for deadline: DocumentDeadline) -> Date {
+        calendar.startOfDay(
+            for: BureaucracyEngine.statusDate(kind: deadline.kind, expiryDate: deadline.expiryDate, calendar: calendar)
+        )
+    }
+
+    private func isDueSoonOrOverdue(_ deadline: DocumentDeadline) -> Bool {
+        let today = calendar.startOfDay(for: .now)
+        let expiryDay = statusDay(for: deadline)
+        let daysLeft = calendar.dateComponents([.day], from: today, to: expiryDay).day ?? 0
+        return daysLeft <= 30
     }
 
     private func deadlineActionsMenu(for deadline: DocumentDeadline) -> some View {
@@ -1190,6 +1285,30 @@ struct VehicleDetailView: View {
                     L10n.string("common.edit", language: activeLanguage),
                     systemImage: "pencil"
                 )
+            }
+
+            if canMarkDeadlineDone(deadline) {
+                Button {
+                    deadlineBeingCompleted = deadline
+                } label: {
+                    Label(
+                        L10n.string(markDoneLabelKey(for: deadline.kind), language: activeLanguage),
+                        systemImage: "checkmark.circle"
+                    )
+                }
+            }
+
+            if (deadline.kind == .revisione || deadline.kind == .bollo),
+               vehicle.registrationDate != nil,
+               BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode) {
+                Button {
+                    isShowingRegistrationReview = true
+                } label: {
+                    Label(
+                        L10n.string("vehicle.deadlines.recalculate_from_registration", language: activeLanguage),
+                        systemImage: "arrow.triangle.2.circlepath"
+                    )
+                }
             }
 
             if deadline.kind == .assicurazione {
@@ -1250,7 +1369,7 @@ struct VehicleDetailView: View {
         }
 
         let today = calendar.startOfDay(for: .now)
-        let expiryDay = calendar.startOfDay(for: deadline.expiryDate)
+        let expiryDay = statusDay(for: deadline)
         let daysLeft = calendar.dateComponents([.day], from: today, to: expiryDay).day ?? 0
 
         if daysLeft < 0 {
@@ -1465,6 +1584,28 @@ struct VehicleDetailView: View {
                         )
                         .font(.subheadline)
                     }
+                }
+
+                if registrationReviewPending && vehicle.registrationDate != nil {
+                    VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                        Label(
+                            L10n.string("vehicle.registration_review.prompt", language: activeLanguage),
+                            systemImage: "calendar.badge.exclamationmark"
+                        )
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.orange)
+
+                        Button {
+                            registrationReviewPending = false
+                            isShowingRegistrationReview = true
+                        } label: {
+                            Text(L10n.string("vehicle.registration_review.action", language: activeLanguage))
+                                .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    }
+                    .padding(.top, OverstintSpacing.xs)
                 }
             }
 

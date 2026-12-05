@@ -392,6 +392,8 @@ struct AddDeadlineSheet: View {
     @State private var notes: String = ""
     @State private var documentAttachmentPath: String? = nil
     @State private var isParsingDocument: Bool = false
+    /// Add mode only: the vehicle's existing single-entry deadline the form is now editing.
+    @State private var adoptedDeadline: DocumentDeadline? = nil
 
     @State private var hasInitialized: Bool = false
     @State private var isShowingSaveError: Bool = false
@@ -409,6 +411,25 @@ struct AddDeadlineSheet: View {
         kind == .warrantyManufacturer || kind == .warrantyExtended
     }
 
+    /// The deadline Save writes into: the one being edited, or the existing entry adopted in add mode.
+    private var targetDeadline: DocumentDeadline? {
+        editingDeadline ?? adoptedDeadline
+    }
+
+    /// Kinds offered by the picker. While editing, a single-entry kind already used by another
+    /// deadline of the vehicle is hidden (inspection, insurance and road tax are one per vehicle).
+    private var selectableKinds: [DeadlineKind] {
+        guard let editingDeadline else { return DeadlineKind.allCases }
+        return DeadlineKind.allCases.filter { option in
+            option == editingDeadline.kind
+                || DeadlineUniqueness.existingEntry(
+                    of: option,
+                    in: vehicle.deadlines,
+                    excludingID: editingDeadline.id
+                ) == nil
+        }
+    }
+
     private var titleBinding: Binding<String> {
         Binding(
             get: { title },
@@ -419,18 +440,53 @@ struct AddDeadlineSheet: View {
         )
     }
 
+    /// Applies kind defaults only when the USER changes the kind; programmatic changes
+    /// (initializeIfNeeded loading an existing deadline) never overwrite date or recurrence.
+    /// In add mode, choosing a single-entry kind the vehicle already has opens that entry instead.
+    private var kindBinding: Binding<DeadlineKind> {
+        Binding(
+            get: { kind },
+            set: { newKind in
+                guard newKind != kind else { return }
+                kind = newKind
+                guard editingDeadline == nil else {
+                    applyDefaults(for: newKind, forceDateUpdate: false)
+                    return
+                }
+                if let existing = DeadlineUniqueness.existingEntry(of: newKind, in: vehicle.deadlines) {
+                    adopt(existing)
+                } else {
+                    if adoptedDeadline != nil {
+                        clearAdoptedFields()
+                    }
+                    applyDefaults(for: newKind, forceDateUpdate: true)
+                }
+            }
+        )
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section(L10n.string("vehicle.deadline_add.details_section", language: activeLanguage)) {
                     Picker(
                         L10n.string("vehicle.deadline_add.kind", language: activeLanguage),
-                        selection: $kind
+                        selection: kindBinding
                     ) {
-                        ForEach(DeadlineKind.allCases, id: \.self) { option in
+                        ForEach(selectableKinds, id: \.self) { option in
                             Text(L10n.string(option.localizationKey, language: activeLanguage))
                                 .tag(option)
                         }
+                    }
+
+                    if adoptedDeadline != nil {
+                        Text(L10n.string("vehicle.deadline_add.existing_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if selectableKinds.count < DeadlineKind.allCases.count {
+                        Text(L10n.string("vehicle.deadline_add.single_kind_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
 
                     LabeledContent(L10n.string("vehicle.deadline_add.title", language: activeLanguage)) {
@@ -447,6 +503,23 @@ struct AddDeadlineSheet: View {
                         displayedComponents: .date
                     )
 
+                    if kind == .bollo {
+                        Text(RoadTaxDueText.payableUntil(
+                            BureaucracyEngine.roadTaxPaymentDeadline(dueDate: expiryDate, calendar: calendar),
+                            locale: locale,
+                            language: activeLanguage
+                        ))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+
+                    if hasRecurrence, !isWarrantyKind,
+                       BureaucracyEngine.scheduleForDueDate(kind: kind, dueDate: expiryDate, calendar: calendar).isPastDue {
+                        Text(L10n.string("vehicle.deadline_add.past_due_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+
                     HStack(spacing: OverstintSpacing.sm) {
                         Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
                         Spacer()
@@ -462,10 +535,10 @@ struct AddDeadlineSheet: View {
 
                     if kind == .revisione, let registrationDate = vehicle.registrationDate {
                         Button {
-                            expiryDate = BureaucracyEngine.suggestedNextInspectionDate(
+                            expiryDate = BureaucracyEngine.inspectionSchedule(
                                 registrationDate: registrationDate,
                                 calendar: calendar
-                            )
+                            ).date
                         } label: {
                             Label(
                                 L10n.string("vehicle.deadline_add.suggest_inspection_rule", language: activeLanguage),
@@ -571,7 +644,7 @@ struct AddDeadlineSheet: View {
             }
             .navigationTitle(
                 L10n.string(
-                    editingDeadline == nil ? "vehicle.deadline_add.nav_title" : "vehicle.deadline_edit.nav_title",
+                    targetDeadline == nil ? "vehicle.deadline_add.nav_title" : "vehicle.deadline_edit.nav_title",
                     language: activeLanguage
                 )
             )
@@ -590,9 +663,6 @@ struct AddDeadlineSheet: View {
                 }
             }
             .onAppear(perform: initializeIfNeeded)
-            .onChange(of: kind) { _, newKind in
-                applyDefaults(for: newKind, forceDateUpdate: false)
-            }
             .alert(
                 L10n.string("vehicle.save_error.title", language: activeLanguage),
                 isPresented: $isShowingSaveError
@@ -609,30 +679,60 @@ struct AddDeadlineSheet: View {
         hasInitialized = true
 
         if let existing = editingDeadline {
-            kind = existing.kind
-            title = existing.title
-            hasManuallyEditedTitle = true
-            expiryDate = existing.expiryDate
-            estimatedCost = existing.estimatedCost
-            counterLimit = existing.counterLimit
-            if let months = existing.recurrenceMonths, months > 0 {
-                hasRecurrence = true
-                recurrenceMonths = months
-            } else {
-                hasRecurrence = false
-            }
-            providerName = existing.providerName ?? ""
-            policyOrContractNumber = existing.policyOrContractNumber ?? ""
-            notes = existing.notes ?? ""
-            documentAttachmentPath = existing.documentAttachmentPath
+            loadFields(from: existing)
             return
         }
 
+        let roadKinds: [DeadlineKind] = [.assicurazione, .revisione, .bollo]
         let initialKind: DeadlineKind = BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode)
-            ? .assicurazione
+            ? (roadKinds.first { DeadlineUniqueness.existingEntry(of: $0, in: vehicle.deadlines) == nil } ?? .custom)
             : .warrantyManufacturer
         kind = initialKind
         applyDefaults(for: initialKind, forceDateUpdate: true)
+    }
+
+    /// Copies a stored deadline into the form.
+    private func loadFields(from existing: DocumentDeadline) {
+        kind = existing.kind
+        title = existing.title
+        hasManuallyEditedTitle = true
+        expiryDate = existing.expiryDate
+        estimatedCost = existing.estimatedCost
+        counterLimit = existing.counterLimit
+        if let months = existing.recurrenceMonths, months > 0 {
+            hasRecurrence = true
+            recurrenceMonths = months
+        } else {
+            hasRecurrence = false
+        }
+        providerName = existing.providerName ?? ""
+        policyOrContractNumber = existing.policyOrContractNumber ?? ""
+        notes = existing.notes ?? ""
+        documentAttachmentPath = existing.documentAttachmentPath
+    }
+
+    /// Add mode: the chosen single-entry kind already exists, so the form switches to that entry.
+    /// A document picked in this sheet before switching is kept (Save archives the old one).
+    private func adopt(_ existing: DocumentDeadline) {
+        let newlyPickedDocument = adoptedDeadline == nil ? documentAttachmentPath : nil
+        loadFields(from: existing)
+        adoptedDeadline = existing
+        if let newlyPickedDocument {
+            documentAttachmentPath = newlyPickedDocument
+        }
+    }
+
+    /// Add mode: leaving an adopted entry for a kind that does not exist yet starts a blank form.
+    private func clearAdoptedFields() {
+        adoptedDeadline = nil
+        title = ""
+        hasManuallyEditedTitle = false
+        estimatedCost = nil
+        counterLimit = nil
+        providerName = ""
+        policyOrContractNumber = ""
+        notes = ""
+        documentAttachmentPath = nil
     }
 
     private func applyDefaults(for newKind: DeadlineKind, forceDateUpdate: Bool) {
@@ -644,19 +744,34 @@ struct AddDeadlineSheet: View {
         case .revisione:
             hasRecurrence = true
             recurrenceMonths = 24
-            if let registrationDate = vehicle.registrationDate {
-                expiryDate = BureaucracyEngine.suggestedNextInspectionDate(
-                    registrationDate: registrationDate,
-                    calendar: calendar
-                )
-            } else if forceDateUpdate {
-                expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            if forceDateUpdate {
+                if let registrationDate = vehicle.registrationDate {
+                    expiryDate = BureaucracyEngine.inspectionSchedule(
+                        registrationDate: registrationDate,
+                        calendar: calendar
+                    ).date
+                } else {
+                    expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+                }
             }
-        case .assicurazione, .bollo:
+        case .assicurazione:
             hasRecurrence = true
             recurrenceMonths = 12
             if forceDateUpdate {
                 expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            }
+        case .bollo:
+            hasRecurrence = true
+            recurrenceMonths = 12
+            if forceDateUpdate {
+                if let registrationDate = vehicle.registrationDate {
+                    expiryDate = BureaucracyEngine.roadTaxSchedule(
+                        registrationDate: registrationDate,
+                        calendar: calendar
+                    ).date
+                } else {
+                    expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+                }
             }
         case .warrantyManufacturer, .warrantyExtended:
             hasRecurrence = false
@@ -711,7 +826,11 @@ struct AddDeadlineSheet: View {
         let resolvedCounterLimit = isWarrantyKind ? counterLimit.flatMap { $0 > 0 ? $0 : nil } : nil
         let resolvedRecurrence = hasRecurrence ? max(1, recurrenceMonths) : nil
 
-        if let existing = editingDeadline {
+        // Never a second inspection, road tax or insurance: save into the existing entry.
+        let saveTarget = editingDeadline
+            ?? adoptedDeadline
+            ?? DeadlineUniqueness.existingEntry(of: kind, in: vehicle.deadlines)
+        if let existing = saveTarget {
             if let newPath = documentAttachmentPath,
                let oldPath = existing.documentAttachmentPath,
                newPath != oldPath {

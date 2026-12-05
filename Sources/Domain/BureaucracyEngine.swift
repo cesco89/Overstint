@@ -88,6 +88,33 @@ public enum BureaucracyEngine: Sendable {
         }
     }
 
+    /// Result of computing an inspection or road tax due date from the registration date.
+    /// `.pastDue` means the theoretical due date is before today: the UI must ask whether it was done.
+    public enum ScheduledDueDate: Sendable, Hashable {
+        case upcoming(Date)
+        case pastDue(Date)
+
+        /// The due date carried by either case.
+        public var date: Date {
+            switch self {
+            case .upcoming(let date): date
+            case .pastDue(let date): date
+            }
+        }
+
+        /// `true` when the due date is before the start of the reference day.
+        public var isPastDue: Bool {
+            if case .pastDue = self { return true }
+            return false
+        }
+    }
+
+    /// Answer to "Was the deadline due on X done / paid?".
+    public enum PastDueChoice: String, Sendable, Hashable, CaseIterable {
+        case done
+        case notDone
+    }
+
     // MARK: - Road Bureaucracy Suppression & Defaults
 
     /// Returns `true` when road-legal deadlines (inspection, insurance, road tax) apply to the usage mode.
@@ -138,12 +165,11 @@ public enum BureaucracyEngine: Sendable {
         }
 
         if includeRoadTax {
-            let taxAnchor = registrationDate ?? referenceDate
-            let nextTaxDate = suggestedNextRoadTaxDate(
-                anchorDate: taxAnchor,
+            let nextTaxDate = roadTaxSchedule(
+                registrationDate: registrationDate ?? referenceDate,
                 referenceDate: referenceDate,
                 calendar: calendar
-            )
+            ).date
             drafts.append(
                 roadTaxDraft(
                     expiryDate: nextTaxDate,
@@ -167,11 +193,7 @@ public enum BureaucracyEngine: Sendable {
         DeadlineDraft(
             kind: .revisione,
             title: L10n.string("bureaucracy.title.inspection", language: language, bundle: bundle),
-            expiryDate: suggestedNextInspectionDate(
-                registrationDate: registrationDate,
-                referenceDate: referenceDate,
-                calendar: calendar
-            ),
+            expiryDate: inspectionSchedule(registrationDate: registrationDate, referenceDate: referenceDate, calendar: calendar).date,
             recurrenceMonths: 24,
             notifyDaysBefore: [30, 7]
         )
@@ -268,58 +290,160 @@ public enum BureaucracyEngine: Sendable {
         return endOfMonth(for: advanced, calendar: calendar)
     }
 
-    /// Finds the next upcoming (or today-due) inspection date starting from the 4-year first check
-    /// and advancing in +24-month end-of-month increments while strictly earlier than `referenceDate`.
-    public static func suggestedNextInspectionDate(
+    // MARK: - Due Date Schedules (past-due aware)
+
+    /// Inspection chain: first = end of month (registration + 4 years), then + 24 months (end of month).
+    /// Returns `.upcoming(first)` when the first inspection is today or later. Otherwise returns
+    /// `.pastDue` with the LATEST chain date that is still before today. Never rolls past it silently.
+    public static func inspectionSchedule(
         registrationDate: Date,
         referenceDate: Date = .now,
         calendar: Calendar = .current
-    ) -> Date {
-        let targetDay = calendar.startOfDay(for: referenceDate)
+    ) -> ScheduledDueDate {
+        let today = calendar.startOfDay(for: referenceDate)
         var candidate = firstInspectionDate(registrationDate: registrationDate, calendar: calendar)
-
-        while calendar.startOfDay(for: candidate) < targetDay {
-            let nextCandidate = nextRenewalInspectionDate(
-                from: candidate,
-                recurrenceMonths: 24,
-                calendar: calendar
-            )
-            if nextCandidate <= candidate {
+        if calendar.startOfDay(for: candidate) >= today {
+            return .upcoming(candidate)
+        }
+        while true {
+            let next = nextRenewalInspectionDate(from: candidate, recurrenceMonths: 24, calendar: calendar)
+            if next <= candidate || calendar.startOfDay(for: next) >= today {
                 break
             }
-            candidate = nextCandidate
+            candidate = next
         }
-
-        return candidate
+        return .pastDue(candidate)
     }
 
-    /// Finds the next upcoming (or today-due) road tax renewal: end of month one year after
-    /// `anchorDate`, advancing in +12-month increments while strictly earlier than `referenceDate`.
-    public static func suggestedNextRoadTaxDate(
-        anchorDate: Date,
-        referenceDate: Date = .now,
+    /// Last day to pay a road tax due in `dueDate`'s month: the end of the FOLLOWING month.
+    /// 30 Nov 2026 -> 31 Dec 2026; 31 Dec 2026 -> 31 Jan 2027; 31 Jan 2028 -> 29 Feb 2028.
+    public static func roadTaxPaymentDeadline(
+        dueDate: Date,
         calendar: Calendar = .current
     ) -> Date {
-        let targetDay = calendar.startOfDay(for: referenceDate)
-        var candidate = nextRenewalInspectionDate(
-            from: anchorDate,
-            recurrenceMonths: 12,
-            calendar: calendar
-        )
+        let day = calendar.startOfDay(for: dueDate)
+        let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: day)) ?? day
+        let nextMonthStart = calendar.date(byAdding: .month, value: 1, to: monthStart) ?? monthStart
+        return endOfMonth(for: nextMonthStart, calendar: calendar)
+    }
 
-        while calendar.startOfDay(for: candidate) < targetDay {
-            let nextCandidate = nextRenewalInspectionDate(
-                from: candidate,
-                recurrenceMonths: 12,
-                calendar: calendar
-            )
-            if nextCandidate <= candidate {
-                break
-            }
-            candidate = nextCandidate
+    /// Date that drives overdue status, colours, dashboard buckets and reminders.
+    /// Road tax: its payment deadline; every other kind: `expiryDate` itself.
+    /// The stored `expiryDate` is never changed by this rule.
+    public static func statusDate(
+        kind: DeadlineKind,
+        expiryDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        switch kind {
+        case .bollo:
+            return roadTaxPaymentDeadline(dueDate: expiryDate, calendar: calendar)
+        case .revisione, .assicurazione, .warrantyManufacturer, .warrantyExtended, .custom:
+            return expiryDate
         }
+    }
 
-        return candidate
+    /// `.pastDue(dueDate)` when the status date of `kind` is before the start of the reference day,
+    /// otherwise `.upcoming(dueDate)`.
+    public static func scheduleForDueDate(
+        kind: DeadlineKind,
+        dueDate: Date,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> ScheduledDueDate {
+        let today = calendar.startOfDay(for: referenceDate)
+        let statusDay = calendar.startOfDay(for: statusDate(kind: kind, expiryDate: dueDate, calendar: calendar))
+        return statusDay < today ? .pastDue(dueDate) : .upcoming(dueDate)
+    }
+
+    /// Road tax (bollo): due at the end of the registration month, every year, payable until the end
+    /// of the following month. Returns the LATEST due month that has already started (this year's if
+    /// its month has begun, otherwise last year's), so an unpaid one is never skipped. The registration
+    /// year itself is paid at registration, so the first due date is one year after registration.
+    /// `.pastDue` only when the payment deadline is before today.
+    public static func roadTaxSchedule(
+        registrationDate: Date,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> ScheduledDueDate {
+        let registrationYear = calendar.component(.year, from: registrationDate)
+        let registrationMonth = calendar.component(.month, from: registrationDate)
+        let referenceYear = calendar.component(.year, from: referenceDate)
+        let referenceMonth = calendar.component(.month, from: referenceDate)
+        let latestStartedYear = registrationMonth <= referenceMonth ? referenceYear : referenceYear - 1
+        let dueYear = max(latestStartedYear, registrationYear + 1)
+        let fallback = calendar.startOfDay(for: referenceDate)
+        let monthStart = calendar.date(from: DateComponents(year: dueYear, month: registrationMonth, day: 1)) ?? fallback
+        let due = endOfMonth(for: monthStart, calendar: calendar)
+        return scheduleForDueDate(kind: .bollo, dueDate: due, referenceDate: referenceDate, calendar: calendar)
+    }
+
+    /// Next inspection after an inspection done on `completionDate`: end of month (completion + 24 months).
+    public static func nextInspectionDate(
+        afterCompletionOn completionDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        nextRenewalInspectionDate(from: completionDate, recurrenceMonths: 24, calendar: calendar)
+    }
+
+    /// Next road tax after paying the one due on `dueDate`: end of month (due + 12 months).
+    public static func nextRoadTaxDate(
+        afterPaying dueDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        nextRenewalInspectionDate(from: dueDate, recurrenceMonths: 12, calendar: calendar)
+    }
+
+    /// Date to save for a scheduled inspection / road tax given the user's answer.
+    /// - `.upcoming(d)` -> d
+    /// - `.pastDue(d)` with nil or `.notDone` -> d (kept, shown as overdue; never skipped; for road tax "past due" means after the payment deadline)
+    /// - `.pastDue(d)` with `.done` -> inspection: next after `completionDate`; road tax: next after d
+    public static func resolveDueDate(
+        kind: DeadlineKind,
+        schedule: ScheduledDueDate,
+        choice: PastDueChoice?,
+        completionDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        switch schedule {
+        case .upcoming(let date):
+            return date
+        case .pastDue(let date):
+            guard choice == .done else { return date }
+            switch kind {
+            case .revisione:
+                return nextInspectionDate(afterCompletionOn: completionDate, calendar: calendar)
+            case .bollo:
+                return nextRoadTaxDate(afterPaying: date, calendar: calendar)
+            case .assicurazione, .warrantyManufacturer, .warrantyExtended, .custom:
+                return date
+            }
+        }
+    }
+
+    /// "Mark as Done / Paid / Renewed" rule. Returns nil when `recurrenceMonths` is nil or <= 0,
+    /// and always for warranty kinds.
+    /// - revisione: end of month (completedOn + recurrenceMonths)
+    /// - bollo: end of month (currentExpiryDate + recurrenceMonths), anchored to the due month, not the payment day
+    /// - assicurazione / custom: currentExpiryDate + recurrenceMonths (same day, calendar-clamped)
+    public static func nextDueDateAfterCompletion(
+        kind: DeadlineKind,
+        currentExpiryDate: Date,
+        completedOn: Date,
+        recurrenceMonths: Int?,
+        calendar: Calendar = .current
+    ) -> Date? {
+        guard let months = recurrenceMonths, months > 0 else { return nil }
+        switch kind {
+        case .revisione:
+            return nextRenewalInspectionDate(from: completedOn, recurrenceMonths: months, calendar: calendar)
+        case .bollo:
+            return nextRenewalInspectionDate(from: currentExpiryDate, recurrenceMonths: months, calendar: calendar)
+        case .assicurazione, .custom:
+            return calendar.date(byAdding: .month, value: months, to: currentExpiryDate)
+        case .warrantyManufacturer, .warrantyExtended:
+            return nil
+        }
     }
 
     // MARK: - Insurance Pause / Resume
@@ -466,6 +590,29 @@ extension BureaucracyEngine {
         deadline.expiryDate = customExpiryDate ?? proposal.proposedExpiryDate
 
         return proposal
+    }
+
+    /// Applies "Mark as Done / Paid / Renewed" to a deadline: moves `expiryDate` to
+    /// `customNextDueDate` when given, otherwise to `nextDueDateAfterCompletion`.
+    /// Returns the new expiry date, or nil (deadline unchanged) when no next date exists.
+    /// Attached documents are not touched.
+    @discardableResult
+    static func markCompleted(
+        deadline: DocumentDeadline,
+        completedOn: Date,
+        customNextDueDate: Date? = nil,
+        calendar: Calendar = .current
+    ) -> Date? {
+        let proposed = nextDueDateAfterCompletion(
+            kind: deadline.kind,
+            currentExpiryDate: deadline.expiryDate,
+            completedOn: completedOn,
+            recurrenceMonths: deadline.recurrenceMonths,
+            calendar: calendar
+        )
+        guard let next = customNextDueDate ?? proposed else { return nil }
+        deadline.expiryDate = next
+        return next
     }
 
     /// Evaluates warranty coverage for a `DocumentDeadline` model at `currentCounter`.

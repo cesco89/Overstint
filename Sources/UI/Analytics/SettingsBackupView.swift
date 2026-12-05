@@ -790,6 +790,11 @@ struct SettingsBackupView: View {
                     mediaStore: .shared
                 )
                 resolvedPreferences.reloadFromDefaults()
+                await DeadlineMergeRunner.run(
+                    in: modelContext,
+                    preferences: resolvedPreferences,
+                    language: activeLanguage
+                )
                 _ = await NotificationScheduler.rescheduleAll(
                     in: modelContext,
                     preferences: resolvedPreferences,

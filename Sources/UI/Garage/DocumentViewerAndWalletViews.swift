@@ -269,15 +269,28 @@ struct QuickDocumentsWalletSheet: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(deadline.title)
                                             .font(.subheadline.weight(.semibold))
-                                        Text(
-                                            L10n.format(
-                                                "vehicle.deadlines.expires_on",
-                                                language: activeLanguage,
-                                                deadline.expiryDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+                                        if deadline.kind == .bollo {
+                                            Text(RoadTaxDueText.dueMonth(deadline.expiryDate, locale: locale, language: activeLanguage))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                            Text(RoadTaxDueText.payableUntil(
+                                                BureaucracyEngine.roadTaxPaymentDeadline(dueDate: deadline.expiryDate),
+                                                locale: locale,
+                                                language: activeLanguage
+                                            ))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        } else {
+                                            Text(
+                                                L10n.format(
+                                                    "vehicle.deadlines.expires_on",
+                                                    language: activeLanguage,
+                                                    deadline.expiryDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+                                                )
                                             )
-                                        )
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        }
                                     }
 
                                     Spacer()

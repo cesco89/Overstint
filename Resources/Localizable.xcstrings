@@ -20614,6 +20614,708 @@
           }
         }
       }
+    },
+    "deadline.past_due.question_inspection": {
+      "comment": "Past-due inspection question; %@ = formatted due date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was the inspection due on %@ done?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La revisione prevista il %@ è stata fatta?"
+          }
+        }
+      }
+    },
+    "deadline.past_due.question_road_tax": {
+      "comment": "Past-due road tax question; %@ = formatted due date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was the road tax due on %@ paid?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il bollo in scadenza il %@ è stato pagato?"
+          }
+        }
+      }
+    },
+    "deadline.past_due.answer_done": {
+      "comment": "Past-due answer: inspection done",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, done"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, fatta"
+          }
+        }
+      }
+    },
+    "deadline.past_due.answer_paid": {
+      "comment": "Past-due answer: road tax paid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, paid"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, pagato"
+          }
+        }
+      }
+    },
+    "deadline.past_due.answer_not_done": {
+      "comment": "Past-due answer: not done yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ancora"
+          }
+        }
+      }
+    },
+    "deadline.past_due.done_on": {
+      "comment": "Completion date picker label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done on"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatta il"
+          }
+        }
+      }
+    },
+    "deadline.past_due.next_due_format": {
+      "comment": "Next due date; %@ = formatted date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next due: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prossima scadenza: %@"
+          }
+        }
+      }
+    },
+    "deadline.past_due.overdue_hint": {
+      "comment": "Hint when saved as overdue",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will be saved as overdue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrà salvata come scaduta."
+          }
+        }
+      }
+    },
+    "deadline.past_due.still_overdue_hint": {
+      "comment": "Hint when resolved date is still past",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This date is already past: the deadline stays overdue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa data è già passata: la scadenza resta scaduta."
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.registration_section": {
+      "comment": "Wizard registration card title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immatricolazione"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.road_tax_rule_hint": {
+      "comment": "Road tax due date rule hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due at the end of the registration month, every year. Payable until the end of the following month."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scade a fine mese di immatricolazione, ogni anno. Si paga entro la fine del mese successivo."
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.prompt": {
+      "comment": "Callout after registration date change",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registration date changed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data di immatricolazione modificata"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.action": {
+      "comment": "Action opening the deadline review sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Inspection and Road Tax…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna revisione e bollo…"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.nav_title": {
+      "comment": "Review sheet title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Deadlines"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna scadenze"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.current_date": {
+      "comment": "Current deadline date label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attuale"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.proposed_date": {
+      "comment": "Proposed deadline date label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposta"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.apply_toggle": {
+      "comment": "Toggle to update an existing deadline",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update this deadline"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna questa scadenza"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.add_toggle": {
+      "comment": "Toggle to add a missing deadline",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add this deadline"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi questa scadenza"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.none": {
+      "comment": "No current deadline date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non impostata"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.footer": {
+      "comment": "Review sheet footer",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing deadlines change only where you turn the switch on."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le scadenze esistenti cambiano solo dove attivi l'interruttore."
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.recalculate_from_registration": {
+      "comment": "Menu item to recalculate deadlines",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recalculate from Registration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricalcola da immatricolazione"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.mark_done": {
+      "comment": "Mark inspection or deadline done",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Done"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segna come fatta"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.mark_paid": {
+      "comment": "Mark road tax paid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Paid"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segna come pagato"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.mark_renewed": {
+      "comment": "Mark insurance renewed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Renewed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segna come rinnovata"
+          }
+        }
+      }
+    },
+    "deadline.complete.nav_title": {
+      "comment": "Completion sheet title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete Deadline"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa scadenza"
+          }
+        }
+      }
+    },
+    "deadline.complete.completed_on": {
+      "comment": "Completion date label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done on"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completata il"
+          }
+        }
+      }
+    },
+    "deadline.complete.paid_on": {
+      "comment": "Payment date label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid on"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagato il"
+          }
+        }
+      }
+    },
+    "deadline.complete.next_due_section": {
+      "comment": "Next due date section header",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Due Date"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prossima scadenza"
+          }
+        }
+      }
+    },
+    "deadline.complete.custom_toggle": {
+      "comment": "Toggle for a custom next due date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a different date"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa una data diversa"
+          }
+        }
+      }
+    },
+    "deadline.complete.custom_date_label": {
+      "comment": "Custom due date picker label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New due date"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova scadenza"
+          }
+        }
+      }
+    },
+    "deadline.complete.confirm": {
+      "comment": "Confirm completion button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma"
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.past_due_hint": {
+      "comment": "Hint when adding a deadline with a past date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This date is already past. Save, then use “Mark as Done” if it was already done."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa data è già passata. Salva, poi usa “Segna come fatta” se è già stata fatta."
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.road_tax_due_month": {
+      "comment": "Road tax due month; %@ = month and year",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due month: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mese di scadenza: %@"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.payable_until": {
+      "comment": "Road tax payment deadline; %@ = formatted date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payable until %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagabile entro il %@"
+          }
+        }
+      }
+    },
+    "notification.deadline.road_tax_due.body": {
+      "comment": "Road tax reminder on the payment deadline; %@ = deadline title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: today is the last day to pay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: oggi è l'ultimo giorno per pagare."
+          }
+        }
+      }
+    },
+    "notification.deadline.road_tax_upcoming.body": {
+      "comment": "Road tax reminder before the payment deadline; %@ = title, %lld = days",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld days left to pay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: mancano %lld giorni per pagare."
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.existing_hint": {
+      "comment": "Add Deadline sheet: the chosen kind already exists and the sheet edits it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This vehicle already has this deadline: saving updates it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo veicolo ha già questa scadenza: salvando la aggiorni."
+          }
+        }
+      }
+    },
+    "vehicle.deadline_add.single_kind_hint": {
+      "comment": "Edit Deadline sheet: why some kinds are not offered",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspection, insurance and road tax can be added only once per vehicle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisione, assicurazione e bollo si possono aggiungere una sola volta per veicolo."
+          }
+        }
+      }
+    },
+    "deadline.merge.note_format": {
+      "comment": "Note kept on a deadline after merging a duplicate with a cost; %@ = title, due date, cost",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merged duplicate: %@, due %@, cost %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicato unito: %@, scadenza %@, costo %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
