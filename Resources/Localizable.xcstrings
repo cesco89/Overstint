@@ -21316,6 +21316,294 @@
           }
         }
       }
+    },
+    "documents.read.filled_format": {
+      "comment": "Shown after reading a document; %lld = number of fields filled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values read from the document: %lld. Check the highlighted fields."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valori letti dal documento: %lld. Controlla i campi evidenziati."
+          }
+        }
+      }
+    },
+    "documents.read.nothing_found": {
+      "comment": "Shown when a read document gives no usable value",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing recognized in this document. Fill in the fields manually."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun dato riconosciuto nel documento. Compila i campi a mano."
+          }
+        }
+      }
+    },
+    "documents.read.highlight_hint": {
+      "comment": "Accessibility hint of a field filled from a document",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the document"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letto dal documento"
+          }
+        }
+      }
+    },
+    "documents.read.note_intermediary_format": {
+      "comment": "Line added to the insurance notes; %@ = agency or broker name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agency: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenzia: %@"
+          }
+        }
+      }
+    },
+    "documents.read.note_paid_on_format": {
+      "comment": "Line added to the notes; %@ = payment date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid on %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagato il %@"
+          }
+        }
+      }
+    },
+    "documents.read.road_tax_settled_format": {
+      "comment": "Road tax receipt read; %@ = settled due month and year, then next due month and year",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt for the road tax due in %@. Next due: %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricevuta del bollo con scadenza %@. Prossima scadenza: %@."
+          }
+        }
+      }
+    },
+    "documents.read.road_tax_needs_registration": {
+      "comment": "Road tax receipt read but the due month is unknown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the first registration date to update the road tax due date from this receipt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci la data di prima immatricolazione per aggiornare la scadenza del bollo da questa ricevuta."
+          }
+        }
+      }
+    },
+    "documents.read.older.title": {
+      "comment": "Title of the question shown when a document is older than the saved deadline",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Older Document"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documento meno recente"
+          }
+        }
+      }
+    },
+    "documents.read.older.message_format": {
+      "comment": "%@ = document date, then saved deadline date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This document refers to %@, the saved deadline to %@. Overwrite the saved data or only archive the document?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo documento si riferisce al %@, la scadenza salvata al %@. Vuoi sovrascrivere i dati salvati o solo archiviare il documento?"
+          }
+        }
+      }
+    },
+    "documents.read.older.overwrite": {
+      "comment": "Older document: apply the values read",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overwrite Saved Data"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sovrascrivi i dati salvati"
+          }
+        }
+      }
+    },
+    "documents.read.older.archive_only": {
+      "comment": "Older document: keep the saved data, store the document in the history",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only Archive the Document"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivia solo il documento"
+          }
+        }
+      }
+    },
+    "documents.review.nav_title": {
+      "comment": "Documents Wallet confirmation screen title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Document Data"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla i dati letti"
+          }
+        }
+      }
+    },
+    "documents.review.section_values": {
+      "comment": "Documents Wallet confirmation: section with the values read",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from the Document"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valori dal documento"
+          }
+        }
+      }
+    },
+    "documents.review.current_value_format": {
+      "comment": "Documents Wallet confirmation: saved value; %@ = value",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attuale: %@"
+          }
+        }
+      }
+    },
+    "documents.review.attach_only": {
+      "comment": "Documents Wallet confirmation: attach the document, keep the saved values",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach Without Changes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allega senza modifiche"
+          }
+        }
+      }
+    },
+    "documents.review.empty_value": {
+      "comment": "Documents Wallet confirmation: placeholder for an empty saved value",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

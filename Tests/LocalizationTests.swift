@@ -1519,4 +1519,41 @@ struct LocalizationTests {
         #expect(L10n.format("deadline.merge.note_format", language: .en, bundle: .main, "Road Tax 2025", "30 Sep 2025", "EUR 200") == "Merged duplicate: Road Tax 2025, due 30 Sep 2025, cost EUR 200")
         #expect(L10n.format("deadline.merge.note_format", language: .it, bundle: .main, "Bollo 2025", "30 set 2025", "EUR 200") == "Duplicato unito: Bollo 2025, scadenza 30 set 2025, costo EUR 200")
     }
+
+    @Test("v1.0.2 Phase 2 document-reading keys resolve distinct en and it translations")
+    func phase2DocumentReadingRuntimeStringResolution() {
+        let keys = [
+            "documents.read.filled_format",
+            "documents.read.nothing_found",
+            "documents.read.highlight_hint",
+            "documents.read.note_intermediary_format",
+            "documents.read.note_paid_on_format",
+            "documents.read.road_tax_settled_format",
+            "documents.read.road_tax_needs_registration",
+            "documents.read.older.title",
+            "documents.read.older.message_format",
+            "documents.read.older.overwrite",
+            "documents.read.older.archive_only",
+            "documents.review.nav_title",
+            "documents.review.section_values",
+            "documents.review.current_value_format",
+            "documents.review.attach_only",
+            "documents.review.empty_value"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.format("documents.read.filled_format", language: .en, bundle: .main, Int64(3)) == "Values read from the document: 3. Check the highlighted fields.")
+        #expect(L10n.format("documents.read.filled_format", language: .it, bundle: .main, Int64(3)) == "Valori letti dal documento: 3. Controlla i campi evidenziati.")
+        #expect(L10n.format("documents.read.note_paid_on_format", language: .it, bundle: .main, "20/03/2026") == "Pagato il 20/03/2026")
+        #expect(L10n.format("documents.read.note_intermediary_format", language: .en, bundle: .main, "AGENZIA TEST SRL") == "Agency: AGENZIA TEST SRL")
+        #expect(L10n.format("documents.read.road_tax_settled_format", language: .it, bundle: .main, "novembre 2026", "novembre 2027") == "Ricevuta del bollo con scadenza novembre 2026. Prossima scadenza: novembre 2027.")
+        #expect(L10n.format("documents.review.current_value_format", language: .en, bundle: .main, "15 Mar 2027") == "Now: 15 Mar 2027")
+    }
 }
