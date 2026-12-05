@@ -88,6 +88,33 @@ public enum BureaucracyEngine: Sendable {
         }
     }
 
+    /// Result of computing an inspection or road tax due date from the registration date.
+    /// `.pastDue` means the theoretical due date is before today: the UI must ask whether it was done.
+    public enum ScheduledDueDate: Sendable, Hashable {
+        case upcoming(Date)
+        case pastDue(Date)
+
+        /// The due date carried by either case.
+        public var date: Date {
+            switch self {
+            case .upcoming(let date): date
+            case .pastDue(let date): date
+            }
+        }
+
+        /// `true` when the due date is before the start of the reference day.
+        public var isPastDue: Bool {
+            if case .pastDue = self { return true }
+            return false
+        }
+    }
+
+    /// Answer to "Was the deadline due on X done / paid?".
+    public enum PastDueChoice: String, Sendable, Hashable, CaseIterable {
+        case done
+        case notDone
+    }
+
     // MARK: - Road Bureaucracy Suppression & Defaults
 
     /// Returns `true` when road-legal deadlines (inspection, insurance, road tax) apply to the usage mode.
@@ -138,12 +165,11 @@ public enum BureaucracyEngine: Sendable {
         }
 
         if includeRoadTax {
-            let taxAnchor = registrationDate ?? referenceDate
-            let nextTaxDate = suggestedNextRoadTaxDate(
-                anchorDate: taxAnchor,
+            let nextTaxDate = roadTaxSchedule(
+                registrationDate: registrationDate ?? referenceDate,
                 referenceDate: referenceDate,
                 calendar: calendar
-            )
+            ).date
             drafts.append(
                 roadTaxDraft(
                     expiryDate: nextTaxDate,
@@ -167,11 +193,7 @@ public enum BureaucracyEngine: Sendable {
         DeadlineDraft(
             kind: .revisione,
             title: L10n.string("bureaucracy.title.inspection", language: language, bundle: bundle),
-            expiryDate: suggestedNextInspectionDate(
-                registrationDate: registrationDate,
-                referenceDate: referenceDate,
-                calendar: calendar
-            ),
+            expiryDate: inspectionSchedule(registrationDate: registrationDate, referenceDate: referenceDate, calendar: calendar).date,
             recurrenceMonths: 24,
             notifyDaysBefore: [30, 7]
         )
@@ -320,6 +342,49 @@ public enum BureaucracyEngine: Sendable {
         }
 
         return candidate
+    }
+
+    // MARK: - Due Date Schedules (past-due aware)
+
+    /// Inspection chain: first = end of month (registration + 4 years), then + 24 months (end of month).
+    /// Returns `.upcoming(first)` when the first inspection is today or later. Otherwise returns
+    /// `.pastDue` with the LATEST chain date that is still before today. Never rolls past it silently.
+    public static func inspectionSchedule(
+        registrationDate: Date,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> ScheduledDueDate {
+        let today = calendar.startOfDay(for: referenceDate)
+        var candidate = firstInspectionDate(registrationDate: registrationDate, calendar: calendar)
+        if calendar.startOfDay(for: candidate) >= today {
+            return .upcoming(candidate)
+        }
+        while true {
+            let next = nextRenewalInspectionDate(from: candidate, recurrenceMonths: 24, calendar: calendar)
+            if next <= candidate || calendar.startOfDay(for: next) >= today {
+                break
+            }
+            candidate = next
+        }
+        return .pastDue(candidate)
+    }
+
+    /// Road tax (bollo): due at the end of the registration month in the reference year.
+    /// When the vehicle was registered in the reference year or later (tax paid at registration),
+    /// the first due date is the registration month of the following year.
+    public static func roadTaxSchedule(
+        registrationDate: Date,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> ScheduledDueDate {
+        let today = calendar.startOfDay(for: referenceDate)
+        let registrationYear = calendar.component(.year, from: registrationDate)
+        let referenceYear = calendar.component(.year, from: referenceDate)
+        let registrationMonth = calendar.component(.month, from: registrationDate)
+        let dueYear = registrationYear >= referenceYear ? registrationYear + 1 : referenceYear
+        let monthStart = calendar.date(from: DateComponents(year: dueYear, month: registrationMonth, day: 1)) ?? today
+        let due = endOfMonth(for: monthStart, calendar: calendar)
+        return calendar.startOfDay(for: due) < today ? .pastDue(due) : .upcoming(due)
     }
 
     // MARK: - Insurance Pause / Resume
