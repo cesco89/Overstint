@@ -1,0 +1,106 @@
+import Foundation
+
+/// Fields read deterministically from a road tax (bollo) payment receipt.
+struct RoadTaxReceiptFields: Sendable, Equatable {
+    var paymentDate: Date?
+    var amountPaid: Double?
+}
+
+/// Label-based parser for road tax receipts: bank receipts (A DEBITO / VALUTA columns),
+/// pagoPA attestations and tobacconist slips. The receipt never says which due month it pays:
+/// only the payment date and the total paid are read here (see `BureaucracyEngine.roadTaxReceiptOutcome`).
+enum RoadTaxReceiptTextParser: Sendable {
+    /// Largest plausible road tax payment.
+    static let maxAmount = 5_000.0
+    private static let totalLabel = #"\btotale\b(?:\s+(?:pagato|addebitato|operazione|da\s+pagare))?\s*:?"#
+    private static let amountLabel = #"\bimporto\b(?:\s+(?:pagato|totale|addebitato|operazione|versato))?\s*:?"#
+    private static let debitLabel = #"\ba\s+debito\b"#
+    private static let feeLabel = #"\b(?:commission[ei]|spese|costo\s+(?:del\s+)?servizio)\b\s*:?"#
+    private static let paymentDateLabel = #"\b(?:data\s+(?:di\s+)?pagamento|data\s+operazione|data\s+valuta|pagato\s+il|valuta)\b\s*:?"#
+    private static let genericDateLabel = #"\bdata\b\s*:?\s*(?=\d)"#
+    private static let placeDateLine = #"^[A-Za-zÀ-ÿ' .\-]+,\s*\d{1,2}/\d{1,2}/\d{4}\s*$"#
+    /// Lines read below a column header ("A DEBITO", "VALUTA") to find its value.
+    private static let valueWindow = 4
+
+    static func parse(
+        _ text: String,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> RoadTaxReceiptFields {
+        let lines = ItalianDocumentFormats.lines(of: text)
+        return RoadTaxReceiptFields(
+            paymentDate: paymentDate(in: lines, referenceDate: referenceDate, calendar: calendar),
+            amountPaid: amountPaid(in: lines)
+        )
+    }
+
+    /// Total paid, fees included: a "Totale" line wins; otherwise "Importo" plus any fee lines;
+    /// otherwise the amount below "A DEBITO" (a bank debit already includes its fees).
+    private static func amountPaid(in lines: [String]) -> Double? {
+        if let total = firstAmount(after: totalLabel, in: lines, searchBelow: false) {
+            return total
+        }
+        if let amount = firstAmount(after: amountLabel, in: lines, searchBelow: false) {
+            let fees = lines.compactMap { line -> Double? in
+                guard let parts = ItalianDocumentFormats.split(line, at: feeLabel) else { return nil }
+                return ItalianDocumentFormats.parseAmount(parts.after)
+            }
+            let sum = amount + fees.reduce(0, +)
+            return sum <= maxAmount ? (sum * 100).rounded() / 100 : nil
+        }
+        return firstAmount(after: debitLabel, in: lines, searchBelow: true)
+    }
+
+    /// First plausible amount after `label`: same line, then the next line when nothing follows
+    /// the label, or the next `valueWindow` lines when `searchBelow` (column headers).
+    private static func firstAmount(after label: String, in lines: [String], searchBelow: Bool) -> Double? {
+        for (index, line) in lines.enumerated() {
+            guard let parts = ItalianDocumentFormats.split(line, at: label) else { continue }
+            var candidates = [parts.after]
+            if searchBelow {
+                candidates += lines.dropFirst(index + 1).prefix(valueWindow)
+            } else if parts.after.isEmpty, index + 1 < lines.count {
+                candidates.append(lines[index + 1])
+            }
+            for candidate in candidates {
+                if let amount = ItalianDocumentFormats.parseAmount(candidate), amount > 0, amount <= maxAmount {
+                    return amount
+                }
+            }
+        }
+        return nil
+    }
+
+    /// Payment date: a payment / value-date label (same line or the lines below a column header),
+    /// then a generic "DATA <date>", then a "<City>, <date>" line. Never a future date or a date
+    /// before 2000; the footer print date has no label and is never read.
+    private static func paymentDate(in lines: [String], referenceDate: Date, calendar: Calendar) -> Date? {
+        let today = calendar.startOfDay(for: referenceDate)
+        let earliest = calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? .distantPast
+        let isPlausible: (Date) -> Bool = { date in
+            date >= earliest && calendar.startOfDay(for: date) <= today
+        }
+
+        for (index, line) in lines.enumerated() {
+            guard let parts = ItalianDocumentFormats.split(line, at: paymentDateLabel) else { continue }
+            let candidates = [parts.after] + Array(lines.dropFirst(index + 1).prefix(valueWindow))
+            for candidate in candidates {
+                if let date = ItalianDocumentFormats.dates(in: candidate, calendar: calendar).first(where: isPlausible) {
+                    return date
+                }
+            }
+        }
+        for line in lines {
+            if let parts = ItalianDocumentFormats.split(line, at: genericDateLabel),
+               let date = ItalianDocumentFormats.dates(in: parts.after, calendar: calendar).first(where: isPlausible) {
+                return date
+            }
+        }
+        for line in lines where ItalianDocumentFormats.contains(placeDateLine, in: line) {
+            if let date = ItalianDocumentFormats.dates(in: line, calendar: calendar).first(where: isPlausible) {
+                return date
+            }
+        }
+        return nil
+    }
+}
