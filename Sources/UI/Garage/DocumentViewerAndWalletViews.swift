@@ -205,6 +205,9 @@ struct QuickDocumentsWalletSheet: View {
     @State private var pendingReview: PendingDocumentReview? = nil
     /// File of the document under review; deleted if the review is closed without a choice.
     @State private var undecidedDocumentPath: String? = nil
+    @State private var isShowingSaveError: Bool = false
+    /// A save from the review screen failed: the alert is shown once that screen has closed.
+    @State private var hasPendingSaveError: Bool = false
 
     private struct ViewerItem: Identifiable {
         let id = UUID()
@@ -218,6 +221,39 @@ struct QuickDocumentsWalletSheet: View {
         let deadline: DocumentDeadline
         let documentPath: String
         let fill: DeadlineDocumentFill
+    }
+
+    /// The deadline fields a wallet action changes, put back if saving fails. Only this deadline is
+    /// restored: other unsaved changes in the shared context are kept (no rollback).
+    @MainActor
+    private struct DeadlineSnapshot {
+        let documentAttachmentPath: String?
+        let archivedDocuments: [ArchivedDeadlineDocument]
+        let expiryDate: Date
+        let estimatedCost: Double?
+        let providerName: String?
+        let policyOrContractNumber: String?
+        let notes: String?
+
+        init(_ deadline: DocumentDeadline) {
+            documentAttachmentPath = deadline.documentAttachmentPath
+            archivedDocuments = deadline.archivedDocuments
+            expiryDate = deadline.expiryDate
+            estimatedCost = deadline.estimatedCost
+            providerName = deadline.providerName
+            policyOrContractNumber = deadline.policyOrContractNumber
+            notes = deadline.notes
+        }
+
+        func restore(into deadline: DocumentDeadline) {
+            deadline.documentAttachmentPath = documentAttachmentPath
+            deadline.archivedDocuments = archivedDocuments
+            deadline.expiryDate = expiryDate
+            deadline.estimatedCost = estimatedCost
+            deadline.providerName = providerName
+            deadline.policyOrContractNumber = policyOrContractNumber
+            deadline.notes = notes
+        }
     }
 
     private var activeLanguage: AppLanguage {
@@ -408,10 +444,18 @@ struct QuickDocumentsWalletSheet: View {
             .sheet(item: $viewerItem) { item in
                 StoredDocumentViewerSheet(title: item.title, relativePath: item.path)
             }
-            .sheet(item: $pendingReview, onDismiss: discardUndecidedDocument) { review in
+            .sheet(item: $pendingReview, onDismiss: reviewDismissed) { review in
                 DocumentReadReviewSheet(deadline: review.deadline, fill: review.fill) { decision in
                     applyReviewDecision(decision, review: review)
                 }
+            }
+            .alert(
+                L10n.string("vehicle.save_error.title", language: activeLanguage),
+                isPresented: $isShowingSaveError
+            ) {
+                Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+            } message: {
+                Text(L10n.string("vehicle.save_error.message", language: activeLanguage))
             }
         }
     }
@@ -434,9 +478,12 @@ struct QuickDocumentsWalletSheet: View {
 
             // Inspection documents are not read: attach them as before.
             guard deadline.kind == .assicurazione || deadline.kind == .bollo else {
+                let snapshot = DeadlineSnapshot(deadline)
                 deadline.archiveCurrentDocumentIfPresent()
                 deadline.documentAttachmentPath = newPath
-                saveAndReschedule()
+                if !saveAndReschedule(restoring: snapshot, into: deadline, newDocumentPath: newPath) {
+                    isShowingSaveError = true
+                }
                 return
             }
 
@@ -471,6 +518,7 @@ struct QuickDocumentsWalletSheet: View {
     private func applyReviewDecision(_ decision: DocumentReviewDecision, review: PendingDocumentReview) {
         undecidedDocumentPath = nil
         let deadline = review.deadline
+        let snapshot = DeadlineSnapshot(deadline)
         switch decision {
         case .applyValues:
             deadline.archiveCurrentDocumentIfPresent()
@@ -492,7 +540,9 @@ struct QuickDocumentsWalletSheet: View {
                 )
             )
         }
-        saveAndReschedule()
+        if !saveAndReschedule(restoring: snapshot, into: deadline, newDocumentPath: review.documentPath) {
+            hasPendingSaveError = true
+        }
     }
 
     /// Cancel or swipe-down: the deadline was not touched, so the file just saved is unused.
@@ -504,18 +554,37 @@ struct QuickDocumentsWalletSheet: View {
         }
     }
 
-    /// Saves and reschedules reminders; on failure the unsaved changes are rolled back.
-    private func saveAndReschedule() {
+    /// Review screen closed: delete an undecided file, then show a save error from the decision, if any.
+    private func reviewDismissed() {
+        discardUndecidedDocument()
+        if hasPendingSaveError {
+            hasPendingSaveError = false
+            isShowingSaveError = true
+        }
+    }
+
+    /// Saves and reschedules reminders. On failure only `deadline` is put back as it was (other unsaved
+    /// changes in the shared context are kept) and the document file just stored is deleted, since
+    /// nothing references it any more. Returns false when saving failed.
+    private func saveAndReschedule(
+        restoring snapshot: DeadlineSnapshot,
+        into deadline: DocumentDeadline,
+        newDocumentPath: String
+    ) -> Bool {
         do {
             try modelContext.save()
         } catch {
-            modelContext.rollback()
-            return
+            snapshot.restore(into: deadline)
+            Task {
+                try? await LocalMediaStore.shared.delete(relativePath: newDocumentPath)
+            }
+            return false
         }
         NotificationScheduler.triggerReschedule(
             in: modelContext,
             preferences: preferences,
             language: activeLanguage
         )
+        return true
     }
 }
