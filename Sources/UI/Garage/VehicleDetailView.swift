@@ -63,6 +63,7 @@ struct VehicleDetailView: View {
     @State private var componentPendingDeletion: MaintenanceComponent? = nil
     @State private var isShowingVisualEditor = false
     @State private var policyForSuspensionSheet: DocumentDeadline?
+    @State private var deadlineBeingCompleted: DocumentDeadline?
     @State private var isShowingPausedComponents = false
     @State private var isShowingInactiveComponents = false
     @State private var isShowingDeleteVehicleConfirm = false
@@ -267,6 +268,9 @@ struct VehicleDetailView: View {
         }
         .sheet(item: $policyForSuspensionSheet) { deadline in
             PolicySuspensionSheet(deadline: deadline)
+        }
+        .sheet(item: $deadlineBeingCompleted) { deadline in
+            MarkDeadlineDoneSheet(deadline: deadline)
         }
         .sheet(item: $exportedPDFItem, onDismiss: cleanupTempPDF) { item in
             PDFLogbookPreviewSheet(
@@ -1038,6 +1042,17 @@ struct VehicleDetailView: View {
                                 }
                             }
 
+                            if canMarkDeadlineDone(deadline) {
+                                Button {
+                                    deadlineBeingCompleted = deadline
+                                } label: {
+                                    Label(
+                                        L10n.string(markDoneLabelKey(for: deadline.kind), language: activeLanguage),
+                                        systemImage: "checkmark.circle"
+                                    )
+                                }
+                            }
+
                             Button(role: .destructive) {
                                 deleteDeadline(deadline)
                             } label: {
@@ -1172,6 +1187,22 @@ struct VehicleDetailView: View {
                 .padding(.top, 2)
             }
 
+            if canMarkDeadlineDone(deadline) && isDueSoonOrOverdue(deadline) {
+                Button {
+                    deadlineBeingCompleted = deadline
+                } label: {
+                    Label(
+                        L10n.string(markDoneLabelKey(for: deadline.kind), language: activeLanguage),
+                        systemImage: "checkmark.circle.fill"
+                    )
+                    .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(.green)
+                .padding(.top, 2)
+            }
+
             if let providerLine = formattedProviderLine(for: deadline) {
                 Text(providerLine)
                     .font(.caption)
@@ -1179,6 +1210,32 @@ struct VehicleDetailView: View {
             }
         }
         .padding(.vertical, OverstintSpacing.xs)
+    }
+
+    private func canMarkDeadlineDone(_ deadline: DocumentDeadline) -> Bool {
+        if deadline.kind == .assicurazione && deadline.isSuspended { return false }
+        return BureaucracyEngine.nextDueDateAfterCompletion(
+            kind: deadline.kind,
+            currentExpiryDate: deadline.expiryDate,
+            completedOn: .now,
+            recurrenceMonths: deadline.recurrenceMonths,
+            calendar: calendar
+        ) != nil
+    }
+
+    private func markDoneLabelKey(for kind: DeadlineKind) -> String {
+        switch kind {
+        case .revisione: "vehicle.deadlines.mark_done"
+        case .bollo: "vehicle.deadlines.mark_paid"
+        case .assicurazione, .custom, .warrantyManufacturer, .warrantyExtended: "vehicle.deadlines.mark_renewed"
+        }
+    }
+
+    private func isDueSoonOrOverdue(_ deadline: DocumentDeadline) -> Bool {
+        let today = calendar.startOfDay(for: .now)
+        let expiryDay = calendar.startOfDay(for: deadline.expiryDate)
+        let daysLeft = calendar.dateComponents([.day], from: today, to: expiryDay).day ?? 0
+        return daysLeft <= 30
     }
 
     private func deadlineActionsMenu(for deadline: DocumentDeadline) -> some View {
@@ -1190,6 +1247,17 @@ struct VehicleDetailView: View {
                     L10n.string("common.edit", language: activeLanguage),
                     systemImage: "pencil"
                 )
+            }
+
+            if canMarkDeadlineDone(deadline) {
+                Button {
+                    deadlineBeingCompleted = deadline
+                } label: {
+                    Label(
+                        L10n.string(markDoneLabelKey(for: deadline.kind), language: activeLanguage),
+                        systemImage: "checkmark.circle"
+                    )
+                }
             }
 
             if deadline.kind == .assicurazione {

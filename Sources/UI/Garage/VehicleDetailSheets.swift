@@ -419,13 +419,26 @@ struct AddDeadlineSheet: View {
         )
     }
 
+    /// Applies kind defaults only when the USER changes the kind; programmatic changes
+    /// (initializeIfNeeded loading an existing deadline) never overwrite date or recurrence.
+    private var kindBinding: Binding<DeadlineKind> {
+        Binding(
+            get: { kind },
+            set: { newKind in
+                guard newKind != kind else { return }
+                kind = newKind
+                applyDefaults(for: newKind, forceDateUpdate: editingDeadline == nil)
+            }
+        )
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section(L10n.string("vehicle.deadline_add.details_section", language: activeLanguage)) {
                     Picker(
                         L10n.string("vehicle.deadline_add.kind", language: activeLanguage),
-                        selection: $kind
+                        selection: kindBinding
                     ) {
                         ForEach(DeadlineKind.allCases, id: \.self) { option in
                             Text(L10n.string(option.localizationKey, language: activeLanguage))
@@ -447,6 +460,13 @@ struct AddDeadlineSheet: View {
                         displayedComponents: .date
                     )
 
+                    if hasRecurrence, !isWarrantyKind,
+                       calendar.startOfDay(for: expiryDate) < calendar.startOfDay(for: .now) {
+                        Text(L10n.string("vehicle.deadline_add.past_due_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+
                     HStack(spacing: OverstintSpacing.sm) {
                         Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
                         Spacer()
@@ -462,10 +482,10 @@ struct AddDeadlineSheet: View {
 
                     if kind == .revisione, let registrationDate = vehicle.registrationDate {
                         Button {
-                            expiryDate = BureaucracyEngine.suggestedNextInspectionDate(
+                            expiryDate = BureaucracyEngine.inspectionSchedule(
                                 registrationDate: registrationDate,
                                 calendar: calendar
-                            )
+                            ).date
                         } label: {
                             Label(
                                 L10n.string("vehicle.deadline_add.suggest_inspection_rule", language: activeLanguage),
@@ -590,9 +610,6 @@ struct AddDeadlineSheet: View {
                 }
             }
             .onAppear(perform: initializeIfNeeded)
-            .onChange(of: kind) { _, newKind in
-                applyDefaults(for: newKind, forceDateUpdate: false)
-            }
             .alert(
                 L10n.string("vehicle.save_error.title", language: activeLanguage),
                 isPresented: $isShowingSaveError
@@ -644,19 +661,34 @@ struct AddDeadlineSheet: View {
         case .revisione:
             hasRecurrence = true
             recurrenceMonths = 24
-            if let registrationDate = vehicle.registrationDate {
-                expiryDate = BureaucracyEngine.suggestedNextInspectionDate(
-                    registrationDate: registrationDate,
-                    calendar: calendar
-                )
-            } else if forceDateUpdate {
-                expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            if forceDateUpdate {
+                if let registrationDate = vehicle.registrationDate {
+                    expiryDate = BureaucracyEngine.inspectionSchedule(
+                        registrationDate: registrationDate,
+                        calendar: calendar
+                    ).date
+                } else {
+                    expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+                }
             }
-        case .assicurazione, .bollo:
+        case .assicurazione:
             hasRecurrence = true
             recurrenceMonths = 12
             if forceDateUpdate {
                 expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            }
+        case .bollo:
+            hasRecurrence = true
+            recurrenceMonths = 12
+            if forceDateUpdate {
+                if let registrationDate = vehicle.registrationDate {
+                    expiryDate = BureaucracyEngine.roadTaxSchedule(
+                        registrationDate: registrationDate,
+                        calendar: calendar
+                    ).date
+                } else {
+                    expiryDate = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+                }
             }
         case .warrantyManufacturer, .warrantyExtended:
             hasRecurrence = false
