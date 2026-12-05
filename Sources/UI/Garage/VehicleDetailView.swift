@@ -59,6 +59,7 @@ struct VehicleDetailView: View {
     @State private var isShowingAddComponent = false
     @State private var isShowingAddDeadline = false
     @State private var deadlineBeingEdited: DocumentDeadline? = nil
+    @State private var isShowingDocumentsWallet = false
     @State private var componentPendingDeletion: MaintenanceComponent? = nil
     @State private var isShowingVisualEditor = false
     @State private var policyForSuspensionSheet: DocumentDeadline?
@@ -238,6 +239,19 @@ struct VehicleDetailView: View {
             if modelContext.hasChanges {
                 try? modelContext.save()
             }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isShowingDocumentsWallet = true
+                } label: {
+                    Image(systemName: "doc.text.fill")
+                }
+                .accessibilityLabel(L10n.string("documents.wallet.nav_title", language: activeLanguage))
+            }
+        }
+        .sheet(isPresented: $isShowingDocumentsWallet) {
+            QuickDocumentsWalletSheet(vehicle: vehicle)
         }
         .sheet(isPresented: $isShowingAddComponent) {
             AddComponentSheet(vehicle: vehicle)

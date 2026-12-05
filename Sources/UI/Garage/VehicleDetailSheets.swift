@@ -287,6 +287,33 @@ struct AddComponentSheet: View {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    private func handleDeadlineDocumentPicked(data: Data, isPDF: Bool, fileExtension: String) {
+        isParsingDocument = true
+        Task { @MainActor in
+            defer { isParsingDocument = false }
+            if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
+                data,
+                fileExtension: fileExtension
+            ) {
+                documentAttachmentPath = savedPath
+            }
+
+            if kind == .assicurazione || kind == .bollo,
+               let parsed = await DocumentParserAI.parseDeadline(
+                   data: data,
+                   isPDF: isPDF,
+                   kind: kind,
+                   aiService: LocalAIService.shared,
+                   language: activeLanguage
+               ) {
+                if let date = parsed.expiryDate { expiryDate = date }
+                if let cost = parsed.cost, cost > 0 { estimatedCost = cost }
+                if let provider = parsed.providerName, !provider.isEmpty { providerName = provider }
+                if let policy = parsed.policyOrContractNumber, !policy.isEmpty { policyOrContractNumber = policy }
+            }
+        }
+    }
+
     private func saveComponent() {
         let resolvedName = trimmedName.isEmpty
             ? L10n.string(category.localizationKey, language: activeLanguage)
@@ -368,6 +395,8 @@ struct AddDeadlineSheet: View {
     @State private var providerName: String = ""
     @State private var policyOrContractNumber: String = ""
     @State private var notes: String = ""
+    @State private var documentAttachmentPath: String? = nil
+    @State private var isParsingDocument: Bool = false
 
     @State private var hasInitialized: Bool = false
     @State private var isShowingSaveError: Bool = false
@@ -513,6 +542,37 @@ struct AddDeadlineSheet: View {
                     )
                     .lineLimit(2...4)
                 }
+
+                Section(L10n.string("documents.deadline.section_title", language: activeLanguage)) {
+                    DocumentUploadMenu(
+                        labelKey: documentAttachmentPath == nil
+                            ? "documents.upload.add_certificate"
+                            : "documents.upload.replace",
+                        isProcessing: isParsingDocument
+                    ) { data, isPDF, ext in
+                        handleDeadlineDocumentPicked(data: data, isPDF: isPDF, fileExtension: ext)
+                    }
+
+                    if documentAttachmentPath != nil {
+                        HStack {
+                            Label(
+                                L10n.string("documents.status.attached", language: activeLanguage),
+                                systemImage: "checkmark.circle.fill"
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.green)
+
+                            Spacer()
+
+                            Button(role: .destructive) {
+                                documentAttachmentPath = nil
+                            } label: {
+                                Text(L10n.string("common.remove", language: activeLanguage))
+                                    .font(.caption)
+                            }
+                        }
+                    }
+                }
             }
             .navigationTitle(
                 L10n.string(
@@ -569,6 +629,7 @@ struct AddDeadlineSheet: View {
             providerName = existing.providerName ?? ""
             policyOrContractNumber = existing.policyOrContractNumber ?? ""
             notes = existing.notes ?? ""
+            documentAttachmentPath = existing.documentAttachmentPath
             return
         }
 
@@ -620,6 +681,33 @@ struct AddDeadlineSheet: View {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    private func handleDeadlineDocumentPicked(data: Data, isPDF: Bool, fileExtension: String) {
+        isParsingDocument = true
+        Task { @MainActor in
+            defer { isParsingDocument = false }
+            if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
+                data,
+                fileExtension: fileExtension
+            ) {
+                documentAttachmentPath = savedPath
+            }
+
+            if kind == .assicurazione || kind == .bollo,
+               let parsed = await DocumentParserAI.parseDeadline(
+                   data: data,
+                   isPDF: isPDF,
+                   kind: kind,
+                   aiService: LocalAIService.shared,
+                   language: activeLanguage
+               ) {
+                if let date = parsed.expiryDate { expiryDate = date }
+                if let cost = parsed.cost, cost > 0 { estimatedCost = cost }
+                if let provider = parsed.providerName, !provider.isEmpty { providerName = provider }
+                if let policy = parsed.policyOrContractNumber, !policy.isEmpty { policyOrContractNumber = policy }
+            }
+        }
+    }
+
     private func saveDeadline() {
         let resolvedTitle = trimmedTitle.isEmpty
             ? L10n.string(kind.localizationKey, language: activeLanguage)
@@ -637,6 +725,7 @@ struct AddDeadlineSheet: View {
             existing.recurrenceMonths = resolvedRecurrence
             existing.policyOrContractNumber = sanitizedOptional(policyOrContractNumber)
             existing.providerName = sanitizedOptional(providerName)
+            existing.documentAttachmentPath = documentAttachmentPath
             existing.notes = sanitizedOptional(notes)
 
             do {
@@ -664,6 +753,7 @@ struct AddDeadlineSheet: View {
             estimatedCost: resolvedCost,
             policyOrContractNumber: sanitizedOptional(policyOrContractNumber),
             providerName: sanitizedOptional(providerName),
+            documentAttachmentPath: documentAttachmentPath,
             notes: sanitizedOptional(notes)
         )
 

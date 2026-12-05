@@ -19,6 +19,7 @@ import SwiftData
 
     var policyOrContractNumber: String?
     var providerName: String?
+    var documentAttachmentPath: String? = nil
     var notifyDaysBefore: [Int] = [30, 7]
     var notes: String?
 
@@ -36,6 +37,7 @@ import SwiftData
         totalSuspendedDays: Int = 0,
         policyOrContractNumber: String? = nil,
         providerName: String? = nil,
+        documentAttachmentPath: String? = nil,
         notifyDaysBefore: [Int] = [30, 7],
         notes: String? = nil
     ) {
@@ -52,6 +54,7 @@ import SwiftData
         self.totalSuspendedDays = totalSuspendedDays
         self.policyOrContractNumber = policyOrContractNumber
         self.providerName = providerName
+        self.documentAttachmentPath = documentAttachmentPath
         self.notifyDaysBefore = notifyDaysBefore
         self.notes = notes
     }

@@ -104,6 +104,31 @@ actor LocalMediaStore {
         try writeAtomically(data, toRelativePath: relativePath)
     }
 
+    /// Persists a PDF or image document under `documents/` and returns its relative path.
+    @discardableResult
+    func saveDocumentData(
+        _ data: Data,
+        fileExtension: String,
+        subdirectory: String = "documents",
+        fileName: String? = nil
+    ) throws -> String {
+        guard !data.isEmpty else {
+            throw LocalMediaStoreError.invalidImageData
+        }
+        let cleanedExt = fileExtension
+            .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+            .lowercased()
+        let allowed = Set(["pdf", "jpg", "jpeg", "png"])
+        let resolvedExt = allowed.contains(cleanedExt) ? cleanedExt : "pdf"
+        let relativePath = try buildRelativePath(
+            subdirectory: subdirectory,
+            fileName: fileName,
+            requiredExtension: resolvedExt
+        )
+        try writeAtomically(data, toRelativePath: relativePath)
+        return relativePath
+    }
+
     /// Loads raw file bytes for a validated relative path.
     func loadData(relativePath: String) throws -> Data {
         let url = try fileURL(for: relativePath)

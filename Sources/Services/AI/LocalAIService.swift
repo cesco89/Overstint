@@ -583,6 +583,12 @@ protocol LocalAIServiceProviding: Sendable {
         language: AppLanguage
     ) async throws -> PaddockSessionNoteParsedData
     func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload
+    func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument
+    func parseInsuranceOrTaxDocument(
+        ocrText: String,
+        kind: DeadlineKind,
+        language: AppLanguage
+    ) async throws -> ParsedDeadlineDocument
 }
 
 extension LocalAIServiceProviding {
@@ -599,6 +605,18 @@ extension LocalAIServiceProviding {
     }
 
     func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
+        throw AIServiceError.unavailable(.unknown)
+    }
+
+    func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
+        throw AIServiceError.unavailable(.unknown)
+    }
+
+    func parseInsuranceOrTaxDocument(
+        ocrText: String,
+        kind: DeadlineKind,
+        language: AppLanguage
+    ) async throws -> ParsedDeadlineDocument {
         throw AIServiceError.unavailable(.unknown)
     }
 }
@@ -1428,6 +1446,99 @@ struct LocalAIService: LocalAIServiceProviding {
 
     func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
         throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseInsuranceOrTaxDocument(
+        ocrText: String,
+        kind: DeadlineKind,
+        language: AppLanguage
+    ) async throws -> ParsedDeadlineDocument {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+    #else
+    func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
+        try ensureAvailable()
+        @Generable
+        struct GeneratedRegistration {
+            @Guide(description: "Vehicle manufacturer brand, e.g. KTM, Ducati, BMW")
+            var brand: String?
+            @Guide(description: "Vehicle model name")
+            var model: String?
+            @Guide(description: "Model or registration year (4 digits)")
+            var year: Int?
+            @Guide(description: "License plate number")
+            var licensePlate: String?
+            @Guide(description: "17-character VIN / chassis number")
+            var vin: String?
+            @Guide(description: "First registration date in YYYY-MM-DD format")
+            var registrationDateISO: String?
+        }
+
+        let session = LanguageModelSession(instructions: """
+        Extract vehicle registration (Libretto di Circolazione) fields from OCR text.
+        Return only values clearly present in the text; leave missing fields nil.
+        \(currentPromptLanguageInstruction(for: language))
+        """)
+        let clipped = String(ocrText.prefix(4000))
+        let response = try await session.respond(to: clipped, generating: GeneratedRegistration.self)
+        let generated = response.content
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let parsedDate = generated.registrationDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+
+        return ParsedRegistrationDocument(
+            brand: generated.brand?.trimmingCharacters(in: .whitespacesAndNewlines),
+            model: generated.model?.trimmingCharacters(in: .whitespacesAndNewlines),
+            year: generated.year,
+            licensePlate: generated.licensePlate?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+            vin: generated.vin?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+            registrationDate: parsedDate
+        )
+    }
+
+    func parseInsuranceOrTaxDocument(
+        ocrText: String,
+        kind: DeadlineKind,
+        language: AppLanguage
+    ) async throws -> ParsedDeadlineDocument {
+        try ensureAvailable()
+        @Generable
+        struct GeneratedDeadline {
+            @Guide(description: "Policy or tax expiry date in YYYY-MM-DD format")
+            var expiryDateISO: String?
+            @Guide(description: "Total amount paid as a decimal number")
+            var cost: Double?
+            @Guide(description: "Insurance company or tax authority name")
+            var providerName: String?
+            @Guide(description: "Policy or receipt number")
+            var policyOrContractNumber: String?
+        }
+
+        let kindLabel = kind == .assicurazione ? "Insurance Certificate" : "Road Tax Receipt"
+        let session = LanguageModelSession(instructions: """
+        Extract \(kindLabel) fields from OCR text.
+        Return only values clearly present in the text; leave missing fields nil.
+        \(currentPromptLanguageInstruction(for: language))
+        """)
+        let clipped = String(ocrText.prefix(4000))
+        let response = try await session.respond(to: clipped, generating: GeneratedDeadline.self)
+        let generated = response.content
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let parsedDate = generated.expiryDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+
+        return ParsedDeadlineDocument(
+            expiryDate: parsedDate,
+            cost: generated.cost.flatMap { $0.isFinite && $0 > 0 ? $0 : nil },
+            providerName: generated.providerName?.trimmingCharacters(in: .whitespacesAndNewlines),
+            policyOrContractNumber: generated.policyOrContractNumber?.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
     }
     #endif
 }

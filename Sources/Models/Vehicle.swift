@@ -42,6 +42,7 @@ struct SeasonalStorageInterval: Codable, Sendable, Hashable, Identifiable {
     var visualStyle: VehicleVisualStyle
     var silhouetteCategory: SilhouetteCategory
     var heroImagePath: String?
+    var registrationDocumentPath: String? = nil
     var activeSetupID: UUID?
     var technicalNotes: String
 
@@ -94,6 +95,7 @@ struct SeasonalStorageInterval: Codable, Sendable, Hashable, Identifiable {
         visualStyle: VehicleVisualStyle = .silhouette,
         silhouetteCategory: SilhouetteCategory = .generic,
         heroImagePath: String? = nil,
+        registrationDocumentPath: String? = nil,
         activeSetupID: UUID? = nil,
         technicalNotes: String = "",
         isInSeasonalStorage: Bool = false,
@@ -117,6 +119,7 @@ struct SeasonalStorageInterval: Codable, Sendable, Hashable, Identifiable {
         self.visualStyle = visualStyle
         self.silhouetteCategory = silhouetteCategory
         self.heroImagePath = heroImagePath
+        self.registrationDocumentPath = registrationDocumentPath
         self.activeSetupID = activeSetupID
         self.technicalNotes = technicalNotes
         self.isInSeasonalStorage = isInSeasonalStorage

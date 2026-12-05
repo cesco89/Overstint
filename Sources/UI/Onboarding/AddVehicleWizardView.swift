@@ -49,6 +49,8 @@ struct AddVehicleWizardView: View {
     @State private var hasCustomUsageUnit: Bool = false
     @State private var accentHexColor: String = VehicleAccentPalette.defaultHex
     @State private var heroImagePath: String? = nil
+    @State private var registrationDocumentPath: String? = nil
+    @State private var isParsingRegistrationDocument: Bool = false
 
     // Temp media tracking for orphan cleanup on save/cancel
     @State private var createdTempMediaPaths: [String] = []
@@ -403,6 +405,40 @@ struct AddVehicleWizardView: View {
     @ViewBuilder
     private var identityVisualsStepView: some View {
         VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                HStack {
+                    Label(
+                        L10n.string("documents.registration.title", language: activeLanguage),
+                        systemImage: "doc.text.viewfinder"
+                    )
+                    .font(.subheadline.weight(.semibold))
+
+                    Spacer()
+
+                    DocumentUploadMenu(
+                        labelKey: registrationDocumentPath == nil
+                            ? "documents.upload.add_registration"
+                            : "documents.upload.replace",
+                        isProcessing: isParsingRegistrationDocument
+                    ) { data, isPDF, ext in
+                        handleRegistrationDocumentPicked(data: data, isPDF: isPDF, fileExtension: ext)
+                    }
+                    .font(.caption.weight(.semibold))
+                }
+
+                if registrationDocumentPath != nil {
+                    Text(L10n.string("documents.status.attached", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                } else {
+                    Text(L10n.string("documents.registration.hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(OverstintSpacing.md)
+            .overstintSurfaceCard()
+
             VehicleHeroCard(
                 name: previewDisplayName,
                 brand: brand,
@@ -674,6 +710,41 @@ struct AddVehicleWizardView: View {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    private func handleRegistrationDocumentPicked(data: Data, isPDF: Bool, fileExtension: String) {
+        isParsingRegistrationDocument = true
+        Task { @MainActor in
+            defer { isParsingRegistrationDocument = false }
+            if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
+                data,
+                fileExtension: fileExtension
+            ) {
+                registrationDocumentPath = savedPath
+                createdTempMediaPaths.append(savedPath)
+            }
+
+            if let parsed = await DocumentParserAI.parseRegistration(
+                data: data,
+                isPDF: isPDF,
+                aiService: aiService,
+                language: activeLanguage
+            ) {
+                if let parsedBrand = parsed.brand, !parsedBrand.isEmpty { brand = parsedBrand }
+                if let parsedModel = parsed.model, !parsedModel.isEmpty { model = parsedModel }
+                if let parsedYear = parsed.year, parsedYear > 1900 { year = parsedYear }
+                if let parsedPlate = parsed.licensePlate, !parsedPlate.isEmpty { licensePlate = parsedPlate }
+                if let parsedVin = parsed.vin, !parsedVin.isEmpty { vin = parsedVin }
+                if let parsedDate = parsed.registrationDate {
+                    bureaucracyDraft.hasRegistrationDate = true
+                    bureaucracyDraft.registrationDate = parsedDate
+                }
+                if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    let combined = [brand, model].filter { !$0.isEmpty }.joined(separator: " ")
+                    if !combined.isEmpty { name = combined }
+                }
+            }
+        }
+    }
+
     private func saveVehicle() async {
         guard !isSaving, !trimmedName.isEmpty else { return }
         isSaving = true
@@ -703,6 +774,7 @@ struct AddVehicleWizardView: View {
             visualStyle: visualStyle,
             silhouetteCategory: silhouetteCategory,
             heroImagePath: heroImagePath,
+            registrationDocumentPath: registrationDocumentPath,
             createdAt: now
         )
         modelContext.insert(vehicle)
@@ -1004,6 +1076,40 @@ struct WizardSummaryStepView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                HStack {
+                    Label(
+                        L10n.string("documents.registration.title", language: activeLanguage),
+                        systemImage: "doc.text.viewfinder"
+                    )
+                    .font(.subheadline.weight(.semibold))
+
+                    Spacer()
+
+                    DocumentUploadMenu(
+                        labelKey: registrationDocumentPath == nil
+                            ? "documents.upload.add_registration"
+                            : "documents.upload.replace",
+                        isProcessing: isParsingRegistrationDocument
+                    ) { data, isPDF, ext in
+                        handleRegistrationDocumentPicked(data: data, isPDF: isPDF, fileExtension: ext)
+                    }
+                    .font(.caption.weight(.semibold))
+                }
+
+                if registrationDocumentPath != nil {
+                    Text(L10n.string("documents.status.attached", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                } else {
+                    Text(L10n.string("documents.registration.hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(OverstintSpacing.md)
+            .overstintSurfaceCard()
+
             VehicleHeroCard(
                 name: previewName,
                 brand: brand,

@@ -152,6 +152,7 @@ struct VehicleBackupDTO: Codable, Sendable, Equatable {
     var visualStyle: VehicleVisualStyle
     var silhouetteCategory: SilhouetteCategory
     var heroImagePath: String?
+    var registrationDocumentPath: String? = nil
     var activeSetupID: UUID?
     var technicalNotes: String
     var isInSeasonalStorage: Bool
@@ -214,6 +215,7 @@ struct DocumentDeadlineBackupDTO: Codable, Sendable, Equatable {
     var totalSuspendedDays: Int
     var policyOrContractNumber: String?
     var providerName: String?
+    var documentAttachmentPath: String? = nil
     var notifyDaysBefore: [Int]
     var notes: String?
 }
@@ -524,6 +526,7 @@ enum BackupManager: Sendable {
                 visualStyle: vehicle.visualStyle,
                 silhouetteCategory: vehicle.silhouetteCategory,
                 heroImagePath: vehicle.heroImagePath,
+                registrationDocumentPath: vehicle.registrationDocumentPath,
                 activeSetupID: vehicle.activeSetupID,
                 technicalNotes: vehicle.technicalNotes,
                 isInSeasonalStorage: vehicle.isInSeasonalStorage,
@@ -600,6 +603,7 @@ enum BackupManager: Sendable {
                             totalSuspendedDays: deadline.totalSuspendedDays,
                             policyOrContractNumber: deadline.policyOrContractNumber,
                             providerName: deadline.providerName,
+                            documentAttachmentPath: deadline.documentAttachmentPath,
                             notifyDaysBefore: deadline.notifyDaysBefore,
                             notes: deadline.notes
                         )
@@ -799,6 +803,14 @@ enum BackupManager: Sendable {
             if let heroImagePath = vehicle.heroImagePath {
                 _ = try validateRelativeMediaPath(heroImagePath, rawForError: heroImagePath)
             }
+            if let regPath = vehicle.registrationDocumentPath {
+                _ = try validateRelativeMediaPath(regPath, rawForError: regPath)
+            }
+            for deadline in vehicle.deadlines {
+                if let docPath = deadline.documentAttachmentPath {
+                    _ = try validateRelativeMediaPath(docPath, rawForError: docPath)
+                }
+            }
         }
         for attachment in database.mediaAttachments {
             _ = try validateRelativeMediaPath(
@@ -908,6 +920,7 @@ enum BackupManager: Sendable {
                 visualStyle: vehicleDTO.visualStyle,
                 silhouetteCategory: vehicleDTO.silhouetteCategory,
                 heroImagePath: vehicleDTO.heroImagePath,
+                registrationDocumentPath: vehicleDTO.registrationDocumentPath,
                 activeSetupID: vehicleDTO.activeSetupID,
                 technicalNotes: vehicleDTO.technicalNotes,
                 isInSeasonalStorage: vehicleDTO.isInSeasonalStorage,
@@ -980,6 +993,7 @@ enum BackupManager: Sendable {
                     totalSuspendedDays: deadlineDTO.totalSuspendedDays,
                     policyOrContractNumber: deadlineDTO.policyOrContractNumber,
                     providerName: deadlineDTO.providerName,
+                    documentAttachmentPath: deadlineDTO.documentAttachmentPath,
                     notifyDaysBefore: deadlineDTO.notifyDaysBefore,
                     notes: deadlineDTO.notes
                 )
