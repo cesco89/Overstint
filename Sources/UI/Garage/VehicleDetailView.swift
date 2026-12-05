@@ -66,7 +66,6 @@ struct VehicleDetailView: View {
     @State private var deadlineBeingCompleted: DocumentDeadline?
     @State private var registrationReviewPending = false
     @State private var isShowingRegistrationReview = false
-    @State private var registrationReviewFocusID: UUID?
     @State private var isShowingPausedComponents = false
     @State private var isShowingInactiveComponents = false
     @State private var isShowingDeleteVehicleConfirm = false
@@ -287,7 +286,7 @@ struct VehicleDetailView: View {
             MarkDeadlineDoneSheet(deadline: deadline)
         }
         .sheet(isPresented: $isShowingRegistrationReview) {
-            RegistrationDeadlinesReviewSheet(vehicle: vehicle, focusedDeadlineID: registrationReviewFocusID)
+            RegistrationDeadlinesReviewSheet(vehicle: vehicle)
         }
         .sheet(item: $exportedPDFItem, onDismiss: cleanupTempPDF) { item in
             PDFLogbookPreviewSheet(
@@ -1303,7 +1302,6 @@ struct VehicleDetailView: View {
                vehicle.registrationDate != nil,
                BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode) {
                 Button {
-                    registrationReviewFocusID = deadline.id
                     isShowingRegistrationReview = true
                 } label: {
                     Label(
@@ -1599,7 +1597,6 @@ struct VehicleDetailView: View {
 
                         Button {
                             registrationReviewPending = false
-                            registrationReviewFocusID = nil
                             isShowingRegistrationReview = true
                         } label: {
                             Text(L10n.string("vehicle.registration_review.action", language: activeLanguage))

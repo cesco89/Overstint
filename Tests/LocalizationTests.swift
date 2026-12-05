@@ -1478,8 +1478,6 @@ struct LocalizationTests {
             "vehicle.deadlines.payable_until",
             "notification.deadline.road_tax_due.body",
             "notification.deadline.road_tax_upcoming.body",
-            "vehicle.registration_review.target_picker",
-            "vehicle.registration_review.duplicates_hint",
             "wizard.bureaucracy.road_tax_rule_hint"
         ]
         for key in keys {
@@ -1500,5 +1498,25 @@ struct LocalizationTests {
         let sample = Date(timeIntervalSince1970: 1_798_200_000) // late December 2026, synthetic
         #expect(RoadTaxDueText.payableUntil(sample, locale: Locale(identifier: "en_US"), language: .en).hasPrefix("Payable until "))
         #expect(RoadTaxDueText.dueMonth(sample, locale: Locale(identifier: "it_IT"), language: .it).hasPrefix("Mese di scadenza: "))
+    }
+
+    @Test("v1.0.2 single-entry deadline keys resolve distinct en and it translations")
+    func phase1SingleEntryRuntimeStringResolution() {
+        let keys = [
+            "vehicle.deadline_add.existing_hint",
+            "vehicle.deadline_add.single_kind_hint",
+            "deadline.merge.note_format"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.format("deadline.merge.note_format", language: .en, bundle: .main, "Road Tax 2025", "30 Sep 2025", "EUR 200") == "Merged duplicate: Road Tax 2025, due 30 Sep 2025, cost EUR 200")
+        #expect(L10n.format("deadline.merge.note_format", language: .it, bundle: .main, "Bollo 2025", "30 set 2025", "EUR 200") == "Duplicato unito: Bollo 2025, scadenza 30 set 2025, costo EUR 200")
     }
 }
