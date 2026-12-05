@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import PDFKit
 import UIKit
 import Vision
@@ -15,12 +16,22 @@ struct ParsedRegistrationDocument: Sendable, Equatable {
 }
 
 /// Structured metadata extracted from an insurance certificate or road tax receipt
-/// by Apple Intelligence (`FoundationModels`) to pre-fill editable deadline fields.
+/// (deterministic label parsing first, Apple Intelligence second) to pre-fill editable deadline fields.
 struct ParsedDeadlineDocument: Sendable, Equatable {
     var expiryDate: Date?
     var cost: Double?
     var providerName: String?
     var policyOrContractNumber: String?
+    /// Date the premium or tax was paid. Written to the notes, never stored as a due date.
+    var paymentDate: Date?
+    /// Insurance agency, broker or intermediary. Written to the notes; the provider is the insurer.
+    var intermediaryName: String?
+}
+
+/// One Vision text observation: its text and normalized bounding box (origin bottom-left).
+struct OCRTextBox: Sendable, Equatable {
+    var text: String
+    var boundingBox: CGRect
 }
 
 /// Extracts plain text from PDF documents (embedded text + Vision OCR fallback on rendered pages)
@@ -66,10 +77,61 @@ enum DocumentTextExtractor: Sendable {
     }
 
     static func extractText(fromImageData data: Data) async -> String {
-        guard let image = UIImage(data: data), let cgImage = image.cgImage else {
+        guard let cgImage = decodeOrientedImage(from: data) else {
             return ""
         }
         return await recognizeText(in: cgImage)
+    }
+
+    /// Decodes an image with its EXIF orientation applied (portrait photos come out upright),
+    /// capped at `maxDimension` pixels on the long side. Nil for unreadable data.
+    static func decodeOrientedImage(from data: Data, maxDimension: CGFloat = 4096) -> CGImage? {
+        let sourceOptions: [CFString: Any] = [kCGImageSourceShouldCache: false]
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions as CFDictionary),
+              CGImageSourceGetCount(source) > 0
+        else {
+            return nil
+        }
+        let thumbnailOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(1, maxDimension),
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary),
+              image.width > 0,
+              image.height > 0
+        else {
+            return nil
+        }
+        return image
+    }
+
+    /// Groups OCR observations into visual rows (top to bottom) and joins each row left to right
+    /// with two spaces, so a label and the value printed to its right stay on one line.
+    /// Two observations share a row when their vertical centres differ by at most half a line height.
+    static func orderedLines(_ boxes: [OCRTextBox]) -> [String] {
+        let sorted = boxes
+            .filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            .sorted { $0.boundingBox.midY > $1.boundingBox.midY }
+        var rows: [[OCRTextBox]] = []
+        var rowMidY: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        for box in sorted {
+            let tolerance = max(rowHeight, box.boundingBox.height) * 0.5
+            if !rows.isEmpty, abs(rowMidY - box.boundingBox.midY) <= tolerance {
+                rows[rows.count - 1].append(box)
+            } else {
+                rows.append([box])
+                rowMidY = box.boundingBox.midY
+                rowHeight = box.boundingBox.height
+            }
+        }
+        return rows.map { row in
+            row.sorted { $0.boundingBox.minX < $1.boundingBox.minX }
+                .map { $0.text.trimmingCharacters(in: .whitespaces) }
+                .joined(separator: "  ")
+        }
     }
 
     private static func recognizeText(in cgImage: CGImage) async -> String {
@@ -82,8 +144,11 @@ enum DocumentTextExtractor: Sendable {
             let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
             do {
                 try handler.perform([request])
-                let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-                return lines.joined(separator: "\n")
+                let boxes = (request.results ?? []).compactMap { observation -> OCRTextBox? in
+                    guard let candidate = observation.topCandidates(1).first else { return nil }
+                    return OCRTextBox(text: candidate.string, boundingBox: observation.boundingBox)
+                }
+                return DocumentTextExtractor.orderedLines(boxes).joined(separator: "\n")
             } catch {
                 return ""
             }
@@ -91,9 +156,10 @@ enum DocumentTextExtractor: Sendable {
     }
 }
 
-/// On-device parsing of vehicle registration & insurance/road-tax documents.
-/// Registration parsing reads field markers deterministically and works without Apple Intelligence;
-/// deadline parsing returns `nil` when it is unavailable so manual entry remains untouched.
+/// On-device parsing of vehicle registration, insurance and road tax documents.
+/// Deterministic label parsing always runs (also without Apple Intelligence). The AI only fills fields the
+/// rules did not find, is skipped when they found the essential ones, and is waited for at most
+/// `DocumentAIRequest.defaultTimeout`; deterministic values win.
 enum DocumentParserAI: Sendable {
     static func parseRegistration(
         data: Data,
@@ -107,21 +173,25 @@ enum DocumentParserAI: Sendable {
         return await parseRegistration(ocrText: text, aiService: aiService, language: language)
     }
 
-    /// Testable entry point: deterministic (B)/(D.1)/(D.3) parsing first, optional AI second,
-    /// deterministic values win. Works when Apple Intelligence is unavailable.
+    /// Testable entry point: deterministic (B)/(D.1)/(D.3) parsing first, optional AI second (at most
+    /// `aiTimeout`), deterministic values win. Works when Apple Intelligence is unavailable or stuck.
     static func parseRegistration(
         ocrText: String,
         aiService: any LocalAIServiceProviding,
         language: AppLanguage,
         referenceDate: Date = .now,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        aiTimeout: Duration = DocumentAIRequest.defaultTimeout,
+        aiGate: DocumentAIGate = .shared
     ) async -> ParsedRegistrationDocument? {
         let trimmed = ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         let deterministic = RegistrationTextParser.parse(trimmed, referenceDate: referenceDate, calendar: calendar)
         var aiResult: ParsedRegistrationDocument?
         if aiService.availability() == .available {
-            aiResult = try? await aiService.parseRegistrationDocument(ocrText: trimmed, language: language)
+            aiResult = await DocumentAIRequest.run(timeout: aiTimeout, gate: aiGate) {
+                try await aiService.parseRegistrationDocument(ocrText: trimmed, language: language)
+            }
         }
         return RegistrationTextParser.merge(
             deterministic: deterministic,
@@ -139,16 +209,54 @@ enum DocumentParserAI: Sendable {
         aiService: any LocalAIServiceProviding,
         language: AppLanguage
     ) async -> ParsedDeadlineDocument? {
-        guard aiService.availability() == .available else { return nil }
+        guard kind == .assicurazione || kind == .bollo else { return nil }
         let text = isPDF
             ? await DocumentTextExtractor.extractText(fromPDFData: data)
             : await DocumentTextExtractor.extractText(fromImageData: data)
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return await parseDeadline(ocrText: text, kind: kind, aiService: aiService, language: language)
+    }
+
+    /// Testable entry point: Italian label parsing first; the AI only when essential fields are missing,
+    /// waited for at most `aiTimeout`; deterministic values win.
+    /// Insurance and road tax only; nil for other kinds or when nothing usable is found.
+    static func parseDeadline(
+        ocrText: String,
+        kind: DeadlineKind,
+        aiService: any LocalAIServiceProviding,
+        language: AppLanguage,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current,
+        aiTimeout: Duration = DocumentAIRequest.defaultTimeout,
+        aiGate: DocumentAIGate = .shared
+    ) async -> ParsedDeadlineDocument? {
+        let trimmed = ocrText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        return try? await aiService.parseInsuranceOrTaxDocument(
-            ocrText: trimmed,
+        let deterministic: ParsedDeadlineDocument
+        switch kind {
+        case .assicurazione:
+            deterministic = DeadlineDocumentMerge.document(
+                from: InsuranceTextParser.parse(trimmed, referenceDate: referenceDate, calendar: calendar)
+            )
+        case .bollo:
+            deterministic = DeadlineDocumentMerge.document(
+                from: RoadTaxReceiptTextParser.parse(trimmed, referenceDate: referenceDate, calendar: calendar)
+            )
+        case .revisione, .warrantyManufacturer, .warrantyExtended, .custom:
+            return nil
+        }
+        var aiResult: ParsedDeadlineDocument?
+        if !DeadlineDocumentMerge.hasEssentialFields(deterministic, kind: kind),
+           aiService.availability() == .available {
+            aiResult = await DocumentAIRequest.run(timeout: aiTimeout, gate: aiGate) {
+                try await aiService.parseInsuranceOrTaxDocument(ocrText: trimmed, kind: kind, language: language)
+            }
+        }
+        return DeadlineDocumentMerge.merge(
+            deterministic: deterministic,
+            ai: aiResult,
             kind: kind,
-            language: language
+            referenceDate: referenceDate,
+            calendar: calendar
         )
     }
 }

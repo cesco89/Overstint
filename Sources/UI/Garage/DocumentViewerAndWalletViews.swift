@@ -202,11 +202,60 @@ struct QuickDocumentsWalletSheet: View {
 
     @State private var viewerItem: ViewerItem? = nil
     @State private var processingDeadlineID: UUID? = nil
+    @State private var pendingReview: PendingDocumentReview? = nil
+    /// File of the document under review; deleted if the review is closed without a choice.
+    @State private var undecidedDocumentPath: String? = nil
+    @State private var isShowingSaveError: Bool = false
+    /// A save from the review screen failed: the alert is shown once that screen has closed.
+    @State private var hasPendingSaveError: Bool = false
+    /// Message of the error alert: a failed save or a document that could not be stored.
+    @State private var saveErrorMessage: String = ""
 
     private struct ViewerItem: Identifiable {
         let id = UUID()
         let title: String
         let path: String
+    }
+
+    /// A document saved to disk and read, waiting for the user's confirmation.
+    private struct PendingDocumentReview: Identifiable {
+        let id = UUID()
+        let deadline: DocumentDeadline
+        let documentPath: String
+        let fill: DeadlineDocumentFill
+    }
+
+    /// The deadline fields a wallet action changes, put back if saving fails. Only this deadline is
+    /// restored: other unsaved changes in the shared context are kept (no rollback).
+    @MainActor
+    private struct DeadlineSnapshot {
+        let documentAttachmentPath: String?
+        let archivedDocuments: [ArchivedDeadlineDocument]
+        let expiryDate: Date
+        let estimatedCost: Double?
+        let providerName: String?
+        let policyOrContractNumber: String?
+        let notes: String?
+
+        init(_ deadline: DocumentDeadline) {
+            documentAttachmentPath = deadline.documentAttachmentPath
+            archivedDocuments = deadline.archivedDocuments
+            expiryDate = deadline.expiryDate
+            estimatedCost = deadline.estimatedCost
+            providerName = deadline.providerName
+            policyOrContractNumber = deadline.policyOrContractNumber
+            notes = deadline.notes
+        }
+
+        func restore(into deadline: DocumentDeadline) {
+            deadline.documentAttachmentPath = documentAttachmentPath
+            deadline.archivedDocuments = archivedDocuments
+            deadline.expiryDate = expiryDate
+            deadline.estimatedCost = estimatedCost
+            deadline.providerName = providerName
+            deadline.policyOrContractNumber = policyOrContractNumber
+            deadline.notes = notes
+        }
     }
 
     private var activeLanguage: AppLanguage {
@@ -253,6 +302,9 @@ struct QuickDocumentsWalletSheet: View {
                             ) {
                                 vehicle.registrationDocumentPath = path
                                 try? modelContext.save()
+                            } else {
+                                saveErrorMessage = L10n.string("documents.upload.save_failed", language: activeLanguage)
+                                isShowingSaveError = true
                             }
                         }
                     }
@@ -324,6 +376,8 @@ struct QuickDocumentsWalletSheet: View {
                                         )
                                     }
                                     .font(.caption.weight(.semibold))
+                                    // One document at a time: each read ends in its own confirmation.
+                                    .disabled(processingDeadlineID != nil)
 
                                     Spacer()
 
@@ -395,6 +449,19 @@ struct QuickDocumentsWalletSheet: View {
             .sheet(item: $viewerItem) { item in
                 StoredDocumentViewerSheet(title: item.title, relativePath: item.path)
             }
+            .sheet(item: $pendingReview, onDismiss: reviewDismissed) { review in
+                DocumentReadReviewSheet(deadline: review.deadline, fill: review.fill) { decision in
+                    applyReviewDecision(decision, review: review)
+                }
+            }
+            .alert(
+                L10n.string("vehicle.save_error.title", language: activeLanguage),
+                isPresented: $isShowingSaveError
+            ) {
+                Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+            } message: {
+                Text(saveErrorMessage)
+            }
         }
     }
 
@@ -411,32 +478,122 @@ struct QuickDocumentsWalletSheet: View {
                 data,
                 fileExtension: fileExtension
             ) else {
+                saveErrorMessage = L10n.string("documents.upload.save_failed", language: activeLanguage)
+                isShowingSaveError = true
                 return
             }
 
-            deadline.archiveCurrentDocumentIfPresent()
-            deadline.documentAttachmentPath = newPath
-
-            if deadline.kind == .assicurazione || deadline.kind == .bollo,
-               let parsed = await DocumentParserAI.parseDeadline(
-                   data: data,
-                   isPDF: isPDF,
-                   kind: deadline.kind,
-                   aiService: LocalAIService.shared,
-                   language: activeLanguage
-               ) {
-                if let date = parsed.expiryDate { deadline.expiryDate = date }
-                if let cost = parsed.cost, cost > 0 { deadline.estimatedCost = cost }
-                if let provider = parsed.providerName, !provider.isEmpty { deadline.providerName = provider }
-                if let policy = parsed.policyOrContractNumber, !policy.isEmpty { deadline.policyOrContractNumber = policy }
+            // Inspection documents are not read: attach them as before.
+            guard deadline.kind == .assicurazione || deadline.kind == .bollo else {
+                let snapshot = DeadlineSnapshot(deadline)
+                deadline.archiveCurrentDocumentIfPresent()
+                deadline.documentAttachmentPath = newPath
+                if !saveAndReschedule(restoring: snapshot, into: deadline, newDocumentPath: newPath) {
+                    saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+                    isShowingSaveError = true
+                }
+                return
             }
 
-            try? modelContext.save()
-            NotificationScheduler.triggerReschedule(
-                in: modelContext,
-                preferences: preferences,
+            let parsed = await DocumentParserAI.parseDeadline(
+                data: data,
+                isPDF: isPDF,
+                kind: deadline.kind,
+                aiService: LocalAIService.shared,
                 language: activeLanguage
             )
+            let fill = DeadlineDocumentApplier.fill(
+                parsed: parsed,
+                kind: deadline.kind,
+                form: DeadlineFormValues(
+                    expiryDate: deadline.expiryDate,
+                    cost: deadline.estimatedCost,
+                    providerName: deadline.providerName ?? "",
+                    policyNumber: deadline.policyOrContractNumber ?? "",
+                    notes: deadline.notes ?? ""
+                ),
+                userEdited: [],
+                recordedExpiryDate: deadline.expiryDate,
+                registrationDate: vehicle.registrationDate,
+                language: activeLanguage
+            )
+            undecidedDocumentPath = newPath
+            pendingReview = PendingDocumentReview(deadline: deadline, documentPath: newPath, fill: fill)
         }
+    }
+
+    /// Applies the user's choice from the confirmation screen. Nothing is written before it.
+    private func applyReviewDecision(_ decision: DocumentReviewDecision, review: PendingDocumentReview) {
+        undecidedDocumentPath = nil
+        let deadline = review.deadline
+        let snapshot = DeadlineSnapshot(deadline)
+        switch decision {
+        case .applyValues:
+            deadline.archiveCurrentDocumentIfPresent()
+            deadline.documentAttachmentPath = review.documentPath
+            deadline.expiryDate = review.fill.values.expiryDate
+            deadline.estimatedCost = review.fill.values.cost.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+            deadline.providerName = AIParsingHelpers.sanitizedOptionalText(review.fill.values.providerName)
+            deadline.policyOrContractNumber = AIParsingHelpers.sanitizedOptionalText(review.fill.values.policyNumber)
+            deadline.notes = AIParsingHelpers.sanitizedOptionalText(review.fill.values.notes)
+        case .attachOnly:
+            deadline.archiveCurrentDocumentIfPresent()
+            deadline.documentAttachmentPath = review.documentPath
+        case .archiveOnly:
+            deadline.archiveOnly(
+                ArchivedDeadlineDocument(
+                    documentPath: review.documentPath,
+                    expiryDate: review.fill.documentDate ?? deadline.expiryDate,
+                    cost: review.fill.documentCost
+                )
+            )
+        }
+        if !saveAndReschedule(restoring: snapshot, into: deadline, newDocumentPath: review.documentPath) {
+            hasPendingSaveError = true
+        }
+    }
+
+    /// Cancel or swipe-down: the deadline was not touched, so the file just saved is unused.
+    private func discardUndecidedDocument() {
+        guard let path = undecidedDocumentPath else { return }
+        undecidedDocumentPath = nil
+        Task {
+            try? await LocalMediaStore.shared.delete(relativePath: path)
+        }
+    }
+
+    /// Review screen closed: delete an undecided file, then show a save error from the decision, if any.
+    private func reviewDismissed() {
+        discardUndecidedDocument()
+        if hasPendingSaveError {
+            hasPendingSaveError = false
+            saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
+            isShowingSaveError = true
+        }
+    }
+
+    /// Saves and reschedules reminders. On failure only `deadline` is put back as it was (other unsaved
+    /// changes in the shared context are kept) and the document file just stored is deleted, since
+    /// nothing references it any more. Returns false when saving failed.
+    private func saveAndReschedule(
+        restoring snapshot: DeadlineSnapshot,
+        into deadline: DocumentDeadline,
+        newDocumentPath: String
+    ) -> Bool {
+        do {
+            try modelContext.save()
+        } catch {
+            snapshot.restore(into: deadline)
+            Task {
+                try? await LocalMediaStore.shared.delete(relativePath: newDocumentPath)
+            }
+            return false
+        }
+        NotificationScheduler.triggerReschedule(
+            in: modelContext,
+            preferences: preferences,
+            language: activeLanguage
+        )
+        return true
     }
 }

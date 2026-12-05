@@ -282,7 +282,12 @@ struct AddVehicleWizardView: View {
             .safeAreaInset(edge: .bottom) {
                 bottomNavigationBar
             }
-            .interactiveDismissDisabled(!createdTempMediaPaths.isEmpty || !trimmedName.isEmpty)
+            .interactiveDismissDisabled(
+                !createdTempMediaPaths.isEmpty
+                    || !trimmedName.isEmpty
+                    || bureaucracyDraft.insuranceDocumentPath != nil
+                    || bureaucracyDraft.roadTaxDocumentPath != nil
+            )
             .sensoryFeedback(.success, trigger: didSaveTrigger)
             .alert(
                 L10n.string("wizard.save_error.title", language: activeLanguage),
@@ -733,7 +738,9 @@ struct AddVehicleWizardView: View {
                 if let parsedDate = parsed.registrationDate {
                     bureaucracyDraft.hasRegistrationDate = true
                     bureaucracyDraft.registrationDate = parsedDate
+                    bureaucracyDraft.isRegistrationDateSet = true
                     bureaucracyDraft.recalculateRoadDeadlines()
+                    bureaucracyDraft.applyLoadedRoadTaxReceipt()
                 }
                 if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     let combined = [brand, model].filter { !$0.isEmpty }.joined(separator: " ")
@@ -857,6 +864,7 @@ struct AddVehicleWizardView: View {
                 )
                 insuranceDeadline.providerName = sanitizedOptional(bureaucracyDraft.insuranceProvider)
                 insuranceDeadline.policyOrContractNumber = sanitizedOptional(bureaucracyDraft.insurancePolicyNumber)
+                insuranceDeadline.notes = sanitizedOptional(bureaucracyDraft.insuranceNotes)
                 insuranceDeadline.documentAttachmentPath = bureaucracyDraft.insuranceDocumentPath
                 if let cost = bureaucracyDraft.insuranceCost, cost.isFinite, cost > 0 {
                     insuranceDeadline.estimatedCost = cost
@@ -874,6 +882,7 @@ struct AddVehicleWizardView: View {
                     vehicle: vehicle
                 )
                 roadTaxDeadline.documentAttachmentPath = bureaucracyDraft.roadTaxDocumentPath
+                roadTaxDeadline.notes = sanitizedOptional(bureaucracyDraft.roadTaxNotes)
                 if let cost = bureaucracyDraft.roadTaxCost, cost.isFinite, cost > 0 {
                     roadTaxDeadline.estimatedCost = cost
                 }
@@ -974,8 +983,9 @@ struct AddVehicleWizardView: View {
             )
         }
 
-        // Delete any superseded temp files that were replaced before saving
-        let supersededPaths = createdTempMediaPaths.filter { $0 != heroImagePath }
+        // Delete superseded temp files. The hero image and the registration document are referenced by the
+        // saved vehicle: never delete them.
+        let supersededPaths = createdTempMediaPaths.filter { $0 != heroImagePath && $0 != registrationDocumentPath }
         await cleanupMediaPaths(supersededPaths)
 
         didSaveTrigger.toggle()
@@ -984,7 +994,10 @@ struct AddVehicleWizardView: View {
     }
 
     private func cancelWizard() async {
-        await cleanupMediaPaths(createdTempMediaPaths)
+        // Nothing was saved: the wizard's own files are referenced by nothing.
+        let draftDocumentPaths = [bureaucracyDraft.insuranceDocumentPath, bureaucracyDraft.roadTaxDocumentPath]
+            .compactMap { $0 }
+        await cleanupMediaPaths(createdTempMediaPaths + draftDocumentPaths)
         createdTempMediaPaths.removeAll()
         dismiss()
     }

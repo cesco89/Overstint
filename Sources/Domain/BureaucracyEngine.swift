@@ -446,6 +446,67 @@ public enum BureaucracyEngine: Sendable {
         }
     }
 
+    // MARK: - Road Tax Receipts
+
+    /// A road tax receipt placed on the yearly due chain: the due date it settles and the next one.
+    public struct RoadTaxReceiptOutcome: Sendable, Hashable {
+        /// End of the due month in the settled year.
+        public let settledDueDate: Date
+        /// End of the due month one year later (same result as "Mark as Paid" on `settledDueDate`).
+        public let nextDueDate: Date
+
+        public init(settledDueDate: Date, nextDueDate: Date) {
+            self.settledDueDate = settledDueDate
+            self.nextDueDate = nextDueDate
+        }
+    }
+
+    /// Months before the due month in which a payment still counts as an early payment of that year.
+    public static let roadTaxEarlyPaymentMonths = 2
+
+    /// Road tax due month (1...12). ALWAYS the first registration month when a registration date exists;
+    /// otherwise the month of the recorded due date; nil when neither is known.
+    public static func roadTaxDueMonth(
+        registrationDate: Date?,
+        recordedDueDate: Date?,
+        calendar: Calendar = .current
+    ) -> Int? {
+        if let registrationDate {
+            return calendar.component(.month, from: registrationDate)
+        }
+        if let recordedDueDate {
+            return calendar.component(.month, from: recordedDueDate)
+        }
+        return nil
+    }
+
+    /// Which year a road tax paid on `paymentDate` settles. The due month never changes: a payment from
+    /// `roadTaxEarlyPaymentMonths` months before the due month until 10 months after its start settles that
+    /// year (on time, within the end-of-following-month window, or late); an earlier payment settles the
+    /// previous year. Due month November: 1 Sep 2026 ... 31 Aug 2027 -> 30 Nov 2026, next 30 Nov 2027.
+    /// Returns nil when `dueMonth` is not 1...12.
+    public static func roadTaxReceiptOutcome(
+        paymentDate: Date,
+        dueMonth: Int,
+        calendar: Calendar = .current
+    ) -> RoadTaxReceiptOutcome? {
+        guard (1...12).contains(dueMonth) else { return nil }
+        let paymentYear = calendar.component(.year, from: paymentDate)
+        let paymentMonth = calendar.component(.month, from: paymentDate)
+        let shifted = paymentMonth - dueMonth + roadTaxEarlyPaymentMonths
+        let yearOffset = shifted >= 0 ? shifted / 12 : -((-shifted + 11) / 12)
+        guard let monthStart = calendar.date(
+            from: DateComponents(year: paymentYear + yearOffset, month: dueMonth, day: 1)
+        ) else {
+            return nil
+        }
+        let settled = endOfMonth(for: monthStart, calendar: calendar)
+        return RoadTaxReceiptOutcome(
+            settledDueDate: settled,
+            nextDueDate: nextRoadTaxDate(afterPaying: settled, calendar: calendar)
+        )
+    }
+
     // MARK: - Insurance Pause / Resume
 
     /// Computes how many whole calendar days a policy was suspended and proposes the extended expiry date.
