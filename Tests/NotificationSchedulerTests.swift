@@ -856,4 +856,41 @@ struct NotificationSchedulerTests {
         #expect(reloaded.odometerReminderIntervalDays == 365)
         #expect(reloaded.notificationHour == 23)
     }
+
+    @Test("Road tax reminders are scheduled before the payment deadline")
+    func roadTaxRemindersUsePaymentDeadline() throws {
+        let refDate = try Self.makeDate(year: 2026, month: 11, day: 1, hour: 8)
+        let due = try Self.makeDate(year: 2026, month: 11, day: 30)
+        let roadTax = NotificationDeadlineInput(kind: .bollo, title: "Road Tax", expiryDate: due, notifyDaysBefore: [30, 7])
+        let inspection = NotificationDeadlineInput(kind: .revisione, title: "Inspection", expiryDate: due, notifyDaysBefore: [])
+        let input = NotificationScheduleInput(
+            vehicles: [NotificationVehicleInput(name: "Test Car", deadlines: [roadTax, inspection])],
+            preferences: NotificationPreferencesSnapshot(
+                notificationsEnabled: true,
+                odometerReminderEnabled: false,
+                odometerReminderIntervalDays: 30,
+                notificationHour: 9
+            ),
+            language: .en,
+            referenceDate: refDate,
+            calendar: Self.utcCalendar
+        )
+
+        let descriptors = NotificationScheduler.buildDescriptors(from: input)
+        func descriptor(_ id: UUID, _ days: Int) -> ScheduledNotificationDescriptor? {
+            descriptors.first { $0.identifier == "\(NotificationScheduler.identifierPrefix)deadline.\(id.uuidString).d\(days)" }
+        }
+
+        let d30 = try #require(descriptor(roadTax.id, 30))
+        let d7 = try #require(descriptor(roadTax.id, 7))
+        let d0 = try #require(descriptor(roadTax.id, 0))
+        #expect(d30.triggerDate == (try Self.makeDate(year: 2026, month: 12, day: 1, hour: 9)))
+        #expect(d7.triggerDate == (try Self.makeDate(year: 2026, month: 12, day: 24, hour: 9)))
+        #expect(d0.triggerDate == (try Self.makeDate(year: 2026, month: 12, day: 31, hour: 9)))
+        #expect(d7.body == "Road Tax: 7 days left to pay.")
+        #expect(d0.body == "Road Tax: today is the last day to pay.")
+
+        let inspectionDue = try #require(descriptor(inspection.id, 0))
+        #expect(inspectionDue.triggerDate == (try Self.makeDate(year: 2026, month: 11, day: 30, hour: 9)))
+    }
 }
