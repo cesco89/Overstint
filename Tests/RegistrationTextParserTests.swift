@@ -91,6 +91,34 @@ struct RegistrationTextParserTests {
     15.06.1980
     """
 
+    private static let fixtureI = """
+    (B) (I) 10.03.2021
+    (D.1) BRAND (D.2) TYPE1
+    (D.3) BRAND MODEL X (D.2) TYPE1
+    """
+
+    private static let fixtureJ = "(B) 01.02.2020 (I) 10.03.2021"
+
+    private static let fixtureK = """
+    (8) 01.02.2020
+    (C.1.1) TESTCOGNOME TESTNOME
+    15.06.1980
+    """
+
+    private static let fixtureL = """
+    (C.1.1) TESTCOGNOME TESTNOME
+    15.06.1980
+    (b)
+    01.02.2020
+    """
+
+    private static let fixtureM = """
+    (B) (I) 10.03.2021
+    01.02.2020
+    (D.1) (D.2) TYPE1
+    BRAND
+    """
+
     @Test("Reads (B), (D.1) and (D.3) on the same or following lines")
     func markerFields() throws {
         let expectedDate = try Self.makeDate(year: 2020, month: 2, day: 1)
@@ -171,8 +199,8 @@ struct RegistrationTextParserTests {
         #expect(merged.vin == "ZZZ00000000000000")
     }
 
-    @Test("AI date is accepted only when it appears literally in the OCR text")
-    func mergeValidatesAIDate() throws {
+    @Test("The AI registration date is never used")
+    func mergeIgnoresAIDate() throws {
         let expectedDate = try Self.makeDate(year: 2020, month: 2, day: 1)
         let ai = ParsedRegistrationDocument(
             brand: nil,
@@ -193,8 +221,8 @@ struct RegistrationTextParserTests {
             calendar: Self.utcCalendar
         )
         let present = try #require(presentResult)
-        #expect(present.registrationDate == expectedDate)
-        #expect(present.year == 2020)
+        #expect(present.registrationDate == nil)
+        #expect(present.year == nil)
         #expect(present.licensePlate == "XX000XX")
 
         let absentResult = RegistrationTextParser.merge(
@@ -216,5 +244,52 @@ struct RegistrationTextParserTests {
             calendar: Self.utcCalendar
         )
         #expect(empty == nil)
+
+        let aiBirth = ParsedRegistrationDocument(
+            brand: nil,
+            model: nil,
+            year: 1999,
+            licensePlate: "XX000XX",
+            vin: nil,
+            registrationDate: try Self.makeDate(year: 1980, month: 6, day: 15)
+        )
+        let birthResult = RegistrationTextParser.merge(
+            deterministic: RegistrationTextFields(),
+            ai: aiBirth,
+            ocrText: Self.fixtureC,
+            referenceDate: referenceDate,
+            calendar: Self.utcCalendar
+        )
+        let birth = try #require(birthResult)
+        #expect(birth.registrationDate == nil)
+        #expect(birth.year == nil)
+    }
+
+    @Test("Same-line values stop at the next field marker")
+    func sameLineStopsAtNextMarker() throws {
+        let merged = try Self.parse(Self.fixtureI)
+        #expect(merged.registrationDate == nil)
+        #expect(merged.brand == "BRAND")
+        #expect(merged.model == "MODEL X")
+
+        let bothDates = try Self.parse(Self.fixtureJ)
+        let expected = try Self.makeDate(year: 2020, month: 2, day: 1)
+        #expect(bothDates.registrationDate == expected)
+
+        let laterField = try Self.parse(Self.fixtureM)
+        #expect(laterField.registrationDate == nil)
+        #expect(laterField.brand == nil)
+    }
+
+    @Test("OCR look-alikes of (B) are read with the same rules")
+    func lookalikeMarkers() throws {
+        let expected = try Self.makeDate(year: 2020, month: 2, day: 1)
+        let digitMarker = try Self.parse(Self.fixtureK)
+        let lowercaseMarker = try Self.parse(Self.fixtureL)
+        #expect(digitMarker.registrationDate == expected)
+        #expect(lowercaseMarker.registrationDate == expected)
+        // No (B) and no look-alike: the birth date is never picked.
+        let unmarked = try Self.parse(Self.fixtureC)
+        #expect(unmarked.registrationDate == nil)
     }
 }
