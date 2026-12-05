@@ -857,6 +857,7 @@ struct AddVehicleWizardView: View {
                 )
                 insuranceDeadline.providerName = sanitizedOptional(bureaucracyDraft.insuranceProvider)
                 insuranceDeadline.policyOrContractNumber = sanitizedOptional(bureaucracyDraft.insurancePolicyNumber)
+                insuranceDeadline.notes = sanitizedOptional(bureaucracyDraft.insuranceNotes)
                 insuranceDeadline.documentAttachmentPath = bureaucracyDraft.insuranceDocumentPath
                 if let cost = bureaucracyDraft.insuranceCost, cost.isFinite, cost > 0 {
                     insuranceDeadline.estimatedCost = cost
@@ -874,6 +875,7 @@ struct AddVehicleWizardView: View {
                     vehicle: vehicle
                 )
                 roadTaxDeadline.documentAttachmentPath = bureaucracyDraft.roadTaxDocumentPath
+                roadTaxDeadline.notes = sanitizedOptional(bureaucracyDraft.roadTaxNotes)
                 if let cost = bureaucracyDraft.roadTaxCost, cost.isFinite, cost > 0 {
                     roadTaxDeadline.estimatedCost = cost
                 }
