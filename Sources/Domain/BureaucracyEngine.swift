@@ -315,22 +315,67 @@ public enum BureaucracyEngine: Sendable {
         return .pastDue(candidate)
     }
 
-    /// Road tax (bollo): due at the end of the registration month in the reference year.
-    /// When the vehicle was registered in the reference year or later (tax paid at registration),
-    /// the first due date is the registration month of the following year.
+    /// Last day to pay a road tax due in `dueDate`'s month: the end of the FOLLOWING month.
+    /// 30 Nov 2026 -> 31 Dec 2026; 31 Dec 2026 -> 31 Jan 2027; 31 Jan 2028 -> 29 Feb 2028.
+    public static func roadTaxPaymentDeadline(
+        dueDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        let day = calendar.startOfDay(for: dueDate)
+        let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: day)) ?? day
+        let nextMonthStart = calendar.date(byAdding: .month, value: 1, to: monthStart) ?? monthStart
+        return endOfMonth(for: nextMonthStart, calendar: calendar)
+    }
+
+    /// Date that drives overdue status, colours, dashboard buckets and reminders.
+    /// Road tax: its payment deadline; every other kind: `expiryDate` itself.
+    /// The stored `expiryDate` is never changed by this rule.
+    public static func statusDate(
+        kind: DeadlineKind,
+        expiryDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        switch kind {
+        case .bollo:
+            return roadTaxPaymentDeadline(dueDate: expiryDate, calendar: calendar)
+        case .revisione, .assicurazione, .warrantyManufacturer, .warrantyExtended, .custom:
+            return expiryDate
+        }
+    }
+
+    /// `.pastDue(dueDate)` when the status date of `kind` is before the start of the reference day,
+    /// otherwise `.upcoming(dueDate)`.
+    public static func scheduleForDueDate(
+        kind: DeadlineKind,
+        dueDate: Date,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> ScheduledDueDate {
+        let today = calendar.startOfDay(for: referenceDate)
+        let statusDay = calendar.startOfDay(for: statusDate(kind: kind, expiryDate: dueDate, calendar: calendar))
+        return statusDay < today ? .pastDue(dueDate) : .upcoming(dueDate)
+    }
+
+    /// Road tax (bollo): due at the end of the registration month, every year, payable until the end
+    /// of the following month. Returns the LATEST due month that has already started (this year's if
+    /// its month has begun, otherwise last year's), so an unpaid one is never skipped. The registration
+    /// year itself is paid at registration, so the first due date is one year after registration.
+    /// `.pastDue` only when the payment deadline is before today.
     public static func roadTaxSchedule(
         registrationDate: Date,
         referenceDate: Date = .now,
         calendar: Calendar = .current
     ) -> ScheduledDueDate {
-        let today = calendar.startOfDay(for: referenceDate)
         let registrationYear = calendar.component(.year, from: registrationDate)
-        let referenceYear = calendar.component(.year, from: referenceDate)
         let registrationMonth = calendar.component(.month, from: registrationDate)
-        let dueYear = registrationYear >= referenceYear ? registrationYear + 1 : referenceYear
-        let monthStart = calendar.date(from: DateComponents(year: dueYear, month: registrationMonth, day: 1)) ?? today
+        let referenceYear = calendar.component(.year, from: referenceDate)
+        let referenceMonth = calendar.component(.month, from: referenceDate)
+        let latestStartedYear = registrationMonth <= referenceMonth ? referenceYear : referenceYear - 1
+        let dueYear = max(latestStartedYear, registrationYear + 1)
+        let fallback = calendar.startOfDay(for: referenceDate)
+        let monthStart = calendar.date(from: DateComponents(year: dueYear, month: registrationMonth, day: 1)) ?? fallback
         let due = endOfMonth(for: monthStart, calendar: calendar)
-        return calendar.startOfDay(for: due) < today ? .pastDue(due) : .upcoming(due)
+        return scheduleForDueDate(kind: .bollo, dueDate: due, referenceDate: referenceDate, calendar: calendar)
     }
 
     /// Next inspection after an inspection done on `completionDate`: end of month (completion + 24 months).
@@ -351,7 +396,7 @@ public enum BureaucracyEngine: Sendable {
 
     /// Date to save for a scheduled inspection / road tax given the user's answer.
     /// - `.upcoming(d)` -> d
-    /// - `.pastDue(d)` with nil or `.notDone` -> d (kept, shown as overdue; never skipped)
+    /// - `.pastDue(d)` with nil or `.notDone` -> d (kept, shown as overdue; never skipped; for road tax "past due" means after the payment deadline)
     /// - `.pastDue(d)` with `.done` -> inspection: next after `completionDate`; road tax: next after d
     public static func resolveDueDate(
         kind: DeadlineKind,
