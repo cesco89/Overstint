@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import Overstint
 
 private struct MockDocumentAIService: LocalAIServiceProviding {
@@ -94,6 +95,45 @@ struct DocumentParserAITests {
     (E) ZZZ00000000000000
     (V.9) 134/2014/UE
     """
+
+    private static let insuranceFixture = """
+    Il contraente ha pagato il premio relativo al presente certificato il 14/03/2026 ore 10:30
+    This Card has been issued by:
+    TESTASSICURAZIONI COMPAGNIA DI ASSICURAZIONI S.p.A.
+    SINTESI QUIETANZA E PROSPETTO DEI PREMI
+    Polizza n°: 1234567890 Agenzia: AGENZIA TEST SRL
+    Rata dal : 15/03/2026 Al : 15/03/2027 Scad. Contratto: 15/03/2027 Fraz.: ANNUALE
+    Valore veicolo: 12.000,00 Premio netto RCA: 250,00
+    Premio lordo: 343,63 Premio dovuto alla firma: 343,63
+    """
+
+    private static let bankReceiptFixture = """
+    RICEVUTA
+    TESTCITTA, 19/03/2026
+    A DEBITO (Euro) A CREDITO (Euro) VALUTA DESCRIZIONE
+    -187,45 20/03/2026 PAG. UTENZE VARIE - BOLLO
+    21.03.2026 Pagina 1 di 1
+    """
+
+    private static func referenceDate() throws -> Date {
+        try makeDate(year: 2026, month: 12, day: 5)
+    }
+
+    private static func makeTextPDF(lines: [String]) -> Data {
+        let pageRect = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let renderer = UIGraphicsPDFRenderer(bounds: pageRect)
+        return renderer.pdfData { context in
+            context.beginPage()
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: UIFont.systemFont(ofSize: 12),
+                .foregroundColor: UIColor.black
+            ]
+            for (index, line) in lines.enumerated() {
+                NSAttributedString(string: line, attributes: attributes)
+                    .draw(at: CGPoint(x: 40, y: 40 + CGFloat(index) * 20))
+            }
+        }
+    }
 
     @Test("Unavailable Apple Intelligence returns nil without blocking manual entry")
     func unavailableAIReturnsNil() async {
@@ -190,5 +230,173 @@ struct DocumentParserAITests {
         )
 
         #expect(parsed == nil)
+    }
+
+    @Test("Insurance is read without Apple Intelligence")
+    func insuranceWithoutAI() async throws {
+        let mock = MockDocumentAIService(available: false, registrationResult: nil, deadlineResult: nil)
+        let parsed = await DocumentParserAI.parseDeadline(
+            ocrText: Self.insuranceFixture,
+            kind: .assicurazione,
+            aiService: mock,
+            language: .it,
+            referenceDate: try Self.referenceDate(),
+            calendar: Self.utcCalendar
+        )
+        let result = try #require(parsed)
+        let expiry = try Self.makeDate(year: 2027, month: 3, day: 15)
+        let paid = try Self.makeDate(year: 2026, month: 3, day: 14)
+        #expect(result.expiryDate == expiry)
+        #expect(result.cost == 343.63)
+        #expect(result.providerName == "TESTASSICURAZIONI COMPAGNIA DI ASSICURAZIONI S.p.A.")
+        #expect(result.policyOrContractNumber == "1234567890")
+        #expect(result.intermediaryName == "AGENZIA TEST SRL")
+        #expect(result.paymentDate == paid)
+    }
+
+    @Test("Deterministic insurance values win over a disagreeing AI")
+    func deterministicWinsOverAI() async throws {
+        let wrongAI = ParsedDeadlineDocument(
+            expiryDate: try Self.makeDate(year: 2026, month: 3, day: 15),
+            cost: 12_000,
+            providerName: "AGENZIA TEST SRL",
+            policyOrContractNumber: "0000ABCD",
+            paymentDate: nil,
+            intermediaryName: nil
+        )
+        let mock = MockDocumentAIService(available: true, registrationResult: nil, deadlineResult: wrongAI)
+        let parsed = await DocumentParserAI.parseDeadline(
+            ocrText: Self.insuranceFixture,
+            kind: .assicurazione,
+            aiService: mock,
+            language: .it,
+            referenceDate: try Self.referenceDate(),
+            calendar: Self.utcCalendar
+        )
+        let result = try #require(parsed)
+        let expiry = try Self.makeDate(year: 2027, month: 3, day: 15)
+        #expect(result.expiryDate == expiry)
+        #expect(result.cost == 343.63)
+        #expect(result.providerName == "TESTASSICURAZIONI COMPAGNIA DI ASSICURAZIONI S.p.A.")
+        #expect(result.policyOrContractNumber == "1234567890")
+    }
+
+    @Test("AI fills missing insurance fields; agency as provider, implausible premium and future payment are rejected")
+    func aiFillsGapsWithSanityChecks() async throws {
+        let helpfulAI = ParsedDeadlineDocument(
+            expiryDate: try Self.makeDate(year: 2027, month: 3, day: 15),
+            cost: 343.63,
+            providerName: "TESTASSICURAZIONI S.p.A.",
+            policyOrContractNumber: "9999999999",
+            paymentDate: try Self.makeDate(year: 2026, month: 3, day: 14),
+            intermediaryName: "AGENZIA TEST SRL"
+        )
+        let filled = await DocumentParserAI.parseDeadline(
+            ocrText: "Polizza n°: 1234567890",
+            kind: .assicurazione,
+            aiService: MockDocumentAIService(available: true, registrationResult: nil, deadlineResult: helpfulAI),
+            language: .en,
+            referenceDate: try Self.referenceDate(),
+            calendar: Self.utcCalendar
+        )
+        let result = try #require(filled)
+        #expect(result.policyOrContractNumber == "1234567890")
+        #expect(result.providerName == "TESTASSICURAZIONI S.p.A.")
+        #expect(result.cost == 343.63)
+        #expect(result.intermediaryName == "AGENZIA TEST SRL")
+
+        let riskyAI = ParsedDeadlineDocument(
+            expiryDate: nil,
+            cost: 25_000,
+            providerName: "AGENZIA TEST SRL",
+            policyOrContractNumber: nil,
+            paymentDate: try Self.makeDate(year: 2027, month: 1, day: 10),
+            intermediaryName: nil
+        )
+        let rejected = await DocumentParserAI.parseDeadline(
+            ocrText: "Polizza n°: 1234567890",
+            kind: .assicurazione,
+            aiService: MockDocumentAIService(available: true, registrationResult: nil, deadlineResult: riskyAI),
+            language: .en,
+            referenceDate: try Self.referenceDate(),
+            calendar: Self.utcCalendar
+        )
+        let kept = try #require(rejected)
+        #expect(kept.policyOrContractNumber == "1234567890")
+        #expect(kept.cost == nil)
+        #expect(kept.providerName == nil)
+        #expect(kept.paymentDate == nil)
+    }
+
+    @Test("Road tax receipt gives payment date and amount only, never an AI expiry or provider")
+    func roadTaxReceiptOnlyPaymentAndAmount() async throws {
+        let aiWithExpiry = ParsedDeadlineDocument(
+            expiryDate: try Self.makeDate(year: 2027, month: 3, day: 31),
+            cost: 187.45,
+            providerName: "BANCA TEST",
+            policyOrContractNumber: "000012345678",
+            paymentDate: nil,
+            intermediaryName: nil
+        )
+        let parsed = await DocumentParserAI.parseDeadline(
+            ocrText: Self.bankReceiptFixture,
+            kind: .bollo,
+            aiService: MockDocumentAIService(available: true, registrationResult: nil, deadlineResult: aiWithExpiry),
+            language: .it,
+            referenceDate: try Self.referenceDate(),
+            calendar: Self.utcCalendar
+        )
+        let result = try #require(parsed)
+        let paid = try Self.makeDate(year: 2026, month: 3, day: 20)
+        #expect(result.paymentDate == paid)
+        #expect(result.cost == 187.45)
+        #expect(result.expiryDate == nil)
+        #expect(result.providerName == nil)
+        #expect(result.policyOrContractNumber == nil)
+    }
+
+    @Test("Other kinds and unrecognized text return nil")
+    func otherKindsAndNoiseReturnNil() async throws {
+        let mock = MockDocumentAIService(available: false, registrationResult: nil, deadlineResult: nil)
+        let inspection = await DocumentParserAI.parseDeadline(
+            ocrText: Self.insuranceFixture,
+            kind: .revisione,
+            aiService: mock,
+            language: .it,
+            referenceDate: try Self.referenceDate(),
+            calendar: Self.utcCalendar
+        )
+        let noise = await DocumentParserAI.parseDeadline(
+            ocrText: "lorem ipsum dolor sit amet",
+            kind: .bollo,
+            aiService: mock,
+            language: .it,
+            referenceDate: try Self.referenceDate(),
+            calendar: Self.utcCalendar
+        )
+        #expect(inspection == nil)
+        #expect(noise == nil)
+    }
+
+    @Test("PDF with embedded text is read end to end without Apple Intelligence")
+    func insurancePDFEndToEnd() async throws {
+        let pdf = Self.makeTextPDF(lines: [
+            "SINTESI QUIETANZA E PROSPETTO DEI PREMI",
+            "Polizza n°: 1234567890",
+            "Agenzia: AGENZIA TEST SRL",
+            "Scad. Contratto: 15/03/2027",
+            "Premio dovuto alla firma: 343,63"
+        ])
+        let parsed = await DocumentParserAI.parseDeadline(
+            data: pdf,
+            isPDF: true,
+            kind: .assicurazione,
+            aiService: MockDocumentAIService(available: false, registrationResult: nil, deadlineResult: nil),
+            language: .it
+        )
+        let result = try #require(parsed)
+        #expect(result.policyOrContractNumber == "1234567890")
+        #expect(result.cost == 343.63)
+        #expect(result.intermediaryName == "AGENZIA TEST SRL")
     }
 }
