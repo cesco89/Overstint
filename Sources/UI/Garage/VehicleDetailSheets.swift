@@ -392,6 +392,8 @@ struct AddDeadlineSheet: View {
     @State private var notes: String = ""
     @State private var documentAttachmentPath: String? = nil
     @State private var isParsingDocument: Bool = false
+    /// Add mode only: the vehicle's existing single-entry deadline the form is now editing.
+    @State private var adoptedDeadline: DocumentDeadline? = nil
 
     @State private var hasInitialized: Bool = false
     @State private var isShowingSaveError: Bool = false
@@ -409,6 +411,25 @@ struct AddDeadlineSheet: View {
         kind == .warrantyManufacturer || kind == .warrantyExtended
     }
 
+    /// The deadline Save writes into: the one being edited, or the existing entry adopted in add mode.
+    private var targetDeadline: DocumentDeadline? {
+        editingDeadline ?? adoptedDeadline
+    }
+
+    /// Kinds offered by the picker. While editing, a single-entry kind already used by another
+    /// deadline of the vehicle is hidden (inspection, insurance and road tax are one per vehicle).
+    private var selectableKinds: [DeadlineKind] {
+        guard let editingDeadline else { return DeadlineKind.allCases }
+        return DeadlineKind.allCases.filter { option in
+            option == editingDeadline.kind
+                || DeadlineUniqueness.existingEntry(
+                    of: option,
+                    in: vehicle.deadlines,
+                    excludingID: editingDeadline.id
+                ) == nil
+        }
+    }
+
     private var titleBinding: Binding<String> {
         Binding(
             get: { title },
@@ -421,13 +442,25 @@ struct AddDeadlineSheet: View {
 
     /// Applies kind defaults only when the USER changes the kind; programmatic changes
     /// (initializeIfNeeded loading an existing deadline) never overwrite date or recurrence.
+    /// In add mode, choosing a single-entry kind the vehicle already has opens that entry instead.
     private var kindBinding: Binding<DeadlineKind> {
         Binding(
             get: { kind },
             set: { newKind in
                 guard newKind != kind else { return }
                 kind = newKind
-                applyDefaults(for: newKind, forceDateUpdate: editingDeadline == nil)
+                guard editingDeadline == nil else {
+                    applyDefaults(for: newKind, forceDateUpdate: false)
+                    return
+                }
+                if let existing = DeadlineUniqueness.existingEntry(of: newKind, in: vehicle.deadlines) {
+                    adopt(existing)
+                } else {
+                    if adoptedDeadline != nil {
+                        clearAdoptedFields()
+                    }
+                    applyDefaults(for: newKind, forceDateUpdate: true)
+                }
             }
         )
     }
@@ -636,30 +669,60 @@ struct AddDeadlineSheet: View {
         hasInitialized = true
 
         if let existing = editingDeadline {
-            kind = existing.kind
-            title = existing.title
-            hasManuallyEditedTitle = true
-            expiryDate = existing.expiryDate
-            estimatedCost = existing.estimatedCost
-            counterLimit = existing.counterLimit
-            if let months = existing.recurrenceMonths, months > 0 {
-                hasRecurrence = true
-                recurrenceMonths = months
-            } else {
-                hasRecurrence = false
-            }
-            providerName = existing.providerName ?? ""
-            policyOrContractNumber = existing.policyOrContractNumber ?? ""
-            notes = existing.notes ?? ""
-            documentAttachmentPath = existing.documentAttachmentPath
+            loadFields(from: existing)
             return
         }
 
+        let roadKinds: [DeadlineKind] = [.assicurazione, .revisione, .bollo]
         let initialKind: DeadlineKind = BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode)
-            ? .assicurazione
+            ? (roadKinds.first { DeadlineUniqueness.existingEntry(of: $0, in: vehicle.deadlines) == nil } ?? .custom)
             : .warrantyManufacturer
         kind = initialKind
         applyDefaults(for: initialKind, forceDateUpdate: true)
+    }
+
+    /// Copies a stored deadline into the form.
+    private func loadFields(from existing: DocumentDeadline) {
+        kind = existing.kind
+        title = existing.title
+        hasManuallyEditedTitle = true
+        expiryDate = existing.expiryDate
+        estimatedCost = existing.estimatedCost
+        counterLimit = existing.counterLimit
+        if let months = existing.recurrenceMonths, months > 0 {
+            hasRecurrence = true
+            recurrenceMonths = months
+        } else {
+            hasRecurrence = false
+        }
+        providerName = existing.providerName ?? ""
+        policyOrContractNumber = existing.policyOrContractNumber ?? ""
+        notes = existing.notes ?? ""
+        documentAttachmentPath = existing.documentAttachmentPath
+    }
+
+    /// Add mode: the chosen single-entry kind already exists, so the form switches to that entry.
+    /// A document picked in this sheet before switching is kept (Save archives the old one).
+    private func adopt(_ existing: DocumentDeadline) {
+        let newlyPickedDocument = adoptedDeadline == nil ? documentAttachmentPath : nil
+        loadFields(from: existing)
+        adoptedDeadline = existing
+        if let newlyPickedDocument {
+            documentAttachmentPath = newlyPickedDocument
+        }
+    }
+
+    /// Add mode: leaving an adopted entry for a kind that does not exist yet starts a blank form.
+    private func clearAdoptedFields() {
+        adoptedDeadline = nil
+        title = ""
+        hasManuallyEditedTitle = false
+        estimatedCost = nil
+        counterLimit = nil
+        providerName = ""
+        policyOrContractNumber = ""
+        notes = ""
+        documentAttachmentPath = nil
     }
 
     private func applyDefaults(for newKind: DeadlineKind, forceDateUpdate: Bool) {
