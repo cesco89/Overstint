@@ -96,6 +96,11 @@ struct OverstintApp: App {
             .environment(router)
             .environment(preferences)
             .task {
+                await DeadlineMergeRunner.run(
+                    in: sharedModelContainer.mainContext,
+                    preferences: preferences,
+                    language: L10n.activeAppLanguage()
+                )
                 await NotificationScheduler.rescheduleAll(
                     in: sharedModelContainer.mainContext,
                     preferences: preferences,
