@@ -12,7 +12,7 @@ enum RegistrationTextParser: Sendable {
     private static let firstRegistrationMarker = #"\(\s*B\s*\)|^B\s*\)|^\(\s*B(?![A-Za-z0-9.])"#
     /// Common OCR misreads of the (B) marker, used only when no (B) date was found.
     private static let lookalikeRegistrationMarker = #"\(\s*[8b]\s*\)|^[8b]\s*\)"#
-    private static let anyFieldMarker =#"\(\s*[A-Z](?:\s*\.\s*\d+)*\s*\)"#
+    private static let anyFieldMarker = #"\(\s*[A-Z](?:\s*\.\s*\d+)*\s*\)"#
     private static let brandMarker = #"\(\s*D\s*\.?\s*1\s*\)"#
     private static let modelMarker = #"\(\s*D\s*\.?\s*3\s*\)"#
     private static let datePattern = #"(?<!\d)(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?!\d)"#
