@@ -55,7 +55,7 @@ jobs:
           unzip -l Overstint-unsigned.ipa | grep "Payload/Overstint.app/Info.plist"
 
       - name: Verify IPA structure
-        run: python3 scripts/verify-ipa.py Overstint-unsigned.ipa --expect-version 1.0.0
+        run: python3 scripts/verify-ipa.py Overstint-unsigned.ipa --expect-version 1.0.1
 
       - name: Upload Overstint-unsigned.ipa artifact
         uses: actions/upload-artifact@v6
