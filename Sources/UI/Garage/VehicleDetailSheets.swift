@@ -473,10 +473,20 @@ struct AddDeadlineSheet: View {
                         L10n.string("vehicle.deadline_add.kind", language: activeLanguage),
                         selection: kindBinding
                     ) {
-                        ForEach(DeadlineKind.allCases, id: \.self) { option in
+                        ForEach(selectableKinds, id: \.self) { option in
                             Text(L10n.string(option.localizationKey, language: activeLanguage))
                                 .tag(option)
                         }
+                    }
+
+                    if adoptedDeadline != nil {
+                        Text(L10n.string("vehicle.deadline_add.existing_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if selectableKinds.count < DeadlineKind.allCases.count {
+                        Text(L10n.string("vehicle.deadline_add.single_kind_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
 
                     LabeledContent(L10n.string("vehicle.deadline_add.title", language: activeLanguage)) {
@@ -634,7 +644,7 @@ struct AddDeadlineSheet: View {
             }
             .navigationTitle(
                 L10n.string(
-                    editingDeadline == nil ? "vehicle.deadline_add.nav_title" : "vehicle.deadline_edit.nav_title",
+                    targetDeadline == nil ? "vehicle.deadline_add.nav_title" : "vehicle.deadline_edit.nav_title",
                     language: activeLanguage
                 )
             )
@@ -816,7 +826,11 @@ struct AddDeadlineSheet: View {
         let resolvedCounterLimit = isWarrantyKind ? counterLimit.flatMap { $0 > 0 ? $0 : nil } : nil
         let resolvedRecurrence = hasRecurrence ? max(1, recurrenceMonths) : nil
 
-        if let existing = editingDeadline {
+        // Never a second inspection, road tax or insurance: save into the existing entry.
+        let saveTarget = editingDeadline
+            ?? adoptedDeadline
+            ?? DeadlineUniqueness.existingEntry(of: kind, in: vehicle.deadlines)
+        if let existing = saveTarget {
             if let newPath = documentAttachmentPath,
                let oldPath = existing.documentAttachmentPath,
                newPath != oldPath {
