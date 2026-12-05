@@ -7,22 +7,23 @@ private struct MockDocumentAIService: LocalAIServiceProviding {
     let registrationResult: ParsedRegistrationDocument?
     let deadlineResult: ParsedDeadlineDocument?
 
-    var isAvailable: Bool { available }
-
-    var availabilityStatus: LocalAIAvailabilityStatus {
-        available ? .available : .unavailableModelNotReady
+    func availability() -> AIAvailabilityStatus {
+        available ? .available : .unavailable(.modelNotReady)
     }
 
-    func suggestSetupPlan(for context: AIVehicleContext, language: AppLanguage) async throws -> [AISetupSuggestion] {
+    func suggestMaintenancePlan(
+        for context: AIVehicleContext,
+        language: AppLanguage
+    ) async throws -> [MaintenancePlanSuggestion] {
         []
     }
 
     func parseInvoice(ocrText: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> ParsedInvoiceData {
-        throw LocalAIError.unavailable(.unavailableModelNotReady)
+        throw AIServiceError.unavailable(.modelNotReady)
     }
 
     func parseQuickEntry(text: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> QuickEntryParsedData {
-        throw LocalAIError.unavailable(.unavailableModelNotReady)
+        throw AIServiceError.unavailable(.modelNotReady)
     }
 
     func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
@@ -30,20 +31,20 @@ private struct MockDocumentAIService: LocalAIServiceProviding {
     }
 
     func parsePaddockSessionNote(
-        noteText: String,
+        text: String,
         pressureUnit: TrackEngine.PressureUnitPreference,
         language: AppLanguage
-    ) async throws -> PaddockSessionParsedNote {
-        throw LocalAIError.unavailable(.unavailableModelNotReady)
+    ) async throws -> PaddockSessionNoteParsedData {
+        throw AIServiceError.unavailable(.modelNotReady)
     }
 
     func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
-        throw LocalAIError.unavailable(.unavailableModelNotReady)
+        throw AIServiceError.unavailable(.modelNotReady)
     }
 
     func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
         guard let registrationResult else {
-            throw LocalAIError.unavailable(.unavailableModelNotReady)
+            throw AIServiceError.unavailable(.modelNotReady)
         }
         return registrationResult
     }
@@ -54,7 +55,7 @@ private struct MockDocumentAIService: LocalAIServiceProviding {
         language: AppLanguage
     ) async throws -> ParsedDeadlineDocument {
         guard let deadlineResult else {
-            throw LocalAIError.unavailable(.unavailableModelNotReady)
+            throw AIServiceError.unavailable(.modelNotReady)
         }
         return deadlineResult
     }
@@ -75,14 +76,14 @@ struct DocumentParserAITests {
             data: sampleData,
             isPDF: false,
             aiService: mock,
-            language: .italian
+            language: .it
         )
         let deadline = await DocumentParserAI.parseDeadline(
             data: sampleData,
             isPDF: false,
             kind: .assicurazione,
             aiService: mock,
-            language: .italian
+            language: .it
         )
 
         #expect(reg == nil)
