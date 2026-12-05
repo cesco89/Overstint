@@ -95,7 +95,11 @@ enum DeadlineDocumentApplier: Sendable {
                 result.filledFields.insert(.policyNumber)
             }
             if let intermediary {
-                appendNote(L10n.format("documents.read.note_intermediary_format", language: language, intermediary), to: &result)
+                appendNote(
+                    { L10n.format("documents.read.note_intermediary_format", language: $0, intermediary) },
+                    language: language,
+                    to: &result
+                )
             }
         case .bollo:
             result.foundAnything = cost != nil || parsed.paymentDate != nil
@@ -136,25 +140,42 @@ enum DeadlineDocumentApplier: Sendable {
             result.filledFields.insert(.cost)
         }
         if let paymentDate = parsed.paymentDate {
-            // Day, month and 4-digit year in the language's order (it: 14/03/2026, en: 03/14/2026).
-            let style = Date.FormatStyle(
-                locale: L10n.locale(for: language),
-                calendar: calendar,
-                timeZone: calendar.timeZone
-            )
-            .day(.twoDigits)
-            .month(.twoDigits)
-            .year()
-            appendNote(L10n.format("documents.read.note_paid_on_format", language: language, paymentDate.formatted(style)), to: &result)
+            appendNote({ paidOnLine(paymentDate, language: $0, calendar: calendar) }, language: language, to: &result)
         }
         return result
     }
 
-    /// Appends `line` to the notes unless it is already there. Notes are never replaced.
-    private static func appendNote(_ line: String, to result: inout DeadlineDocumentFill) {
-        let current = result.values.notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !current.contains(line) else { return }
-        result.values.notes = current.isEmpty ? line : current + "\n" + line
+    /// "Paid on <date>": day, month and 4-digit year in the language's order (it: 14/03/2026, en: 03/14/2026).
+    private static func paidOnLine(_ paymentDate: Date, language: AppLanguage, calendar: Calendar) -> String {
+        let style = Date.FormatStyle(
+            locale: L10n.locale(for: language),
+            calendar: calendar,
+            timeZone: calendar.timeZone
+        )
+        .day(.twoDigits)
+        .month(.twoDigits)
+        .year()
+        return L10n.format("documents.read.note_paid_on_format", language: language, paymentDate.formatted(style))
+    }
+
+    /// Appends the note line for `language` unless the notes already hold the same note in ANY app
+    /// language (the app language may change between reads). Lines with other values (an earlier payment)
+    /// stay: they are the payment history. Existing notes are kept exactly as typed, never trimmed or replaced.
+    private static func appendNote(
+        _ makeLine: (AppLanguage) -> String,
+        language: AppLanguage,
+        to result: inout DeadlineDocumentFill
+    ) {
+        let notes = result.values.notes
+        guard !AppLanguage.allCases.contains(where: { notes.contains(makeLine($0)) }) else { return }
+        let line = makeLine(language)
+        if notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            result.values.notes = line
+        } else if notes.hasSuffix("\n") {
+            result.values.notes = notes + line
+        } else {
+            result.values.notes = notes + "\n" + line
+        }
         result.filledFields.insert(.notes)
     }
 }

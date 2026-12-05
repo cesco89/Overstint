@@ -13,9 +13,26 @@ struct DocumentReadFeedback: Equatable {
         roadTaxOutcome = fill.roadTaxOutcome
         roadTaxDueMonthUnknown = fill.roadTaxDueMonthUnknown
     }
+
+    /// The summary line to show.
+    enum Summary: Equatable {
+        /// Some fields were filled (count).
+        case filled(Int)
+        /// Values were read but no field changed (all typed, or already the same).
+        case nothingChanged
+        /// No usable value: fill in manually.
+        case nothingFound
+    }
+
+    var summary: Summary {
+        if filledCount > 0 {
+            return .filled(filledCount)
+        }
+        return foundAnything ? .nothingChanged : .nothingFound
+    }
 }
 
-/// "Values read: N" or "Nothing recognized", plus the road tax year a receipt settles.
+/// "Values read: N", "Nothing changed" or "Nothing recognized", plus the road tax year a receipt settles.
 struct DocumentReadFeedbackView: View {
     let feedback: DocumentReadFeedback
     let locale: Locale
@@ -23,13 +40,20 @@ struct DocumentReadFeedbackView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-            if feedback.filledCount > 0 {
+            switch feedback.summary {
+            case .filled(let count):
                 Label(
-                    L10n.format("documents.read.filled_format", language: language, Int64(feedback.filledCount)),
+                    L10n.format("documents.read.filled_format", language: language, Int64(count)),
                     systemImage: "doc.text.magnifyingglass"
                 )
                 .foregroundStyle(Color.accentColor)
-            } else if !feedback.foundAnything {
+            case .nothingChanged:
+                Label(
+                    L10n.string("documents.read.nothing_changed", language: language),
+                    systemImage: "checkmark.circle"
+                )
+                .foregroundStyle(.secondary)
+            case .nothingFound:
                 Label(
                     L10n.string("documents.read.nothing_found", language: language),
                     systemImage: "exclamationmark.circle"

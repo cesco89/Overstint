@@ -324,4 +324,134 @@ struct DeadlineDocumentApplierTests {
         #expect(deadline.archivedDocuments.first?.expiryDate == settled)
         #expect(deadline.archivedDocuments.first?.cost == 170)
     }
+
+    @Test("F9: the same agency and payment read in another language are not added again")
+    func notesNotDuplicatedAcrossLanguages() throws {
+        let expiry = try Self.makeDate(year: 2027, month: 12, day: 5)
+        let italian = DeadlineDocumentApplier.fill(
+            parsed: try Self.insuranceDocument(),
+            kind: .assicurazione,
+            form: Self.emptyForm(expiry: expiry),
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .it,
+            calendar: Self.utcCalendar
+        )
+        var form = Self.emptyForm(expiry: expiry)
+        form.notes = italian.values.notes
+        let english = DeadlineDocumentApplier.fill(
+            parsed: try Self.insuranceDocument(),
+            kind: .assicurazione,
+            form: form,
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(italian.values.notes.hasPrefix("Agenzia: AGENZIA TEST SRL\nPagato il "))
+        #expect(english.values.notes == italian.values.notes)
+        #expect(!english.filledFields.contains(.notes))
+    }
+
+    @Test("F9: a different payment is appended, earlier lines stay, typed notes are kept as typed")
+    func notesKeepHistoryAndTypedText() throws {
+        let expiry = try Self.makeDate(year: 2027, month: 12, day: 5)
+        var form = Self.emptyForm(expiry: expiry)
+        form.notes = "  Own note  "
+        let first = DeadlineDocumentApplier.fill(
+            parsed: try Self.insuranceDocument(),
+            kind: .assicurazione,
+            form: form,
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .it,
+            calendar: Self.utcCalendar
+        )
+        #expect(first.values.notes.hasPrefix("  Own note  \nAgenzia: AGENZIA TEST SRL\nPagato il "))
+
+        var renewal = try Self.insuranceDocument()
+        renewal.paymentDate = try Self.makeDate(year: 2026, month: 11, day: 20)
+        var secondForm = Self.emptyForm(expiry: expiry)
+        secondForm.notes = first.values.notes
+        let second = DeadlineDocumentApplier.fill(
+            parsed: renewal,
+            kind: .assicurazione,
+            form: secondForm,
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(second.values.notes.hasPrefix(first.values.notes + "\nPaid on "))
+        #expect(!second.values.notes.contains("Agency:"))
+        #expect(second.filledFields.contains(.notes))
+
+        var endsWithNewline = Self.emptyForm(expiry: expiry)
+        endsWithNewline.notes = "Own note\n"
+        let third = DeadlineDocumentApplier.fill(
+            parsed: try Self.insuranceDocument(),
+            kind: .assicurazione,
+            form: endsWithNewline,
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(third.values.notes.hasPrefix("Own note\nAgency: AGENZIA TEST SRL\nPaid on "))
+    }
+
+    @Test("F11: feedback says nothing changed when values were read but every target field was typed")
+    func feedbackSummary() throws {
+        let expiry = try Self.makeDate(year: 2027, month: 12, day: 5)
+        let receiptWithoutDate = ParsedDeadlineDocument(
+            expiryDate: nil,
+            cost: 187.45,
+            providerName: nil,
+            policyOrContractNumber: nil,
+            paymentDate: nil,
+            intermediaryName: nil
+        )
+        var typedForm = Self.emptyForm(expiry: expiry)
+        typedForm.cost = 190
+        let typed = DeadlineDocumentApplier.fill(
+            parsed: receiptWithoutDate,
+            kind: .bollo,
+            form: typedForm,
+            userEdited: [.cost],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(DocumentReadFeedback(fill: typed).summary == .nothingChanged)
+
+        let filled = DeadlineDocumentApplier.fill(
+            parsed: receiptWithoutDate,
+            kind: .bollo,
+            form: Self.emptyForm(expiry: expiry),
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(DocumentReadFeedback(fill: filled).summary == .filled(1))
+
+        let nothing = DeadlineDocumentApplier.fill(
+            parsed: nil,
+            kind: .bollo,
+            form: Self.emptyForm(expiry: expiry),
+            userEdited: [],
+            recordedExpiryDate: nil,
+            registrationDate: nil,
+            language: .en,
+            calendar: Self.utcCalendar
+        )
+        #expect(DocumentReadFeedback(fill: nothing).summary == .nothingFound)
+    }
 }

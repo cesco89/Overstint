@@ -1556,4 +1556,23 @@ struct LocalizationTests {
         #expect(L10n.format("documents.read.road_tax_settled_format", language: .it, bundle: .main, "novembre 2026", "novembre 2027") == "Ricevuta del bollo con scadenza novembre 2026. Prossima scadenza: novembre 2027.")
         #expect(L10n.format("documents.review.current_value_format", language: .en, bundle: .main, "15 Mar 2027") == "Now: 15 Mar 2027")
     }
+
+    @Test("v1.0.2 Phase 2 gap-closure keys resolve distinct en and it translations")
+    func phase2GapClosureRuntimeStringResolution() {
+        let keys = [
+            "documents.read.nothing_changed",
+            "documents.upload.save_failed"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("documents.upload.save_failed", language: .en, bundle: .main) == "Could not store the document on this device. Try again.")
+        #expect(L10n.string("documents.upload.save_failed", language: .it, bundle: .main) == "Impossibile salvare il documento sul dispositivo. Riprova.")
+    }
 }
