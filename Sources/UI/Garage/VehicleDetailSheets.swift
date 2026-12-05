@@ -491,22 +491,6 @@ struct AddDeadlineSheet: View {
                             Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
                                 .foregroundStyle(.secondary)
                         }
-
-                        HStack(spacing: OverstintSpacing.sm) {
-                            Text(L10n.string("component.config.current_wear_used", language: activeLanguage))
-                            Spacer()
-                            TextField(
-                                "0",
-                                value: $initialWearUsed,
-                                format: .number.precision(.fractionLength(0...1))
-                            )
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .monospacedDigit()
-
-                            Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
-                                .foregroundStyle(.secondary)
-                        }
                     }
 
                     Toggle(
