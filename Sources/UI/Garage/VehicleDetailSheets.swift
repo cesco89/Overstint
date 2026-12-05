@@ -287,33 +287,6 @@ struct AddComponentSheet: View {
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    private func handleDeadlineDocumentPicked(data: Data, isPDF: Bool, fileExtension: String) {
-        isParsingDocument = true
-        Task { @MainActor in
-            defer { isParsingDocument = false }
-            if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
-                data,
-                fileExtension: fileExtension
-            ) {
-                documentAttachmentPath = savedPath
-            }
-
-            if kind == .assicurazione || kind == .bollo,
-               let parsed = await DocumentParserAI.parseDeadline(
-                   data: data,
-                   isPDF: isPDF,
-                   kind: kind,
-                   aiService: LocalAIService.shared,
-                   language: activeLanguage
-               ) {
-                if let date = parsed.expiryDate { expiryDate = date }
-                if let cost = parsed.cost, cost > 0 { estimatedCost = cost }
-                if let provider = parsed.providerName, !provider.isEmpty { providerName = provider }
-                if let policy = parsed.policyOrContractNumber, !policy.isEmpty { policyOrContractNumber = policy }
-            }
-        }
-    }
-
     private func saveComponent() {
         let resolvedName = trimmedName.isEmpty
             ? L10n.string(category.localizationKey, language: activeLanguage)
