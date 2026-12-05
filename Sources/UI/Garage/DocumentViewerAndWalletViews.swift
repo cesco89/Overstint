@@ -121,12 +121,13 @@ struct DocumentUploadMenu: View {
     }
 
     var body: some View {
+        let lang = activeLanguage
         Menu {
             Button {
                 isShowingFileImporter = true
             } label: {
                 Label(
-                    L10n.string("documents.upload.choose_pdf_or_file", language: activeLanguage),
+                    L10n.string("documents.upload.choose_pdf_or_file", language: lang),
                     systemImage: "doc.fill"
                 )
             }
@@ -136,7 +137,7 @@ struct DocumentUploadMenu: View {
                 matching: .images
             ) {
                 Label(
-                    L10n.string("documents.upload.choose_photo", language: activeLanguage),
+                    L10n.string("documents.upload.choose_photo", language: lang),
                     systemImage: "photo.fill"
                 )
             }
@@ -145,11 +146,11 @@ struct DocumentUploadMenu: View {
                 HStack(spacing: OverstintSpacing.xs) {
                     ProgressView()
                         .controlSize(.small)
-                    Text(L10n.string("documents.upload.processing", language: activeLanguage))
+                    Text(L10n.string("documents.upload.processing", language: lang))
                 }
             } else {
                 Label(
-                    L10n.string(labelKey, language: activeLanguage),
+                    L10n.string(labelKey, language: lang),
                     systemImage: "doc.badge.plus"
                 )
             }

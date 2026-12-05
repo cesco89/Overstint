@@ -1076,40 +1076,6 @@ struct WizardSummaryStepView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
-            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-                HStack {
-                    Label(
-                        L10n.string("documents.registration.title", language: activeLanguage),
-                        systemImage: "doc.text.viewfinder"
-                    )
-                    .font(.subheadline.weight(.semibold))
-
-                    Spacer()
-
-                    DocumentUploadMenu(
-                        labelKey: registrationDocumentPath == nil
-                            ? "documents.upload.add_registration"
-                            : "documents.upload.replace",
-                        isProcessing: isParsingRegistrationDocument
-                    ) { data, isPDF, ext in
-                        handleRegistrationDocumentPicked(data: data, isPDF: isPDF, fileExtension: ext)
-                    }
-                    .font(.caption.weight(.semibold))
-                }
-
-                if registrationDocumentPath != nil {
-                    Text(L10n.string("documents.status.attached", language: activeLanguage))
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                } else {
-                    Text(L10n.string("documents.registration.hint", language: activeLanguage))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(OverstintSpacing.md)
-            .overstintSurfaceCard()
-
             VehicleHeroCard(
                 name: previewName,
                 brand: brand,

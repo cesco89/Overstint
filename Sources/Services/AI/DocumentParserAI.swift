@@ -100,7 +100,7 @@ enum DocumentParserAI: Sendable {
         aiService: any LocalAIServiceProviding,
         language: AppLanguage
     ) async -> ParsedRegistrationDocument? {
-        guard aiService.isAvailable else { return nil }
+        guard aiService.availability() == .available else { return nil }
         let text = isPDF
             ? await DocumentTextExtractor.extractText(fromPDFData: data)
             : await DocumentTextExtractor.extractText(fromImageData: data)
@@ -116,7 +116,7 @@ enum DocumentParserAI: Sendable {
         aiService: any LocalAIServiceProviding,
         language: AppLanguage
     ) async -> ParsedDeadlineDocument? {
-        guard aiService.isAvailable else { return nil }
+        guard aiService.availability() == .available else { return nil }
         let text = isPDF
             ? await DocumentTextExtractor.extractText(fromPDFData: data)
             : await DocumentTextExtractor.extractText(fromImageData: data)
