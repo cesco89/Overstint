@@ -27,7 +27,12 @@ struct PastDueQuestionView: View {
     }
 
     private var isResultOverdue: Bool {
-        calendar.startOfDay(for: resultingDate) < calendar.startOfDay(for: referenceDate)
+        BureaucracyEngine.scheduleForDueDate(
+            kind: kind,
+            dueDate: resultingDate,
+            referenceDate: referenceDate,
+            calendar: calendar
+        ).isPastDue
     }
 
     var body: some View {
@@ -68,6 +73,16 @@ struct PastDueQuestionView: View {
                 formattedDate(resultingDate)
             ))
             .font(.caption.weight(.semibold))
+
+            if kind == .bollo {
+                Text(RoadTaxDueText.payableUntil(
+                    BureaucracyEngine.roadTaxPaymentDeadline(dueDate: resultingDate, calendar: calendar),
+                    locale: locale,
+                    language: activeLanguage
+                ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
 
             if isResultOverdue {
                 if choice == .done {

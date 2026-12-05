@@ -148,14 +148,10 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
         return draft
     }
 
-    /// Single entry point after any registration-date change. Respects manual overrides,
-    /// resets an answer when the past-due date it refers to changes.
+    /// Single entry point after any registration-date change. Respects manual overrides, resets an answer when the past-due date it refers to changes, and detaches the dates when the registration date is turned off.
     mutating func recalculateRoadDeadlines(referenceDate: Date = .now, calendar: Calendar = .current) {
         guard hasRegistrationDate else {
-            inspectionSchedule = nil
-            inspectionChoice = nil
-            roadTaxSchedule = nil
-            roadTaxChoice = nil
+            detachFromRegistration(referenceDate: referenceDate, calendar: calendar)
             return
         }
 
@@ -190,6 +186,44 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
             }
             roadTaxSchedule = schedule
             roadTaxDate = schedule.date
+        }
+    }
+
+    /// Registration date turned off: each rule-based date becomes the plain date that would be saved now
+    /// (the user's answer applied). If that date is overdue, the past-due question stays for it; otherwise
+    /// no question is shown. Manual dates and dates without a schedule are left untouched. Idempotent.
+    private mutating func detachFromRegistration(referenceDate: Date, calendar: Calendar) {
+        if !hasManualInspectionOverride, inspectionSchedule != nil {
+            let current = resolvedInspectionDate(calendar: calendar)
+            let detached = BureaucracyEngine.scheduleForDueDate(
+                kind: .revisione,
+                dueDate: current,
+                referenceDate: referenceDate,
+                calendar: calendar
+            )
+            let newSchedule: BureaucracyEngine.ScheduledDueDate? = detached.isPastDue ? detached : nil
+            if newSchedule != inspectionSchedule {
+                inspectionChoice = nil
+                inspectionCompletionDate = current
+            }
+            inspectionSchedule = newSchedule
+            inspectionDate = current
+        }
+
+        if !hasManualRoadTaxOverride, roadTaxSchedule != nil {
+            let current = resolvedRoadTaxDate(calendar: calendar)
+            let detached = BureaucracyEngine.scheduleForDueDate(
+                kind: .bollo,
+                dueDate: current,
+                referenceDate: referenceDate,
+                calendar: calendar
+            )
+            let newSchedule: BureaucracyEngine.ScheduledDueDate? = detached.isPastDue ? detached : nil
+            if newSchedule != roadTaxSchedule {
+                roadTaxChoice = nil
+            }
+            roadTaxSchedule = newSchedule
+            roadTaxDate = current
         }
     }
 
@@ -1107,7 +1141,7 @@ struct WizardBureaucracyStepView: View {
 
     private var manualInspectionDateBinding: Binding<Date> {
         Binding(
-            get: { draft.inspectionDate },
+            get: { draft.resolvedInspectionDate() },
             set: { newDate in
                 draft.inspectionDate = newDate
                 draft.hasManualInspectionOverride = true
@@ -1119,7 +1153,7 @@ struct WizardBureaucracyStepView: View {
 
     private var manualRoadTaxDateBinding: Binding<Date> {
         Binding(
-            get: { draft.roadTaxDate },
+            get: { draft.resolvedRoadTaxDate() },
             set: { newDate in
                 draft.roadTaxDate = newDate
                 draft.hasManualRoadTaxOverride = true
@@ -1127,6 +1161,19 @@ struct WizardBureaucracyStepView: View {
                 draft.roadTaxChoice = nil
             }
         )
+    }
+
+    private var isAskingAboutInspection: Bool {
+        draft.inspectionSchedule?.isPastDue == true && !draft.hasManualInspectionOverride
+    }
+
+    private var isAskingAboutRoadTax: Bool {
+        draft.roadTaxSchedule?.isPastDue == true && !draft.hasManualRoadTaxOverride
+    }
+
+    /// Overdue with the same rule as status and reminders (road tax: after the payment deadline).
+    private func isOverdue(kind: DeadlineKind, date: Date) -> Bool {
+        BureaucracyEngine.scheduleForDueDate(kind: kind, dueDate: date).isPastDue
     }
 
     var body: some View {
@@ -1261,6 +1308,12 @@ struct WizardBureaucracyStepView: View {
                         completionRange: draft.registrationDate...max(draft.registrationDate, Date.now),
                         resultingDate: draft.resolvedInspectionDate()
                     )
+                }
+
+                if !isAskingAboutInspection, isOverdue(kind: .revisione, date: draft.resolvedInspectionDate()) {
+                    Text(L10n.string("deadline.past_due.overdue_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.orange)
                 }
 
                 HStack(alignment: .center) {
@@ -1401,6 +1454,22 @@ struct WizardBureaucracyStepView: View {
                         completionRange: schedule.date...schedule.date,
                         resultingDate: draft.resolvedRoadTaxDate()
                     )
+                }
+
+                if !isAskingAboutRoadTax {
+                    Text(RoadTaxDueText.payableUntil(
+                        BureaucracyEngine.roadTaxPaymentDeadline(dueDate: draft.resolvedRoadTaxDate()),
+                        locale: locale,
+                        language: activeLanguage
+                    ))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                    if isOverdue(kind: .bollo, date: draft.resolvedRoadTaxDate()) {
+                        Text(L10n.string("deadline.past_due.overdue_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                 }
 
                 HStack(alignment: .center) {

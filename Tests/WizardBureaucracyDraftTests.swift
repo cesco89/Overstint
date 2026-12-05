@@ -159,17 +159,69 @@ struct WizardBureaucracyDraftTests {
         #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == manual)
     }
 
-    @Test("turning the registration date off clears schedules and answers")
-    func registrationTurnedOff() throws {
+    @Test("turning the registration date off keeps an unanswered past-due question")
+    func registrationOffKeepsQuestion() throws {
         var draft = try Self.makePastDueInspectionDraft()
+        let due = try Self.makeDate(year: 2026, month: 11, day: 30)
+        draft.hasRegistrationDate = false
+        try Self.recalculate(&draft)
+
+        #expect(draft.inspectionSchedule == .pastDue(due))
+        #expect(draft.inspectionChoice == nil)
+        #expect(draft.inspectionDate == due)
+        #expect(draft.resolvedInspectionDate(calendar: Self.utcCalendar) == due)
+        #expect(draft.roadTaxSchedule == nil) // 30 Nov 2026 is still payable until 31 Dec
+        #expect(draft.roadTaxDate == due)
+
+        try Self.recalculate(&draft)
+        #expect(draft.inspectionSchedule == .pastDue(due))
+        #expect(draft.inspectionDate == due)
+    }
+
+    @Test("turning the registration date off keeps the answered next dates")
+    func registrationOffKeepsAnsweredDates() throws {
+        var draft = try Self.makeDraft()
+        draft.registrationDate = try Self.makeDate(year: 2022, month: 9, day: 15)
+        try Self.recalculate(&draft)
+        let due = try Self.makeDate(year: 2026, month: 9, day: 30)
+        #expect(draft.inspectionSchedule == .pastDue(due))
+        #expect(draft.roadTaxSchedule == .pastDue(due))
+
         draft.inspectionChoice = .done
+        draft.inspectionCompletionDate = try Self.makeDate(year: 2026, month: 10, day: 10)
         draft.roadTaxChoice = .done
         draft.hasRegistrationDate = false
         try Self.recalculate(&draft)
 
+        let nextInspection = try Self.makeDate(year: 2028, month: 10, day: 31)
+        let nextRoadTax = try Self.makeDate(year: 2027, month: 9, day: 30)
         #expect(draft.inspectionSchedule == nil)
         #expect(draft.inspectionChoice == nil)
+        #expect(draft.inspectionDate == nextInspection)
+        #expect(draft.resolvedInspectionDate(calendar: Self.utcCalendar) == nextInspection)
         #expect(draft.roadTaxSchedule == nil)
         #expect(draft.roadTaxChoice == nil)
+        #expect(draft.roadTaxDate == nextRoadTax)
+        #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == nextRoadTax)
+
+        draft.hasRegistrationDate = true
+        try Self.recalculate(&draft)
+        #expect(draft.inspectionSchedule == .pastDue(due))
+        #expect(draft.roadTaxSchedule == .pastDue(due))
+        #expect(draft.inspectionChoice == nil)
+    }
+
+    @Test("turning the registration date off leaves manual dates alone")
+    func registrationOffKeepsManualDates() throws {
+        var draft = try Self.makePastDueInspectionDraft()
+        let manual = try Self.makeDate(year: 2025, month: 1, day: 31)
+        draft.hasManualInspectionOverride = true
+        draft.inspectionDate = manual
+        draft.inspectionSchedule = nil
+        draft.hasRegistrationDate = false
+        try Self.recalculate(&draft)
+
+        #expect(draft.inspectionDate == manual)
+        #expect(draft.inspectionSchedule == nil)
     }
 }
