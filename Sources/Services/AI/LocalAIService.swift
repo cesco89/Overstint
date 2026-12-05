@@ -1542,4 +1542,3 @@ struct LocalAIService: LocalAIServiceProviding {
     }
     #endif
 }
-}
