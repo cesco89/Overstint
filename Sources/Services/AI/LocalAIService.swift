@@ -1410,21 +1410,6 @@ struct LocalAIService: LocalAIServiceProviding {
 
     func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
         try ensureAvailable()
-        @Generable
-        struct GeneratedRegistration {
-            @Guide(description: "Vehicle manufacturer brand, e.g. KTM, Ducati, BMW")
-            var brand: String?
-            @Guide(description: "Vehicle model name")
-            var model: String?
-            @Guide(description: "Model or registration year (4 digits)")
-            var year: Int?
-            @Guide(description: "License plate number")
-            var licensePlate: String?
-            @Guide(description: "17-character VIN / chassis number")
-            var vin: String?
-            @Guide(description: "First registration date in YYYY-MM-DD format")
-            var registrationDateISO: String?
-        }
 
         let session = LanguageModelSession(instructions: """
         Extract vehicle registration (Libretto di Circolazione) fields from OCR text.
@@ -1437,14 +1422,14 @@ struct LocalAIService: LocalAIServiceProviding {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
-        let parsedDate = generated.registrationDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        let parsedDate = generated.registrationDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)) }
 
         return ParsedRegistrationDocument(
-            brand: generated.brand?.trimmingCharacters(in: .whitespacesAndNewlines),
-            model: generated.model?.trimmingCharacters(in: .whitespacesAndNewlines),
+            brand: generated.brand?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines),
+            model: generated.model?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines),
             year: generated.year,
-            licensePlate: generated.licensePlate?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
-            vin: generated.vin?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+            licensePlate: generated.licensePlate?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines).uppercased(),
+            vin: generated.vin?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines).uppercased(),
             registrationDate: parsedDate
         )
     }
@@ -1455,17 +1440,6 @@ struct LocalAIService: LocalAIServiceProviding {
         language: AppLanguage
     ) async throws -> ParsedDeadlineDocument {
         try ensureAvailable()
-        @Generable
-        struct GeneratedDeadline {
-            @Guide(description: "Policy or tax expiry date in YYYY-MM-DD format")
-            var expiryDateISO: String?
-            @Guide(description: "Total amount paid as a decimal number")
-            var cost: Double?
-            @Guide(description: "Insurance company or tax authority name")
-            var providerName: String?
-            @Guide(description: "Policy or receipt number")
-            var policyOrContractNumber: String?
-        }
 
         let kindLabel = kind == .assicurazione ? "Insurance Certificate" : "Road Tax Receipt"
         let session = LanguageModelSession(instructions: """
@@ -1479,14 +1453,42 @@ struct LocalAIService: LocalAIServiceProviding {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
-        let parsedDate = generated.expiryDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        let parsedDate = generated.expiryDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)) }
 
         return ParsedDeadlineDocument(
             expiryDate: parsedDate,
             cost: generated.cost.flatMap { $0.isFinite && $0 > 0 ? $0 : nil },
-            providerName: generated.providerName?.trimmingCharacters(in: .whitespacesAndNewlines),
-            policyOrContractNumber: generated.policyOrContractNumber?.trimmingCharacters(in: .whitespacesAndNewlines)
+            providerName: generated.providerName?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines),
+            policyOrContractNumber: generated.policyOrContractNumber?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
         )
+    }
+
+    @Generable
+    struct GeneratedRegistration {
+        @Guide(description: "Vehicle manufacturer brand, e.g. KTM, Ducati, BMW")
+        var brand: String?
+        @Guide(description: "Vehicle model name")
+        var model: String?
+        @Guide(description: "Model or registration year (4 digits)")
+        var year: Int?
+        @Guide(description: "License plate number")
+        var licensePlate: String?
+        @Guide(description: "17-character VIN / chassis number")
+        var vin: String?
+        @Guide(description: "First registration date in YYYY-MM-DD format")
+        var registrationDateISO: String?
+    }
+
+    @Generable
+    struct GeneratedDeadline {
+        @Guide(description: "Policy or tax expiry date in YYYY-MM-DD format")
+        var expiryDateISO: String?
+        @Guide(description: "Total amount paid as a decimal number")
+        var cost: Double?
+        @Guide(description: "Insurance company or tax authority name")
+        var providerName: String?
+        @Guide(description: "Policy or receipt number")
+        var policyOrContractNumber: String?
     }
     #else
     func availability() -> AIAvailabilityStatus {
