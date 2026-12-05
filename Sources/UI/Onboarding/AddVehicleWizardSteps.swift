@@ -1395,22 +1395,25 @@ struct WizardBureaucracyStepView: View {
 
                 DatePicker(
                     L10n.string("wizard.bureaucracy.expiry_date", language: activeLanguage),
-                    selection: $draft.insuranceDate,
+                    selection: tracked(\.insuranceDate, .expiryDate, kind: .assicurazione),
                     displayedComponents: .date
                 )
                 .font(.subheadline)
+                .documentReadHighlight(insuranceFilledFields.contains(.expiryDate), language: activeLanguage)
 
                 TextField(
                     L10n.string("wizard.bureaucracy.insurance_provider", language: activeLanguage),
-                    text: $draft.insuranceProvider
+                    text: tracked(\.insuranceProvider, .provider, kind: .assicurazione)
                 )
                 .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(insuranceFilledFields.contains(.provider), language: activeLanguage)
 
                 TextField(
                     L10n.string("wizard.bureaucracy.insurance_policy_number", language: activeLanguage),
-                    text: $draft.insurancePolicyNumber
+                    text: tracked(\.insurancePolicyNumber, .policyNumber, kind: .assicurazione)
                 )
                 .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(insuranceFilledFields.contains(.policyNumber), language: activeLanguage)
 
                 HStack {
                     Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
@@ -1418,7 +1421,7 @@ struct WizardBureaucracyStepView: View {
                     Spacer()
                     TextField(
                         "0",
-                        value: $draft.insuranceCost,
+                        value: tracked(\.insuranceCost, .cost, kind: .assicurazione),
                         format: .number.precision(.fractionLength(0...2))
                     )
                     .keyboardType(.decimalPad)
@@ -1427,6 +1430,16 @@ struct WizardBureaucracyStepView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 120)
                 }
+                .documentReadHighlight(insuranceFilledFields.contains(.cost), language: activeLanguage)
+
+                TextField(
+                    L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
+                    text: tracked(\.insuranceNotes, .notes, kind: .assicurazione),
+                    axis: .vertical
+                )
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(insuranceFilledFields.contains(.notes), language: activeLanguage)
 
                 HStack {
                     DocumentUploadMenu(
@@ -1447,6 +1460,10 @@ struct WizardBureaucracyStepView: View {
                         .font(.caption)
                         .foregroundStyle(.green)
                     }
+                }
+
+                if let insuranceReadFeedback {
+                    DocumentReadFeedbackView(feedback: insuranceReadFeedback, locale: locale, language: activeLanguage)
                 }
             }
         }
@@ -1480,6 +1497,7 @@ struct WizardBureaucracyStepView: View {
                     displayedComponents: .date
                 )
                 .font(.subheadline)
+                .documentReadHighlight(roadTaxFilledFields.contains(.expiryDate), language: activeLanguage)
 
                 if let schedule = draft.roadTaxSchedule, schedule.isPastDue, !draft.hasManualRoadTaxOverride {
                     PastDueQuestionView(
@@ -1518,6 +1536,7 @@ struct WizardBureaucracyStepView: View {
                     if draft.hasRegistrationDate && draft.hasManualRoadTaxOverride {
                         Button(L10n.string("vehicle.deadlines.recalculate_from_registration", language: activeLanguage)) {
                             draft.hasManualRoadTaxOverride = false
+                            roadTaxFilledFields.remove(.expiryDate)
                             draft.recalculateRoadDeadlines()
                         }
                         .font(.caption.weight(.semibold))
@@ -1530,7 +1549,7 @@ struct WizardBureaucracyStepView: View {
                     Spacer()
                     TextField(
                         "0",
-                        value: $draft.roadTaxCost,
+                        value: tracked(\.roadTaxCost, .cost, kind: .bollo),
                         format: .number.precision(.fractionLength(0...2))
                     )
                     .keyboardType(.decimalPad)
@@ -1539,6 +1558,16 @@ struct WizardBureaucracyStepView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 120)
                 }
+                .documentReadHighlight(roadTaxFilledFields.contains(.cost), language: activeLanguage)
+
+                TextField(
+                    L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
+                    text: tracked(\.roadTaxNotes, .notes, kind: .bollo),
+                    axis: .vertical
+                )
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+                .documentReadHighlight(roadTaxFilledFields.contains(.notes), language: activeLanguage)
 
                 HStack {
                     DocumentUploadMenu(
@@ -1559,6 +1588,10 @@ struct WizardBureaucracyStepView: View {
                         .font(.caption)
                         .foregroundStyle(.green)
                     }
+                }
+
+                if let roadTaxReadFeedback {
+                    DocumentReadFeedbackView(feedback: roadTaxReadFeedback, locale: locale, language: activeLanguage)
                 }
             }
         }
