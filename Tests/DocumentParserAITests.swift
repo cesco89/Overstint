@@ -11,11 +11,12 @@ private struct MockDocumentAIService: LocalAIServiceProviding {
         available ? .available : .unavailable(.modelNotReady)
     }
 
-    func suggestMaintenancePlan(
-        for context: AIVehicleContext,
-        language: AppLanguage
-    ) async throws -> [MaintenancePlanSuggestion] {
-        []
+    func currentPromptLanguageInstruction(for language: AppLanguage) -> String {
+        ""
+    }
+
+    func suggestMaintenancePlan(_ request: SetupAdvisorRequest) async throws -> SetupAdvisorPlan {
+        SetupAdvisorPlan()
     }
 
     func parseInvoice(ocrText: String, vehicleContext: AIVehicleContext, language: AppLanguage) async throws -> ParsedInvoiceData {
