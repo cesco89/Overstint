@@ -21604,6 +21604,42 @@
           }
         }
       }
+    },
+    "documents.read.nothing_changed": {
+      "comment": "Shown when a read document gave values but no field changed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values were read from the document, but none changed what is already filled in."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sono stati letti dei valori dal documento, ma nessuno cambia i dati già compilati."
+          }
+        }
+      }
+    },
+    "documents.upload.save_failed": {
+      "comment": "Shown when a picked document file cannot be saved, so it is not read",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not store the document on this device. Try again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare il documento sul dispositivo. Riprova."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
