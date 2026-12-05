@@ -231,7 +231,9 @@ struct TrackDayComparisonSheet: View {
 
     @ViewBuilder
     private func setupDiffComparisonCard(other: TrackDay) -> some View {
-        if let primarySetup = primaryDay.appliedSetup, let otherSetup = other.appliedSetup {
+        let primarySetup = primaryDay.appliedSetupID.flatMap { id in vehicle.setups.first { $0.id == id } }
+        let otherSetup = other.appliedSetupID.flatMap { id in vehicle.setups.first { $0.id == id } }
+        if let primarySetup, let otherSetup {
             let diffs = TrackEngine.computeSetupDiff(
                 target: primarySetup,
                 baseline: otherSetup,
@@ -255,7 +257,7 @@ struct TrackDayComparisonSheet: View {
                             Text(item.label)
                                 .font(.caption)
                             Spacer()
-                            Text(item.deltaText)
+                            Text(item.formattedSummary)
                                 .font(.caption.weight(.semibold).monospacedDigit())
                                 .foregroundStyle(.purple)
                         }

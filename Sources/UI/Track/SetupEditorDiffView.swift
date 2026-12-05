@@ -78,22 +78,8 @@ struct SetupEditorDiffView: View {
     @State private var fallbackPreferences = AppPreferences()
     @State private var newCircuitDraft: SetupEditorDraft?
     @State private var didSaveTrigger: Int = 0
-    @State private var isShowingSagCalculator = false
     @State private var isShowingSaveError = false
     @State private var saveErrorMessage = ""
-
-    private var shareableSetupText: String {
-        TrackEngine.formatSetupShareText(
-            vehicleName: vehicle.name,
-            setupName: draft.name,
-            circuitName: draft.circuitName,
-            snapshot: draft.snapshot,
-            baseline: draft.isRoadBaseline ? nil : roadBaseline.map(TrackEngine.SetupSnapshot.init(setup:)),
-            pressureUnit: activePressureUnit,
-            language: activeLanguage,
-            locale: locale
-        )
-    }
 
     init(vehicle: Vehicle) {
         self._vehicle = Bindable(wrappedValue: vehicle)
@@ -188,9 +174,6 @@ struct SetupEditorDiffView: View {
             }
         }
         .sensoryFeedback(.success, trigger: didSaveTrigger)
-        .sheet(isPresented: $isShowingSagCalculator) {
-            SagCalculatorSheet()
-        }
         .alert(
             L10n.string("track.setup.error_title", language: activeLanguage),
             isPresented: $isShowingSaveError
@@ -758,9 +741,6 @@ private struct SetupDetailEditorView: View {
             }
         }
         .sensoryFeedback(.success, trigger: didSaveTrigger)
-        .sheet(isPresented: $isShowingSagCalculator) {
-            SagCalculatorSheet()
-        }
         .alert(
             L10n.string("track.setup.error_title", language: activeLanguage),
             isPresented: $isShowingSaveError

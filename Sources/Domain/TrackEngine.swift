@@ -1175,7 +1175,7 @@ extension TrackEngine {
                 lines.append("")
                 lines.append("Δ vs. \(L10n.string("track.setup.road_baseline", language: language)):")
                 for diff in diffs {
-                    lines.append("• \(diff.label): \(diff.deltaText)")
+                    lines.append("• \(diff.formattedSummary)")
                 }
             }
         }

@@ -965,13 +965,13 @@ struct TrackDayDetailView: View {
             vehicle: vehicle,
             circuitName: trackDay.circuitName,
             date: .now,
-            weatherCondition: trackDay.weatherCondition,
+            trackUsageAmount: 0,
             ambientTempC: trackDay.ambientTempC,
             trackTempC: trackDay.trackTempC,
-            trackUsageAmount: 0,
+            weatherCondition: trackDay.weatherCondition,
+            appliedSetupID: trackDay.appliedSetupID,
             registrationCost: trackDay.registrationCost,
             logisticsCost: trackDay.logisticsCost,
-            appliedSetup: trackDay.appliedSetup,
             notes: trackDay.notes
         )
         modelContext.insert(copy)
