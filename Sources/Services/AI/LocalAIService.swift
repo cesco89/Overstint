@@ -1407,59 +1407,7 @@ struct LocalAIService: LocalAIServiceProviding {
         @Guide(description: "2 to 4 concise, practical paddock reminder bullet points in the requested output language", .maximumCount(4))
         var bulletPoints: [String]
     }
-    #else
-    func availability() -> AIAvailabilityStatus {
-        .unavailable(.frameworkUnavailable)
-    }
 
-    func suggestMaintenancePlan(_ request: SetupAdvisorRequest) async throws -> SetupAdvisorPlan {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-
-    func parseInvoice(
-        ocrText: String,
-        vehicleContext: AIVehicleContext,
-        language: AppLanguage
-    ) async throws -> ParsedInvoiceData {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-
-    func parseQuickEntry(
-        text: String,
-        vehicleContext: AIVehicleContext,
-        language: AppLanguage
-    ) async throws -> QuickEntryParsedData {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-
-    func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-
-    func parsePaddockSessionNote(
-        text: String,
-        pressureUnit: TrackEngine.PressureUnitPreference,
-        language: AppLanguage
-    ) async throws -> PaddockSessionNoteParsedData {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-
-    func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-
-    func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-
-    func parseInsuranceOrTaxDocument(
-        ocrText: String,
-        kind: DeadlineKind,
-        language: AppLanguage
-    ) async throws -> ParsedDeadlineDocument {
-        throw AIServiceError.unavailable(.frameworkUnavailable)
-    }
-    #else
     func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
         try ensureAvailable()
         @Generable
@@ -1540,5 +1488,58 @@ struct LocalAIService: LocalAIServiceProviding {
             policyOrContractNumber: generated.policyOrContractNumber?.trimmingCharacters(in: .whitespacesAndNewlines)
         )
     }
+    #else
+    func availability() -> AIAvailabilityStatus {
+        .unavailable(.frameworkUnavailable)
+    }
+
+    func suggestMaintenancePlan(_ request: SetupAdvisorRequest) async throws -> SetupAdvisorPlan {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseInvoice(
+        ocrText: String,
+        vehicleContext: AIVehicleContext,
+        language: AppLanguage
+    ) async throws -> ParsedInvoiceData {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseQuickEntry(
+        text: String,
+        vehicleContext: AIVehicleContext,
+        language: AppLanguage
+    ) async throws -> QuickEntryParsedData {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func generateGarageInsights(_ input: GarageInsightsInput) async throws -> [String] {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parsePaddockSessionNote(
+        text: String,
+        pressureUnit: TrackEngine.PressureUnitPreference,
+        language: AppLanguage
+    ) async throws -> PaddockSessionNoteParsedData {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func generateCircuitBriefing(_ input: CircuitBriefingInput) async throws -> CircuitBriefingGeneratedPayload {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
+
+    func parseInsuranceOrTaxDocument(
+        ocrText: String,
+        kind: DeadlineKind,
+        language: AppLanguage
+    ) async throws -> ParsedDeadlineDocument {
+        throw AIServiceError.unavailable(.frameworkUnavailable)
+    }
     #endif
+}
 }
