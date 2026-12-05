@@ -123,8 +123,8 @@ struct BureaucracyEngineTests {
         #expect(mixedInspectionOnly.first?.kind == .revisione)
     }
 
-    @Test("Road tax default rolls forward to the next upcoming renewal instead of an already expired date")
-    func roadTaxDefaultRollsForwardToUpcomingRenewal() throws {
+    @Test("Road tax default keeps the latest unpaid due month instead of skipping it")
+    func roadTaxDefaultKeepsLatestUnpaidDueMonth() throws {
         let referenceDate = try Self.makeDate(year: 2025, month: 1, day: 10)
 
         let olderRegistration = try Self.makeDate(year: 2022, month: 5, day: 14)
@@ -136,7 +136,7 @@ struct BureaucracyEngineTests {
             includeRoadTax: true
         )
         #expect(olderDrafts.last?.kind == .bollo)
-        #expect(olderDrafts.last?.expiryDate == (try Self.makeDate(year: 2025, month: 5, day: 31)))
+        #expect(olderDrafts.last?.expiryDate == (try Self.makeDate(year: 2024, month: 5, day: 31)))
         #expect(olderDrafts.last?.recurrenceMonths == 12)
 
         let recentRegistration = try Self.makeDate(year: 2024, month: 6, day: 20)
@@ -526,12 +526,13 @@ struct BureaucracyEngineTests {
                 calendar: Self.utcCalendar
             ) == .upcoming(date20261231)
         )
+        // 30 Nov 2026 is payable until 31 Dec 2026: not overdue yet.
         #expect(
             BureaucracyEngine.roadTaxSchedule(
                 registrationDate: date20191103,
                 referenceDate: date20261205,
                 calendar: Self.utcCalendar
-            ) == .pastDue(date20261130)
+            ) == .upcoming(date20261130)
         )
         #expect(
             BureaucracyEngine.roadTaxSchedule(
@@ -795,5 +796,79 @@ struct BureaucracyEngineTests {
         )
         #expect(unchanged == nil)
         #expect(warranty.expiryDate == warrantyExpiry)
+    }
+
+    @Test("Road tax payment deadline is the end of the following month")
+    func roadTaxPaymentDeadlineRule() throws {
+        let cases: [(due: (Int, Int, Int), deadline: (Int, Int, Int))] = [
+            ((2026, 11, 30), (2026, 12, 31)),
+            ((2026, 12, 31), (2027, 1, 31)),
+            ((2028, 1, 31), (2028, 2, 29)),
+            ((2027, 1, 31), (2027, 2, 28)),
+            ((2026, 3, 15), (2026, 4, 30))
+        ]
+        for item in cases {
+            let due = try Self.makeDate(year: item.due.0, month: item.due.1, day: item.due.2)
+            let expected = try Self.makeDate(year: item.deadline.0, month: item.deadline.1, day: item.deadline.2)
+            #expect(BureaucracyEngine.roadTaxPaymentDeadline(dueDate: due, calendar: Self.utcCalendar) == expected)
+        }
+    }
+
+    @Test("Status date uses the payment deadline only for road tax")
+    func statusDateRule() throws {
+        let due = try Self.makeDate(year: 2026, month: 11, day: 30)
+        let deadline = try Self.makeDate(year: 2026, month: 12, day: 31)
+        let reference = try Self.makeDate(year: 2026, month: 12, day: 5)
+
+        #expect(BureaucracyEngine.statusDate(kind: .bollo, expiryDate: due, calendar: Self.utcCalendar) == deadline)
+        for kind in [DeadlineKind.revisione, .assicurazione, .warrantyManufacturer, .warrantyExtended, .custom] {
+            #expect(BureaucracyEngine.statusDate(kind: kind, expiryDate: due, calendar: Self.utcCalendar) == due)
+        }
+        #expect(BureaucracyEngine.scheduleForDueDate(kind: .bollo, dueDate: due, referenceDate: reference, calendar: Self.utcCalendar) == .upcoming(due))
+        #expect(BureaucracyEngine.scheduleForDueDate(kind: .revisione, dueDate: due, referenceDate: reference, calendar: Self.utcCalendar) == .pastDue(due))
+        #expect(BureaucracyEngine.scheduleForDueDate(kind: .bollo, dueDate: due, referenceDate: deadline, calendar: Self.utcCalendar) == .upcoming(due))
+        let dayAfter = try Self.makeDate(year: 2027, month: 1, day: 1)
+        #expect(BureaucracyEngine.scheduleForDueDate(kind: .bollo, dueDate: due, referenceDate: dayAfter, calendar: Self.utcCalendar) == .pastDue(due))
+    }
+
+    @Test("Road tax schedule honours the payment window across year ends and February")
+    func roadTaxSchedulePaymentWindow() throws {
+        // (registration, reference, expected due, expected past due)
+        let cases: [((Int, Int, Int), (Int, Int, Int), (Int, Int, Int), Bool)] = [
+            ((2019, 11, 3), (2026, 12, 31), (2026, 11, 30), false), // last payment day
+            ((2019, 11, 3), (2027, 1, 1), (2026, 11, 30), true),    // day after the deadline
+            ((2019, 12, 20), (2027, 1, 10), (2026, 12, 31), false), // December due, paid in January
+            ((2019, 12, 20), (2027, 2, 1), (2026, 12, 31), true),
+            ((2020, 1, 15), (2028, 2, 29), (2028, 1, 31), false),   // leap-year February deadline
+            ((2020, 1, 15), (2028, 3, 1), (2028, 1, 31), true),
+            ((2019, 1, 15), (2027, 2, 28), (2027, 1, 31), false),   // non-leap February deadline
+            ((2019, 3, 10), (2027, 2, 15), (2026, 3, 31), true),    // last year's unpaid month is not skipped
+            ((2026, 3, 10), (2027, 2, 15), (2027, 3, 31), false)    // first due one year after registration
+        ]
+        for item in cases {
+            let registration = try Self.makeDate(year: item.0.0, month: item.0.1, day: item.0.2)
+            let reference = try Self.makeDate(year: item.1.0, month: item.1.1, day: item.1.2)
+            let due = try Self.makeDate(year: item.2.0, month: item.2.1, day: item.2.2)
+            let expected: BureaucracyEngine.ScheduledDueDate = item.3 ? .pastDue(due) : .upcoming(due)
+            #expect(
+                BureaucracyEngine.roadTaxSchedule(
+                    registrationDate: registration,
+                    referenceDate: reference,
+                    calendar: Self.utcCalendar
+                ) == expected
+            )
+        }
+
+        let pastDueFebruary = try Self.makeDate(year: 2028, month: 2, day: 29)
+        let nextFebruary = try Self.makeDate(year: 2029, month: 2, day: 28)
+        #expect(
+            BureaucracyEngine.resolveDueDate(
+                kind: .bollo,
+                schedule: .pastDue(pastDueFebruary),
+                choice: .done,
+                completionDate: pastDueFebruary,
+                calendar: Self.utcCalendar
+            ) == nextFebruary
+        )
     }
 }
