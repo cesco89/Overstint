@@ -460,8 +460,18 @@ struct AddDeadlineSheet: View {
                         displayedComponents: .date
                     )
 
+                    if kind == .bollo {
+                        Text(RoadTaxDueText.payableUntil(
+                            BureaucracyEngine.roadTaxPaymentDeadline(dueDate: expiryDate, calendar: calendar),
+                            locale: locale,
+                            language: activeLanguage
+                        ))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+
                     if hasRecurrence, !isWarrantyKind,
-                       calendar.startOfDay(for: expiryDate) < calendar.startOfDay(for: .now) {
+                       BureaucracyEngine.scheduleForDueDate(kind: kind, dueDate: expiryDate, calendar: calendar).isPastDue {
                         Text(L10n.string("vehicle.deadline_add.past_due_hint", language: activeLanguage))
                             .font(.caption)
                             .foregroundStyle(.orange)
