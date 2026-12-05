@@ -406,6 +406,8 @@ struct AddDeadlineSheet: View {
     @State private var isShowingOlderDocumentQuestion: Bool = false
     /// "Only archive": these documents go to the history on Save; saved values stay.
     @State private var archiveOnlyDocuments: [ArchivedDeadlineDocument] = []
+    /// Files saved by this sheet. On Cancel or after Save, those no deadline references are deleted.
+    @State private var sessionDocumentPaths: Set<String> = []
 
     @State private var hasInitialized: Bool = false
     @State private var isShowingSaveError: Bool = false
@@ -457,24 +459,45 @@ struct AddDeadlineSheet: View {
         filledFields.remove(field)
     }
 
+    /// Writes of the unchanged value (a field gaining or losing focus) are not edits.
     private var expiryDateBinding: Binding<Date> {
-        Binding(get: { expiryDate }, set: { expiryDate = $0; markEdited(.expiryDate) })
+        Binding(get: { expiryDate }, set: { newValue in
+            guard newValue != expiryDate else { return }
+            expiryDate = newValue
+            markEdited(.expiryDate)
+        })
     }
 
     private var costBinding: Binding<Double?> {
-        Binding(get: { estimatedCost }, set: { estimatedCost = $0; markEdited(.cost) })
+        Binding(get: { estimatedCost }, set: { newValue in
+            guard newValue != estimatedCost else { return }
+            estimatedCost = newValue
+            markEdited(.cost)
+        })
     }
 
     private var providerBinding: Binding<String> {
-        Binding(get: { providerName }, set: { providerName = $0; markEdited(.provider) })
+        Binding(get: { providerName }, set: { newValue in
+            guard newValue != providerName else { return }
+            providerName = newValue
+            markEdited(.provider)
+        })
     }
 
     private var policyBinding: Binding<String> {
-        Binding(get: { policyOrContractNumber }, set: { policyOrContractNumber = $0; markEdited(.policyNumber) })
+        Binding(get: { policyOrContractNumber }, set: { newValue in
+            guard newValue != policyOrContractNumber else { return }
+            policyOrContractNumber = newValue
+            markEdited(.policyNumber)
+        })
     }
 
     private var notesBinding: Binding<String> {
-        Binding(get: { notes }, set: { notes = $0; markEdited(.notes) })
+        Binding(get: { notes }, set: { newValue in
+            guard newValue != notes else { return }
+            notes = newValue
+            markEdited(.notes)
+        })
     }
 
     /// Applies kind defaults only when the USER changes the kind; programmatic changes
@@ -703,6 +726,7 @@ struct AddDeadlineSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.string("common.cancel", language: activeLanguage)) {
+                        deleteUnreferencedSessionDocuments()
                         dismiss()
                     }
                 }
@@ -715,6 +739,7 @@ struct AddDeadlineSheet: View {
                 }
             }
             .onAppear(perform: initializeIfNeeded)
+            .interactiveDismissDisabled(!sessionDocumentPaths.isEmpty)
             .alert(
                 L10n.string("vehicle.save_error.title", language: activeLanguage),
                 isPresented: $isShowingSaveError
@@ -880,13 +905,19 @@ struct AddDeadlineSheet: View {
         let pickedKind = kind
         Task { @MainActor in
             defer { isParsingDocument = false }
-            let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
+            guard let savedPath = try? await LocalMediaStore.shared.saveDocumentData(
                 data,
                 fileExtension: fileExtension
-            )
+            ) else {
+                // Nothing is read when the file cannot be stored: there would be nothing to attach or archive.
+                saveErrorMessage = L10n.string("documents.upload.save_failed", language: activeLanguage)
+                isShowingSaveError = true
+                return
+            }
+            sessionDocumentPaths.insert(savedPath)
 
             guard pickedKind == .assicurazione || pickedKind == .bollo else {
-                if let savedPath { documentAttachmentPath = savedPath }
+                documentAttachmentPath = savedPath
                 return
             }
             let parsed = await DocumentParserAI.parseDeadline(
@@ -896,7 +927,8 @@ struct AddDeadlineSheet: View {
                 aiService: LocalAIService.shared,
                 language: activeLanguage
             )
-            // The kind picker is disabled while reading; if the kind changed anyway, apply nothing.
+            // The kind picker is disabled while reading; if the kind changed anyway, apply nothing
+            // (the unused file is deleted when the sheet closes).
             guard pickedKind == kind else { return }
             // Form values and edits are read AFTER parsing, so typing during parsing is never overwritten.
             let fill = DeadlineDocumentApplier.fill(
@@ -920,7 +952,7 @@ struct AddDeadlineSheet: View {
                 pendingDocumentPath = savedPath
                 isShowingOlderDocumentQuestion = true
             } else {
-                if let savedPath { documentAttachmentPath = savedPath }
+                documentAttachmentPath = savedPath
                 applyDocumentFill(fill)
             }
         }
@@ -956,6 +988,23 @@ struct AddDeadlineSheet: View {
     private func discardPickedDocument() {
         pendingDocumentPath = nil
         pendingOlderFill = nil
+    }
+
+    /// Deletes the files saved by this sheet that no deadline of the vehicle references (current attachment
+    /// or history). Call on Cancel (nothing was saved) and after a successful save. Files are new and unique
+    /// to this sheet, so only this vehicle's deadlines can reference them.
+    private func deleteUnreferencedSessionDocuments() {
+        let referenced = Set(vehicle.deadlines.flatMap { deadline in
+            [deadline.documentAttachmentPath].compactMap { $0 } + deadline.archivedDocuments.map(\.documentPath)
+        })
+        let unreferenced = sessionDocumentPaths.subtracting(referenced)
+        sessionDocumentPaths = []
+        guard !unreferenced.isEmpty else { return }
+        Task {
+            for path in unreferenced {
+                try? await LocalMediaStore.shared.delete(relativePath: path)
+            }
+        }
     }
 
     private func saveDeadline() {
@@ -997,6 +1046,7 @@ struct AddDeadlineSheet: View {
                     preferences: preferences,
                     language: activeLanguage
                 )
+                deleteUnreferencedSessionDocuments()
                 dismiss()
             } catch {
                 saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
@@ -1027,6 +1077,7 @@ struct AddDeadlineSheet: View {
                 preferences: preferences,
                 language: activeLanguage
             )
+            deleteUnreferencedSessionDocuments()
             dismiss()
         } catch {
             vehicle.deadlines.removeAll { $0.id == deadline.id }
