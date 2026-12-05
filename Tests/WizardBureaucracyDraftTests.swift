@@ -224,4 +224,96 @@ struct WizardBureaucracyDraftTests {
         #expect(draft.inspectionDate == manual)
         #expect(draft.inspectionSchedule == nil)
     }
+
+    @Test("F1: an untouched registration date does not place a road tax receipt; setting it does")
+    func receiptWaitsForRegistrationDate() throws {
+        let reference = try Self.referenceDay()
+        var draft = try Self.makeDraft()
+        let ruleDate = draft.roadTaxDate
+        draft.roadTaxReceiptPaymentDate = try Self.makeDate(year: 2026, month: 11, day: 10)
+
+        #expect(draft.registrationDateForReceipts == nil)
+        #expect(draft.loadedRoadTaxReceiptOutcome(calendar: Self.utcCalendar) == nil)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        #expect(draft.roadTaxDate == ruleDate)
+        #expect(!draft.hasManualRoadTaxOverride)
+        #expect(!draft.isRoadTaxDateFromReceipt)
+
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 11, day: 3)
+        draft.isRegistrationDateSet = true
+        try Self.recalculate(&draft)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        let settled = try Self.makeDate(year: 2026, month: 11, day: 30)
+        let next = try Self.makeDate(year: 2027, month: 11, day: 30)
+        #expect(draft.roadTaxDate == next)
+        #expect(draft.hasManualRoadTaxOverride)
+        #expect(draft.isRoadTaxDateFromReceipt)
+        #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == next)
+        #expect(draft.loadedRoadTaxReceiptOutcome(calendar: Self.utcCalendar)?.settledDueDate == settled)
+    }
+
+    @Test("F1: a receipt date follows a later registration change")
+    func receiptFollowsRegistrationChange() throws {
+        let reference = try Self.referenceDay()
+        var draft = try Self.makeDraft()
+        draft.isRegistrationDateSet = true
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 12, day: 10)
+        try Self.recalculate(&draft)
+        draft.roadTaxReceiptPaymentDate = try Self.makeDate(year: 2026, month: 11, day: 10)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        let december = try Self.makeDate(year: 2027, month: 12, day: 31)
+        #expect(draft.roadTaxDate == december)
+
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 11, day: 3)
+        try Self.recalculate(&draft)
+        #expect(draft.roadTaxDate == december)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        let november = try Self.makeDate(year: 2027, month: 11, day: 30)
+        #expect(draft.roadTaxDate == november)
+        #expect(draft.isRoadTaxDateFromReceipt)
+    }
+
+    @Test("F1: a road tax date picked by the user is never recomputed from the receipt")
+    func pickedRoadTaxDateIsKept() throws {
+        let reference = try Self.referenceDay()
+        var draft = try Self.makeDraft()
+        let picked = try Self.makeDate(year: 2027, month: 5, day: 31)
+        draft.isRegistrationDateSet = true
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 11, day: 3)
+        draft.roadTaxReceiptPaymentDate = try Self.makeDate(year: 2026, month: 11, day: 10)
+        draft.hasManualRoadTaxOverride = true
+        draft.roadTaxDate = picked
+        draft.roadTaxEditedFields = [.expiryDate]
+        try Self.recalculate(&draft)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        #expect(draft.roadTaxDate == picked)
+        #expect(!draft.isRoadTaxDateFromReceipt)
+    }
+
+    @Test("F1: a receipt older than the rule's date gives the rule's date back")
+    func olderReceiptRestoresRule() throws {
+        let reference = try Self.referenceDay()
+        var draft = try Self.makeDraft()
+        draft.isRegistrationDateSet = true
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 11, day: 3)
+        draft.roadTaxReceiptPaymentDate = try Self.makeDate(year: 2024, month: 11, day: 20)
+        draft.hasManualRoadTaxOverride = true
+        draft.isRoadTaxDateFromReceipt = true
+        draft.roadTaxDate = try Self.makeDate(year: 2027, month: 12, day: 31)
+        try Self.recalculate(&draft)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        let rule = try Self.makeDate(year: 2026, month: 11, day: 30)
+        #expect(!draft.hasManualRoadTaxOverride)
+        #expect(!draft.isRoadTaxDateFromReceipt)
+        #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == rule)
+    }
+
+    @Test("F1: registration date turned off makes it unknown for receipts again")
+    func registrationOffIsUnknownForReceipts() throws {
+        var draft = try Self.makeDraft()
+        draft.isRegistrationDateSet = true
+        #expect(draft.registrationDateForReceipts != nil)
+        draft.hasRegistrationDate = false
+        #expect(draft.registrationDateForReceipts == nil)
+    }
 }
