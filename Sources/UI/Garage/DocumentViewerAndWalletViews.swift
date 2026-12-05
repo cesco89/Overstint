@@ -208,6 +208,8 @@ struct QuickDocumentsWalletSheet: View {
     @State private var isShowingSaveError: Bool = false
     /// A save from the review screen failed: the alert is shown once that screen has closed.
     @State private var hasPendingSaveError: Bool = false
+    /// Message of the error alert: a failed save or a document that could not be stored.
+    @State private var saveErrorMessage: String = ""
 
     private struct ViewerItem: Identifiable {
         let id = UUID()
@@ -300,6 +302,9 @@ struct QuickDocumentsWalletSheet: View {
                             ) {
                                 vehicle.registrationDocumentPath = path
                                 try? modelContext.save()
+                            } else {
+                                saveErrorMessage = L10n.string("documents.upload.save_failed", language: activeLanguage)
+                                isShowingSaveError = true
                             }
                         }
                     }
@@ -455,7 +460,7 @@ struct QuickDocumentsWalletSheet: View {
             ) {
                 Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
             } message: {
-                Text(L10n.string("vehicle.save_error.message", language: activeLanguage))
+                Text(saveErrorMessage)
             }
         }
     }
@@ -473,6 +478,8 @@ struct QuickDocumentsWalletSheet: View {
                 data,
                 fileExtension: fileExtension
             ) else {
+                saveErrorMessage = L10n.string("documents.upload.save_failed", language: activeLanguage)
+                isShowingSaveError = true
                 return
             }
 
@@ -482,6 +489,7 @@ struct QuickDocumentsWalletSheet: View {
                 deadline.archiveCurrentDocumentIfPresent()
                 deadline.documentAttachmentPath = newPath
                 if !saveAndReschedule(restoring: snapshot, into: deadline, newDocumentPath: newPath) {
+                    saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
                     isShowingSaveError = true
                 }
                 return
@@ -559,6 +567,7 @@ struct QuickDocumentsWalletSheet: View {
         discardUndecidedDocument()
         if hasPendingSaveError {
             hasPendingSaveError = false
+            saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
             isShowingSaveError = true
         }
     }

@@ -17,6 +17,8 @@ enum RoadTaxReceiptTextParser: Sendable {
     private static let amountLabel = #"\bimporto\b(?:\s+(?:pagato|totale|addebitato|operazione|versato))?\s*:?"#
     private static let debitLabel = #"\ba\s+debito\b"#
     private static let feeLabel = #"\b(?:commission[ei]|spese|costo\s+(?:del\s+)?servizio)\b\s*:?"#
+    /// A fee line that sums the others ("Totale commissioni"): used only when no single fee line is printed.
+    private static let feeTotalLabel = #"\btotale\b"#
     private static let paymentDateLabel = #"\b(?:data\s+(?:di\s+)?pagamento|data\s+operazione|data\s+valuta|pagato\s+il|valuta)\b\s*:?"#
     private static let genericDateLabel = #"\bdata\b\s*:?\s*(?=\d)"#
     private static let placeDateLine = #"^[A-Za-zÀ-ÿ' .\-]+,\s*\d{1,2}/\d{1,2}/\d{4}\s*$"#
@@ -39,18 +41,29 @@ enum RoadTaxReceiptTextParser: Sendable {
     }
 
     /// Total paid, fees included: a "Totale" line wins unless it is smaller than the "Importo" (then it is a
-    /// partial total); otherwise "Importo" plus any fee lines; otherwise the amount below "A DEBITO"
-    /// (a bank debit already includes its fees).
+    /// partial total); otherwise "Importo" plus the fee lines (a "Totale commissioni" line only without single fees);
+    /// otherwise the amount below "A DEBITO" (a bank debit already includes its fees).
     private static func amountPaid(in lines: [String]) -> Double? {
         let amount = firstAmount(after: amountLabel, in: lines, searchBelow: false)
         if let total = firstAmount(after: totalLabel, in: lines, searchBelow: false), total >= (amount ?? 0) {
             return total
         }
         if let amount {
-            let fees = lines.compactMap { line -> Double? in
-                guard let parts = ItalianDocumentFormats.split(line, at: feeLabel) else { return nil }
-                return ItalianDocumentFormats.parseAmount(parts.after)
+            var singleFees: [Double] = []
+            var totalFees: [Double] = []
+            for line in lines {
+                guard let parts = ItalianDocumentFormats.split(line, at: feeLabel),
+                      let fee = ItalianDocumentFormats.parseAmount(parts.after)
+                else {
+                    continue
+                }
+                if ItalianDocumentFormats.contains(feeTotalLabel, in: line) {
+                    totalFees.append(fee)
+                } else {
+                    singleFees.append(fee)
+                }
             }
+            let fees = singleFees.isEmpty ? totalFees : singleFees
             let sum = amount + fees.reduce(0, +)
             return sum <= maxAmount ? (sum * 100).rounded() / 100 : nil
         }

@@ -128,6 +128,14 @@ struct RoadTaxReceiptTextParserTests {
         #expect(fields.amountPaid == 216.6)
     }
 
+    @Test("G2: a commission and its 'Totale commissioni' line are counted once")
+    func commissionAndItsTotalCountedOnce() throws {
+        let fields = try Self.parse(
+            "Data pagamento: 30/11/2026\nImporto: 215,60\nCommissioni: 1,00\nTotale commissioni: 1,00"
+        )
+        #expect(fields.amountPaid == 216.6)
+    }
+
     @Test("F4: a total smaller than the amount is ignored; a real total after partial totals is read")
     func partialTotals() throws {
         let smallTotal = try Self.parse("IMPORTO 172,30\nTOTALE 2,00")

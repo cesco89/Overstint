@@ -316,4 +316,57 @@ struct WizardBureaucracyDraftTests {
         draft.hasRegistrationDate = false
         #expect(draft.registrationDateForReceipts == nil)
     }
+
+    @Test("G1: a replacement receipt without a payment date gives the rule's date back")
+    func unreadableReceiptRestoresRule() throws {
+        let reference = try Self.referenceDay()
+        var draft = try Self.makeDraft()
+        draft.isRegistrationDateSet = true
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 11, day: 3)
+        try Self.recalculate(&draft)
+        draft.roadTaxReceiptPaymentDate = try Self.makeDate(year: 2026, month: 11, day: 10)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        #expect(draft.isRoadTaxDateFromReceipt)
+
+        draft.forgetRoadTaxReceiptDate(referenceDate: reference, calendar: Self.utcCalendar)
+        let novemberRule = BureaucracyEngine.roadTaxSchedule(
+            registrationDate: draft.registrationDate,
+            referenceDate: reference,
+            calendar: Self.utcCalendar
+        ).date
+        #expect(draft.roadTaxReceiptPaymentDate == nil)
+        #expect(!draft.isRoadTaxDateFromReceipt)
+        #expect(!draft.hasManualRoadTaxOverride)
+        #expect(draft.roadTaxDate == novemberRule)
+
+        // A later registration change follows the rule again.
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 12, day: 10)
+        try Self.recalculate(&draft)
+        draft.applyLoadedRoadTaxReceipt(referenceDate: reference, calendar: Self.utcCalendar)
+        let decemberRule = BureaucracyEngine.roadTaxSchedule(
+            registrationDate: draft.registrationDate,
+            referenceDate: reference,
+            calendar: Self.utcCalendar
+        ).date
+        #expect(!draft.isRoadTaxDateFromReceipt)
+        #expect(draft.roadTaxDate == decemberRule)
+    }
+
+    @Test("G1: a road tax date picked by the user stays when an unreadable receipt is loaded")
+    func unreadableReceiptKeepsPickedDate() throws {
+        let reference = try Self.referenceDay()
+        var draft = try Self.makeDraft()
+        let picked = try Self.makeDate(year: 2027, month: 5, day: 31)
+        draft.isRegistrationDateSet = true
+        draft.registrationDate = try Self.makeDate(year: 2015, month: 11, day: 3)
+        draft.hasManualRoadTaxOverride = true
+        draft.roadTaxDate = picked
+        draft.roadTaxEditedFields = [.expiryDate]
+        draft.roadTaxReceiptPaymentDate = try Self.makeDate(year: 2026, month: 11, day: 10)
+
+        draft.forgetRoadTaxReceiptDate(referenceDate: reference, calendar: Self.utcCalendar)
+        #expect(draft.roadTaxReceiptPaymentDate == nil)
+        #expect(draft.hasManualRoadTaxOverride)
+        #expect(draft.roadTaxDate == picked)
+    }
 }

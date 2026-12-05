@@ -317,6 +317,17 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
         isRoadTaxDateFromReceipt = true
     }
 
+    /// A new road tax receipt without a payment date replaced the loaded one. A road tax date proposed from
+    /// the old receipt is no longer backed by any receipt, so the rule's date comes back. A date the user
+    /// picked is kept (it is never marked as a receipt date).
+    mutating func forgetRoadTaxReceiptDate(referenceDate: Date = .now, calendar: Calendar = .current) {
+        roadTaxReceiptPaymentDate = nil
+        guard isRoadTaxDateFromReceipt else { return }
+        isRoadTaxDateFromReceipt = false
+        hasManualRoadTaxOverride = false
+        recalculateRoadDeadlines(referenceDate: referenceDate, calendar: calendar)
+    }
+
     /// Returns the total number of deadlines that will be persisted for `trackUsageMode`.
     func enabledDeadlineCount(for trackUsageMode: TrackUsageMode) -> Int {
         var count = 0
@@ -1744,7 +1755,11 @@ struct WizardBureaucracyStepView: View {
                     registrationDate: draft.registrationDateForReceipts,
                     language: activeLanguage
                 )
-                draft.roadTaxReceiptPaymentDate = parsed?.paymentDate
+                if let paymentDate = parsed?.paymentDate {
+                    draft.roadTaxReceiptPaymentDate = paymentDate
+                } else {
+                    draft.forgetRoadTaxReceiptDate()
+                }
                 if fill.filledFields.contains(.expiryDate) {
                     // Next due date of the registration month: a receipt date (it follows registration changes; "Recalculate" restores the rule).
                     draft.roadTaxDate = fill.values.expiryDate
