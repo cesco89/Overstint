@@ -145,17 +145,14 @@ struct AddVehicleWizardView: View {
                     bureaucracyDraft.enableInspection = false
                     bureaucracyDraft.enableInsurance = false
                     bureaucracyDraft.enableRoadTax = false
+                    bureaucracyDraft.recalculateRoadDeadlines()
                 } else if previousMode == .trackOnly {
                     if !hasCustomUsageUnit && usageUnit == .hours {
                         usageUnit = .kilometers
                     }
                     bureaucracyDraft.hasRegistrationDate = true
                     bureaucracyDraft.enableInspection = true
-                    if !bureaucracyDraft.hasManualInspectionOverride {
-                        bureaucracyDraft.inspectionDate = BureaucracyEngine.suggestedNextInspectionDate(
-                            registrationDate: bureaucracyDraft.registrationDate
-                        )
-                    }
+                    bureaucracyDraft.recalculateRoadDeadlines()
                 }
 
                 refreshComponentDraftsIfNotCustomized()
@@ -736,6 +733,7 @@ struct AddVehicleWizardView: View {
                 if let parsedDate = parsed.registrationDate {
                     bureaucracyDraft.hasRegistrationDate = true
                     bureaucracyDraft.registrationDate = parsedDate
+                    bureaucracyDraft.recalculateRoadDeadlines()
                 }
                 if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     let combined = [brand, model].filter { !$0.isEmpty }.joined(separator: " ")
@@ -840,7 +838,7 @@ struct AddVehicleWizardView: View {
                     referenceDate: now,
                     language: activeLanguage
                 )
-                inspectionDraft.expiryDate = bureaucracyDraft.inspectionDate
+                inspectionDraft.expiryDate = bureaucracyDraft.resolvedInspectionDate()
                 let inspectionDeadline = BureaucracyEngine.makeDeadline(
                     from: inspectionDraft,
                     vehicle: vehicle
@@ -868,7 +866,7 @@ struct AddVehicleWizardView: View {
 
             if bureaucracyDraft.enableRoadTax {
                 let roadTaxDraft = BureaucracyEngine.roadTaxDraft(
-                    expiryDate: bureaucracyDraft.roadTaxDate,
+                    expiryDate: bureaucracyDraft.resolvedRoadTaxDate(),
                     language: activeLanguage
                 )
                 let roadTaxDeadline = BureaucracyEngine.makeDeadline(
