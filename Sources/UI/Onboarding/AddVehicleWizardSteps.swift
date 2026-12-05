@@ -1480,7 +1480,7 @@ struct WizardBureaucracyStepView: View {
                     Spacer()
 
                     if draft.hasRegistrationDate && draft.hasManualRoadTaxOverride {
-                        Button(L10n.string("wizard.bureaucracy.recalculate_rule", language: activeLanguage)) {
+                        Button(L10n.string("vehicle.deadlines.recalculate_from_registration", language: activeLanguage)) {
                             draft.hasManualRoadTaxOverride = false
                             draft.recalculateRoadDeadlines()
                         }
