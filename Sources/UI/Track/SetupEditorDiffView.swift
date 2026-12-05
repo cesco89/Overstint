@@ -741,6 +741,9 @@ private struct SetupDetailEditorView: View {
             }
         }
         .sensoryFeedback(.success, trigger: didSaveTrigger)
+        .sheet(isPresented: $isShowingSagCalculator) {
+            SagCalculatorSheet()
+        }
         .alert(
             L10n.string("track.setup.error_title", language: activeLanguage),
             isPresented: $isShowingSaveError
