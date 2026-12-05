@@ -871,4 +871,86 @@ struct BureaucracyEngineTests {
             ) == nextFebruary
         )
     }
+
+    @Test("Road tax due month is the registration month; recorded due month only without registration")
+    func roadTaxDueMonthSource() throws {
+        let calendar = Self.utcCalendar
+        let registration = try Self.makeDate(year: 2022, month: 11, day: 10)
+        let recordedInMarch = try Self.makeDate(year: 2027, month: 3, day: 31)
+        #expect(BureaucracyEngine.roadTaxDueMonth(registrationDate: registration, recordedDueDate: recordedInMarch, calendar: calendar) == 11)
+        #expect(BureaucracyEngine.roadTaxDueMonth(registrationDate: nil, recordedDueDate: recordedInMarch, calendar: calendar) == 3)
+        #expect(BureaucracyEngine.roadTaxDueMonth(registrationDate: nil, recordedDueDate: nil, calendar: calendar) == nil)
+    }
+
+    @Test("Receipt settles the November due date paid on time, in the window, late or early")
+    func roadTaxReceiptSettledYearNovember() throws {
+        let calendar = Self.utcCalendar
+        let nov2025 = try Self.makeDate(year: 2025, month: 11, day: 30)
+        let nov2026 = try Self.makeDate(year: 2026, month: 11, day: 30)
+        let nov2027 = try Self.makeDate(year: 2027, month: 11, day: 30)
+        let nov2028 = try Self.makeDate(year: 2028, month: 11, day: 30)
+        // (payment date, expected settled due date, expected next due date)
+        let cases: [(Date, Date, Date)] = [
+            (try Self.makeDate(year: 2026, month: 11, day: 15), nov2026, nov2027), // on time
+            (try Self.makeDate(year: 2026, month: 12, day: 20), nov2026, nov2027), // within the payment window
+            (try Self.makeDate(year: 2027, month: 1, day: 15), nov2026, nov2027),  // late
+            (try Self.makeDate(year: 2027, month: 8, day: 31), nov2026, nov2027),  // very late
+            (try Self.makeDate(year: 2026, month: 9, day: 1), nov2026, nov2027),   // 2 months early
+            (try Self.makeDate(year: 2027, month: 9, day: 1), nov2027, nov2028),   // early for the next year
+            (try Self.makeDate(year: 2026, month: 8, day: 31), nov2025, nov2026)   // late payment of the previous year
+        ]
+        for (payment, settled, next) in cases {
+            let outcome = try #require(BureaucracyEngine.roadTaxReceiptOutcome(paymentDate: payment, dueMonth: 11, calendar: calendar))
+            #expect(outcome.settledDueDate == settled)
+            #expect(outcome.nextDueDate == next)
+        }
+    }
+
+    @Test("Receipt rule across the year boundary, leap February and invalid months")
+    func roadTaxReceiptEdgeMonths() throws {
+        let calendar = Self.utcCalendar
+        let januaryPayment = try Self.makeDate(year: 2026, month: 11, day: 15)
+        let january = try #require(BureaucracyEngine.roadTaxReceiptOutcome(
+            paymentDate: januaryPayment, dueMonth: 1, calendar: calendar))
+        let jan2027 = try Self.makeDate(year: 2027, month: 1, day: 31)
+        let jan2028 = try Self.makeDate(year: 2028, month: 1, day: 31)
+        #expect(january.settledDueDate == jan2027)
+        #expect(january.nextDueDate == jan2028)
+
+        let lateJanuaryPayment = try Self.makeDate(year: 2026, month: 10, day: 31)
+        let lateJanuary = try #require(BureaucracyEngine.roadTaxReceiptOutcome(
+            paymentDate: lateJanuaryPayment, dueMonth: 1, calendar: calendar))
+        let jan2026 = try Self.makeDate(year: 2026, month: 1, day: 31)
+        #expect(lateJanuary.settledDueDate == jan2026)
+        #expect(lateJanuary.nextDueDate == jan2027)
+
+        let februaryPayment = try Self.makeDate(year: 2028, month: 2, day: 10)
+        let february = try #require(BureaucracyEngine.roadTaxReceiptOutcome(
+            paymentDate: februaryPayment, dueMonth: 2, calendar: calendar))
+        let feb2028 = try Self.makeDate(year: 2028, month: 2, day: 29)
+        let feb2029 = try Self.makeDate(year: 2029, month: 2, day: 28)
+        #expect(february.settledDueDate == feb2028)
+        #expect(february.nextDueDate == feb2029)
+
+        let anyPayment = try Self.makeDate(year: 2026, month: 5, day: 5)
+        #expect(BureaucracyEngine.roadTaxReceiptOutcome(paymentDate: anyPayment, dueMonth: 0, calendar: calendar) == nil)
+        #expect(BureaucracyEngine.roadTaxReceiptOutcome(paymentDate: anyPayment, dueMonth: 13, calendar: calendar) == nil)
+    }
+
+    @Test("Receipt next due date equals Mark as Paid on the settled due date")
+    func roadTaxReceiptMatchesMarkAsPaid() throws {
+        let calendar = Self.utcCalendar
+        let payment = try Self.makeDate(year: 2026, month: 12, day: 20)
+        let outcome = try #require(BureaucracyEngine.roadTaxReceiptOutcome(paymentDate: payment, dueMonth: 11, calendar: calendar))
+        let markAsPaid = BureaucracyEngine.nextDueDateAfterCompletion(
+            kind: .bollo,
+            currentExpiryDate: outcome.settledDueDate,
+            completedOn: payment,
+            recurrenceMonths: 12,
+            calendar: calendar
+        )
+        #expect(markAsPaid == outcome.nextDueDate)
+        let paymentDeadline = try Self.makeDate(year: 2026, month: 12, day: 31)
+        #expect(BureaucracyEngine.roadTaxPaymentDeadline(dueDate: outcome.settledDueDate, calendar: calendar) == paymentDeadline)
+    }
 }
