@@ -20802,13 +20802,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Due at the end of the registration month, every year."
+            "value": "Due at the end of the registration month, every year. Payable until the end of the following month."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scade a fine mese di immatricolazione, ogni anno."
+            "value": "Scade a fine mese di immatricolazione, ogni anno. Si paga entro la fine del mese successivo."
           }
         }
       }
@@ -21187,6 +21187,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questa data è già passata. Salva, poi usa “Segna come fatta” se è già stata fatta."
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.road_tax_due_month": {
+      "comment": "Road tax due month; %@ = month and year",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due month: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mese di scadenza: %@"
+          }
+        }
+      }
+    },
+    "vehicle.deadlines.payable_until": {
+      "comment": "Road tax payment deadline; %@ = formatted date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payable until %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagabile entro il %@"
+          }
+        }
+      }
+    },
+    "notification.deadline.road_tax_due.body": {
+      "comment": "Road tax reminder on the payment deadline; %@ = deadline title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: today is the last day to pay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: oggi è l'ultimo giorno per pagare."
+          }
+        }
+      }
+    },
+    "notification.deadline.road_tax_upcoming.body": {
+      "comment": "Road tax reminder before the payment deadline; %@ = title, %lld = days",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld days left to pay."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: mancano %lld giorni per pagare."
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.target_picker": {
+      "comment": "Picker choosing which duplicate deadline the review updates",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadline to update"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scadenza da aggiornare"
+          }
+        }
+      }
+    },
+    "vehicle.registration_review.duplicates_hint": {
+      "comment": "Hint under the duplicate-deadline picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This vehicle has more than one deadline of this type: only the selected one changes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo veicolo ha più scadenze di questo tipo: cambia solo quella selezionata."
           }
         }
       }

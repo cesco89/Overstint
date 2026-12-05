@@ -1470,4 +1470,35 @@ struct LocalizationTests {
         #expect(L10n.format("deadline.past_due.question_road_tax", language: .en, bundle: .main, "30 Nov 2026") == "Was the road tax due on 30 Nov 2026 paid?")
         #expect(L10n.format("deadline.past_due.next_due_format", language: .it, bundle: .main, "30 nov 2028") == "Prossima scadenza: 30 nov 2028")
     }
+
+    @Test("v1.0.2 Phase 1 gap-closure keys resolve distinct en and it translations")
+    func phase1GapClosureRuntimeStringResolution() {
+        let keys = [
+            "vehicle.deadlines.road_tax_due_month",
+            "vehicle.deadlines.payable_until",
+            "notification.deadline.road_tax_due.body",
+            "notification.deadline.road_tax_upcoming.body",
+            "vehicle.registration_review.target_picker",
+            "vehicle.registration_review.duplicates_hint",
+            "wizard.bureaucracy.road_tax_rule_hint"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.format("vehicle.deadlines.payable_until", language: .en, bundle: .main, "31 Dec 2026") == "Payable until 31 Dec 2026")
+        #expect(L10n.format("vehicle.deadlines.payable_until", language: .it, bundle: .main, "31 dic 2026") == "Pagabile entro il 31 dic 2026")
+        #expect(L10n.format("notification.deadline.road_tax_upcoming.body", language: .en, bundle: .main, "Road Tax", Int64(7)) == "Road Tax: 7 days left to pay.")
+        #expect(L10n.format("notification.deadline.road_tax_upcoming.body", language: .it, bundle: .main, "Bollo", Int64(7)) == "Bollo: mancano 7 giorni per pagare.")
+        #expect(L10n.string("wizard.bureaucracy.road_tax_rule_hint", language: .en, bundle: .main).hasSuffix("Payable until the end of the following month."))
+
+        let sample = Date(timeIntervalSince1970: 1_798_200_000) // late December 2026, synthetic
+        #expect(RoadTaxDueText.payableUntil(sample, locale: Locale(identifier: "en_US"), language: .en).hasPrefix("Payable until "))
+        #expect(RoadTaxDueText.dueMonth(sample, locale: Locale(identifier: "it_IT"), language: .it).hasPrefix("Mese di scadenza: "))
+    }
 }
