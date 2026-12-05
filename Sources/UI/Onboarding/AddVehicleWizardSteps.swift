@@ -1141,7 +1141,7 @@ struct WizardBureaucracyStepView: View {
 
     private var manualInspectionDateBinding: Binding<Date> {
         Binding(
-            get: { draft.inspectionDate },
+            get: { draft.resolvedInspectionDate() },
             set: { newDate in
                 draft.inspectionDate = newDate
                 draft.hasManualInspectionOverride = true
@@ -1153,7 +1153,7 @@ struct WizardBureaucracyStepView: View {
 
     private var manualRoadTaxDateBinding: Binding<Date> {
         Binding(
-            get: { draft.roadTaxDate },
+            get: { draft.resolvedRoadTaxDate() },
             set: { newDate in
                 draft.roadTaxDate = newDate
                 draft.hasManualRoadTaxOverride = true
@@ -1161,6 +1161,19 @@ struct WizardBureaucracyStepView: View {
                 draft.roadTaxChoice = nil
             }
         )
+    }
+
+    private var isAskingAboutInspection: Bool {
+        draft.inspectionSchedule?.isPastDue == true && !draft.hasManualInspectionOverride
+    }
+
+    private var isAskingAboutRoadTax: Bool {
+        draft.roadTaxSchedule?.isPastDue == true && !draft.hasManualRoadTaxOverride
+    }
+
+    /// Overdue with the same rule as status and reminders (road tax: after the payment deadline).
+    private func isOverdue(kind: DeadlineKind, date: Date) -> Bool {
+        BureaucracyEngine.scheduleForDueDate(kind: kind, dueDate: date).isPastDue
     }
 
     var body: some View {
@@ -1295,6 +1308,12 @@ struct WizardBureaucracyStepView: View {
                         completionRange: draft.registrationDate...max(draft.registrationDate, Date.now),
                         resultingDate: draft.resolvedInspectionDate()
                     )
+                }
+
+                if !isAskingAboutInspection, isOverdue(kind: .revisione, date: draft.resolvedInspectionDate()) {
+                    Text(L10n.string("deadline.past_due.overdue_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.orange)
                 }
 
                 HStack(alignment: .center) {
@@ -1435,6 +1454,22 @@ struct WizardBureaucracyStepView: View {
                         completionRange: schedule.date...schedule.date,
                         resultingDate: draft.resolvedRoadTaxDate()
                     )
+                }
+
+                if !isAskingAboutRoadTax {
+                    Text(RoadTaxDueText.payableUntil(
+                        BureaucracyEngine.roadTaxPaymentDeadline(dueDate: draft.resolvedRoadTaxDate()),
+                        locale: locale,
+                        language: activeLanguage
+                    ))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                    if isOverdue(kind: .bollo, date: draft.resolvedRoadTaxDate()) {
+                        Text(L10n.string("deadline.past_due.overdue_hint", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                 }
 
                 HStack(alignment: .center) {
