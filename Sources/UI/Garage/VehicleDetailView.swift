@@ -66,6 +66,7 @@ struct VehicleDetailView: View {
     @State private var deadlineBeingCompleted: DocumentDeadline?
     @State private var registrationReviewPending = false
     @State private var isShowingRegistrationReview = false
+    @State private var registrationReviewFocusID: UUID?
     @State private var isShowingPausedComponents = false
     @State private var isShowingInactiveComponents = false
     @State private var isShowingDeleteVehicleConfirm = false
@@ -286,7 +287,7 @@ struct VehicleDetailView: View {
             MarkDeadlineDoneSheet(deadline: deadline)
         }
         .sheet(isPresented: $isShowingRegistrationReview) {
-            RegistrationDeadlinesReviewSheet(vehicle: vehicle)
+            RegistrationDeadlinesReviewSheet(vehicle: vehicle, focusedDeadlineID: registrationReviewFocusID)
         }
         .sheet(item: $exportedPDFItem, onDismiss: cleanupTempPDF) { item in
             PDFLogbookPreviewSheet(
@@ -1002,8 +1003,10 @@ struct VehicleDetailView: View {
 
     private var deadlinesCard: some View {
         let sortedDeadlines = vehicle.deadlines.sorted { lhs, rhs in
-            if lhs.expiryDate != rhs.expiryDate {
-                return lhs.expiryDate < rhs.expiryDate
+            let lhsDay = statusDay(for: lhs)
+            let rhsDay = statusDay(for: rhs)
+            if lhsDay != rhsDay {
+                return lhsDay < rhsDay
             }
             return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
         }
@@ -1135,15 +1138,28 @@ struct VehicleDetailView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
 
-            Text(
-                L10n.format(
-                    "vehicle.deadlines.expires_on",
-                    language: activeLanguage,
-                    formattedDate(deadline.expiryDate)
+            if deadline.kind == .bollo {
+                Text(RoadTaxDueText.dueMonth(deadline.expiryDate, locale: locale, language: activeLanguage))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(RoadTaxDueText.payableUntil(
+                    BureaucracyEngine.roadTaxPaymentDeadline(dueDate: deadline.expiryDate, calendar: calendar),
+                    locale: locale,
+                    language: activeLanguage
+                ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            } else {
+                Text(
+                    L10n.format(
+                        "vehicle.deadlines.expires_on",
+                        language: activeLanguage,
+                        formattedDate(deadline.expiryDate)
+                    )
                 )
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
 
             if let cost = deadline.estimatedCost, cost > 0 {
                 Text(
@@ -1247,9 +1263,16 @@ struct VehicleDetailView: View {
         }
     }
 
+    /// Day that decides status and order: road tax uses its payment deadline.
+    private func statusDay(for deadline: DocumentDeadline) -> Date {
+        calendar.startOfDay(
+            for: BureaucracyEngine.statusDate(kind: deadline.kind, expiryDate: deadline.expiryDate, calendar: calendar)
+        )
+    }
+
     private func isDueSoonOrOverdue(_ deadline: DocumentDeadline) -> Bool {
         let today = calendar.startOfDay(for: .now)
-        let expiryDay = calendar.startOfDay(for: deadline.expiryDate)
+        let expiryDay = statusDay(for: deadline)
         let daysLeft = calendar.dateComponents([.day], from: today, to: expiryDay).day ?? 0
         return daysLeft <= 30
     }
@@ -1280,6 +1303,7 @@ struct VehicleDetailView: View {
                vehicle.registrationDate != nil,
                BureaucracyEngine.shouldGenerateRoadDeadlines(for: vehicle.trackUsageMode) {
                 Button {
+                    registrationReviewFocusID = deadline.id
                     isShowingRegistrationReview = true
                 } label: {
                     Label(
@@ -1347,7 +1371,7 @@ struct VehicleDetailView: View {
         }
 
         let today = calendar.startOfDay(for: .now)
-        let expiryDay = calendar.startOfDay(for: deadline.expiryDate)
+        let expiryDay = statusDay(for: deadline)
         let daysLeft = calendar.dateComponents([.day], from: today, to: expiryDay).day ?? 0
 
         if daysLeft < 0 {
@@ -1575,6 +1599,7 @@ struct VehicleDetailView: View {
 
                         Button {
                             registrationReviewPending = false
+                            registrationReviewFocusID = nil
                             isShowingRegistrationReview = true
                         } label: {
                             Text(L10n.string("vehicle.registration_review.action", language: activeLanguage))
