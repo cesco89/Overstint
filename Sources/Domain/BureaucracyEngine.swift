@@ -387,6 +387,74 @@ public enum BureaucracyEngine: Sendable {
         return calendar.startOfDay(for: due) < today ? .pastDue(due) : .upcoming(due)
     }
 
+    /// Next inspection after an inspection done on `completionDate`: end of month (completion + 24 months).
+    public static func nextInspectionDate(
+        afterCompletionOn completionDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        nextRenewalInspectionDate(from: completionDate, recurrenceMonths: 24, calendar: calendar)
+    }
+
+    /// Next road tax after paying the one due on `dueDate`: end of month (due + 12 months).
+    public static func nextRoadTaxDate(
+        afterPaying dueDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        nextRenewalInspectionDate(from: dueDate, recurrenceMonths: 12, calendar: calendar)
+    }
+
+    /// Date to save for a scheduled inspection / road tax given the user's answer.
+    /// - `.upcoming(d)` -> d
+    /// - `.pastDue(d)` with nil or `.notDone` -> d (kept, shown as overdue; never skipped)
+    /// - `.pastDue(d)` with `.done` -> inspection: next after `completionDate`; road tax: next after d
+    public static func resolveDueDate(
+        kind: DeadlineKind,
+        schedule: ScheduledDueDate,
+        choice: PastDueChoice?,
+        completionDate: Date,
+        calendar: Calendar = .current
+    ) -> Date {
+        switch schedule {
+        case .upcoming(let date):
+            return date
+        case .pastDue(let date):
+            guard choice == .done else { return date }
+            switch kind {
+            case .revisione:
+                return nextInspectionDate(afterCompletionOn: completionDate, calendar: calendar)
+            case .bollo:
+                return nextRoadTaxDate(afterPaying: date, calendar: calendar)
+            case .assicurazione, .warrantyManufacturer, .warrantyExtended, .custom:
+                return date
+            }
+        }
+    }
+
+    /// "Mark as Done / Paid / Renewed" rule. Returns nil when `recurrenceMonths` is nil or <= 0,
+    /// and always for warranty kinds.
+    /// - revisione: end of month (completedOn + recurrenceMonths)
+    /// - bollo: end of month (currentExpiryDate + recurrenceMonths), anchored to the due month, not the payment day
+    /// - assicurazione / custom: currentExpiryDate + recurrenceMonths (same day, calendar-clamped)
+    public static func nextDueDateAfterCompletion(
+        kind: DeadlineKind,
+        currentExpiryDate: Date,
+        completedOn: Date,
+        recurrenceMonths: Int?,
+        calendar: Calendar = .current
+    ) -> Date? {
+        guard let months = recurrenceMonths, months > 0 else { return nil }
+        switch kind {
+        case .revisione:
+            return nextRenewalInspectionDate(from: completedOn, recurrenceMonths: months, calendar: calendar)
+        case .bollo:
+            return nextRenewalInspectionDate(from: currentExpiryDate, recurrenceMonths: months, calendar: calendar)
+        case .assicurazione, .custom:
+            return calendar.date(byAdding: .month, value: months, to: currentExpiryDate)
+        case .warrantyManufacturer, .warrantyExtended:
+            return nil
+        }
+    }
+
     // MARK: - Insurance Pause / Resume
 
     /// Computes how many whole calendar days a policy was suspended and proposes the extended expiry date.
@@ -531,6 +599,29 @@ extension BureaucracyEngine {
         deadline.expiryDate = customExpiryDate ?? proposal.proposedExpiryDate
 
         return proposal
+    }
+
+    /// Applies "Mark as Done / Paid / Renewed" to a deadline: moves `expiryDate` to
+    /// `customNextDueDate` when given, otherwise to `nextDueDateAfterCompletion`.
+    /// Returns the new expiry date, or nil (deadline unchanged) when no next date exists.
+    /// Attached documents are not touched.
+    @discardableResult
+    static func markCompleted(
+        deadline: DocumentDeadline,
+        completedOn: Date,
+        customNextDueDate: Date? = nil,
+        calendar: Calendar = .current
+    ) -> Date? {
+        let proposed = nextDueDateAfterCompletion(
+            kind: deadline.kind,
+            currentExpiryDate: deadline.expiryDate,
+            completedOn: completedOn,
+            recurrenceMonths: deadline.recurrenceMonths,
+            calendar: calendar
+        )
+        guard let next = customNextDueDate ?? proposed else { return nil }
+        deadline.expiryDate = next
+        return next
     }
 
     /// Evaluates warranty coverage for a `DocumentDeadline` model at `currentCounter`.
