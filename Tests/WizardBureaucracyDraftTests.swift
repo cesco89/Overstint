@@ -121,16 +121,28 @@ struct WizardBureaucracyDraftTests {
     @Test("past-due road tax marked paid moves one year ahead")
     func pastDueRoadTax() throws {
         var draft = try Self.makeDraft()
-        draft.registrationDate = try Self.makeDate(year: 2019, month: 11, day: 3)
+        draft.registrationDate = try Self.makeDate(year: 2019, month: 9, day: 3)
         try Self.recalculate(&draft)
-        let due = try Self.makeDate(year: 2026, month: 11, day: 30)
-        let next = try Self.makeDate(year: 2027, month: 11, day: 30)
+        let due = try Self.makeDate(year: 2026, month: 9, day: 30)
+        let next = try Self.makeDate(year: 2027, month: 9, day: 30)
 
         #expect(draft.roadTaxSchedule == .pastDue(due))
         #expect(draft.roadTaxDate == due)
 
         draft.roadTaxChoice = .done
         #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == next)
+    }
+
+    @Test("road tax still inside its payment window asks nothing")
+    func roadTaxInsidePaymentWindow() throws {
+        var draft = try Self.makeDraft()
+        draft.registrationDate = try Self.makeDate(year: 2019, month: 11, day: 3)
+        try Self.recalculate(&draft)
+        let due = try Self.makeDate(year: 2026, month: 11, day: 30)
+
+        #expect(draft.roadTaxSchedule == .upcoming(due))
+        #expect(draft.roadTaxDate == due)
+        #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == due)
     }
 
     @Test("manual road tax date survives recalculation")
