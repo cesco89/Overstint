@@ -54,6 +54,12 @@ struct MarkDeadlineDoneSheet: View {
                         L10n.string("policy.field.current_expiry", language: activeLanguage),
                         value: formattedDate(deadline.expiryDate)
                     )
+
+                    if deadline.kind == .bollo {
+                        Text(paymentDeadlineText(for: deadline.expiryDate))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section {
@@ -70,6 +76,12 @@ struct MarkDeadlineDoneSheet: View {
                         Text(formattedDate(proposed))
                             .fontWeight(.semibold)
                             .foregroundStyle(.green)
+
+                        if deadline.kind == .bollo {
+                            Text(paymentDeadlineText(for: proposed))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
 
                     Toggle(
@@ -131,6 +143,8 @@ struct MarkDeadlineDoneSheet: View {
     }
 
     private func confirm() {
+        let previousExpiryDate = deadline.expiryDate
+
         BureaucracyEngine.markCompleted(
             deadline: deadline,
             completedOn: completedOn,
@@ -148,9 +162,18 @@ struct MarkDeadlineDoneSheet: View {
             saveSuccessToken += 1
             dismiss()
         } catch {
+            deadline.expiryDate = previousExpiryDate
             saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
             isShowingSaveError = true
         }
+    }
+
+    private func paymentDeadlineText(for dueDate: Date) -> String {
+        RoadTaxDueText.payableUntil(
+            BureaucracyEngine.roadTaxPaymentDeadline(dueDate: dueDate, calendar: calendar),
+            locale: locale,
+            language: activeLanguage
+        )
     }
 
     private func formattedDate(_ date: Date) -> String {
