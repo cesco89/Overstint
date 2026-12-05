@@ -1,0 +1,163 @@
+import Foundation
+import Testing
+@testable import Overstint
+
+@Suite("WizardBureaucracyDraft")
+struct WizardBureaucracyDraftTests {
+    private static let utcCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    private static func makeDate(year: Int, month: Int, day: Int) throws -> Date {
+        let components = DateComponents(
+            calendar: utcCalendar,
+            timeZone: .gmt,
+            year: year,
+            month: month,
+            day: day
+        )
+        return try #require(utcCalendar.date(from: components))
+    }
+
+    private static func referenceDay() throws -> Date {
+        try makeDate(year: 2026, month: 12, day: 5)
+    }
+
+    private static func makeDraft(for mode: TrackUsageMode = .roadOnly) throws -> WizardBureaucracyDraft {
+        let reference = try referenceDay()
+        return WizardBureaucracyDraft.makeDefault(for: mode, referenceDate: reference, calendar: utcCalendar)
+    }
+
+    private static func recalculate(_ draft: inout WizardBureaucracyDraft) throws {
+        let reference = try referenceDay()
+        draft.recalculateRoadDeadlines(referenceDate: reference, calendar: utcCalendar)
+    }
+
+    /// Draft whose inspection (30 Nov 2026) is past due on the reference day.
+    private static func makePastDueInspectionDraft() throws -> WizardBureaucracyDraft {
+        var draft = try makeDraft()
+        draft.registrationDate = try makeDate(year: 2022, month: 11, day: 30)
+        try recalculate(&draft)
+        return draft
+    }
+
+    @Test("road defaults derive both dates from the registration date")
+    func roadDefaults() throws {
+        let draft = try Self.makeDraft()
+        let reference = try Self.referenceDay()
+        let inspectionDue = try Self.makeDate(year: 2030, month: 12, day: 31)
+        let roadTaxDue = try Self.makeDate(year: 2027, month: 12, day: 31)
+
+        #expect(draft.hasRegistrationDate == true)
+        #expect(draft.registrationDate == reference)
+        #expect(draft.inspectionSchedule == .upcoming(inspectionDue))
+        #expect(draft.inspectionDate == inspectionDue)
+        #expect(draft.roadTaxSchedule == .upcoming(roadTaxDue))
+        #expect(draft.roadTaxDate == roadTaxDue)
+        #expect(draft.inspectionChoice == nil)
+        #expect(draft.roadTaxChoice == nil)
+    }
+
+    @Test("track-only defaults have no schedules")
+    func trackOnlyDefaults() throws {
+        let draft = try Self.makeDraft(for: .trackOnly)
+
+        #expect(draft.hasRegistrationDate == false)
+        #expect(draft.inspectionSchedule == nil)
+        #expect(draft.roadTaxSchedule == nil)
+    }
+
+    @Test("past-due inspection resolves according to the answer and keeps it")
+    func pastDueInspection() throws {
+        var draft = try Self.makePastDueInspectionDraft()
+        let due = try Self.makeDate(year: 2026, month: 11, day: 30)
+        let completion = try Self.makeDate(year: 2026, month: 11, day: 28)
+        let next = try Self.makeDate(year: 2028, month: 11, day: 30)
+
+        #expect(draft.inspectionSchedule == .pastDue(due))
+        #expect(draft.inspectionDate == due)
+        #expect(draft.inspectionCompletionDate == due)
+        #expect(draft.resolvedInspectionDate(calendar: Self.utcCalendar) == due)
+
+        draft.inspectionChoice = .notDone
+        #expect(draft.resolvedInspectionDate(calendar: Self.utcCalendar) == due)
+
+        draft.inspectionChoice = .done
+        draft.inspectionCompletionDate = completion
+        #expect(draft.resolvedInspectionDate(calendar: Self.utcCalendar) == next)
+
+        try Self.recalculate(&draft)
+        #expect(draft.inspectionChoice == .done)
+    }
+
+    @Test("a different past-due date resets the answer")
+    func changedRegistrationResetsAnswer() throws {
+        var draft = try Self.makePastDueInspectionDraft()
+        draft.inspectionChoice = .done
+        draft.registrationDate = try Self.makeDate(year: 2022, month: 10, day: 15)
+        try Self.recalculate(&draft)
+        let due = try Self.makeDate(year: 2026, month: 10, day: 31)
+
+        #expect(draft.inspectionChoice == nil)
+        #expect(draft.inspectionSchedule == .pastDue(due))
+    }
+
+    @Test("manual inspection date survives recalculation")
+    func manualInspectionOverride() throws {
+        var draft = try Self.makeDraft()
+        let manual = try Self.makeDate(year: 2027, month: 3, day: 31)
+        draft.hasManualInspectionOverride = true
+        draft.inspectionDate = manual
+        draft.registrationDate = try Self.makeDate(year: 2018, month: 5, day: 14)
+        try Self.recalculate(&draft)
+
+        #expect(draft.inspectionDate == manual)
+        #expect(draft.inspectionSchedule == nil)
+        #expect(draft.resolvedInspectionDate(calendar: Self.utcCalendar) == manual)
+    }
+
+    @Test("past-due road tax marked paid moves one year ahead")
+    func pastDueRoadTax() throws {
+        var draft = try Self.makeDraft()
+        draft.registrationDate = try Self.makeDate(year: 2019, month: 11, day: 3)
+        try Self.recalculate(&draft)
+        let due = try Self.makeDate(year: 2026, month: 11, day: 30)
+        let next = try Self.makeDate(year: 2027, month: 11, day: 30)
+
+        #expect(draft.roadTaxSchedule == .pastDue(due))
+        #expect(draft.roadTaxDate == due)
+
+        draft.roadTaxChoice = .done
+        #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == next)
+    }
+
+    @Test("manual road tax date survives recalculation")
+    func manualRoadTaxOverride() throws {
+        var draft = try Self.makeDraft()
+        let manual = try Self.makeDate(year: 2027, month: 5, day: 31)
+        draft.hasManualRoadTaxOverride = true
+        draft.roadTaxDate = manual
+        draft.registrationDate = try Self.makeDate(year: 2019, month: 11, day: 3)
+        try Self.recalculate(&draft)
+
+        #expect(draft.roadTaxDate == manual)
+        #expect(draft.roadTaxSchedule == nil)
+        #expect(draft.resolvedRoadTaxDate(calendar: Self.utcCalendar) == manual)
+    }
+
+    @Test("turning the registration date off clears schedules and answers")
+    func registrationTurnedOff() throws {
+        var draft = try Self.makePastDueInspectionDraft()
+        draft.inspectionChoice = .done
+        draft.roadTaxChoice = .done
+        draft.hasRegistrationDate = false
+        try Self.recalculate(&draft)
+
+        #expect(draft.inspectionSchedule == nil)
+        #expect(draft.inspectionChoice == nil)
+        #expect(draft.roadTaxSchedule == nil)
+        #expect(draft.roadTaxChoice == nil)
+    }
+}

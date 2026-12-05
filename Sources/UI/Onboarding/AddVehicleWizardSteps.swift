@@ -94,6 +94,12 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     var enableExtendedWarranty: Bool
     var extendedWarrantyDate: Date
     var extendedWarrantyCounterLimit: Double?
+    var inspectionSchedule: BureaucracyEngine.ScheduledDueDate? = nil
+    var inspectionChoice: BureaucracyEngine.PastDueChoice? = nil
+    var inspectionCompletionDate: Date = .now
+    var roadTaxSchedule: BureaucracyEngine.ScheduledDueDate? = nil
+    var roadTaxChoice: BureaucracyEngine.PastDueChoice? = nil
+    var hasManualRoadTaxOverride: Bool = false
 
     /// Builds smart bureaucracy defaults using `BureaucracyEngine` for the chosen `TrackUsageMode`.
     static func makeDefault(
@@ -103,20 +109,19 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     ) -> WizardBureaucracyDraft {
         let isRoadLegal = BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode)
         let startDay = calendar.startOfDay(for: referenceDate)
-        let suggestedInspection = BureaucracyEngine.suggestedNextInspectionDate(
-            registrationDate: startDay,
-            referenceDate: referenceDate,
-            calendar: calendar
-        )
         let oneYearAhead = calendar.date(byAdding: .year, value: 1, to: startDay) ?? startDay
         let twoYearsAhead = calendar.date(byAdding: .year, value: 2, to: startDay) ?? startDay
         let threeYearsAhead = calendar.date(byAdding: .year, value: 3, to: startDay) ?? startDay
 
-        return WizardBureaucracyDraft(
+        var draft = WizardBureaucracyDraft(
             hasRegistrationDate: isRoadLegal,
             registrationDate: startDay,
             enableInspection: isRoadLegal,
-            inspectionDate: suggestedInspection,
+            inspectionDate: BureaucracyEngine.inspectionSchedule(
+                registrationDate: startDay,
+                referenceDate: referenceDate,
+                calendar: calendar
+            ).date,
             hasManualInspectionOverride: false,
             enableInsurance: false,
             insuranceDate: oneYearAhead,
@@ -125,7 +130,11 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
             insurancePolicyNumber: "",
             insuranceDocumentPath: nil,
             enableRoadTax: false,
-            roadTaxDate: oneYearAhead,
+            roadTaxDate: BureaucracyEngine.roadTaxSchedule(
+                registrationDate: startDay,
+                referenceDate: referenceDate,
+                calendar: calendar
+            ).date,
             roadTaxCost: nil,
             roadTaxDocumentPath: nil,
             enableManufacturerWarranty: false,
@@ -134,6 +143,77 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
             enableExtendedWarranty: false,
             extendedWarrantyDate: threeYearsAhead,
             extendedWarrantyCounterLimit: nil
+        )
+        draft.recalculateRoadDeadlines(referenceDate: referenceDate, calendar: calendar)
+        return draft
+    }
+
+    /// Single entry point after any registration-date change. Respects manual overrides,
+    /// resets an answer when the past-due date it refers to changes.
+    mutating func recalculateRoadDeadlines(referenceDate: Date = .now, calendar: Calendar = .current) {
+        guard hasRegistrationDate else {
+            inspectionSchedule = nil
+            inspectionChoice = nil
+            roadTaxSchedule = nil
+            roadTaxChoice = nil
+            return
+        }
+
+        if hasManualInspectionOverride {
+            inspectionSchedule = nil
+            inspectionChoice = nil
+        } else {
+            let schedule = BureaucracyEngine.inspectionSchedule(
+                registrationDate: registrationDate,
+                referenceDate: referenceDate,
+                calendar: calendar
+            )
+            if schedule != inspectionSchedule {
+                inspectionChoice = nil
+                inspectionCompletionDate = schedule.date
+            }
+            inspectionSchedule = schedule
+            inspectionDate = schedule.date
+        }
+
+        if hasManualRoadTaxOverride {
+            roadTaxSchedule = nil
+            roadTaxChoice = nil
+        } else {
+            let schedule = BureaucracyEngine.roadTaxSchedule(
+                registrationDate: registrationDate,
+                referenceDate: referenceDate,
+                calendar: calendar
+            )
+            if schedule != roadTaxSchedule {
+                roadTaxChoice = nil
+            }
+            roadTaxSchedule = schedule
+            roadTaxDate = schedule.date
+        }
+    }
+
+    /// Inspection date to persist: the manual date, or the schedule resolved with the user's answer.
+    func resolvedInspectionDate(calendar: Calendar = .current) -> Date {
+        guard !hasManualInspectionOverride, let schedule = inspectionSchedule else { return inspectionDate }
+        return BureaucracyEngine.resolveDueDate(
+            kind: .revisione,
+            schedule: schedule,
+            choice: inspectionChoice,
+            completionDate: inspectionCompletionDate,
+            calendar: calendar
+        )
+    }
+
+    /// Road tax date to persist: the manual date, or the schedule resolved with the user's answer.
+    func resolvedRoadTaxDate(calendar: Calendar = .current) -> Date {
+        guard !hasManualRoadTaxOverride, let schedule = roadTaxSchedule else { return roadTaxDate }
+        return BureaucracyEngine.resolveDueDate(
+            kind: .bollo,
+            schedule: schedule,
+            choice: roadTaxChoice,
+            completionDate: roadTaxDate,
+            calendar: calendar
         )
     }
 
