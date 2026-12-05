@@ -119,4 +119,44 @@ struct RoadTaxReceiptTextParserTests {
         #expect(future.paymentDate == nil)
         #expect(future.amountPaid == 174.3)
     }
+
+    @Test("F4: 'Totale commissioni' is not the total paid; importo plus commission is")
+    func totalCommissionIsNotTotal() throws {
+        let fields = try Self.parse("Data pagamento: 30/11/2026\nImporto: 215,60\nTotale commissioni: 1,00")
+        let expected = try Self.makeDate(year: 2026, month: 11, day: 30)
+        #expect(fields.paymentDate == expected)
+        #expect(fields.amountPaid == 216.6)
+    }
+
+    @Test("F4: a total smaller than the amount is ignored; a real total after partial totals is read")
+    func partialTotals() throws {
+        let smallTotal = try Self.parse("IMPORTO 172,30\nTOTALE 2,00")
+        #expect(smallTotal.amountPaid == 172.3)
+
+        let realTotal = try Self.parse("Importo pagato: 150,00\nTotale spese: 2,00\nTotale: 152,00")
+        #expect(realTotal.amountPaid == 152.0)
+    }
+
+    @Test("F7: bank header cells split over several lines still give the debit and the value date")
+    func bankHeaderCellsSplit() throws {
+        let text = """
+        RICEVUTA
+        TESTCITTA, 19/03/2026
+        A DEBITO
+        (Euro)
+        A CREDITO
+        (Euro)
+        VALUTA
+        DESCRIZIONE
+        -187,45
+        20/03/2026
+        PAG. UTENZE VARIE - BOLLO
+        21.03.2026
+        Pagina 1 di 1
+        """
+        let fields = try Self.parse(text)
+        let expected = try Self.makeDate(year: 2026, month: 3, day: 20)
+        #expect(fields.amountPaid == 187.45)
+        #expect(fields.paymentDate == expected)
+    }
 }

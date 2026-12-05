@@ -12,7 +12,8 @@ struct RoadTaxReceiptFields: Sendable, Equatable {
 enum RoadTaxReceiptTextParser: Sendable {
     /// Largest plausible road tax payment.
     static let maxAmount = 5_000.0
-    private static let totalLabel = #"\btotale\b(?:\s+(?:pagato|addebitato|operazione|da\s+pagare))?\s*:?"#
+    /// "Totale" or "Totale pagato"; never a partial total such as "Totale commissioni" or "Totale spese".
+    private static let totalLabel = #"\btotale\b(?!\s*(?:commission|spese|imposte|oneri|costi))(?:\s+(?:pagato|addebitato|operazione|da\s+pagare))?\s*:?"#
     private static let amountLabel = #"\bimporto\b(?:\s+(?:pagato|totale|addebitato|operazione|versato))?\s*:?"#
     private static let debitLabel = #"\ba\s+debito\b"#
     private static let feeLabel = #"\b(?:commission[ei]|spese|costo\s+(?:del\s+)?servizio)\b\s*:?"#
@@ -21,6 +22,9 @@ enum RoadTaxReceiptTextParser: Sendable {
     private static let placeDateLine = #"^[A-Za-zÀ-ÿ' .\-]+,\s*\d{1,2}/\d{1,2}/\d{4}\s*$"#
     /// Lines read below a column header ("A DEBITO", "VALUTA") to find its value.
     private static let valueWindow = 4
+    /// Lines scanned below a column header. Header cells split over several lines ("(Euro)", "A CREDITO")
+    /// hold no digit and do not count toward `valueWindow`.
+    private static let headerScanLimit = 10
 
     static func parse(
         _ text: String,
@@ -34,13 +38,15 @@ enum RoadTaxReceiptTextParser: Sendable {
         )
     }
 
-    /// Total paid, fees included: a "Totale" line wins; otherwise "Importo" plus any fee lines;
-    /// otherwise the amount below "A DEBITO" (a bank debit already includes its fees).
+    /// Total paid, fees included: a "Totale" line wins unless it is smaller than the "Importo" (then it is a
+    /// partial total); otherwise "Importo" plus any fee lines; otherwise the amount below "A DEBITO"
+    /// (a bank debit already includes its fees).
     private static func amountPaid(in lines: [String]) -> Double? {
-        if let total = firstAmount(after: totalLabel, in: lines, searchBelow: false) {
+        let amount = firstAmount(after: amountLabel, in: lines, searchBelow: false)
+        if let total = firstAmount(after: totalLabel, in: lines, searchBelow: false), total >= (amount ?? 0) {
             return total
         }
-        if let amount = firstAmount(after: amountLabel, in: lines, searchBelow: false) {
+        if let amount {
             let fees = lines.compactMap { line -> Double? in
                 guard let parts = ItalianDocumentFormats.split(line, at: feeLabel) else { return nil }
                 return ItalianDocumentFormats.parseAmount(parts.after)
@@ -51,6 +57,13 @@ enum RoadTaxReceiptTextParser: Sendable {
         return firstAmount(after: debitLabel, in: lines, searchBelow: true)
     }
 
+    /// The lines below the header at `index` that can hold its value: the first `valueWindow` lines with a
+    /// digit among the next `headerScanLimit` lines.
+    private static func valueLines(below index: Int, in lines: [String]) -> [String] {
+        let below = lines.dropFirst(index + 1).prefix(headerScanLimit)
+        return Array(below.filter { $0.contains(where: \.isNumber) }.prefix(valueWindow))
+    }
+
     /// First plausible amount after `label`: same line, then the next line when nothing follows
     /// the label, or the next `valueWindow` lines when `searchBelow` (column headers).
     private static func firstAmount(after label: String, in lines: [String], searchBelow: Bool) -> Double? {
@@ -58,7 +71,7 @@ enum RoadTaxReceiptTextParser: Sendable {
             guard let parts = ItalianDocumentFormats.split(line, at: label) else { continue }
             var candidates = [parts.after]
             if searchBelow {
-                candidates += lines.dropFirst(index + 1).prefix(valueWindow)
+                candidates += valueLines(below: index, in: lines)
             } else if parts.after.isEmpty, index + 1 < lines.count {
                 candidates.append(lines[index + 1])
             }
@@ -83,7 +96,7 @@ enum RoadTaxReceiptTextParser: Sendable {
 
         for (index, line) in lines.enumerated() {
             guard let parts = ItalianDocumentFormats.split(line, at: paymentDateLabel) else { continue }
-            let candidates = [parts.after] + Array(lines.dropFirst(index + 1).prefix(valueWindow))
+            let candidates = [parts.after] + valueLines(below: index, in: lines)
             for candidate in candidates {
                 if let date = ItalianDocumentFormats.dates(in: candidate, calendar: calendar).first(where: isPlausible) {
                     return date

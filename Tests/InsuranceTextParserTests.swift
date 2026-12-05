@@ -139,4 +139,46 @@ struct InsuranceTextParserTests {
         #expect(fields.premiumPaid == nil)
         #expect(fields.paymentDate == nil)
     }
+
+    @Test("F2: a bilingual green-card label reads the insurer on the next line, not the leasing policyholder")
+    func bilingualInsurerLabel() throws {
+        let text = """
+        TEST LEASING S.p.A.
+        Questa carta e' rilasciata da / This Card has been issued by:
+        TESTASSICURAZIONI COMPAGNIA DI ASSICURAZIONI S.p.A.
+        """
+        let fields = try Self.parse(text)
+        #expect(fields.insurerName == "TESTASSICURAZIONI COMPAGNIA DI ASSICURAZIONI S.p.A.")
+    }
+
+    @Test("F2: an agency value row with 'Assicurazioni' in its name is never the insurer")
+    func agencyValueRowIsNotInsurer() throws {
+        let header = "Agenzia Cod. produttore Cod. Conv. Polizza N. Targa V./ Natante Tipo Veicolo / Natante"
+        let agencyRow = "TESTROSSI ASSICURAZIONI SAS 00123 00 1234567890 XX000XX AUTOVETTURA"
+        let onlyAgency = try Self.parse(header + "\n" + agencyRow)
+        #expect(onlyAgency.insurerName == nil)
+
+        let withInsurer = try Self.parse(
+            header + "\n" + agencyRow + "\nTESTASSICURAZIONI S.p.A. - Sede legale Via Test 1, 00000 Testcitta"
+        )
+        #expect(withInsurer.insurerName == "TESTASSICURAZIONI S.p.A.")
+    }
+
+    @Test("F3: SINTESI labels and values on separate rows give the contract expiry, not the period end")
+    func sintesiHeaderRow() throws {
+        let text = """
+        dalle h. 24:00 del 15/03/2026 alle h. 24:00 del 15/09/2026
+        Rata dal : Al : Scad. Contratto: Fraz.:
+        15/03/2026 15/09/2026 15/03/2027 SEMESTRALE
+        """
+        let fields = try Self.parse(text)
+        let expiry = try Self.makeDate(year: 2027, month: 3, day: 15)
+        #expect(fields.contractExpiryDate == expiry)
+    }
+
+    @Test("F3: a header row whose value row is too short is not read")
+    func sintesiHeaderRowMisaligned() throws {
+        let fields = try Self.parse("Rata dal : Al : Scad. Contratto: Fraz.:\n15/03/2026 15/09/2026")
+        #expect(fields.contractExpiryDate == nil)
+    }
 }
