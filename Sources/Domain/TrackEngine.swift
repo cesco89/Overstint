@@ -1029,4 +1029,157 @@ extension TrackEngine {
             bundle: bundle
         )
     }
+
+    // MARK: - Paddock Pro Helpers (Gearing, Sag, Lap Delta, Share Sheet)
+
+    public struct GearingComparisonResult: Sendable, Equatable {
+        public let ratio: Double
+        public let baselineRatio: Double
+        public let deltaPercent: Double
+        public let frontDelta: Int
+        public let rearDelta: Int
+    }
+
+    public struct SagCalculationResult: Sendable, Equatable {
+        public let staticSagMm: Double
+        public let riderSagMm: Double
+    }
+
+    /// Compares a target sprocket pair against a Road Baseline sprocket pair.
+    /// Positive `deltaPercent` means shorter gearing (more acceleration); negative means taller gearing.
+    public static func compareGearing(
+        front: Int,
+        rear: Int,
+        baselineFront: Int,
+        baselineRear: Int
+    ) -> GearingComparisonResult? {
+        guard front > 0, rear > 0, baselineFront > 0, baselineRear > 0 else {
+            return nil
+        }
+        let ratio = Double(rear) / Double(front)
+        let baselineRatio = Double(baselineRear) / Double(baselineFront)
+        let deltaPercent = ((ratio - baselineRatio) / baselineRatio) * 100.0
+        return GearingComparisonResult(
+            ratio: ratio,
+            baselineRatio: baselineRatio,
+            deltaPercent: deltaPercent,
+            frontDelta: front - baselineFront,
+            rearDelta: rear - baselineRear
+        )
+    }
+
+    /// Computes Static Sag (`L1 - L2`) and Rider Sag (`L1 - L3`) from suspension measurements in mm.
+    public static func calculateSag(
+        unloadedMm: Double,
+        staticMm: Double,
+        riderMm: Double
+    ) -> SagCalculationResult? {
+        guard unloadedMm.isFinite, staticMm.isFinite, riderMm.isFinite,
+              unloadedMm > 0, staticMm >= 0, riderMm >= 0 else {
+            return nil
+        }
+        return SagCalculationResult(
+            staticSagMm: max(0, unloadedMm - staticMm),
+            riderSagMm: max(0, unloadedMm - riderMm)
+        )
+    }
+
+    /// Formats a lap-time delta in seconds with explicit leading sign (e.g., `"-0.42s"` or `"+1.15s"`).
+    public static func formatLapDelta(_ deltaSeconds: Double) -> String {
+        guard deltaSeconds.isFinite else { return "0.00s" }
+        let sign = deltaSeconds < 0 ? "-" : "+"
+        return String(format: "%@%.2fs", sign, abs(deltaSeconds))
+    }
+
+    /// Formats a compact, shareable text card for a `VehicleSetup` (with optional Diff vs. Road Baseline).
+    static func formatSetupShareText(
+        vehicleName: String,
+        setupName: String,
+        circuitName: String?,
+        snapshot: SetupSnapshot,
+        baseline: SetupSnapshot?,
+        pressureUnit: PressureUnitPreference,
+        language: AppLanguage,
+        locale: Locale = .current
+    ) -> String {
+        var lines: [String] = []
+        let headerTitle = [vehicleName, setupName]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " — ")
+        lines.append("🏁 \(headerTitle)")
+        if let circuit = circuitName?.trimmingCharacters(in: .whitespacesAndNewlines), !circuit.isEmpty {
+            lines.append("📍 \(circuit)")
+        }
+
+        let pressureSymbol = L10n.string(pressureUnit.localizationKey, language: language)
+        func fmtPressure(_ bar: Double?) -> String? {
+            guard let bar else { return nil }
+            let val = convertPressureFromBar(bar, to: pressureUnit)
+            let formatted = val.formatted(.number.precision(.fractionLength(1)).locale(locale))
+            return "\(formatted) \(pressureSymbol)"
+        }
+
+        var suspensionLines: [String] = []
+        if let v = snapshot.forkCompressionClicks { suspensionLines.append("• \(L10n.string("track.diff.fork_compression", language: language)): \(v)") }
+        if let v = snapshot.forkReboundClicks { suspensionLines.append("• \(L10n.string("track.diff.fork_rebound", language: language)): \(v)") }
+        if let v = snapshot.forkPreloadTurns { suspensionLines.append("• \(L10n.string("track.diff.fork_preload", language: language)): \(v)") }
+        if let v = snapshot.forkHeightMm { suspensionLines.append("• \(L10n.string("track.diff.fork_height", language: language)): \(v) mm") }
+        if let v = snapshot.shockCompressionClicks { suspensionLines.append("• \(L10n.string("track.diff.shock_compression", language: language)): \(v)") }
+        if let v = snapshot.shockReboundClicks { suspensionLines.append("• \(L10n.string("track.diff.shock_rebound", language: language)): \(v)") }
+        if let v = snapshot.shockPreloadTurns { suspensionLines.append("• \(L10n.string("track.diff.shock_preload", language: language)): \(v)") }
+
+        if !suspensionLines.isEmpty {
+            lines.append("")
+            lines.append(L10n.string("track.setup.section.suspension", language: language))
+            lines.append(contentsOf: suspensionLines)
+        }
+
+        var pressureLines: [String] = []
+        if let v = fmtPressure(snapshot.targetColdFrontBar) { pressureLines.append("• \(L10n.string("track.diff.cold_front_pressure", language: language)): \(v)") }
+        if let v = fmtPressure(snapshot.targetColdRearBar) { pressureLines.append("• \(L10n.string("track.diff.cold_rear_pressure", language: language)): \(v)") }
+        if let v = fmtPressure(snapshot.targetHotFrontBar) { pressureLines.append("• \(L10n.string("track.diff.hot_front_pressure", language: language)): \(v)") }
+        if let v = fmtPressure(snapshot.targetHotRearBar) { pressureLines.append("• \(L10n.string("track.diff.hot_rear_pressure", language: language)): \(v)") }
+
+        if !pressureLines.isEmpty {
+            lines.append("")
+            lines.append(L10n.format("track.setup.section.pressures_format", language: language, pressureSymbol))
+            lines.append(contentsOf: pressureLines)
+        }
+
+        if let f = snapshot.frontSprocketTeeth, let r = snapshot.rearSprocketTeeth, f > 0, r > 0 {
+            let ratio = (Double(r) / Double(f)).formatted(.number.precision(.fractionLength(2)).locale(locale))
+            lines.append("")
+            lines.append("\(L10n.string("track.diff.sprockets", language: language)): \(f)/\(r) (\(ratio))")
+        }
+
+        var elecLines: [String] = []
+        if let v = normalizedNonEmpty(snapshot.engineMap) { elecLines.append("• \(L10n.string("track.diff.engine_map", language: language)): \(v)") }
+        if let v = normalizedNonEmpty(snapshot.tractionControlLevel) { elecLines.append("• \(L10n.string("track.diff.traction_control", language: language)): \(v)") }
+        if let v = normalizedNonEmpty(snapshot.engineBrakeLevel) { elecLines.append("• \(L10n.string("track.diff.engine_brake", language: language)): \(v)") }
+        if let v = normalizedNonEmpty(snapshot.antiWheelieLevel) { elecLines.append("• \(L10n.string("track.diff.anti_wheelie", language: language)): \(v)") }
+        if !elecLines.isEmpty {
+            lines.append("")
+            lines.append(L10n.string("track.setup.section.electronics", language: language))
+            lines.append(contentsOf: elecLines)
+        }
+
+        if let baseline {
+            let diffs = computeSetupDiff(
+                target: snapshot,
+                baseline: baseline,
+                pressureUnit: pressureUnit,
+                language: language
+            )
+            if !diffs.isEmpty {
+                lines.append("")
+                lines.append("Δ vs. \(L10n.string("track.setup.road_baseline", language: language)):")
+                for diff in diffs {
+                    lines.append("• \(diff.label): \(diff.deltaText)")
+                }
+            }
+        }
+
+        return lines.joined(separator: "\n")
+    }
 }

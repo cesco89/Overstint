@@ -835,4 +835,46 @@ struct TrackEngineTests {
         let cremonaBest = try #require(report.bestLap(forCircuit: "cremona"))
         #expect(abs(cremonaBest - 97.45) < 1e-9)
     }
+
+    @Test("Gearing comparison, Sag calculator, lap delta, and shareable setup text")
+    func paddockProHelpers() throws {
+        let gearing = try #require(
+            TrackEngine.compareGearing(front: 15, rear: 45, baselineFront: 16, baselineRear: 43)
+        )
+        #expect(gearing.frontDelta == -1)
+        #expect(gearing.rearDelta == 2)
+        #expect(gearing.deltaPercent > 11.0 && gearing.deltaPercent < 12.0)
+
+        let sag = try #require(
+            TrackEngine.calculateSag(unloadedMm: 520, staticMm: 508, riderMm: 486)
+        )
+        #expect(abs(sag.staticSagMm - 12.0) < 1e-9)
+        #expect(abs(sag.riderSagMm - 34.0) < 1e-9)
+
+        #expect(TrackEngine.formatLapDelta(-0.42) == "-0.42s")
+        #expect(TrackEngine.formatLapDelta(1.15) == "+1.15s")
+
+        let shareText = TrackEngine.formatSetupShareText(
+            vehicleName: "RCR",
+            setupName: "Cremona Race",
+            circuitName: "Cremona",
+            snapshot: TrackEngine.SetupSnapshot(
+                forkCompressionClicks: 8,
+                targetHotFrontBar: 2.1,
+                frontSprocketTeeth: 15,
+                rearSprocketTeeth: 45
+            ),
+            baseline: TrackEngine.SetupSnapshot(
+                forkCompressionClicks: 12,
+                targetHotFrontBar: 2.3,
+                frontSprocketTeeth: 16,
+                rearSprocketTeeth: 43
+            ),
+            pressureUnit: .bar,
+            language: .en
+        )
+        #expect(shareText.contains("RCR"))
+        #expect(shareText.contains("Cremona"))
+        #expect(shareText.contains("15/45"))
+    }
 }

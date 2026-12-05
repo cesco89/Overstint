@@ -22,6 +22,8 @@ struct TrackDayDetailView: View {
 
     @State private var fallbackPreferences = AppPreferences()
     @State private var isShowingEditSheet: Bool = false
+    @State private var isShowingCompareSheet: Bool = false
+    @State private var duplicatedTrackDay: TrackDay? = nil
     @State private var isShowingBriefingSheet: Bool = false
     @State private var isShowingNewSessionSheet: Bool = false
     @State private var sessionToEdit: TrackSession?
@@ -143,8 +145,35 @@ struct TrackDayDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(L10n.string("common.edit", language: activeLanguage)) {
-                    isShowingEditSheet = true
+                Menu {
+                    Button {
+                        isShowingEditSheet = true
+                    } label: {
+                        Label(
+                            L10n.string("common.edit", language: activeLanguage),
+                            systemImage: "pencil"
+                        )
+                    }
+
+                    Button {
+                        isShowingCompareSheet = true
+                    } label: {
+                        Label(
+                            L10n.string("track.compare.action", language: activeLanguage),
+                            systemImage: "arrow.left.arrow.right"
+                        )
+                    }
+
+                    Button {
+                        duplicateTrackDay()
+                    } label: {
+                        Label(
+                            L10n.string("track.day.repeat_action", language: activeLanguage),
+                            systemImage: "doc.on.doc"
+                        )
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
                 }
             }
         }
@@ -153,6 +182,12 @@ struct TrackDayDetailView: View {
         }
         .sheet(isPresented: $isShowingEditSheet) {
             TrackDayFormSheet(vehicle: vehicle, trackDayToEdit: trackDay)
+        }
+        .sheet(isPresented: $isShowingCompareSheet) {
+            TrackDayComparisonSheet(vehicle: vehicle, primaryDay: trackDay)
+        }
+        .sheet(item: $duplicatedTrackDay) { duplicated in
+            TrackDayFormSheet(vehicle: vehicle, trackDayToEdit: duplicated)
         }
         .sheet(isPresented: $isShowingBriefingSheet) {
             CircuitBriefingSheet(
@@ -923,6 +958,31 @@ struct TrackDayDetailView: View {
             return nil
         }
         return value
+    }
+
+    private func duplicateTrackDay() {
+        let copy = TrackDay(
+            vehicle: vehicle,
+            circuitName: trackDay.circuitName,
+            date: .now,
+            weatherCondition: trackDay.weatherCondition,
+            ambientTempC: trackDay.ambientTempC,
+            trackTempC: trackDay.trackTempC,
+            trackUsageAmount: 0,
+            registrationCost: trackDay.registrationCost,
+            logisticsCost: trackDay.logisticsCost,
+            appliedSetup: trackDay.appliedSetup,
+            notes: trackDay.notes
+        )
+        modelContext.insert(copy)
+        vehicle.trackDays.append(copy)
+        do {
+            try modelContext.save()
+            duplicatedTrackDay = copy
+        } catch {
+            errorMessage = error.localizedDescription
+            isShowingErrorAlert = true
+        }
     }
 
     private func normalizedNonEmpty(_ raw: String?) -> String? {

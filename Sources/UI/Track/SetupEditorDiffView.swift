@@ -78,8 +78,22 @@ struct SetupEditorDiffView: View {
     @State private var fallbackPreferences = AppPreferences()
     @State private var newCircuitDraft: SetupEditorDraft?
     @State private var didSaveTrigger: Int = 0
+    @State private var isShowingSagCalculator = false
     @State private var isShowingSaveError = false
     @State private var saveErrorMessage = ""
+
+    private var shareableSetupText: String {
+        TrackEngine.formatSetupShareText(
+            vehicleName: vehicle.name,
+            setupName: draft.name,
+            circuitName: draft.circuitName,
+            snapshot: draft.snapshot,
+            baseline: draft.isRoadBaseline ? nil : roadBaseline.map(TrackEngine.SetupSnapshot.init(setup:)),
+            pressureUnit: activePressureUnit,
+            language: activeLanguage,
+            locale: locale
+        )
+    }
 
     init(vehicle: Vehicle) {
         self._vehicle = Bindable(wrappedValue: vehicle)
@@ -174,6 +188,9 @@ struct SetupEditorDiffView: View {
             }
         }
         .sensoryFeedback(.success, trigger: didSaveTrigger)
+        .sheet(isPresented: $isShowingSagCalculator) {
+            SagCalculatorSheet()
+        }
         .alert(
             L10n.string("track.setup.error_title", language: activeLanguage),
             isPresented: $isShowingSaveError
@@ -594,8 +611,22 @@ private struct SetupDetailEditorView: View {
     @State private var fallbackPreferences = AppPreferences()
     @State private var draft: SetupEditorDraft
     @State private var didSaveTrigger: Int = 0
+    @State private var isShowingSagCalculator = false
     @State private var isShowingSaveError = false
     @State private var saveErrorMessage = ""
+
+    private var shareableSetupText: String {
+        TrackEngine.formatSetupShareText(
+            vehicleName: vehicle.name,
+            setupName: draft.name,
+            circuitName: draft.circuitName,
+            snapshot: draft.snapshot,
+            baseline: draft.isRoadBaseline ? nil : roadBaseline.map(TrackEngine.SetupSnapshot.init(setup:)),
+            pressureUnit: activePressureUnit,
+            language: activeLanguage,
+            locale: locale
+        )
+    }
 
     init(
         vehicle: Vehicle,
@@ -693,6 +724,24 @@ private struct SetupDetailEditorView: View {
                 }
             }
 
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(item: shareableSetupText) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(L10n.string("track.setup.share_action", language: activeLanguage))
+            }
+
+            if existingSetup != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        cloneCurrentSetup()
+                    } label: {
+                        Image(systemName: "doc.on.doc")
+                    }
+                    .accessibilityLabel(L10n.string("track.setup.clone_action", language: activeLanguage))
+                }
+            }
+
             ToolbarItem(placement: .confirmationAction) {
                 Button(L10n.string("common.save", language: activeLanguage)) {
                     saveSetup(activate: draft.setAsActiveOnCreate, shouldDismiss: true)
@@ -709,6 +758,9 @@ private struct SetupDetailEditorView: View {
             }
         }
         .sensoryFeedback(.success, trigger: didSaveTrigger)
+        .sheet(isPresented: $isShowingSagCalculator) {
+            SagCalculatorSheet()
+        }
         .alert(
             L10n.string("track.setup.error_title", language: activeLanguage),
             isPresented: $isShowingSaveError
@@ -918,6 +970,16 @@ private struct SetupDetailEditorView: View {
                 value: $draft.snapshot.shockPreloadTurns,
                 language: activeLanguage
             )
+
+            Button {
+                isShowingSagCalculator = true
+            } label: {
+                Label(
+                    L10n.string("track.sag.open_calculator", language: activeLanguage),
+                    systemImage: "ruler"
+                )
+                .font(.subheadline.weight(.medium))
+            }
         } header: {
             Text(L10n.string("track.setup.section.suspension", language: activeLanguage))
         }
@@ -1015,6 +1077,27 @@ private struct SetupDetailEditorView: View {
                     Text("\(front)/\(rear) • \(L10n.format("track.setup.gearing_ratio_format", language: activeLanguage, ratioText))")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.secondary)
+                }
+
+                if !draft.isRoadBaseline,
+                   let baseFront = roadBaseline?.frontSprocketTeeth,
+                   let baseRear = roadBaseline?.rearSprocketTeeth,
+                   let comparison = TrackEngine.compareGearing(
+                       front: front,
+                       rear: rear,
+                       baselineFront: baseFront,
+                       baselineRear: baseRear
+                   ) {
+                    let sign = comparison.deltaPercent >= 0 ? "+" : ""
+                    let pctText = "\(sign)\(comparison.deltaPercent.formatted(.number.precision(.fractionLength(1)).locale(locale)))%"
+                    let directionKey = comparison.deltaPercent >= 0
+                        ? "track.gearing.shorter"
+                        : "track.gearing.taller"
+                    LabeledContent(L10n.string("track.gearing.delta_vs_road", language: activeLanguage)) {
+                        Text("\(pctText) (\(L10n.string(directionKey, language: activeLanguage)))")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.purple)
+                    }
                 }
             }
         } header: {
@@ -1121,6 +1204,45 @@ private struct SetupDetailEditorView: View {
                 )
             }
         )
+    }
+
+    private func cloneCurrentSetup() {
+        let copySuffix = L10n.string("track.setup.copy_suffix", language: activeLanguage)
+        let cloned = VehicleSetup(
+            vehicle: vehicle,
+            name: "\(draft.name) (\(copySuffix))",
+            circuitName: draft.circuitName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draft.circuitName,
+            isRoadBaseline: false,
+            forkCompressionClicks: draft.snapshot.forkCompressionClicks,
+            forkReboundClicks: draft.snapshot.forkReboundClicks,
+            forkPreloadTurns: draft.snapshot.forkPreloadTurns,
+            forkHeightMm: draft.snapshot.forkHeightMm,
+            shockCompressionClicks: draft.snapshot.shockCompressionClicks,
+            shockReboundClicks: draft.snapshot.shockReboundClicks,
+            shockPreloadTurns: draft.snapshot.shockPreloadTurns,
+            targetColdFrontBar: draft.snapshot.targetColdFrontBar,
+            targetColdRearBar: draft.snapshot.targetColdRearBar,
+            targetHotFrontBar: draft.snapshot.targetHotFrontBar,
+            targetHotRearBar: draft.snapshot.targetHotRearBar,
+            frontSprocketTeeth: draft.snapshot.frontSprocketTeeth,
+            rearSprocketTeeth: draft.snapshot.rearSprocketTeeth,
+            engineMap: draft.snapshot.engineMap,
+            tractionControlLevel: draft.snapshot.tractionControlLevel,
+            engineBrakeLevel: draft.snapshot.engineBrakeLevel,
+            antiWheelieLevel: draft.snapshot.antiWheelieLevel,
+            notes: draft.notes
+        )
+        modelContext.insert(cloned)
+        vehicle.setups.append(cloned)
+        do {
+            try modelContext.save()
+            didSaveTrigger += 1
+            onSaved()
+            dismiss()
+        } catch {
+            saveErrorMessage = error.localizedDescription
+            isShowingSaveError = true
+        }
     }
 
     private func saveSetup(activate: Bool, shouldDismiss: Bool) {
