@@ -282,7 +282,12 @@ struct AddVehicleWizardView: View {
             .safeAreaInset(edge: .bottom) {
                 bottomNavigationBar
             }
-            .interactiveDismissDisabled(!createdTempMediaPaths.isEmpty || !trimmedName.isEmpty)
+            .interactiveDismissDisabled(
+                !createdTempMediaPaths.isEmpty
+                    || !trimmedName.isEmpty
+                    || bureaucracyDraft.insuranceDocumentPath != nil
+                    || bureaucracyDraft.roadTaxDocumentPath != nil
+            )
             .sensoryFeedback(.success, trigger: didSaveTrigger)
             .alert(
                 L10n.string("wizard.save_error.title", language: activeLanguage),
@@ -978,8 +983,9 @@ struct AddVehicleWizardView: View {
             )
         }
 
-        // Delete any superseded temp files that were replaced before saving
-        let supersededPaths = createdTempMediaPaths.filter { $0 != heroImagePath }
+        // Delete superseded temp files. The hero image and the registration document are referenced by the
+        // saved vehicle: never delete them.
+        let supersededPaths = createdTempMediaPaths.filter { $0 != heroImagePath && $0 != registrationDocumentPath }
         await cleanupMediaPaths(supersededPaths)
 
         didSaveTrigger.toggle()
@@ -988,7 +994,10 @@ struct AddVehicleWizardView: View {
     }
 
     private func cancelWizard() async {
-        await cleanupMediaPaths(createdTempMediaPaths)
+        // Nothing was saved: the wizard's own files are referenced by nothing.
+        let draftDocumentPaths = [bureaucracyDraft.insuranceDocumentPath, bureaucracyDraft.roadTaxDocumentPath]
+            .compactMap { $0 }
+        await cleanupMediaPaths(createdTempMediaPaths + draftDocumentPaths)
         createdTempMediaPaths.removeAll()
         dismiss()
     }

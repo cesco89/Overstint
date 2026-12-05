@@ -1686,10 +1686,15 @@ struct WizardBureaucracyStepView: View {
                 if kind == .assicurazione { isParsingInsuranceDoc = false } else { isParsingRoadTaxDoc = false }
             }
             if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(data, fileExtension: ext) {
+                // The replaced file was saved by this wizard; nothing references it (the vehicle is not saved yet).
+                let replacedPath = kind == .assicurazione ? draft.insuranceDocumentPath : draft.roadTaxDocumentPath
                 if kind == .assicurazione {
                     draft.insuranceDocumentPath = savedPath
                 } else {
                     draft.roadTaxDocumentPath = savedPath
+                }
+                if let replacedPath, replacedPath != savedPath {
+                    try? await LocalMediaStore.shared.delete(relativePath: replacedPath)
                 }
             }
             let parsed = await DocumentParserAI.parseDeadline(
