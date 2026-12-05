@@ -286,8 +286,8 @@ struct TrackDayComparisonSheet: View {
 
     private func latestHotPressures(for day: TrackDay) -> (front: Double?, rear: Double?) {
         let sorted = day.sessions.sorted { $0.sessionNumber > $1.sessionNumber }
-        let front = sorted.compactMap(\.frontHotPressureBar).first
-        let rear = sorted.compactMap(\.rearHotPressureBar).first
+        let front = sorted.compactMap(\.frontPressureHotBar).first
+        let rear = sorted.compactMap(\.rearPressureHotBar).first
         return (front, rear)
     }
 
