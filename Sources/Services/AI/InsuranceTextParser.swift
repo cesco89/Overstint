@@ -43,6 +43,11 @@ enum InsuranceTextParser: Sendable {
     private static let intermediaryWords = #"\b(?:agenzia|agency|intermediari[oa]?|broker|agente|rui|produttore)\b"#
     private static let legalEntityPattern = #"\bs\.?\s?p\.?\s?a\b|\bassicurazioni\b"#
     private static let notInsurerLineWords = #"\b(?:certificato|contraente)\b"#
+    /// A company name ends with its legal-entity suffix ("... S.p.A.", "... Assicurazioni"). A row that goes on
+    /// with codes or other cells (an agency value row under a header) is not the insurer.
+    private static let legalEntityAtEnd = #"(?:\bs\.?\s?p\.?\s?a\.?|\bassicurazioni)$"#
+    /// Date labels of a SINTESI header row whose values come on the next row ("Rata dal : Al : Scad. Contratto: Fraz.:").
+    private static let dateColumnLabel = #"(?:^|\s)(?:rata\s+)?dal\s*:|(?:^|\s)al\s*:|\bscad(?:\.|enza)?\s*(?:del\s+)?contratto\b\s*:?"#
     /// Where a name value ends: " - ", a comma, a column gap, a pipe, or the next known label.
     private static let valueCutPattern = #"\s+-\s+|,|\s{2,}|\||\s(?:rata|al|scad|fraz|polizza|valore|premio|cod)\b"#
 
@@ -65,8 +70,14 @@ enum InsuranceTextParser: Sendable {
     /// Text after `label` on every line that has it, in document order. The next line is added
     /// too: always when `nextLineOnlyWhenAlone` is false; otherwise only when the label is alone on
     /// its line (a header row of several labels is followed by a row of several values that cannot
-    /// be told apart, so it is never read).
-    private static func labelValues(_ label: String, in lines: [String], nextLineOnlyWhenAlone: Bool) -> [String] {
+    /// be told apart, so it is never read). With `nextLineWhenLabelEndsLine`, a label that ends its line
+    /// also reads the next line even with text before it (a bilingual "... / This Card has been issued by:").
+    private static func labelValues(
+        _ label: String,
+        in lines: [String],
+        nextLineOnlyWhenAlone: Bool,
+        nextLineWhenLabelEndsLine: Bool = false
+    ) -> [String] {
         var values: [String] = []
         for (index, line) in lines.enumerated() {
             guard let parts = ItalianDocumentFormats.split(line, at: label) else { continue }
@@ -74,7 +85,8 @@ enum InsuranceTextParser: Sendable {
             if !after.isEmpty {
                 values.append(after)
             }
-            let canReadNextLine = !nextLineOnlyWhenAlone || (after.isEmpty && parts.before.isEmpty)
+            let labelEndsLine = after.isEmpty && (parts.before.isEmpty || nextLineWhenLabelEndsLine)
+            let canReadNextLine = !nextLineOnlyWhenAlone || labelEndsLine
             if canReadNextLine, index + 1 < lines.count {
                 values.append(lines[index + 1])
             }
@@ -121,6 +133,9 @@ enum InsuranceTextParser: Sendable {
                     return date
                 }
             }
+            if let date = headerRowDate(label, in: lines, calendar: calendar) {
+                return date
+            }
         }
         for value in labelValues(periodEndLabel, in: lines, nextLineOnlyWhenAlone: false) {
             if let date = ItalianDocumentFormats.firstDate(in: value, calendar: calendar) {
@@ -130,6 +145,30 @@ enum InsuranceTextParser: Sendable {
         for value in labelValues(installmentEndLabel, in: lines, nextLineOnlyWhenAlone: true) {
             if let date = ItalianDocumentFormats.firstDate(in: value, calendar: calendar) {
                 return date
+            }
+        }
+        return nil
+    }
+
+    /// Header row of labels without values and the values on the next row: the date in the same position
+    /// as `label` among the row's date labels. Nil when the rows do not line up.
+    private static func headerRowDate(_ label: String, in lines: [String], calendar: Calendar) -> Date? {
+        guard let regex = try? NSRegularExpression(pattern: dateColumnLabel, options: [.caseInsensitive]) else {
+            return nil
+        }
+        for (index, line) in lines.enumerated() where index + 1 < lines.count {
+            guard let parts = ItalianDocumentFormats.split(line, at: label),
+                  ItalianDocumentFormats.dates(in: line, calendar: calendar).isEmpty
+            else {
+                continue
+            }
+            let position = regex.numberOfMatches(
+                in: parts.before,
+                range: NSRange(parts.before.startIndex..., in: parts.before)
+            )
+            let values = ItalianDocumentFormats.dates(in: lines[index + 1], calendar: calendar)
+            if position < values.count {
+                return values[position]
             }
         }
         return nil
@@ -159,11 +198,10 @@ enum InsuranceTextParser: Sendable {
         return nil
     }
 
-    /// Insurer from "This Card has been issued by" / "Impresa:" / "Compagnia:"; otherwise the first
-    /// line with a legal-entity suffix (S.p.A., "Assicurazioni") that is not an agency or broker line.
+    /// Insurer from "This Card has been issued by" / "Impresa:" / "Compagnia:"; otherwise the first line whose name (cut at its value end) ends with a legal-entity suffix (S.p.A., "Assicurazioni") and is not an agency or broker line.
     private static func insurerName(in lines: [String]) -> String? {
         for label in insurerLabels {
-            for value in labelValues(label, in: lines, nextLineOnlyWhenAlone: true) {
+            for value in labelValues(label, in: lines, nextLineOnlyWhenAlone: true, nextLineWhenLabelEndsLine: true) {
                 if let name = cleanedName(value), !ItalianDocumentFormats.contains(intermediaryWords, in: name) {
                     return name
                 }
@@ -176,7 +214,7 @@ enum InsuranceTextParser: Sendable {
             else {
                 continue
             }
-            if let name = cleanedName(line) {
+            if let name = cleanedName(line), ItalianDocumentFormats.contains(legalEntityAtEnd, in: name) {
                 return name
             }
         }
