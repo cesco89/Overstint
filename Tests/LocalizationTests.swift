@@ -1413,4 +1413,61 @@ struct LocalizationTests {
             #expect(enValue != itValue)
         }
     }
+
+    @Test("v1.0.2 Phase 1 date and deadline keys resolve distinct en and it translations")
+    func phase1DatesAndDeadlinesRuntimeStringResolution() {
+        let keys = [
+            "deadline.past_due.question_inspection",
+            "deadline.past_due.question_road_tax",
+            "deadline.past_due.answer_done",
+            "deadline.past_due.answer_paid",
+            "deadline.past_due.answer_not_done",
+            "deadline.past_due.done_on",
+            "deadline.past_due.next_due_format",
+            "deadline.past_due.overdue_hint",
+            "deadline.past_due.still_overdue_hint",
+            "wizard.bureaucracy.registration_section",
+            "wizard.bureaucracy.road_tax_rule_hint",
+            "vehicle.registration_review.prompt",
+            "vehicle.registration_review.action",
+            "vehicle.registration_review.nav_title",
+            "vehicle.registration_review.current_date",
+            "vehicle.registration_review.proposed_date",
+            "vehicle.registration_review.apply_toggle",
+            "vehicle.registration_review.add_toggle",
+            "vehicle.registration_review.none",
+            "vehicle.registration_review.footer",
+            "vehicle.deadlines.recalculate_from_registration",
+            "vehicle.deadlines.mark_done",
+            "vehicle.deadlines.mark_paid",
+            "vehicle.deadlines.mark_renewed",
+            "deadline.complete.nav_title",
+            "deadline.complete.completed_on",
+            "deadline.complete.paid_on",
+            "deadline.complete.next_due_section",
+            "deadline.complete.custom_toggle",
+            "deadline.complete.custom_date_label",
+            "deadline.complete.confirm",
+            "vehicle.deadline_add.past_due_hint"
+        ]
+        #expect(keys.count == 32)
+
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+
+        #expect(L10n.string("vehicle.deadlines.mark_done", language: .en, bundle: .main) == "Mark as Done")
+        #expect(L10n.string("vehicle.deadlines.mark_done", language: .it, bundle: .main) == "Segna come fatta")
+        #expect(L10n.string("wizard.bureaucracy.registration_section", language: .it, bundle: .main) == "Immatricolazione")
+        #expect(L10n.format("deadline.past_due.question_inspection", language: .en, bundle: .main, "30 Nov 2026") == "Was the inspection due on 30 Nov 2026 done?")
+        #expect(L10n.format("deadline.past_due.question_inspection", language: .it, bundle: .main, "30 nov 2026") == "La revisione prevista il 30 nov 2026 è stata fatta?")
+        #expect(L10n.format("deadline.past_due.question_road_tax", language: .en, bundle: .main, "30 Nov 2026") == "Was the road tax due on 30 Nov 2026 paid?")
+        #expect(L10n.format("deadline.past_due.next_due_format", language: .it, bundle: .main, "30 nov 2028") == "Prossima scadenza: 30 nov 2028")
+    }
 }
