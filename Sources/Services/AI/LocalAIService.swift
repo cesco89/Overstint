@@ -1415,9 +1415,10 @@ struct LocalAIService: LocalAIServiceProviding {
         Extract vehicle registration (Italian Carta di Circolazione / Documento Unico / EU registration certificate) fields from OCR text.
         Follow standard EU/Italian harmonized field codes carefully:
         - (A) = License plate (Targa). Italian format is 5-7 alphanumeric chars (e.g. AB123CD for cars, CD09876 for motorcycles). NEVER put a 17-character VIN in licensePlate.
-        - (B) = First registration date (Data di prima immatricolazione). Convert DD.MM.YYYY or DD/MM/YYYY to YYYY-MM-DD.
+        - (B) = First registration date (Data di prima immatricolazione). It is the ONLY date to return as registrationDateISO. Convert DD.MM.YYYY or DD/MM/YYYY to YYYY-MM-DD.
+        - NEVER return as registrationDateISO: the owner's date of birth, the (I) date (registration to the current owner), issue dates, or approval numbers such as (V.9) "134/2014/UE". If (B) is not clearly present, leave registrationDateISO nil.
         - (D.1) = Manufacturer brand (Marca), e.g. KTM, DUCATI, BMW, YAMAHA, APRILIA.
-        - (D.3) = Commercial model name (Denominazione commerciale). Prefer (D.3) over internal type code (D.2).
+        - (D.3) = Commercial model name (Denominazione commerciale). Prefer (D.3) over internal type code (D.2). Do NOT repeat the brand in model: if (D.1) is "BRAND" and (D.3) is "BRAND MODEL X", return "MODEL X".
         - (E) = Vehicle Identification Number / VIN / Numero di telaio. MUST be the 17-character alphanumeric chassis code (e.g. VBK..., ZDM..., WBA..., JYARN..., excluding I, O, Q). NEVER put the license plate (A), approval code (K), or document number into vin.
         Return only values clearly present in the text; leave missing fields nil.
         \(currentPromptLanguageInstruction(for: language))
@@ -1425,10 +1426,7 @@ struct LocalAIService: LocalAIServiceProviding {
         let clipped = String(ocrText.prefix(4000))
         let response = try await session.respond(to: clipped, generating: GeneratedRegistration.self)
         let generated = response.content
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        let parsedDate = generated.registrationDateISO.flatMap { formatter.date(from: $0.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)) }
+        let parsedDate = AIParsingHelpers.parseDate(generated.registrationDateISO)
 
         var cleanedPlate = generated.licensePlate?
             .replacingOccurrences(of: " ", with: "")
@@ -1453,13 +1451,7 @@ struct LocalAIService: LocalAIServiceProviding {
             cleanedVin = nil
         }
 
-        let resolvedYear: Int? = if let y = generated.year, y >= 1950 && y <= 2100 {
-            y
-        } else if let parsedDate {
-            Calendar.current.component(.year, from: parsedDate)
-        } else {
-            nil
-        }
+        let resolvedYear: Int? = parsedDate.map { Calendar.current.component(.year, from: $0) }
 
         return ParsedRegistrationDocument(
             brand: generated.brand?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines),
@@ -1506,13 +1498,11 @@ struct LocalAIService: LocalAIServiceProviding {
         var brand: String?
         @Guide(description: "Vehicle model name")
         var model: String?
-        @Guide(description: "Model or registration year (4 digits)")
-        var year: Int?
         @Guide(description: "License plate number")
         var licensePlate: String?
         @Guide(description: "17-character VIN / chassis number")
         var vin: String?
-        @Guide(description: "First registration date in YYYY-MM-DD format")
+        @Guide(description: "First registration date from field (B) only, in YYYY-MM-DD format")
         var registrationDateISO: String?
     }
 
