@@ -2360,19 +2360,19 @@
       }
     },
     "component.cost_history.section": {
-      "comment": "Section header for automatic Last Cost Paid history",
+      "comment": "Section header for the component's replacement and cost history",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last Cost Paid & History"
+            "value": "Replacements & Costs"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ultimo Costo Pagato e Storico"
+            "value": "Sostituzioni e costi"
           }
         }
       }
@@ -2702,19 +2702,19 @@
       }
     },
     "component.status.effective_usage": {
-      "comment": "Row label for accumulated effective wear usage since reset",
+      "comment": "Label for usage counted since the component's last service",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accumulated Wear"
+            "value": "Used since last service"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usura Accumulata"
+            "value": "Usato dall'ultimo intervento"
           }
         }
       }
@@ -2756,19 +2756,415 @@
       }
     },
     "component.status.last_reset": {
-      "comment": "Prefix label for component last reset date and counter",
+      "comment": "Label for the date (and counter) of the component's last service",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last Reset"
+            "value": "Last service"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ultimo Azzeramento"
+            "value": "Ultimo intervento"
+          }
+        }
+      }
+    },
+    "component.wear.edit_button": {
+      "comment": "Button opening the wear correction sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit wear"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica usura"
+          }
+        }
+      }
+    },
+    "component.wear.sheet_title": {
+      "comment": "Title of the wear correction sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current wear"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usura attuale"
+          }
+        }
+      }
+    },
+    "component.wear.state_section": {
+      "comment": "Section header for current wear fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current state"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stato attuale"
+          }
+        }
+      }
+    },
+    "component.wear.preview_format": {
+      "comment": "Live wear percentage preview; %@ is a percentage",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wear: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usura: %@"
+          }
+        }
+      }
+    },
+    "component.wear.correction_footer": {
+      "comment": "Footer explaining a manual wear correction",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a correction: nothing is added to the service history."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È una correzione: nello storico interventi non viene aggiunto nulla."
+          }
+        }
+      }
+    },
+    "component.cost_history.replaced_at_format": {
+      "comment": "Wear at replacement; %@ is distance and/or percentage",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At replacement: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla sostituzione: %@"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.row_wear_format": {
+      "comment": "Wizard component row wear; %@ is a percentage",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ worn"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usura %@"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.row_paused": {
+      "comment": "Wizard component row tag for a paused component",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In pausa"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.heat_cycles_row_format": {
+      "comment": "Wizard row current/max tyre heat cycles",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld cycles"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld cicli"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.edit_title": {
+      "comment": "Title of the wizard component edit sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit component"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica componente"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.delete_confirm_title_format": {
+      "comment": "Delete confirmation title; %@ is the component name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare %@?"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.delete_confirm_message": {
+      "comment": "Delete confirmation message in the wizard list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to Presets brings preset components back."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina Preset riporta i componenti predefiniti."
+          }
+        }
+      }
+    },
+    "wizard.maintenance.automatic_value_note": {
+      "comment": "Footer explaining calculated initial wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculated from the total distance (or hours) and the vehicle age. Change it if you know the last service."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcolato dalla percorrenza totale (o dalle ore) e dall'età del veicolo. Modificalo se conosci l'ultimo intervento."
+          }
+        }
+      }
+    },
+    "wizard.maintenance.use_automatic": {
+      "comment": "Button restoring calculated wear values",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use calculated values"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa valori calcolati"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.age_unknown_note": {
+      "comment": "Note when the registration date is not set yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registration date not set yet: time-based wear starts today. Set it in the next step to count from the registration."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data di immatricolazione non ancora impostata: l'usura a tempo parte da oggi. Impostala nel passo successivo per contarla dall'immatricolazione."
+          }
+        }
+      }
+    },
+    "wizard.maintenance.purchase_date_toggle": {
+      "comment": "Toggle asking whether the purchase date of a track-only vehicle is known",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I know the purchase date"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conosco la data di acquisto"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.purchase_date": {
+      "comment": "Date picker label for a track-only vehicle's purchase date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase date"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data di acquisto"
+          }
+        }
+      }
+    },
+    "wizard.maintenance.purchase_date_note": {
+      "comment": "Note on time-based wear of track-only vehicles",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time-based wear of a track vehicle counts from the purchase date; without it, it starts today."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'usura a tempo di un veicolo da pista parte dalla data di acquisto; senza, parte da oggi."
+          }
+        }
+      }
+    },
+    "vehicle.component_add.condition": {
+      "comment": "Picker label: is the added component new or already in use",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condizione"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.condition_new": {
+      "comment": "Option: newly fitted component",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New component"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componente nuovo"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.condition_in_use": {
+      "comment": "Option: component already in use on the vehicle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already in use"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Già in uso"
+          }
+        }
+      }
+    },
+    "vehicle.component_add.in_use_note": {
+      "comment": "Footer for a component already in use",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wear calculated from the vehicle's total distance (or hours) and age. You can change it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usura calcolata dalla percorrenza totale (o dalle ore) e dall'età del veicolo. Puoi modificarla."
           }
         }
       }
