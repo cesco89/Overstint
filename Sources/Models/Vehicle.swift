@@ -36,6 +36,8 @@ struct SeasonalStorageInterval: Codable, Sendable, Hashable, Identifiable {
     var licensePlate: String?
     var vin: String?
     var registrationDate: Date?
+    /// Purchase date: time-wear reference for track-only vehicles (no registration). nil when unknown.
+    var purchaseDate: Date? = nil
     var usageUnit: UsageUnit
     var currentCounter: Double
     var accentHexColor: String
@@ -89,6 +91,7 @@ struct SeasonalStorageInterval: Codable, Sendable, Hashable, Identifiable {
         licensePlate: String? = nil,
         vin: String? = nil,
         registrationDate: Date? = nil,
+        purchaseDate: Date? = nil,
         usageUnit: UsageUnit? = nil,
         currentCounter: Double = 0,
         accentHexColor: String = "#0A84FF",
@@ -113,6 +116,7 @@ struct SeasonalStorageInterval: Codable, Sendable, Hashable, Identifiable {
         self.licensePlate = licensePlate
         self.vin = vin
         self.registrationDate = registrationDate
+        self.purchaseDate = purchaseDate
         self.usageUnit = usageUnit ?? (trackUsageMode == .trackOnly ? .hours : .kilometers)
         self.currentCounter = currentCounter
         self.accentHexColor = accentHexColor

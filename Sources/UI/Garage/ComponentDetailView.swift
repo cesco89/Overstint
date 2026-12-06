@@ -25,6 +25,9 @@ struct ComponentDetailView: View {
     @State private var isShowingSaveError: Bool = false
     @State private var saveErrorMessage: String = ""
     @State private var isShowingDeleteConfirm: Bool = false
+    @State private var isShowingWearEditor: Bool = false
+    @State private var intervalText: String = ""
+    @State private var didLoadIntervalText: Bool = false
 
     @ScaledMetric(relativeTo: .title2) private var progressRingSize: CGFloat = 72
 
@@ -90,27 +93,12 @@ struct ComponentDetailView: View {
         )
     }
 
-    private var currentWearUsedBinding: Binding<Double> {
+    private var intervalTextBinding: Binding<String> {
         Binding(
-            get: {
-                let eval = WearEngine.evaluate(
-                    component: component,
-                    currentCounter: vehicle.currentCounter,
-                    usageUnit: vehicle.usageUnit
-                )
-                return max(0, eval.effectiveUsage)
-            },
-            set: { newUsed in
-                let safeUsed = max(0, newUsed.isFinite ? newUsed : 0)
-                if component.isPaused {
-                    component.accumulatedUsageBeforePause = safeUsed
-                    component.lastResetCounter = vehicle.currentCounter
-                    component.trackWearBonusUsage = 0
-                } else {
-                    component.lastResetCounter = max(0, vehicle.currentCounter - safeUsed)
-                    component.accumulatedUsageBeforePause = max(0, safeUsed - vehicle.currentCounter)
-                    component.trackWearBonusUsage = 0
-                }
+            get: { intervalText },
+            set: { newText in
+                intervalText = newText
+                usageIntervalBinding.wrappedValue = NumberFieldText.parse(newText, language: activeLanguage)
             }
         )
     }
@@ -241,6 +229,23 @@ struct ComponentDetailView: View {
         }
         .navigationTitle(resolvedNavigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(L10n.string("component.wear.edit_button", language: activeLanguage)) {
+                    isShowingWearEditor = true
+                }
+            }
+        }
+        .onAppear {
+            guard !didLoadIntervalText else { return }
+            intervalText = component.usageInterval.map {
+                NumberFieldText.format($0, language: activeLanguage)
+            } ?? ""
+            didLoadIntervalText = true
+        }
+        .sheet(isPresented: $isShowingWearEditor) {
+            ComponentWearEditSheet(vehicle: vehicle, component: component)
+        }
         .sensoryFeedback(.selection, trigger: pauseHapticToken)
         .sensoryFeedback(.success, trigger: copyHapticToken)
         .task(id: copyToken) {
@@ -337,23 +342,75 @@ struct ComponentDetailView: View {
                         unit: vehicle.usageUnit,
                         language: activeLanguage
                     )
-                    Text("\(lastResetLabel): \(lastResetDateText) · \(lastResetCounterText)")
+                    let lastResetCaption = component.triggerMode == .timeOnly
+                        ? "\(lastResetLabel): \(lastResetDateText)"
+                        : "\(lastResetLabel): \(lastResetDateText) · \(lastResetCounterText)"
+                    Text(lastResetCaption)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, OverstintSpacing.xs)
 
-            LabeledContent(
-                L10n.string("component.status.effective_usage", language: activeLanguage),
-                value: OverstintFormatters.counter(
-                    evaluation.effectiveUsage,
-                    unit: vehicle.usageUnit,
-                    language: activeLanguage
+            Button {
+                isShowingWearEditor = true
+            } label: {
+                Label(
+                    L10n.string("component.wear.edit_button", language: activeLanguage),
+                    systemImage: "slider.horizontal.3"
                 )
-            )
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
 
-            if component.isPaused || component.accumulatedUsageBeforePause > 0 {
+            if component.triggerMode != .timeOnly {
+                Button {
+                    isShowingWearEditor = true
+                } label: {
+                    LabeledContent(
+                        L10n.string("component.status.effective_usage", language: activeLanguage)
+                    ) {
+                        HStack(spacing: OverstintSpacing.xs) {
+                            Text(
+                                OverstintFormatters.counter(
+                                    evaluation.effectiveUsage,
+                                    unit: vehicle.usageUnit,
+                                    language: activeLanguage
+                                )
+                            )
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                }
+                .tint(.primary)
+            }
+
+            if component.triggerMode != .usageOnly {
+                Button {
+                    isShowingWearEditor = true
+                } label: {
+                    LabeledContent(
+                        L10n.string("component.status.last_reset", language: activeLanguage)
+                    ) {
+                        HStack(spacing: OverstintSpacing.xs) {
+                            Text(formattedDate(component.lastResetDate))
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                }
+                .tint(.primary)
+            }
+
+            if component.triggerMode != .timeOnly,
+               component.isPaused || component.accumulatedUsageBeforePause > 0 {
                 LabeledContent(
                     L10n.string("component.status.accumulated_before_pause", language: activeLanguage),
                     value: OverstintFormatters.counter(
@@ -364,7 +421,8 @@ struct ComponentDetailView: View {
                 )
             }
 
-            if projection.hasReliableVelocity, let dailyVelocity = projection.dailyVelocity {
+            if component.triggerMode != .timeOnly,
+               projection.hasReliableVelocity, let dailyVelocity = projection.dailyVelocity {
                 let formattedVelocity = OverstintFormatters.counter(
                     dailyVelocity,
                     unit: vehicle.usageUnit,
@@ -399,7 +457,10 @@ struct ComponentDetailView: View {
         } header: {
             Text(L10n.string("component.status.section", language: activeLanguage))
         } footer: {
-            Text(L10n.string("component.status.pause_hint", language: activeLanguage))
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string("component.wear.edit_footer", language: activeLanguage))
+                Text(L10n.string("component.status.pause_hint", language: activeLanguage))
+            }
         }
     }
 
@@ -556,23 +617,7 @@ struct ComponentDetailView: View {
                     Spacer()
                     TextField(
                         L10n.string("component.config.usage_interval_placeholder", language: activeLanguage),
-                        value: usageIntervalBinding,
-                        format: .number.precision(.fractionLength(0...1))
-                    )
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
-                        .foregroundStyle(.secondary)
-                }
-
-                HStack(spacing: OverstintSpacing.sm) {
-                    Text(L10n.string("component.config.current_wear_used", language: activeLanguage))
-                    Spacer()
-                    TextField(
-                        "0",
-                        value: currentWearUsedBinding,
-                        format: .number.precision(.fractionLength(0...1))
+                        text: intervalTextBinding
                     )
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
@@ -839,14 +884,20 @@ struct ComponentDetailView: View {
     @ViewBuilder
     private func costHistorySection(history: [ComponentCostHistoryEntry]) -> some View {
         Section(L10n.string("component.cost_history.section", language: activeLanguage)) {
-            if let latest = history.first {
-                lastCostPaidCard(latest)
+            if !history.isEmpty {
+                // Checks stay listed, but only a replacement is the Last Cost Paid.
+                let latest = history.first { !$0.isCheckOnly }
+                if let latest {
+                    lastCostPaidCard(latest)
+                }
 
-                let priorEntries = Array(history.dropFirst())
+                let priorEntries = history.filter { $0.id != latest?.id }
                 if !priorEntries.isEmpty {
-                    Text(L10n.string("component.cost_history.prior_services", language: activeLanguage))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    if latest != nil {
+                        Text(L10n.string("component.cost_history.prior_services", language: activeLanguage))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
 
                     ForEach(priorEntries) { entry in
                         historyEntryRow(entry)
@@ -912,6 +963,12 @@ struct ComponentDetailView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
+            if let text = replacementText(for: entry) {
+                Text(text)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Text(performerLine(for: entry))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -952,6 +1009,12 @@ struct ComponentDetailView: View {
             Text("\(rowDateText) · \(rowCounterText) · \(rowPerformerText)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+            if let text = replacementText(for: entry) {
+                Text(text)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             partsAndLaborRow(
                 partsCost: entry.partsCost,
@@ -997,6 +1060,22 @@ struct ComponentDetailView: View {
             return L10n.string("wear.row.tracking_paused", language: activeLanguage)
         }
         return L10n.string("wear.row.no_interval", language: activeLanguage)
+    }
+
+    private func replacementText(for entry: ComponentCostHistoryEntry) -> String? {
+        var parts: [String] = []
+        if component.triggerMode != .timeOnly, let usage = entry.usageAtReplacement {
+            parts.append(OverstintFormatters.counter(usage, unit: vehicle.usageUnit, language: activeLanguage))
+        }
+        if let wear = entry.wearAtReplacement {
+            parts.append(max(0, wear).formatted(.percent.precision(.fractionLength(0)).locale(locale)))
+        }
+        guard !parts.isEmpty else { return nil }
+        return L10n.format(
+            entry.isCheckOnly ? "component.cost_history.checked_at_format" : "component.cost_history.replaced_at_format",
+            language: activeLanguage,
+            parts.joined(separator: " · ")
+        )
     }
 
     private func performerLine(for entry: ComponentCostHistoryEntry) -> String {

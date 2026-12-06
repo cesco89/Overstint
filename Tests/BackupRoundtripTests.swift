@@ -294,6 +294,7 @@ struct BackupRoundtripTests {
         // Fixed whole-second dates for exact ISO-8601 roundtrip equality.
         let vehicleCreatedAt = try Self.makeDate(year: 2025, month: 3, day: 10)
         let registrationDate = try Self.makeDate(year: 2024, month: 5, day: 20)
+        let purchaseDate = try Self.makeDate(year: 2024, month: 4, day: 20)
         let storageClosedStart = try Self.makeDate(year: 2025, month: 11, day: 1)
         let storageClosedEnd = try Self.makeDate(year: 2026, month: 2, day: 15)
         let storageOpenStart = try Self.makeDate(year: 2026, month: 11, day: 10)
@@ -327,6 +328,7 @@ struct BackupRoundtripTests {
             licensePlate: "AB123CD",
             vin: "ZDM1234567890TEST",
             registrationDate: registrationDate,
+            purchaseDate: purchaseDate,
             usageUnit: .kilometers,
             currentCounter: 14_250.5,
             accentHexColor: "#FF3B30",
@@ -497,6 +499,8 @@ struct BackupRoundtripTests {
             laborCost: 120.0,
             totalCost: 265.0,
             resetComponentIDs: [oilComponentID],
+            resetComponentUsages: [11_500],
+            resetComponentWearFractions: [0.92],
             notes: "Stamped booklet"
         )
         let warrantyService = ServiceLog(
@@ -525,6 +529,9 @@ struct BackupRoundtripTests {
             partsCost: 18.5,
             laborCost: 0,
             totalCost: 18.5,
+            checkedComponentIDs: [tireComponentID],
+            checkedComponentUsages: [16_000],
+            checkedComponentWearFractions: [0.8],
             symptomDescription: "Small coolant weep when cold",
             downtimeDays: 2,
             notes: "Replaced OEM clamp"
@@ -720,6 +727,8 @@ struct BackupRoundtripTests {
         #expect(restoredVehicle.licensePlate == "AB123CD")
         #expect(restoredVehicle.vin == "ZDM1234567890TEST")
         #expect(restoredVehicle.registrationDate == registrationDate)
+        #expect(restoredVehicle.purchaseDate == purchaseDate)
+        #expect(Vehicle(name: "Default", type: .car).purchaseDate == nil)
         #expect(restoredVehicle.currentCounter == 14_250.5)
         #expect(restoredVehicle.heroImagePath == "cutouts/panigale.png")
         #expect(restoredVehicle.activeSetupID == mugelloSetupID)
@@ -747,6 +756,8 @@ struct BackupRoundtripTests {
         #expect(restoredVehicle.serviceLogs.count == 3)
         let restoredOrdinary = try #require(restoredVehicle.serviceLogs.first { $0.id == ordinaryService.id })
         #expect(restoredOrdinary.resetComponentIDs == [oilComponentID])
+        #expect(restoredOrdinary.resetComponentUsages == [11_500])
+        #expect(restoredOrdinary.resetComponentWearFractions == [0.92])
         #expect(restoredOrdinary.totalCost == 265.0)
         #expect(restoredOrdinary.attachments.map(\.id) == [serviceAttachment.id])
         let restoredWarranty = try #require(restoredVehicle.serviceLogs.first { $0.id == warrantyService.id })
@@ -757,6 +768,12 @@ struct BackupRoundtripTests {
         let restoredRepair = try #require(restoredVehicle.serviceLogs.first { $0.id == repairService.id })
         #expect(restoredRepair.symptomDescription == "Small coolant weep when cold")
         #expect(restoredRepair.downtimeDays == 2)
+        #expect(restoredRepair.checkedComponentIDs == [tireComponentID])
+        #expect(restoredRepair.checkedComponentUsages == [16_000])
+        #expect(restoredRepair.checkedComponentWearFractions == [0.8])
+        #expect(restoredRepair.resetComponentIDs.isEmpty)
+        #expect(restoredOrdinary.checkedComponentIDs.isEmpty)
+        #expect(BackupManager.currentSchemaVersion == 1)
         #expect(restoredRepair.totalCost == 18.5)
 
         #expect(restoredVehicle.trackDays.count == 1)
@@ -1163,5 +1180,61 @@ struct BackupRoundtripTests {
 
         let restoredMediaBytes = try await mediaStore.loadData(relativePath: restoredSessionAttachment.relativePath)
         #expect(restoredMediaBytes == expectedMediaBytes)
+    }
+
+    @Test("Service log backup without replacement snapshot decodes as empty")
+    func serviceLogBackupWithoutReplacementSnapshotDecodesAsEmpty() throws {
+        let logDate = try Self.makeDate(year: 2026, month: 3, day: 15)
+        let componentID = UUID()
+        let legacy = ServiceLogBackupDTO(
+            id: UUID(),
+            category: .ordinary,
+            title: "Synthetic Service",
+            date: logDate,
+            counterAtService: 12_000,
+            performedBy: .workshop,
+            workshopName: nil,
+            partsCost: 10,
+            laborCost: 20,
+            totalCost: 30,
+            resetComponentIDs: [componentID],
+            symptomDescription: nil,
+            downtimeDays: nil,
+            warrantyType: nil,
+            claimNumber: nil,
+            coveredValueEstimate: nil,
+            notes: nil,
+            resetComponentUsages: nil,
+            resetComponentWearFractions: nil
+        )
+        let legacyData = try JSONEncoder().encode(legacy)
+        let legacyJSON = String(decoding: legacyData, as: UTF8.self)
+        #expect(!legacyJSON.contains("resetComponentUsages"))
+        let decodedLegacy = try JSONDecoder().decode(ServiceLogBackupDTO.self, from: legacyData)
+        #expect(decodedLegacy.resetComponentUsages == nil)
+        #expect(decodedLegacy.resetComponentWearFractions == nil)
+        #expect(!legacyJSON.contains("checkedComponentIDs"))
+        #expect(decodedLegacy.checkedComponentIDs == nil)
+        #expect(decodedLegacy.checkedComponentUsages == nil)
+        #expect(decodedLegacy.checkedComponentWearFractions == nil)
+        #expect((decodedLegacy.checkedComponentIDs ?? []).isEmpty)
+        #expect(decodedLegacy == legacy)
+
+        var current = legacy
+        current.resetComponentUsages = [1_000]
+        current.resetComponentWearFractions = [0.5]
+        let currentData = try JSONEncoder().encode(current)
+        let decodedCurrent = try JSONDecoder().decode(ServiceLogBackupDTO.self, from: currentData)
+        #expect(decodedCurrent == current)
+        #expect(decodedCurrent.resetComponentUsages == [1_000])
+
+        var checkedCurrent = legacy
+        checkedCurrent.checkedComponentIDs = [componentID]
+        checkedCurrent.checkedComponentUsages = [16_000]
+        checkedCurrent.checkedComponentWearFractions = [0.8]
+        let checkedData = try JSONEncoder().encode(checkedCurrent)
+        let decodedChecked = try JSONDecoder().decode(ServiceLogBackupDTO.self, from: checkedData)
+        #expect(decodedChecked == checkedCurrent)
+        #expect(decodedChecked.checkedComponentIDs == [componentID])
     }
 }

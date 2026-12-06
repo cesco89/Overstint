@@ -19,6 +19,18 @@ final class ServiceLog {
 
     // Ordinary maintenance
     var resetComponentIDs: [UUID] = []
+    /// Per reset component, aligned by index with `resetComponentIDs`: usage since its previous service
+    /// (vehicle unit) when it was replaced. Empty for services saved before v1.0.2.
+    var resetComponentUsages: [Double] = []
+    /// Per reset component, aligned by index with `resetComponentIDs`: dominant wear when replaced
+    /// (1.0 = 100 %). Empty for services saved before v1.0.2.
+    var resetComponentWearFractions: [Double] = []
+    /// Components checked (not replaced) by this entry: linked to their history, wear unchanged. Empty before v1.0.2.
+    var checkedComponentIDs: [UUID] = []
+    /// Aligned with `checkedComponentIDs`: usage since the last replacement at the check (vehicle unit).
+    var checkedComponentUsages: [Double] = []
+    /// Aligned with `checkedComponentIDs`: dominant wear at the check (1.0 = 100 %).
+    var checkedComponentWearFractions: [Double] = []
 
     // Unexpected repair
     var symptomDescription: String?
@@ -48,6 +60,11 @@ final class ServiceLog {
         laborCost: Double = 0.0,
         totalCost: Double? = nil,
         resetComponentIDs: [UUID] = [],
+        resetComponentUsages: [Double] = [],
+        resetComponentWearFractions: [Double] = [],
+        checkedComponentIDs: [UUID] = [],
+        checkedComponentUsages: [Double] = [],
+        checkedComponentWearFractions: [Double] = [],
         symptomDescription: String? = nil,
         downtimeDays: Int? = nil,
         warrantyType: WarrantyClaimType? = nil,
@@ -74,6 +91,11 @@ final class ServiceLog {
             self.totalCost = partsCost + laborCost
         }
         self.resetComponentIDs = resetComponentIDs
+        self.resetComponentUsages = resetComponentUsages
+        self.resetComponentWearFractions = resetComponentWearFractions
+        self.checkedComponentIDs = checkedComponentIDs
+        self.checkedComponentUsages = checkedComponentUsages
+        self.checkedComponentWearFractions = checkedComponentWearFractions
         self.symptomDescription = symptomDescription
         self.downtimeDays = downtimeDays
         self.warrantyType = warrantyType

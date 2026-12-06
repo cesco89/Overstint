@@ -89,22 +89,31 @@ struct ServiceLogDetailView: View {
             isPresented: $isShowingDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button(
-                L10n.string("service.detail.delete.confirm_button", language: activeLanguage),
-                role: .destructive
-            ) {
-                deleteCurrentLog()
+            if !isModelUnavailable, !wearOutcome.restores.isEmpty {
+                Button(
+                    L10n.string("service.detail.delete.restore_wear", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteCurrentLog(restoringWear: true)
+                }
+                Button(
+                    L10n.string("service.detail.delete.keep_wear", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteCurrentLog(restoringWear: false)
+                }
+            } else {
+                Button(
+                    L10n.string("service.detail.delete.confirm_button", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteCurrentLog()
+                }
             }
             Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {}
         } message: {
             if !isModelUnavailable {
-                Text(
-                    L10n.format(
-                        "service.detail.delete.confirm_message",
-                        language: activeLanguage,
-                        safeNavigationTitle
-                    )
-                )
+                Text(deleteDialogMessage)
             }
         }
         .alert(
@@ -295,13 +304,22 @@ struct ServiceLogDetailView: View {
             componentsResetCard
         case .unexpectedRepair:
             unexpectedRepairCard
+            if !deduplicatedLinkedIDs.isEmpty {
+                componentsResetCard
+            }
         case .warranty:
             warrantyDetailsCard
+            if !deduplicatedLinkedIDs.isEmpty {
+                componentsResetCard
+            }
         }
     }
 
     private var componentsResetCard: some View {
-        let orderedIDs = deduplicatedResetIDs
+        let orderedIDs = deduplicatedLinkedIDs
+        let replacedCount = deduplicatedResetIDs.count
+        let replacedSet = Set(serviceLog.resetComponentIDs)
+        let checkedSet = Set(serviceLog.checkedComponentIDs)
         let componentsByID = Dictionary(
             vehicle.components.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
@@ -314,9 +332,9 @@ struct ServiceLogDetailView: View {
 
                 Spacer()
 
-                if !orderedIDs.isEmpty {
+                if replacedCount > 0 {
                     OverstintPillBadge(
-                        verbatim: "\(orderedIDs.count)",
+                        verbatim: "\(replacedCount)",
                         systemImage: "arrow.counterclockwise",
                         tint: .blue
                     )
@@ -360,6 +378,14 @@ struct ServiceLogDetailView: View {
                                 }
 
                                 Spacer(minLength: OverstintSpacing.xs)
+
+                                if checkedSet.contains(componentID) && !replacedSet.contains(componentID) {
+                                    OverstintPillBadge(
+                                        titleKey: "service.add.components.checked",
+                                        systemImage: "checkmark.circle",
+                                        tint: .secondary
+                                    )
+                                }
 
                                 StatusBadge(status: evaluation.status, prefixLabel: component.name)
 
@@ -604,6 +630,12 @@ struct ServiceLogDetailView: View {
         return serviceLog.resetComponentIDs.filter { seen.insert($0).inserted }
     }
 
+    private var deduplicatedLinkedIDs: [UUID] {
+        var seen = Set<UUID>(deduplicatedResetIDs)
+        let checked = serviceLog.checkedComponentIDs.filter { seen.insert($0).inserted }
+        return deduplicatedResetIDs + checked
+    }
+
     private var sortedAttachments: [MediaAttachment] {
         serviceLog.attachments.sorted { lhs, rhs in
             if lhs.createdAt != rhs.createdAt {
@@ -642,7 +674,26 @@ struct ServiceLogDetailView: View {
         }
     }
 
-    private func deleteCurrentLog() {
+    private var wearOutcome: ServiceLogWearRestore.Outcome {
+        ServiceLogWearRestore.outcome(for: serviceLog, vehicle: vehicle)
+    }
+
+    private var deleteDialogMessage: String {
+        let outcome = wearOutcome
+        var message = outcome.restores.isEmpty
+            ? L10n.format(
+                "service.detail.delete.confirm_message",
+                language: activeLanguage,
+                safeNavigationTitle
+            )
+            : L10n.string("service.detail.delete.wear_message", language: activeLanguage)
+        if !outcome.keptComponentIDs.isEmpty {
+            message += " " + L10n.string("service.detail.delete.kept_note", language: activeLanguage)
+        }
+        return message
+    }
+
+    private func deleteCurrentLog(restoringWear: Bool = false) {
         guard !isDeleting, !isModelUnavailable else { return }
         isDeleting = true
 
@@ -650,6 +701,7 @@ struct ServiceLogDetailView: View {
             let attachmentPaths = try ServiceLogEngine.deleteServiceLog(
                 serviceLog,
                 from: vehicle,
+                restoringWear: restoringWear,
                 in: modelContext
             )
             deleteHapticToken += 1

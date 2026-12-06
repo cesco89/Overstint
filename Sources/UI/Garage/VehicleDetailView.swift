@@ -61,6 +61,7 @@ struct VehicleDetailView: View {
     @State private var deadlineBeingEdited: DocumentDeadline? = nil
     @State private var isShowingDocumentsWallet = false
     @State private var componentPendingDeletion: MaintenanceComponent? = nil
+    @State private var componentForWearEdit: MaintenanceComponent? = nil
     @State private var isShowingVisualEditor = false
     @State private var policyForSuspensionSheet: DocumentDeadline?
     @State private var deadlineBeingCompleted: DocumentDeadline?
@@ -166,6 +167,26 @@ struct VehicleDetailView: View {
         Binding(
             get: { vehicle.registrationDate ?? .now },
             set: { vehicle.registrationDate = $0 }
+        )
+    }
+
+    private var hasPurchaseDateBinding: Binding<Bool> {
+        Binding(
+            get: { vehicle.purchaseDate != nil },
+            set: { enabled in
+                if enabled {
+                    VehiclePurchaseDateRule.set(vehicle.purchaseDate ?? .now, on: vehicle)
+                } else {
+                    VehiclePurchaseDateRule.set(nil, on: vehicle)
+                }
+            }
+        )
+    }
+
+    private var purchaseDateBinding: Binding<Date> {
+        Binding(
+            get: { vehicle.purchaseDate ?? .now },
+            set: { VehiclePurchaseDateRule.set($0, on: vehicle) }
         )
     }
 
@@ -275,6 +296,9 @@ struct VehicleDetailView: View {
         }
         .sheet(item: $deadlineBeingEdited) { deadline in
             AddDeadlineSheet(vehicle: vehicle, editingDeadline: deadline)
+        }
+        .sheet(item: $componentForWearEdit) { component in
+            ComponentWearEditSheet(vehicle: vehicle, component: component)
         }
         .sheet(isPresented: $isShowingVisualEditor) {
             VehicleVisualSheet(vehicle: vehicle, worstStatus: summary.worstStatus)
@@ -668,8 +692,27 @@ struct VehicleDetailView: View {
                 }
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                Button {
+                    componentForWearEdit = item.component
+                } label: {
+                    Label(
+                        L10n.string("component.wear.edit_button", language: activeLanguage),
+                        systemImage: "slider.horizontal.3"
+                    )
+                }
+            }
 
             Menu {
+                Button {
+                    componentForWearEdit = item.component
+                } label: {
+                    Label(
+                        L10n.string("component.wear.edit_button", language: activeLanguage),
+                        systemImage: "slider.horizontal.3"
+                    )
+                }
+
                 Button {
                     if item.component.isPaused {
                         WearEngine.resume(component: item.component, currentCounter: vehicle.currentCounter)
@@ -898,7 +941,10 @@ struct VehicleDetailView: View {
     }
 
     private func serviceLogRow(_ log: ServiceLog) -> some View {
-        let resetCount = Set(log.resetComponentIDs).count
+        // Replaced components only: checks (`checkedComponentIDs`) are not resets.
+        let resetIDs = Set(log.resetComponentIDs)
+        let resetCount = resetIDs.count
+        let checkedCount = Set(log.checkedComponentIDs).subtracting(resetIDs).count
         let attachmentCount = log.attachments.count
 
         return HStack(alignment: .center, spacing: OverstintSpacing.sm) {
@@ -950,9 +996,9 @@ struct VehicleDetailView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                if (log.category == .ordinary && resetCount > 0) || attachmentCount > 0 {
+                if resetCount > 0 || checkedCount > 0 || attachmentCount > 0 {
                     HStack(spacing: OverstintSpacing.xs) {
-                        if log.category == .ordinary && resetCount > 0 {
+                        if resetCount > 0 {
                             OverstintPillBadge(
                                 verbatim: "\(resetCount)",
                                 systemImage: "arrow.counterclockwise",
@@ -961,6 +1007,19 @@ struct VehicleDetailView: View {
                                     "vehicle.logbook.reset_components_count",
                                     language: activeLanguage,
                                     Int64(resetCount)
+                                )
+                            )
+                        }
+
+                        if checkedCount > 0 {
+                            OverstintPillBadge(
+                                verbatim: "\(checkedCount)",
+                                systemImage: "checkmark.circle",
+                                tint: .secondary,
+                                accessibilityLabel: L10n.format(
+                                    "vehicle.logbook.checked_components_count",
+                                    language: activeLanguage,
+                                    Int64(checkedCount)
                                 )
                             )
                         }
@@ -1610,6 +1669,32 @@ struct VehicleDetailView: View {
             }
 
             Divider()
+
+            if VehiclePurchaseDateRule.isShown(for: vehicle.trackUsageMode) {
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Toggle(
+                        L10n.string("vehicle.specs.purchase_toggle", language: activeLanguage),
+                        isOn: hasPurchaseDateBinding
+                    )
+                    .font(.subheadline)
+
+                    if vehicle.purchaseDate != nil {
+                        DatePicker(
+                            L10n.string("vehicle.specs.purchase_date", language: activeLanguage),
+                            selection: purchaseDateBinding,
+                            in: ...Date.now,
+                            displayedComponents: .date
+                        )
+                        .font(.subheadline)
+                    }
+
+                    Text(L10n.string("vehicle.specs.purchase_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Divider()
+            }
 
             VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
                 Text(L10n.string("vehicle.specs.notes", language: activeLanguage))

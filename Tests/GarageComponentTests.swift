@@ -428,4 +428,77 @@ struct GarageComponentTests {
         }
         #expect(SilhouetteCategory.allCases.count == 10)
     }
+
+    @Test("Replacement snapshot follows the component index")
+    func replacementSnapshotFollowsComponentIndex() {
+        let first = UUID()
+        let second = UUID()
+        let snapshot = ComponentHistoryHelper.replacementSnapshot(
+            for: second,
+            resetComponentIDs: [first, second],
+            usages: [12_000, 300],
+            wearFractions: [0.8, 0.05]
+        )
+        #expect(snapshot?.usage == 300)
+        #expect(snapshot?.wear == 0.05)
+
+        #expect(ComponentHistoryHelper.replacementSnapshot(
+            for: second,
+            resetComponentIDs: [first, second],
+            usages: [12_000],
+            wearFractions: [0.8, 0.05]
+        ) == nil)
+        #expect(ComponentHistoryHelper.replacementSnapshot(
+            for: UUID(),
+            resetComponentIDs: [first, second],
+            usages: [12_000, 300],
+            wearFractions: [0.8, 0.05]
+        ) == nil)
+        #expect(ComponentHistoryHelper.replacementSnapshot(
+            for: first,
+            resetComponentIDs: [first, second],
+            usages: [.nan, 300],
+            wearFractions: [0.8, 0.05]
+        ) == nil)
+        let clamped = ComponentHistoryHelper.replacementSnapshot(
+            for: first,
+            resetComponentIDs: [first],
+            usages: [-5],
+            wearFractions: [0.2]
+        )
+        #expect(clamped?.usage == 0)
+    }
+
+    @Test("Older records derive distance from the previous replacement")
+    func olderRecordsDeriveDistance() {
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        func entry(counter: Double, usage: Double? = nil, wear: Double? = nil) -> ComponentCostHistoryEntry {
+            ComponentCostHistoryEntry(
+                date: date,
+                counterAtService: counter,
+                title: "Service",
+                category: .ordinary,
+                totalCost: 0,
+                usageAtReplacement: usage,
+                wearAtReplacement: wear
+            )
+        }
+
+        let filled = ComponentHistoryHelper.fillingMissingReplacementUsage([
+            entry(counter: 41_000),
+            entry(counter: 30_000),
+            entry(counter: 12_000, usage: 12_000, wear: 0.8)
+        ])
+        #expect(filled.map(\.usageAtReplacement) == [11_000, 18_000, 12_000])
+        #expect(filled.map(\.wearAtReplacement) == [nil, nil, 0.8])
+
+        let backdated = ComponentHistoryHelper.fillingMissingReplacementUsage([
+            entry(counter: 9_000),
+            entry(counter: 12_000, usage: 12_000, wear: 0.8)
+        ])
+        #expect(backdated[0].usageAtReplacement == nil)
+
+        let single = ComponentHistoryHelper.fillingMissingReplacementUsage([entry(counter: 5_000)])
+        #expect(single[0].usageAtReplacement == nil)
+    }
 }

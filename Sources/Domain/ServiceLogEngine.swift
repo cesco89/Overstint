@@ -75,7 +75,10 @@ struct ServiceLogDraft: Sendable, Hashable {
     var partsCost: Double
     var laborCost: Double
     var totalCostOverride: Double?
+    /// Components replaced by the entry (wear reset). An ID also listed in `checkedComponentIDs` counts as replaced.
     var resetComponentIDs: [UUID]
+    /// Components only checked (linked to their history, wear unchanged). Honoured for repair and warranty only.
+    var checkedComponentIDs: [UUID]
     var symptomDescription: String?
     var downtimeDays: Int?
     var warrantyType: WarrantyClaimType?
@@ -96,6 +99,7 @@ struct ServiceLogDraft: Sendable, Hashable {
         laborCost: Double = 0,
         totalCostOverride: Double? = nil,
         resetComponentIDs: [UUID] = [],
+        checkedComponentIDs: [UUID] = [],
         symptomDescription: String? = nil,
         downtimeDays: Int? = nil,
         warrantyType: WarrantyClaimType? = nil,
@@ -114,6 +118,7 @@ struct ServiceLogDraft: Sendable, Hashable {
         self.laborCost = laborCost
         self.totalCostOverride = totalCostOverride
         self.resetComponentIDs = resetComponentIDs
+        self.checkedComponentIDs = checkedComponentIDs
         self.symptomDescription = symptomDescription
         self.downtimeDays = downtimeDays
         self.warrantyType = warrantyType
@@ -277,7 +282,32 @@ enum ServiceLogEngine: Sendable {
         return nonNegative(partsCost) + nonNegative(laborCost)
     }
 
-    /// Creates a 3-in-1 `ServiceLog`, batch-resets selected components for `.ordinary` logs via `WearEngine`,
+    /// Every category can link the components the intervention touched; no selection = plain entry.
+    /// Ordinary / General Maintenance links are Replaced; repair / warranty links are Replaced or Checked.
+    /// Exhaustive on purpose: a new category must decide.
+    static func resetsComponents(_ category: ServiceCategory) -> Bool {
+        switch category {
+        case .ordinary, .generalMaintenance, .unexpectedRepair, .warranty: true
+        }
+    }
+
+    /// Categories where a linked component can be Checked (history link, wear unchanged) instead of Replaced.
+    static func offersCheckOnly(_ category: ServiceCategory) -> Bool {
+        switch category {
+        case .unexpectedRepair, .warranty: true
+        case .ordinary, .generalMaintenance: false
+        }
+    }
+
+    /// Categories where components are suggested automatically (AI matching, title from names).
+    static func suggestsComponents(_ category: ServiceCategory) -> Bool {
+        switch category {
+        case .ordinary, .generalMaintenance: true
+        case .unexpectedRepair, .warranty: false
+        }
+    }
+
+    /// Creates a 3-in-1 `ServiceLog`, batch-resets selected components for categories where `resetsComponents` is true via `WearEngine`,
     /// syncs `vehicle.currentCounter` upward with an `OdometerLog(source: .serviceLog)`, and links `MediaAttachment`s.
     @discardableResult
     static func createServiceLog(
@@ -310,7 +340,7 @@ enum ServiceLogEngine: Sendable {
         var seenResetIDs = Set<UUID>()
         var resolvedResetIDs: [UUID] = []
         var resetComponents: [MaintenanceComponent] = []
-        if draft.category == .ordinary {
+        if resetsComponents(draft.category) {
             for componentID in draft.resetComponentIDs {
                 guard seenResetIDs.insert(componentID).inserted,
                       let component = componentsByID[componentID] else {
@@ -319,6 +349,41 @@ enum ServiceLogEngine: Sendable {
                 resolvedResetIDs.append(componentID)
                 resetComponents.append(component)
             }
+        }
+
+        // Checked components are only linked: never reset, never also replaced.
+        var resolvedCheckedIDs: [UUID] = []
+        var checkedComponents: [MaintenanceComponent] = []
+        if offersCheckOnly(draft.category) {
+            var seenCheckedIDs = Set<UUID>()
+            for componentID in draft.checkedComponentIDs {
+                guard !seenResetIDs.contains(componentID),
+                      seenCheckedIDs.insert(componentID).inserted,
+                      let component = componentsByID[componentID] else {
+                    continue
+                }
+                resolvedCheckedIDs.append(componentID)
+                checkedComponents.append(component)
+            }
+        }
+
+        // Snapshot before WearEngine.reset zeroes the baseline: the component history shows it.
+        let resetEvaluations = resetComponents.map { component in
+            WearEngine.evaluate(
+                component: component,
+                currentCounter: resolvedCounter,
+                usageUnit: vehicle.usageUnit,
+                referenceDate: draft.date
+            )
+        }
+
+        let checkedEvaluations = checkedComponents.map { component in
+            WearEngine.evaluate(
+                component: component,
+                currentCounter: resolvedCounter,
+                usageUnit: vehicle.usageUnit,
+                referenceDate: draft.date
+            )
         }
 
         let resolvedSymptom = draft.category == .unexpectedRepair
@@ -349,6 +414,11 @@ enum ServiceLogEngine: Sendable {
             laborCost: resolvedLaborCost,
             totalCost: resolvedTotalCost,
             resetComponentIDs: resolvedResetIDs,
+            resetComponentUsages: resetEvaluations.map(\.effectiveUsage),
+            resetComponentWearFractions: resetEvaluations.map(\.criticalIndex),
+            checkedComponentIDs: resolvedCheckedIDs,
+            checkedComponentUsages: checkedEvaluations.map(\.effectiveUsage),
+            checkedComponentWearFractions: checkedEvaluations.map(\.criticalIndex),
             symptomDescription: resolvedSymptom,
             downtimeDays: resolvedDowntime,
             warrantyType: resolvedWarrantyType,
@@ -419,10 +489,17 @@ enum ServiceLogEngine: Sendable {
     static func deleteServiceLog(
         _ log: ServiceLog,
         from vehicle: Vehicle?,
+        restoringWear: Bool = false,
         in modelContext: ModelContext
     ) throws -> [String] {
         let attachmentPaths = collectAttachmentPaths(for: log)
         let targetID = log.id
+
+        // Explicit user choice only: default keeps the current wear.
+        if restoringWear, let vehicle {
+            let outcome = ServiceLogWearRestore.outcome(for: log, vehicle: vehicle)
+            ServiceLogWearRestore.apply(outcome.restores, to: vehicle)
+        }
 
         vehicle?.serviceLogs.removeAll { $0.id == targetID }
         if let ownerVehicle = log.vehicle, ownerVehicle.id != vehicle?.id {

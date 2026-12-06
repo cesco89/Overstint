@@ -1596,4 +1596,170 @@ struct LocalizationTests {
         #expect(L10n.string("ai.error.timed_out", language: .it, bundle: .main) == "L'AI ha impiegato troppo tempo a rispondere. Compila i campi a mano o riprova più tardi.")
         #expect(L10n.format("wizard.bureaucracy.road_tax_confirm_registration_format", language: .en, bundle: .main, "5 Dec 2026") == "Registered on 5 Dec 2026")
     }
+
+    @Test("v1.0.2 Phase 3 maintenance keys resolve distinct en and it translations")
+    func phase3MaintenanceRuntimeStringResolution() {
+        let keys = [
+            "component.status.last_reset",
+            "component.status.effective_usage",
+            "component.cost_history.section",
+            "component.wear.edit_button",
+            "component.wear.sheet_title",
+            "component.wear.state_section",
+            "component.wear.preview_format",
+            "component.wear.correction_footer",
+            "component.cost_history.replaced_at_format",
+            "wizard.maintenance.row_wear_format",
+            "wizard.maintenance.row_paused",
+            "wizard.maintenance.heat_cycles_row_format",
+            "wizard.maintenance.edit_title",
+            "wizard.maintenance.delete_confirm_title_format",
+            "wizard.maintenance.delete_confirm_message",
+            "wizard.maintenance.automatic_value_note",
+            "wizard.maintenance.use_automatic",
+            "wizard.maintenance.age_unknown_note",
+            "wizard.maintenance.purchase_date_toggle",
+            "wizard.maintenance.purchase_date",
+            "wizard.maintenance.purchase_date_note",
+            "vehicle.component_add.condition",
+            "vehicle.component_add.condition_new",
+            "vehicle.component_add.condition_in_use",
+            "vehicle.component_add.in_use_note"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("vehicle.component_add.condition_in_use", language: .it, bundle: .main) == "Già in uso")
+        #expect(L10n.string("component.status.last_reset", language: .en, bundle: .main) == "Last service")
+        #expect(L10n.string("component.status.last_reset", language: .it, bundle: .main) == "Ultimo intervento")
+        #expect(L10n.string("component.status.effective_usage", language: .en, bundle: .main) == "Used since last service")
+        #expect(L10n.string("component.status.effective_usage", language: .it, bundle: .main) == "Usato dall'ultimo intervento")
+        #expect(L10n.format("component.wear.preview_format", language: .en, bundle: .main, "90%") == "Wear: 90%")
+        #expect(L10n.format("wizard.maintenance.delete_confirm_title_format", language: .it, bundle: .main, "Batteria") == "Eliminare Batteria?")
+        #expect(L10n.format("wizard.maintenance.heat_cycles_row_format", language: .en, bundle: .main, Int64(7), Int64(16)) == "7/16 cycles")
+        #expect(L10n.format("wizard.maintenance.heat_cycles_row_format", language: .it, bundle: .main, Int64(7), Int64(16)) == "7/16 cicli")
+    }
+
+    @Test("v1.0.2 Phase 3 purchase date keys resolve distinct en and it translations")
+    func phase3PurchaseDateRuntimeStringResolution() {
+        let keys = [
+            "vehicle.specs.purchase_toggle",
+            "vehicle.specs.purchase_date",
+            "vehicle.specs.purchase_hint"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("vehicle.specs.purchase_date", language: .it, bundle: .main) == "Data di acquisto")
+    }
+
+    @Test("v1.0.2 Phase 3 replaced or checked keys resolve distinct en and it translations")
+    func phase3ReplacedOrCheckedRuntimeStringResolution() {
+        let keys = [
+            "service.add.section.components_touched",
+            "service.add.components.touched_footer",
+            "service.add.components.replaced",
+            "service.add.components.checked",
+            "component.cost_history.checked_at_format",
+            "pdf.logbook.checked_components"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("service.add.components.checked", language: .it, bundle: .main) == "Controllato")
+    }
+
+    @Test("v1.0.2 Phase 3 wear editing keys resolve distinct en and it translations")
+    func phase3WearEditingRuntimeStringResolution() {
+        let keys = [
+            "component.wear.edit_footer",
+            "component.wear.edit_button",
+            "component.wear.sheet_title"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("component.wear.edit_button", language: .it, bundle: .main) == "Modifica usura")
+    }
+
+    @Test("v1.0.2 Phase 3 service delete wear keys resolve distinct en and it translations")
+    func phase3ServiceDeleteWearRuntimeStringResolution() {
+        let keys = [
+            "service.detail.delete.wear_message",
+            "service.detail.delete.restore_wear",
+            "service.detail.delete.keep_wear",
+            "service.detail.delete.kept_note"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("service.detail.delete.keep_wear", language: .it, bundle: .main) == "Elimina e mantieni l'usura attuale")
+    }
+
+    @Test("v1.0.2 Phase 3 service new component keys resolve distinct en and it translations")
+    func phase3ServiceNewComponentRuntimeStringResolution() {
+        let keys = [
+            "service.add.components.add_new",
+            "service.add.components.new_pending",
+            "service.add.components.remove_new"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("service.add.components.add_new", language: .it, bundle: .main) == "Aggiungi nuovo componente")
+    }
+
+    @Test("v1.0.2 Phase 3 gap fix keys resolve distinct en and it translations")
+    func phase3GapFixesRuntimeStringResolution() {
+        let keys = [
+            "service.add.components.checked_deselected_note",
+            "vehicle.logbook.checked_components_count"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.format("vehicle.logbook.checked_components_count", language: .it, bundle: .main, Int64(2)) == "2 componenti controllati")
+    }
 }

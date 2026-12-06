@@ -13,6 +13,14 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
     var laborCost: Double
     var totalCost: Double
     var resetComponentIDs: [UUID]
+    /// Components checked (not replaced) by this entry.
+    var checkedComponentIDs: [UUID]
+    /// True when the entry only checked the component; it is never a replacement.
+    var isCheckOnly: Bool
+    /// Usage since the previous replacement (vehicle unit); nil when unknown.
+    var usageAtReplacement: Double?
+    /// Dominant wear when replaced (1.0 = 100 %); nil for services saved before v1.0.2.
+    var wearAtReplacement: Double?
 
     /// Creates a component cost history snapshot entry.
     init(
@@ -26,7 +34,11 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
         partsCost: Double = 0,
         laborCost: Double = 0,
         totalCost: Double,
-        resetComponentIDs: [UUID] = []
+        resetComponentIDs: [UUID] = [],
+        usageAtReplacement: Double? = nil,
+        wearAtReplacement: Double? = nil,
+        checkedComponentIDs: [UUID] = [],
+        isCheckOnly: Bool = false
     ) {
         self.id = id
         self.date = date
@@ -39,6 +51,10 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
         self.laborCost = laborCost
         self.totalCost = totalCost
         self.resetComponentIDs = resetComponentIDs
+        self.usageAtReplacement = usageAtReplacement
+        self.wearAtReplacement = wearAtReplacement
+        self.checkedComponentIDs = checkedComponentIDs
+        self.isCheckOnly = isCheckOnly
     }
 
     /// Creates a `ComponentCostHistoryEntry` snapshot from a SwiftData `ServiceLog` model.
@@ -54,8 +70,35 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
             partsCost: serviceLog.partsCost,
             laborCost: serviceLog.laborCost,
             totalCost: serviceLog.totalCost,
-            resetComponentIDs: serviceLog.resetComponentIDs
+            resetComponentIDs: serviceLog.resetComponentIDs,
+            checkedComponentIDs: serviceLog.checkedComponentIDs
         )
+    }
+
+    /// Snapshot of `serviceLog` for the history of `componentID`, including its replacement snapshot.
+    init(serviceLog: ServiceLog, componentID: UUID) {
+        self.init(serviceLog: serviceLog)
+        if let snapshot = ComponentHistoryHelper.replacementSnapshot(
+            for: componentID,
+            resetComponentIDs: serviceLog.resetComponentIDs,
+            usages: serviceLog.resetComponentUsages,
+            wearFractions: serviceLog.resetComponentWearFractions
+        ) {
+            usageAtReplacement = snapshot.usage
+            wearAtReplacement = snapshot.wear
+        } else if !serviceLog.resetComponentIDs.contains(componentID),
+                  serviceLog.checkedComponentIDs.contains(componentID) {
+            isCheckOnly = true
+            if let snapshot = ComponentHistoryHelper.replacementSnapshot(
+                for: componentID,
+                resetComponentIDs: serviceLog.checkedComponentIDs,
+                usages: serviceLog.checkedComponentUsages,
+                wearFractions: serviceLog.checkedComponentWearFractions
+            ) {
+                usageAtReplacement = snapshot.usage
+                wearAtReplacement = snapshot.wear
+            }
+        }
     }
 }
 
@@ -67,7 +110,7 @@ enum ComponentHistoryHelper: Sendable {
         from entries: [ComponentCostHistoryEntry]
     ) -> [ComponentCostHistoryEntry] {
         entries
-            .filter { $0.resetComponentIDs.contains(componentID) }
+            .filter { $0.resetComponentIDs.contains(componentID) || $0.checkedComponentIDs.contains(componentID) }
             .sorted { lhs, rhs in
                 if lhs.date != rhs.date {
                     return lhs.date > rhs.date
@@ -79,12 +122,13 @@ enum ComponentHistoryHelper: Sendable {
             }
     }
 
-    /// Returns the most recent cost history entry matching `componentID`, or `nil` if none exist.
+    /// Returns the most recent replacement cost history entry matching `componentID`, or `nil` if none exist.
+    /// The cost of a check is not a replacement cost.
     static func lastCostPaid(
         for componentID: UUID,
         from entries: [ComponentCostHistoryEntry]
     ) -> ComponentCostHistoryEntry? {
-        costHistory(for: componentID, from: entries).first
+        costHistory(for: componentID, from: entries).first { !$0.isCheckOnly }
     }
 
     /// SwiftData `@Model` adapter returning sorted cost history entries for `componentID` from `serviceLogs`.
@@ -93,17 +137,53 @@ enum ComponentHistoryHelper: Sendable {
         from serviceLogs: [ServiceLog]
     ) -> [ComponentCostHistoryEntry] {
         let matchingEntries = serviceLogs
-            .filter { $0.resetComponentIDs.contains(componentID) }
-            .map(ComponentCostHistoryEntry.init(serviceLog:))
-        return costHistory(for: componentID, from: matchingEntries)
+            .filter { $0.resetComponentIDs.contains(componentID) || $0.checkedComponentIDs.contains(componentID) }
+            .map { ComponentCostHistoryEntry(serviceLog: $0, componentID: componentID) }
+        return fillingMissingReplacementUsage(costHistory(for: componentID, from: matchingEntries))
     }
 
-    /// SwiftData `@Model` adapter returning the most recent matching `ComponentCostHistoryEntry` for `componentID`.
+    /// Usage and wear stored for `componentID`; nil when the arrays are not aligned with the ids, the id is
+    /// missing or a value is not finite.
+    static func replacementSnapshot(
+        for componentID: UUID,
+        resetComponentIDs: [UUID],
+        usages: [Double],
+        wearFractions: [Double]
+    ) -> (usage: Double, wear: Double)? {
+        guard usages.count == resetComponentIDs.count,
+              wearFractions.count == resetComponentIDs.count,
+              let index = resetComponentIDs.firstIndex(of: componentID) else {
+            return nil
+        }
+        let usage = usages[index]
+        let wear = wearFractions[index]
+        guard usage.isFinite, wear.isFinite else { return nil }
+        return (max(0, usage), max(0, wear))
+    }
+
+    /// For entries sorted newest first: a missing usage becomes the odometer difference with the next older
+    /// entry when it is not negative. The oldest entry without a snapshot stays unknown.
+    static func fillingMissingReplacementUsage(
+        _ newestFirst: [ComponentCostHistoryEntry]
+    ) -> [ComponentCostHistoryEntry] {
+        var result = newestFirst
+        for index in result.indices where result[index].usageAtReplacement == nil && !result[index].isCheckOnly {
+            guard let olderIndex = result.indices.first(where: { $0 > index && !result[$0].isCheckOnly }) else { continue }
+            let difference = result[index].counterAtService - result[olderIndex].counterAtService
+            if difference.isFinite, difference >= 0 {
+                result[index].usageAtReplacement = difference
+            }
+        }
+        return result
+    }
+
+    /// SwiftData `@Model` adapter returning the most recent replacement `ComponentCostHistoryEntry` for `componentID`.
+    /// The cost of a check is not a replacement cost.
     static func lastCostPaid(
         for componentID: UUID,
         from serviceLogs: [ServiceLog]
     ) -> ComponentCostHistoryEntry? {
-        costHistory(for: componentID, from: serviceLogs).first
+        costHistory(for: componentID, from: serviceLogs).first { !$0.isCheckOnly }
     }
 }
 

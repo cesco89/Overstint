@@ -173,7 +173,7 @@ struct InvoiceParserAI: Sendable {
         )
 
         let effectiveCategory = parsed.category ?? .ordinary
-        let matchedComponentIDs: [UUID] = if effectiveCategory == .ordinary {
+        let matchedComponentIDs: [UUID] = if ServiceLogEngine.suggestsComponents(effectiveCategory) {
             AIParsingHelpers.matchComponentIDs(
                 from: parsed.matchedComponentNames,
                 searchFallbackText: ocrText,
