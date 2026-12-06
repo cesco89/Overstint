@@ -563,10 +563,7 @@ struct WizardMaintenanceStepView<StepHeader: View>: View {
                 vehicleCounter: max(0, currentCounter),
                 ageStart: ageStart,
                 showsAgeNote: showsAgeNote,
-                onDelete: item.isNew ? nil : { id in
-                    drafts.removeAll { $0.id == id }
-                    onChanged()
-                }
+                onDelete: deleteAction(isNew: item.isNew)
             ) { saved in
                 if item.isNew {
                     drafts.append(saved)
@@ -879,6 +876,16 @@ struct WizardMaintenanceStepView<StepHeader: View>: View {
     }
 
     @MainActor
+    /// Delete handler for the edit sheet; typed here so the closure keeps its main-actor isolation
+    /// (a closure inside a conditional expression loses it).
+    private func deleteAction(isNew: Bool) -> (@MainActor (UUID) -> Void)? {
+        if isNew { return nil }
+        return { id in
+            drafts.removeAll { $0.id == id }
+            onChanged()
+        }
+    }
+
     private func cancelAISuggestions() {
         activeAIToken = nil
         aiSuggestionTask?.cancel()
