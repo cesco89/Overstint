@@ -1066,7 +1066,7 @@ struct ComponentDetailView: View {
         }
         guard !parts.isEmpty else { return nil }
         return L10n.format(
-            "component.cost_history.replaced_at_format",
+            entry.isCheckOnly ? "component.cost_history.checked_at_format" : "component.cost_history.replaced_at_format",
             language: activeLanguage,
             parts.joined(separator: " · ")
         )

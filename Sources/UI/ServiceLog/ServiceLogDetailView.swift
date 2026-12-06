@@ -304,13 +304,22 @@ struct ServiceLogDetailView: View {
             componentsResetCard
         case .unexpectedRepair:
             unexpectedRepairCard
+            if !deduplicatedLinkedIDs.isEmpty {
+                componentsResetCard
+            }
         case .warranty:
             warrantyDetailsCard
+            if !deduplicatedLinkedIDs.isEmpty {
+                componentsResetCard
+            }
         }
     }
 
     private var componentsResetCard: some View {
-        let orderedIDs = deduplicatedResetIDs
+        let orderedIDs = deduplicatedLinkedIDs
+        let replacedCount = deduplicatedResetIDs.count
+        let replacedSet = Set(serviceLog.resetComponentIDs)
+        let checkedSet = Set(serviceLog.checkedComponentIDs)
         let componentsByID = Dictionary(
             vehicle.components.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
@@ -323,9 +332,9 @@ struct ServiceLogDetailView: View {
 
                 Spacer()
 
-                if !orderedIDs.isEmpty {
+                if replacedCount > 0 {
                     OverstintPillBadge(
-                        verbatim: "\(orderedIDs.count)",
+                        verbatim: "\(replacedCount)",
                         systemImage: "arrow.counterclockwise",
                         tint: .blue
                     )
@@ -369,6 +378,14 @@ struct ServiceLogDetailView: View {
                                 }
 
                                 Spacer(minLength: OverstintSpacing.xs)
+
+                                if checkedSet.contains(componentID) && !replacedSet.contains(componentID) {
+                                    OverstintPillBadge(
+                                        titleKey: "service.add.components.checked",
+                                        systemImage: "checkmark.circle",
+                                        tint: .secondary
+                                    )
+                                }
 
                                 StatusBadge(status: evaluation.status, prefixLabel: component.name)
 
@@ -611,6 +628,12 @@ struct ServiceLogDetailView: View {
     private var deduplicatedResetIDs: [UUID] {
         var seen = Set<UUID>()
         return serviceLog.resetComponentIDs.filter { seen.insert($0).inserted }
+    }
+
+    private var deduplicatedLinkedIDs: [UUID] {
+        var seen = Set<UUID>(deduplicatedResetIDs)
+        let checked = serviceLog.checkedComponentIDs.filter { seen.insert($0).inserted }
+        return deduplicatedResetIDs + checked
     }
 
     private var sortedAttachments: [MediaAttachment] {
