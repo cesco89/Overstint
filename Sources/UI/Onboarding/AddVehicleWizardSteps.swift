@@ -514,6 +514,19 @@ struct WizardMaintenanceStepView<StepHeader: View>: View {
                         onChanged: onChanged
                     )
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button {
+                            draftPendingDeletion = draft
+                        } label: {
+                            Label(L10n.string("common.delete", language: activeLanguage), systemImage: "trash")
+                        }
+                        .tint(.red)
+                    }
+                    .contextMenu {
+                        Button {
+                            sheetItem = WizardComponentSheetItem(draft: draft, isNew: false)
+                        } label: {
+                            Label(L10n.string("common.edit", language: activeLanguage), systemImage: "pencil")
+                        }
                         Button(role: .destructive) {
                             draftPendingDeletion = draft
                         } label: {
@@ -549,7 +562,11 @@ struct WizardMaintenanceStepView<StepHeader: View>: View {
                 usageUnit: usageUnit,
                 vehicleCounter: max(0, currentCounter),
                 ageStart: ageStart,
-                showsAgeNote: showsAgeNote
+                showsAgeNote: showsAgeNote,
+                onDelete: item.isNew ? nil : { id in
+                    drafts.removeAll { $0.id == id }
+                    onChanged()
+                }
             ) { saved in
                 if item.isNew {
                     drafts.append(saved)
