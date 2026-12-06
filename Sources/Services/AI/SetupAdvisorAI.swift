@@ -15,9 +15,18 @@ struct SetupAdvisorSuggestionResult: Sendable, Hashable {
 /// and user-disabled component protection.
 struct SetupAdvisorAI: Sendable {
     private let aiService: any LocalAIServiceProviding
+    private let aiTimeout: Duration
+    private let aiGate: OnDeviceAIGate
 
-    init(aiService: any LocalAIServiceProviding = LocalAIService.shared) {
+    /// `aiTimeout` and `aiGate` are injectable for tests; the app uses 20 s and the Setup Advisor's own gate.
+    init(
+        aiService: any LocalAIServiceProviding = LocalAIService.shared,
+        aiTimeout: Duration = OnDeviceAIRequest.defaultTimeout,
+        aiGate: OnDeviceAIGate = .setupAdvisor
+    ) {
         self.aiService = aiService
+        self.aiTimeout = aiTimeout
+        self.aiGate = aiGate
     }
 
     /// Returns the runtime availability of the underlying on-device AI service.
@@ -27,6 +36,7 @@ struct SetupAdvisorAI: Sendable {
 
     /// Requests vehicle-tailored maintenance intervals and 2-3 key checks in `request.language`,
     /// returning sanitized draft updates while preserving disabled and paused user selections.
+    /// Throws AIServiceError.timedOut when the model does not answer in time or a request is still running.
     func advise(
         request: SetupAdvisorRequest,
         currentDrafts: [WizardComponentDraft]
@@ -38,7 +48,10 @@ struct SetupAdvisorAI: Sendable {
             throw AIServiceError.unavailable(reason)
         }
 
-        let plan = try await aiService.suggestMaintenancePlan(request)
+        let service = aiService
+        let plan = try await OnDeviceAIRequest.perform(timeout: aiTimeout, gate: aiGate) {
+            try await service.suggestMaintenancePlan(request)
+        }
         let mapped = Self.applyPlan(
             plan,
             to: currentDrafts,

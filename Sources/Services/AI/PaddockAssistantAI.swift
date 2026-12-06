@@ -36,10 +36,21 @@ struct PaddockAssistantAI: Sendable {
     private static let validLapSecondsRange: ClosedRange<Double> = 1.0...3_600.0
 
     private let aiService: any LocalAIServiceProviding
+    private let aiTimeout: Duration
+    private let noteGate: OnDeviceAIGate
+    private let briefingGate: OnDeviceAIGate
 
-    /// Creates a paddock AI orchestrator backed by the provided `LocalAIServiceProviding`.
-    init(aiService: any LocalAIServiceProviding = LocalAIService.shared) {
+    /// `aiTimeout` and the gates are injectable for tests; the app uses 20 s and one gate per feature.
+    init(
+        aiService: any LocalAIServiceProviding = LocalAIService.shared,
+        aiTimeout: Duration = OnDeviceAIRequest.defaultTimeout,
+        noteGate: OnDeviceAIGate = .paddockNote,
+        briefingGate: OnDeviceAIGate = .circuitBriefing
+    ) {
         self.aiService = aiService
+        self.aiTimeout = aiTimeout
+        self.noteGate = noteGate
+        self.briefingGate = briefingGate
     }
 
     /// Returns current on-device Apple Intelligence availability status.
@@ -63,11 +74,14 @@ struct PaddockAssistantAI: Sendable {
             throw AIServiceError.unavailable(reason)
         }
 
-        let parsed = try await aiService.parsePaddockSessionNote(
-            text: trimmed,
-            pressureUnit: pressureUnit,
-            language: language
-        )
+        let service = aiService
+        let parsed = try await OnDeviceAIRequest.perform(timeout: aiTimeout, gate: noteGate) {
+            try await service.parsePaddockSessionNote(
+                text: trimmed,
+                pressureUnit: pressureUnit,
+                language: language
+            )
+        }
 
         return Self.makeSessionPrefill(
             from: parsed,
@@ -146,7 +160,10 @@ struct PaddockAssistantAI: Sendable {
         }
 
         do {
-            let generated = try await aiService.generateCircuitBriefing(input)
+            let service = aiService
+            let generated = try await OnDeviceAIRequest.perform(timeout: aiTimeout, gate: briefingGate) {
+                try await service.generateCircuitBriefing(input)
+            }
             let sanitizedSummary = AIParsingHelpers.sanitizedOptionalText(generated.summary)
             var sanitizedBullets = Self.sanitizeBullets(generated.bulletPoints, limit: 4)
 

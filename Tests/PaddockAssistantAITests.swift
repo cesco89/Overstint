@@ -3,7 +3,7 @@ import SwiftData
 import Testing
 @testable import Overstint
 
-@Suite("PaddockAssistantAI")
+@Suite("PaddockAssistantAI", .serialized)
 struct PaddockAssistantAITests {
     private static let utcCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -895,5 +895,126 @@ struct PaddockAssistantAITests {
         #expect(psiTargets.contains("Freddo:"))
         #expect(psiTargets.contains("Caldo:"))
         #expect(psiTargets.contains("psi"))
+    }
+
+    @Test("A model that never answers makes the paddock note time out and a busy gate answers at once")
+    func stuckModelNoteTimesOut() async throws {
+        let gate = OnDeviceAIGate()
+        let assistant = PaddockAssistantAI(
+            aiService: StuckLocalAIService(),
+            aiTimeout: .milliseconds(200),
+            noteGate: gate
+        )
+        let clock = ContinuousClock()
+
+        let firstElapsed = await clock.measure {
+            await #expect(throws: AIServiceError.timedOut) {
+                _ = try await assistant.parseSessionNote(
+                    text: "TEST anteriore 2.1 posteriore 1.9",
+                    pressureUnit: .bar,
+                    language: .it
+                )
+            }
+        }
+        #expect(firstElapsed < .seconds(5))
+
+        let busyAssistant = PaddockAssistantAI(
+            aiService: StuckLocalAIService(),
+            aiTimeout: .seconds(30),
+            noteGate: gate
+        )
+        let secondElapsed = await clock.measure {
+            await #expect(throws: AIServiceError.timedOut) {
+                _ = try await busyAssistant.parseSessionNote(
+                    text: "TEST anteriore 2.1 posteriore 1.9",
+                    pressureUnit: .bar,
+                    language: .it
+                )
+            }
+        }
+        #expect(secondElapsed < .seconds(1))
+
+        let emptyAssistant = PaddockAssistantAI(
+            aiService: StuckLocalAIService(),
+            aiTimeout: .milliseconds(200),
+            noteGate: OnDeviceAIGate()
+        )
+        await #expect(throws: AIServiceError.emptyInput) {
+            _ = try await emptyAssistant.parseSessionNote(
+                text: "  ",
+                pressureUnit: .bar,
+                language: .it
+            )
+        }
+    }
+
+    @Test("A model that never answers makes the circuit briefing fall back within the bound")
+    func stuckModelBriefingFallsBack() async throws {
+        let (testBundle, rootURL) = try Self.makeTestLocalizationBundle()
+        defer { try? FileManager.default.removeItem(at: rootURL) }
+
+        let referenceDate = try Self.makeDate(year: 2026, month: 7, day: 18)
+        let input = CircuitBriefingInput(
+            vehicleName: "Aprilia RSV4",
+            vehicleType: .motorcycle,
+            usageUnit: .kilometers,
+            circuitName: "Misano",
+            weatherCondition: .sunny,
+            ambientTempC: 27,
+            trackTempC: 42,
+            pressureUnit: .bar,
+            temperatureUnit: .celsius,
+            previousCircuitSessionsCount: 4,
+            language: .en
+        )
+        let locale = Locale(identifier: "en_US")
+        let expected = PaddockAssistantAI.fallbackCircuitBriefing(
+            for: input,
+            locale: locale,
+            bundle: testBundle
+        )
+
+        let gate = OnDeviceAIGate()
+        let assistant = PaddockAssistantAI(
+            aiService: StuckLocalAIService(),
+            aiTimeout: .milliseconds(200),
+            briefingGate: gate
+        )
+        let clock = ContinuousClock()
+
+        var first: CircuitBriefingResult?
+        let firstElapsed = await clock.measure {
+            first = await assistant.generateCircuitBriefing(
+                input: input,
+                locale: locale,
+                referenceDate: referenceDate,
+                bundle: testBundle
+            )
+        }
+        let firstResult = try #require(first)
+        #expect(firstElapsed < .seconds(5))
+        #expect(firstResult.isAIGenerated == false)
+        #expect(firstResult.summary == expected.summary)
+        #expect(firstResult.bulletPoints == expected.bulletPoints)
+
+        let busyAssistant = PaddockAssistantAI(
+            aiService: StuckLocalAIService(),
+            aiTimeout: .seconds(30),
+            briefingGate: gate
+        )
+        var second: CircuitBriefingResult?
+        let secondElapsed = await clock.measure {
+            second = await busyAssistant.generateCircuitBriefing(
+                input: input,
+                locale: locale,
+                referenceDate: referenceDate,
+                bundle: testBundle
+            )
+        }
+        let secondResult = try #require(second)
+        #expect(secondElapsed < .seconds(1))
+        #expect(secondResult.isAIGenerated == false)
+        #expect(secondResult.summary == expected.summary)
+        #expect(secondResult.bulletPoints == expected.bulletPoints)
     }
 }

@@ -4,7 +4,7 @@ import Testing
 import UIKit
 @testable import Overstint
 
-@Suite("InvoiceParserAI")
+@Suite("InvoiceParserAI", .serialized)
 struct InvoiceParserAITests {
     private static let utcCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -517,5 +517,86 @@ struct InvoiceParserAITests {
         #expect(warrantyPrefill.attachmentPaths == expectedWarrantyPaths)
 
         #expect(InvoiceParserAI.fallbackOCRNotes("   \n\t  ") == nil)
+    }
+
+    @Test("A model that never answers gives the OCR-notes fallback with timedOut; a busy gate does the same at once")
+    func stuckModelFallsBackToOCRNotes() async throws {
+        let tempDir = try Self.makeTempMediaDirectory()
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let mediaStore = LocalMediaStore(baseDirectory: tempDir)
+        let ocrText = "TEST OFFICINA\nTagliando TEST\nTotale: 120,00 EUR"
+        let gate = OnDeviceAIGate()
+        let parser = InvoiceParserAI(
+            aiService: StuckLocalAIService(),
+            ocrService: MockInvoiceOCRService(
+                behavior: .success(InvoiceOCRResult(text: ocrText, pageCount: 1, usedEmbeddedPDFText: false))
+            ),
+            mediaStore: mediaStore,
+            aiTimeout: .milliseconds(200),
+            aiGate: gate
+        )
+        let vehicleContext = AIVehicleContext(name: "TEST CAR", vehicleType: .car)
+        let imageData = try Self.makeSampleImageData(asJPEG: true)
+        let clock = ContinuousClock()
+        let start = clock.now
+        let result = try await parser.parseInvoice(
+            input: .imageData(imageData),
+            vehicleContext: vehicleContext,
+            language: .it,
+            calendar: Self.utcCalendar
+        )
+        #expect(start.duration(to: clock.now) < .seconds(5))
+        #expect(result.aiError == .timedOut)
+        #expect(result.parsedData == nil)
+        #expect(result.prefill.notes == ocrText)
+        #expect(result.prefill.attachmentPaths.count == 1)
+
+        let busyStart = clock.now
+        let busy = try await parser.parseInvoice(
+            input: .imageData(imageData),
+            vehicleContext: vehicleContext,
+            language: .it,
+            attachDocumentImage: false,
+            calendar: Self.utcCalendar
+        )
+        #expect(busyStart.duration(to: clock.now) < .seconds(1))
+        #expect(busy.aiError == .timedOut)
+        #expect(busy.prefill.notes == ocrText)
+    }
+
+    @Test("Cancelling a scan while the model is stuck rethrows CancellationError promptly")
+    func cancelDuringStuckModel() async throws {
+        let tempDir = try Self.makeTempMediaDirectory()
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let parser = InvoiceParserAI(
+            aiService: StuckLocalAIService(),
+            ocrService: MockInvoiceOCRService(
+                behavior: .success(InvoiceOCRResult(text: "TEST", pageCount: 1, usedEmbeddedPDFText: false))
+            ),
+            mediaStore: LocalMediaStore(baseDirectory: tempDir),
+            aiTimeout: .seconds(30),
+            aiGate: OnDeviceAIGate()
+        )
+        let imageData = try Self.makeSampleImageData(asJPEG: true)
+        let task = Task {
+            try await parser.parseInvoice(
+                input: .imageData(imageData),
+                vehicleContext: AIVehicleContext(name: "TEST CAR", vehicleType: .car),
+                language: .en,
+                attachDocumentImage: false
+            )
+        }
+        try await Task.sleep(for: .milliseconds(200))
+        let clock = ContinuousClock()
+        let start = clock.now
+        task.cancel()
+        let outcome = await task.result
+        #expect(start.duration(to: clock.now) < .seconds(5))
+        switch outcome {
+        case .success:
+            Issue.record("A cancelled scan must not return a result")
+        case .failure(let error):
+            #expect(error is CancellationError)
+        }
     }
 }

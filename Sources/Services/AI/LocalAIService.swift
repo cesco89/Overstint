@@ -70,6 +70,8 @@ enum AIServiceError: Error, Sendable, Hashable {
     case unsupportedLocale
     case decodingFailed
     case generationFailed(String)
+    /// The on-device model did not answer within the time bound, or the feature's previous request still runs.
+    case timedOut
 
     /// Underlying unavailability reason when the error is `.unavailable`, else `nil`.
     var unavailabilityReason: AIUnavailabilityReason? {
@@ -98,6 +100,8 @@ enum AIServiceError: Error, Sendable, Hashable {
             "ai.error.decoding_failed"
         case .generationFailed:
             "ai.error.generation_failed"
+        case .timedOut:
+            "ai.error.timed_out"
         }
     }
 }
@@ -628,6 +632,24 @@ enum AIPromptBudget: Sendable {
     static let maxInputEstimatedTokens = maxContextTokens - reservedInstructionAndOutputTokens
     /// Output cap for document reading: the structured answer has at most 6 short fields.
     static let documentMaxResponseTokens = 300
+    /// Output caps of the feature calls: a guard against a runaway generation, 1.6-2x a complete answer, so a
+    /// correct answer is never cut. A cut answer cannot be decoded into its typed result: it fails as an error
+    /// and the feature's fallback is used, never a partial value.
+    static let setupAdvisorMaxResponseTokens = 800
+    static let invoiceMaxResponseTokens = 900
+    static let quickEntryMaxResponseTokens = 900
+    static let garageInsightsMaxResponseTokens = 600
+    static let paddockNoteMaxResponseTokens = 700
+    static let circuitBriefingMaxResponseTokens = 800
+    /// Every feature cap, for checks.
+    static let featureMaxResponseTokens = [
+        setupAdvisorMaxResponseTokens,
+        invoiceMaxResponseTokens,
+        quickEntryMaxResponseTokens,
+        garageInsightsMaxResponseTokens,
+        paddockNoteMaxResponseTokens,
+        circuitBriefingMaxResponseTokens
+    ]
 
     private static let truncationSuffix = "\n..."
 
@@ -762,7 +784,8 @@ struct LocalAIService: LocalAIServiceProviding {
             let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: Prompt(promptText),
-                generating: GenerableSetupAdvisorPlan.self
+                generating: GenerableSetupAdvisorPlan.self,
+                options: generationOptions(maxResponseTokens: AIPromptBudget.setupAdvisorMaxResponseTokens)
             )
             let generated = response.content
             return SetupAdvisorPlan(
@@ -826,7 +849,8 @@ struct LocalAIService: LocalAIServiceProviding {
             let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: Prompt(promptText),
-                generating: GenerableParsedInvoiceData.self
+                generating: GenerableParsedInvoiceData.self,
+                options: generationOptions(maxResponseTokens: AIPromptBudget.invoiceMaxResponseTokens)
             )
             let generated = response.content
             return ParsedInvoiceData(
@@ -894,7 +918,8 @@ struct LocalAIService: LocalAIServiceProviding {
             let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: Prompt(promptText),
-                generating: GenerableQuickEntryParsedData.self
+                generating: GenerableQuickEntryParsedData.self,
+                options: generationOptions(maxResponseTokens: AIPromptBudget.quickEntryMaxResponseTokens)
             )
             let generated = response.content
             return QuickEntryParsedData(
@@ -967,7 +992,8 @@ struct LocalAIService: LocalAIServiceProviding {
             let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: Prompt(promptText),
-                generating: GenerableGarageInsights.self
+                generating: GenerableGarageInsights.self,
+                options: generationOptions(maxResponseTokens: AIPromptBudget.garageInsightsMaxResponseTokens)
             )
             var seen: Set<String> = []
             var sanitized: [String] = []
@@ -1037,7 +1063,8 @@ struct LocalAIService: LocalAIServiceProviding {
             let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: Prompt(promptText),
-                generating: GenerablePaddockSessionNote.self
+                generating: GenerablePaddockSessionNote.self,
+                options: generationOptions(maxResponseTokens: AIPromptBudget.paddockNoteMaxResponseTokens)
             )
             let generated = response.content
             return PaddockSessionNoteParsedData(
@@ -1126,7 +1153,8 @@ struct LocalAIService: LocalAIServiceProviding {
             let session = LanguageModelSession(instructions: instructions)
             let response = try await session.respond(
                 to: Prompt(promptText),
-                generating: GenerableCircuitBriefing.self
+                generating: GenerableCircuitBriefing.self,
+                options: generationOptions(maxResponseTokens: AIPromptBudget.circuitBriefingMaxResponseTokens)
             )
             let summary = AIParsingHelpers.sanitizedOptionalText(response.content.summary)
             var seen: Set<String> = []
@@ -1410,11 +1438,16 @@ struct LocalAIService: LocalAIServiceProviding {
         var bulletPoints: [String]
     }
 
-    /// Caps the structured answer of a document read, so a runaway generation cannot go on.
-    private func documentGenerationOptions() -> GenerationOptions {
+    /// Caps a structured answer, so a runaway generation cannot go on.
+    private func generationOptions(maxResponseTokens: Int) -> GenerationOptions {
         var options = GenerationOptions()
-        options.maximumResponseTokens = AIPromptBudget.documentMaxResponseTokens
+        options.maximumResponseTokens = maxResponseTokens
         return options
+    }
+
+    /// Caps the structured answer of a document read.
+    private func documentGenerationOptions() -> GenerationOptions {
+        generationOptions(maxResponseTokens: AIPromptBudget.documentMaxResponseTokens)
     }
 
     func parseRegistrationDocument(ocrText: String, language: AppLanguage) async throws -> ParsedRegistrationDocument {

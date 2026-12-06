@@ -305,7 +305,8 @@ struct LocalAIServiceTests {
             .refused,
             .unsupportedLocale,
             .decodingFailed,
-            .generationFailed("failure")
+            .generationFailed("failure"),
+            .timedOut
         ]
         let errorKeys = errors.map { $0.localizationKey }
         for key in errorKeys {
@@ -316,6 +317,7 @@ struct LocalAIServiceTests {
         #expect(uniqueErrorKeys.count == errorKeys.count)
         #expect(AIServiceError.unavailable(.modelNotReady).unavailabilityReason == .modelNotReady)
         #expect(AIServiceError.emptyInput.unavailabilityReason == nil)
+        #expect(AIServiceError.timedOut.localizationKey == "ai.error.timed_out")
     }
 
     @MainActor
@@ -419,5 +421,17 @@ struct LocalAIServiceTests {
         let mockProvider: any LocalAIServiceProviding = MockLocalAIService(mockStatus: .available, plan: mockPlan)
         let suggested = try await mockProvider.suggestMaintenancePlan(request)
         #expect(suggested == mockPlan)
+    }
+
+    @Test("Feature response caps leave room for a complete answer and stay inside the output reserve")
+    func featureResponseCapsAreGenerous() {
+        let caps = AIPromptBudget.featureMaxResponseTokens
+        #expect(caps.count == 6)
+        for cap in caps {
+            #expect(cap > AIPromptBudget.documentMaxResponseTokens)
+            #expect(cap < AIPromptBudget.reservedInstructionAndOutputTokens)
+        }
+        #expect(AIPromptBudget.invoiceMaxResponseTokens >= 2 * 450)
+        #expect(AIPromptBudget.quickEntryMaxResponseTokens >= 2 * 450)
     }
 }

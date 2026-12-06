@@ -9,12 +9,18 @@ struct GarageInsightsAI: Sendable {
     private let aiService: any LocalAIServiceProviding
     private let defaultsSuiteName: String?
     private let cacheTTL: TimeInterval
+    private let aiTimeout: Duration
+    private let aiGate: OnDeviceAIGate
 
     init(
         aiService: any LocalAIServiceProviding = LocalAIService.shared,
         defaultsSuiteName: String? = nil,
-        cacheTTL: TimeInterval = 7 * 86_400
+        cacheTTL: TimeInterval = 7 * 86_400,
+        aiTimeout: Duration = OnDeviceAIRequest.defaultTimeout,
+        aiGate: OnDeviceAIGate = .garageInsights
     ) {
+        self.aiTimeout = aiTimeout
+        self.aiGate = aiGate
         self.aiService = aiService
         self.defaultsSuiteName = defaultsSuiteName
         self.cacheTTL = max(0, cacheTTL)
@@ -109,7 +115,10 @@ struct GarageInsightsAI: Sendable {
         )
 
         do {
-            let rawInsights = try await aiService.generateGarageInsights(input)
+            let service = aiService
+            let rawInsights = try await OnDeviceAIRequest.perform(timeout: aiTimeout, gate: aiGate) {
+                try await service.generateGarageInsights(input)
+            }
             var sanitized = Self.sanitizeInsights(rawInsights, limit: 3)
             guard !sanitized.isEmpty else {
                 return GarageInsightsResult(

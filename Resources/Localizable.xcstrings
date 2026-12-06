@@ -523,6 +523,24 @@
         }
       }
     },
+    "ai.error.timed_out": {
+      "comment": "On-device AI did not answer in time (or is still busy with an earlier request); the user can fill in the fields manually",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI took too long to answer. Fill in the fields manually or try again later."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'AI ha impiegato troppo tempo a rispondere. Compila i campi a mano o riprova più tardi."
+          }
+        }
+      }
+    },
     "ai.error.unavailable": {
       "comment": "Error when Apple Intelligence is unavailable for inference",
       "extractionState": "manual",
@@ -21439,6 +21457,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inserisci la data di prima immatricolazione per aggiornare la scadenza del bollo da questa ricevuta."
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.road_tax_confirm_registration_format": {
+      "comment": "Wizard road tax card button: confirms the shown first registration date (e.g. a vehicle registered today); %@ = date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registered on %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima immatricolazione il %@"
           }
         }
       }
