@@ -692,6 +692,16 @@ struct VehicleDetailView: View {
                 }
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                Button {
+                    componentForWearEdit = item.component
+                } label: {
+                    Label(
+                        L10n.string("component.wear.edit_button", language: activeLanguage),
+                        systemImage: "slider.horizontal.3"
+                    )
+                }
+            }
 
             Menu {
                 Button {
@@ -983,9 +993,9 @@ struct VehicleDetailView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                if (log.category == .ordinary && resetCount > 0) || attachmentCount > 0 {
+                if (ServiceLogEngine.resetsComponents(log.category) && resetCount > 0) || attachmentCount > 0 {
                     HStack(spacing: OverstintSpacing.xs) {
-                        if log.category == .ordinary && resetCount > 0 {
+                        if ServiceLogEngine.resetsComponents(log.category) && resetCount > 0 {
                             OverstintPillBadge(
                                 verbatim: "\(resetCount)",
                                 systemImage: "arrow.counterclockwise",
