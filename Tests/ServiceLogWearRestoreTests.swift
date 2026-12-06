@@ -372,4 +372,132 @@ struct ServiceLogWearRestoreTests {
         #expect(keepOil.lastResetCounter == 57_000)
         #expect(abs(Self.criticalIndex(of: keepOil, vehicle: keepVehicle) - 0.1) < 1e-9)
     }
+
+
+    @MainActor
+    private static func makeComponent(
+        _ name: String,
+        category: ComponentCategory,
+        interval: Double,
+        lastReset: Double,
+        vehicle: Vehicle,
+        in context: ModelContext
+    ) throws -> MaintenanceComponent {
+        let component = MaintenanceComponent(
+            vehicle: vehicle,
+            name: name,
+            category: category,
+            triggerMode: .usageOnly,
+            usageInterval: interval,
+            lastResetCounter: lastReset,
+            lastResetDate: try makeDate(year: 2026, month: 1, day: 10)
+        )
+        context.insert(component)
+        vehicle.components.append(component)
+        return component
+    }
+
+    @MainActor
+    @Test("Deleting a repair restores replaced pads and ignores the checked chain")
+    func deletingRepairRestoresReplacedAndIgnoresChecked() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (vehicle, _) = try Self.makeFixture(in: context)
+        let pads = try Self.makeComponent(
+            "Brake Pads", category: .brakePadsFront, interval: 20_000, lastReset: 41_000,
+            vehicle: vehicle, in: context
+        )
+        let chain = try Self.makeComponent(
+            "Chain", category: .chainDrive, interval: 25_000, lastReset: 40_000,
+            vehicle: vehicle, in: context
+        )
+
+        let draft = ServiceLogDraft(
+            category: .unexpectedRepair,
+            title: "Synthetic repair",
+            date: try Self.makeDate(year: 2026, month: 11, day: 1),
+            counterAtService: 57_000,
+            resetComponentIDs: [pads.id],
+            checkedComponentIDs: [chain.id]
+        )
+        let log = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context).serviceLog
+        DashboardEngine.applyOdometerUpdate(vehicle: vehicle, newCounter: 57_500, in: context)
+
+        let outcome = ServiceLogWearRestore.outcome(for: log, vehicle: vehicle)
+        #expect(outcome.restores.count == 1)
+        #expect(outcome.restores.first?.componentID == pads.id)
+        #expect(outcome.restores.first?.used == 16_500)
+        #expect(outcome.keptComponentIDs.isEmpty)
+
+        _ = try ServiceLogEngine.deleteServiceLog(log, from: vehicle, restoringWear: true, in: context)
+        #expect(pads.lastResetCounter == 41_000)
+        #expect(abs(Self.criticalIndex(of: pads, vehicle: vehicle) - 0.825) < 1e-9)
+        #expect(chain.lastResetCounter == 40_000)
+        let chainEvaluation = WearEngine.evaluate(
+            component: chain,
+            currentCounter: vehicle.currentCounter,
+            usageUnit: vehicle.usageUnit
+        )
+        #expect(chainEvaluation.effectiveUsage == 17_500)
+    }
+
+    @MainActor
+    @Test("Check-only entry gives the normal delete")
+    func checkOnlyEntryGivesNormalDelete() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (vehicle, _) = try Self.makeFixture(in: context)
+        let chain = try Self.makeComponent(
+            "Chain", category: .chainDrive, interval: 25_000, lastReset: 40_000,
+            vehicle: vehicle, in: context
+        )
+
+        let draft = ServiceLogDraft(
+            category: .warranty,
+            title: "Synthetic warranty",
+            date: try Self.makeDate(year: 2026, month: 11, day: 1),
+            counterAtService: 57_000,
+            checkedComponentIDs: [chain.id]
+        )
+        let log = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context).serviceLog
+
+        let outcome = ServiceLogWearRestore.outcome(for: log, vehicle: vehicle)
+        #expect(outcome.restores.isEmpty)
+        #expect(outcome.keptComponentIDs.isEmpty)
+
+        _ = try ServiceLogEngine.deleteServiceLog(log, from: vehicle, restoringWear: true, in: context)
+        #expect(chain.lastResetCounter == 40_000)
+    }
+
+    @MainActor
+    @Test("A later check does not block restore")
+    func laterCheckDoesNotBlockRestore() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (vehicle, oil) = try Self.makeFixture(in: context)
+
+        let replaced = Self.logService(
+            .ordinary,
+            on: try Self.makeDate(year: 2026, month: 11, day: 1),
+            at: 57_000,
+            resetting: [oil],
+            vehicle: vehicle,
+            in: context
+        )
+        DashboardEngine.applyOdometerUpdate(vehicle: vehicle, newCounter: 57_300, in: context)
+        let checkDraft = ServiceLogDraft(
+            category: .unexpectedRepair,
+            title: "Synthetic check",
+            date: try Self.makeDate(year: 2026, month: 11, day: 20),
+            counterAtService: 57_300,
+            checkedComponentIDs: [oil.id]
+        )
+        ServiceLogEngine.createServiceLog(draft: checkDraft, for: vehicle, in: context)
+
+        let outcome = ServiceLogWearRestore.outcome(for: replaced, vehicle: vehicle)
+        #expect(outcome.restores.count == 1)
+        #expect(outcome.restores.first?.componentID == oil.id)
+        #expect(outcome.restores.first?.used == 7_300)
+        #expect(outcome.keptComponentIDs.isEmpty)
+    }
 }
