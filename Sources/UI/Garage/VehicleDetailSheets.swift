@@ -17,6 +17,7 @@ struct AddComponentSheet: View {
     @State private var hasManuallyEditedName: Bool = false
     @State private var triggerMode: TriggerMode = .bothFirstWins
     @State private var usageInterval: Double? = 10_000
+    @State private var usageIntervalText: String = ""
     @State private var initialWearUsed: Double? = nil
     @State private var isNewComponent: Bool = true
     @State private var typedLastServiceDate: Date? = nil
@@ -108,6 +109,16 @@ struct AddComponentSheet: View {
         )
     }
 
+    private var intervalTextBinding: Binding<String> {
+        Binding(
+            get: { usageIntervalText },
+            set: { newText in
+                usageIntervalText = newText
+                usageInterval = NumberFieldText.parse(newText, language: activeLanguage)
+            }
+        )
+    }
+
     private var usedBinding: Binding<Double> {
         Binding(
             get: {
@@ -168,8 +179,7 @@ struct AddComponentSheet: View {
                             Spacer()
                             TextField(
                                 L10n.string("component.config.usage_interval_placeholder", language: activeLanguage),
-                                value: $usageInterval,
-                                format: .number.precision(.fractionLength(0...1))
+                                text: intervalTextBinding
                             )
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
@@ -379,6 +389,7 @@ struct AddComponentSheet: View {
                 guard !hasInitializedDefaults else { return }
                 hasInitializedDefaults = true
                 usageInterval = defaultUsageInterval(for: vehicle.usageUnit)
+                usageIntervalText = usageInterval.map { NumberFieldText.format($0, language: activeLanguage) } ?? ""
             }
             .onChange(of: category) { _, newCategory in
                 if !hasManuallyEditedName && newCategory != .custom {
