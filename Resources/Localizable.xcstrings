@@ -20910,23 +20910,6 @@
         }
       }
     },
-    "component.config.current_wear_used": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Already Used"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usura Attuale"
-          }
-        }
-      }
-    },
     "track.sag.end_front": {
       "extractionState": "manual",
       "localizations": {

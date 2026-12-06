@@ -61,6 +61,7 @@ struct VehicleDetailView: View {
     @State private var deadlineBeingEdited: DocumentDeadline? = nil
     @State private var isShowingDocumentsWallet = false
     @State private var componentPendingDeletion: MaintenanceComponent? = nil
+    @State private var componentForWearEdit: MaintenanceComponent? = nil
     @State private var isShowingVisualEditor = false
     @State private var policyForSuspensionSheet: DocumentDeadline?
     @State private var deadlineBeingCompleted: DocumentDeadline?
@@ -275,6 +276,9 @@ struct VehicleDetailView: View {
         }
         .sheet(item: $deadlineBeingEdited) { deadline in
             AddDeadlineSheet(vehicle: vehicle, editingDeadline: deadline)
+        }
+        .sheet(item: $componentForWearEdit) { component in
+            ComponentWearEditSheet(vehicle: vehicle, component: component)
         }
         .sheet(isPresented: $isShowingVisualEditor) {
             VehicleVisualSheet(vehicle: vehicle, worstStatus: summary.worstStatus)
@@ -670,6 +674,15 @@ struct VehicleDetailView: View {
             .buttonStyle(.plain)
 
             Menu {
+                Button {
+                    componentForWearEdit = item.component
+                } label: {
+                    Label(
+                        L10n.string("component.wear.edit_button", language: activeLanguage),
+                        systemImage: "slider.horizontal.3"
+                    )
+                }
+
                 Button {
                     if item.component.isPaused {
                         WearEngine.resume(component: item.component, currentCounter: vehicle.currentCounter)
