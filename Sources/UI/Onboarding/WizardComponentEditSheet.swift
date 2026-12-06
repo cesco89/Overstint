@@ -78,6 +78,7 @@ struct WizardComponentEditSheet: View {
     let vehicleCounter: Double
     let ageStart: Date?
     let showsAgeNote: Bool
+    let onDelete: (@MainActor (UUID) -> Void)?
     let onSave: @MainActor (WizardComponentDraft) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -87,6 +88,7 @@ struct WizardComponentEditSheet: View {
     @State private var intervalText = ""
     @State private var usedText = ""
     @State private var didLoad = false
+    @State private var isConfirmingDelete = false
 
     init(
         draft: WizardComponentDraft,
@@ -96,6 +98,7 @@ struct WizardComponentEditSheet: View {
         vehicleCounter: Double,
         ageStart: Date?,
         showsAgeNote: Bool,
+        onDelete: (@MainActor (UUID) -> Void)? = nil,
         onSave: @escaping @MainActor (WizardComponentDraft) -> Void
     ) {
         _working = State(initialValue: draft)
@@ -105,6 +108,7 @@ struct WizardComponentEditSheet: View {
         self.vehicleCounter = vehicleCounter
         self.ageStart = ageStart
         self.showsAgeNote = showsAgeNote
+        self.onDelete = onDelete
         self.onSave = onSave
     }
 
@@ -212,6 +216,36 @@ struct WizardComponentEditSheet: View {
                     trackSection
                 }
                 wearSection
+                if !isNew && onDelete != nil {
+                    Section {
+                        Button(role: .destructive) {
+                            isConfirmingDelete = true
+                        } label: {
+                            Label(
+                                L10n.string("vehicle.component.delete_button", language: activeLanguage),
+                                systemImage: "trash"
+                            )
+                            .frame(maxWidth: .infinity, alignment: .center)
+                        }
+                    }
+                }
+            }
+            .confirmationDialog(
+                L10n.format(
+                    "wizard.maintenance.delete_confirm_title_format",
+                    language: activeLanguage,
+                    trimmedName.isEmpty ? working.name : trimmedName
+                ),
+                isPresented: $isConfirmingDelete,
+                titleVisibility: .visible
+            ) {
+                Button(L10n.string("common.delete", language: activeLanguage), role: .destructive) {
+                    onDelete?(working.id)
+                    dismiss()
+                }
+                Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {}
+            } message: {
+                Text(L10n.string("wizard.maintenance.delete_confirm_message", language: activeLanguage))
             }
             .navigationTitle(
                 L10n.string(
