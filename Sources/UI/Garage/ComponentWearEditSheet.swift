@@ -16,6 +16,9 @@ struct ComponentWearEditSheet: View {
     @State private var lastServiceDate: Date = .now
     @State private var heatCycles: Int = 0
     @State private var didLoad: Bool = false
+    @State private var initialUsedText: String = ""
+    @State private var initialDate: Date = .now
+    @State private var initialHeatCycles: Int = 0
     @State private var isShowingSaveError: Bool = false
 
     private var activeLanguage: AppLanguage {
@@ -36,7 +39,7 @@ struct ComponentWearEditSheet: View {
 
     private var parsedUsed: Double? {
         let trimmed = usedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let value = try? Double(trimmed, format: .number.locale(locale)),
+        guard let value = NumberFieldText.parse(trimmed, language: activeLanguage),
               value.isFinite, value >= 0 else {
             return nil
         }
@@ -72,6 +75,10 @@ struct ComponentWearEditSheet: View {
             usageUnit: vehicle.usageUnit
         )
         return WearEngine.evaluate(input)
+    }
+
+    private var hasChanges: Bool {
+        usedText != initialUsedText || lastServiceDate != initialDate || heatCycles != initialHeatCycles
     }
 
     private var canSave: Bool {
@@ -143,6 +150,7 @@ struct ComponentWearEditSheet: View {
                     Text(L10n.string("component.wear.correction_footer", language: activeLanguage))
                 }
             }
+            .interactiveDismissDisabled(hasChanges)
             .navigationTitle(L10n.string("component.wear.sheet_title", language: activeLanguage))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -155,6 +163,7 @@ struct ComponentWearEditSheet: View {
                     Button(L10n.string("common.save", language: activeLanguage)) {
                         save()
                     }
+                    .fontWeight(.semibold)
                     .disabled(!canSave)
                 }
             }
@@ -172,11 +181,12 @@ struct ComponentWearEditSheet: View {
 
     private func loadIfNeeded() {
         guard !didLoad else { return }
-        usedText = max(0, currentEffectiveUsage).formatted(
-            .number.precision(.fractionLength(0...1)).locale(locale)
-        )
+        usedText = NumberFieldText.format(max(0, currentEffectiveUsage), language: activeLanguage)
         lastServiceDate = component.lastResetDate
         heatCycles = max(0, component.currentHeatCycles)
+        initialUsedText = usedText
+        initialDate = lastServiceDate
+        initialHeatCycles = heatCycles
         didLoad = true
     }
 

@@ -2863,6 +2863,24 @@
         }
       }
     },
+    "component.wear.edit_footer": {
+      "comment": "Footer of the wear status section in the component screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Edit wear or a value above to correct the current wear. The settings below are saved automatically when you leave this screen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca Modifica usura o un valore qui sopra per correggere l'usura attuale. Le impostazioni qui sotto si salvano automaticamente quando esci da questa schermata."
+          }
+        }
+      }
+    },
     "component.cost_history.replaced_at_format": {
       "comment": "Wear at replacement; %@ is distance and/or percentage",
       "extractionState": "manual",
