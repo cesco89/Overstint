@@ -802,6 +802,7 @@ struct AddVehicleWizardView: View {
             licensePlate: sanitizedPlate,
             vin: sanitizedOptional(vin)?.uppercased(),
             registrationDate: effectiveRegistrationDate,
+            purchaseDate: trackUsageMode == .trackOnly ? purchaseDate : nil,
             usageUnit: usageUnit,
             currentCounter: safeCounter,
             accentHexColor: accentHexColor,
@@ -825,43 +826,13 @@ struct AddVehicleWizardView: View {
 
         // Included MaintenanceComponents
         for draft in componentDrafts where draft.isIncluded {
-            let trimmedComponentName = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            let resolvedName = trimmedComponentName.isEmpty
-                ? L10n.string(draft.category.localizationKey, language: activeLanguage)
-                : trimmedComponentName
-
-            let usageInterval: Double? = draft.triggerMode == .timeOnly
-                ? nil
-                : draft.usageInterval.flatMap { $0 > 0 ? $0 : nil }
-            let timeIntervalMonths: Int? = draft.triggerMode == .usageOnly
-                ? nil
-                : draft.timeIntervalMonths.flatMap { $0 > 0 ? $0 : nil }
-            let multiplier: Double = trackUsageMode == .mixedRoadAndTrack
-                ? max(1.0, draft.trackWearMultiplier)
-                : 1.0
-            let maxHeatCycles: Int? = trackUsageMode != .roadOnly
-                ? draft.maxHeatCycles.flatMap { $0 > 0 ? $0 : nil }
-                : nil
-            let usesTireWarmers: Bool = trackUsageMode != .roadOnly
-                && TrackEngine.isTireComponentCategory(draft.category)
-                && draft.usesTireWarmers
-
-            let component = MaintenanceComponent(
+            let component = draft.makeComponent(
                 vehicle: vehicle,
-                name: resolvedName,
-                category: draft.category,
-                triggerMode: draft.triggerMode,
-                usageInterval: usageInterval,
-                timeIntervalMonths: timeIntervalMonths,
-                lastResetCounter: safeCounter,
-                lastResetDate: now,
-                isPaused: draft.isPaused,
-                trackWearMultiplier: multiplier,
-                maxHeatCycles: maxHeatCycles,
-                usesTireWarmers: usesTireWarmers,
-                warningThresholdPct: draft.warningThresholdPct,
-                partNumber: sanitizedOptional(draft.partNumber),
-                technicalSpec: sanitizedOptional(draft.technicalSpec)
+                vehicleCounter: safeCounter,
+                ageStart: componentAgeStart,
+                trackUsageMode: trackUsageMode,
+                language: activeLanguage,
+                referenceDate: now
             )
             vehicle.components.append(component)
         }
