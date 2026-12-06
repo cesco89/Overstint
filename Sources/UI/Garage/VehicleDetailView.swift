@@ -170,6 +170,26 @@ struct VehicleDetailView: View {
         )
     }
 
+    private var hasPurchaseDateBinding: Binding<Bool> {
+        Binding(
+            get: { vehicle.purchaseDate != nil },
+            set: { enabled in
+                if enabled {
+                    VehiclePurchaseDateRule.set(vehicle.purchaseDate ?? .now, on: vehicle)
+                } else {
+                    VehiclePurchaseDateRule.set(nil, on: vehicle)
+                }
+            }
+        )
+    }
+
+    private var purchaseDateBinding: Binding<Date> {
+        Binding(
+            get: { vehicle.purchaseDate ?? .now },
+            set: { VehiclePurchaseDateRule.set($0, on: vehicle) }
+        )
+    }
+
     private func optionalTextBinding(_ source: Binding<String?>, uppercase: Bool = false) -> Binding<String> {
         Binding(
             get: { source.wrappedValue ?? "" },
@@ -1623,6 +1643,32 @@ struct VehicleDetailView: View {
             }
 
             Divider()
+
+            if VehiclePurchaseDateRule.isShown(for: vehicle.trackUsageMode) {
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Toggle(
+                        L10n.string("vehicle.specs.purchase_toggle", language: activeLanguage),
+                        isOn: hasPurchaseDateBinding
+                    )
+                    .font(.subheadline)
+
+                    if vehicle.purchaseDate != nil {
+                        DatePicker(
+                            L10n.string("vehicle.specs.purchase_date", language: activeLanguage),
+                            selection: purchaseDateBinding,
+                            in: ...Date.now,
+                            displayedComponents: .date
+                        )
+                        .font(.subheadline)
+                    }
+
+                    Text(L10n.string("vehicle.specs.purchase_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Divider()
+            }
 
             VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
                 Text(L10n.string("vehicle.specs.notes", language: activeLanguage))

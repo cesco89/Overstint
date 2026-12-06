@@ -1645,4 +1645,23 @@ struct LocalizationTests {
         #expect(L10n.format("wizard.maintenance.heat_cycles_row_format", language: .en, bundle: .main, Int64(7), Int64(16)) == "7/16 cycles")
         #expect(L10n.format("wizard.maintenance.heat_cycles_row_format", language: .it, bundle: .main, Int64(7), Int64(16)) == "7/16 cicli")
     }
+
+    @Test("v1.0.2 Phase 3 purchase date keys resolve distinct en and it translations")
+    func phase3PurchaseDateRuntimeStringResolution() {
+        let keys = [
+            "vehicle.specs.purchase_toggle",
+            "vehicle.specs.purchase_date",
+            "vehicle.specs.purchase_hint"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("vehicle.specs.purchase_date", language: .it, bundle: .main) == "Data di acquisto")
+    }
 }

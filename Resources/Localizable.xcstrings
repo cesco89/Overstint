@@ -17119,6 +17119,60 @@
         }
       }
     },
+    "vehicle.specs.purchase_toggle": {
+      "comment": "Toggle enabling the purchase date of a track-only vehicle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase date known"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data di acquisto nota"
+          }
+        }
+      }
+    },
+    "vehicle.specs.purchase_date": {
+      "comment": "Date picker label for a track-only vehicle's purchase date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase date"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data di acquisto"
+          }
+        }
+      }
+    },
+    "vehicle.specs.purchase_hint": {
+      "comment": "Hint under the purchase date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used for time-based wear of components added later as already in use. Existing components do not change: use Edit wear."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve per l'usura a tempo dei componenti aggiunti in seguito come già in uso. I componenti esistenti non cambiano: usa Modifica usura."
+          }
+        }
+      }
+    },
     "vehicle.specs.section": {
       "comment": "Section title for vehicle specs and identity",
       "extractionState": "manual",
