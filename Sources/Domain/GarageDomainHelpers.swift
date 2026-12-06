@@ -13,6 +13,10 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
     var laborCost: Double
     var totalCost: Double
     var resetComponentIDs: [UUID]
+    /// Usage since the previous replacement (vehicle unit); nil when unknown.
+    var usageAtReplacement: Double?
+    /// Dominant wear when replaced (1.0 = 100 %); nil for services saved before v1.0.2.
+    var wearAtReplacement: Double?
 
     /// Creates a component cost history snapshot entry.
     init(
@@ -26,7 +30,9 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
         partsCost: Double = 0,
         laborCost: Double = 0,
         totalCost: Double,
-        resetComponentIDs: [UUID] = []
+        resetComponentIDs: [UUID] = [],
+        usageAtReplacement: Double? = nil,
+        wearAtReplacement: Double? = nil
     ) {
         self.id = id
         self.date = date
@@ -39,6 +45,8 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
         self.laborCost = laborCost
         self.totalCost = totalCost
         self.resetComponentIDs = resetComponentIDs
+        self.usageAtReplacement = usageAtReplacement
+        self.wearAtReplacement = wearAtReplacement
     }
 
     /// Creates a `ComponentCostHistoryEntry` snapshot from a SwiftData `ServiceLog` model.
@@ -56,6 +64,20 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
             totalCost: serviceLog.totalCost,
             resetComponentIDs: serviceLog.resetComponentIDs
         )
+    }
+
+    /// Snapshot of `serviceLog` for the history of `componentID`, including its replacement snapshot.
+    init(serviceLog: ServiceLog, componentID: UUID) {
+        self.init(serviceLog: serviceLog)
+        if let snapshot = ComponentHistoryHelper.replacementSnapshot(
+            for: componentID,
+            resetComponentIDs: serviceLog.resetComponentIDs,
+            usages: serviceLog.resetComponentUsages,
+            wearFractions: serviceLog.resetComponentWearFractions
+        ) {
+            usageAtReplacement = snapshot.usage
+            wearAtReplacement = snapshot.wear
+        }
     }
 }
 
@@ -94,8 +116,44 @@ enum ComponentHistoryHelper: Sendable {
     ) -> [ComponentCostHistoryEntry] {
         let matchingEntries = serviceLogs
             .filter { $0.resetComponentIDs.contains(componentID) }
-            .map(ComponentCostHistoryEntry.init(serviceLog:))
-        return costHistory(for: componentID, from: matchingEntries)
+            .map { ComponentCostHistoryEntry(serviceLog: $0, componentID: componentID) }
+        return fillingMissingReplacementUsage(costHistory(for: componentID, from: matchingEntries))
+    }
+
+    /// Usage and wear stored for `componentID`; nil when the arrays are not aligned with the ids, the id is
+    /// missing or a value is not finite.
+    static func replacementSnapshot(
+        for componentID: UUID,
+        resetComponentIDs: [UUID],
+        usages: [Double],
+        wearFractions: [Double]
+    ) -> (usage: Double, wear: Double)? {
+        guard usages.count == resetComponentIDs.count,
+              wearFractions.count == resetComponentIDs.count,
+              let index = resetComponentIDs.firstIndex(of: componentID) else {
+            return nil
+        }
+        let usage = usages[index]
+        let wear = wearFractions[index]
+        guard usage.isFinite, wear.isFinite else { return nil }
+        return (max(0, usage), max(0, wear))
+    }
+
+    /// For entries sorted newest first: a missing usage becomes the odometer difference with the next older
+    /// entry when it is not negative. The oldest entry without a snapshot stays unknown.
+    static func fillingMissingReplacementUsage(
+        _ newestFirst: [ComponentCostHistoryEntry]
+    ) -> [ComponentCostHistoryEntry] {
+        var result = newestFirst
+        for index in result.indices where result[index].usageAtReplacement == nil {
+            let olderIndex = index + 1
+            guard olderIndex < result.count else { continue }
+            let difference = result[index].counterAtService - result[olderIndex].counterAtService
+            if difference.isFinite, difference >= 0 {
+                result[index].usageAtReplacement = difference
+            }
+        }
+        return result
     }
 
     /// SwiftData `@Model` adapter returning the most recent matching `ComponentCostHistoryEntry` for `componentID`.
