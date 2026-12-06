@@ -682,6 +682,7 @@ struct AddServiceLogView: View {
 
     @ViewBuilder
     private func categorySpecificSection(for vehicle: Vehicle) -> some View {
+        // Picker shown exactly for ServiceLogEngine.resetsComponents(category)
         switch category {
         case .ordinary, .generalMaintenance:
             ordinaryComponentsSection(for: vehicle)
@@ -1127,9 +1128,9 @@ struct AddServiceLogView: View {
 
     private func handleCategoryChange(from oldCategory: ServiceCategory, to newCategory: ServiceCategory) {
         guard let vehicle = selectedVehicle else { return }
-        if oldCategory == .ordinary && newCategory != .ordinary && !hasManuallyEditedTitle {
+        if ServiceLogEngine.resetsComponents(oldCategory) && !ServiceLogEngine.resetsComponents(newCategory) && !hasManuallyEditedTitle {
             title = ""
-        } else if newCategory == .ordinary && !hasManuallyEditedTitle {
+        } else if ServiceLogEngine.resetsComponents(newCategory) && !hasManuallyEditedTitle {
             syncSuggestedTitleIfNeeded(for: vehicle)
         }
     }
@@ -1177,7 +1178,7 @@ struct AddServiceLogView: View {
     }
 
     private func syncSuggestedTitleIfNeeded(for vehicle: Vehicle) {
-        guard category == .ordinary, !hasManuallyEditedTitle else { return }
+        guard ServiceLogEngine.resetsComponents(category), !hasManuallyEditedTitle else { return }
         let grouped = categorizedComponents(for: vehicle)
         let ordered = grouped.running + grouped.paused + grouped.inactive
         let selectedNames = ordered
@@ -1328,7 +1329,7 @@ struct AddServiceLogView: View {
             return trimmed.isEmpty ? nil : parsedCoveredValueEstimate
         }()
 
-        let orderedResetIDs: [UUID] = if category == .ordinary {
+        let orderedResetIDs: [UUID] = if ServiceLogEngine.resetsComponents(category) {
             vehicle.components
                 .map(\.id)
                 .filter { selectedComponentIDs.contains($0) }
