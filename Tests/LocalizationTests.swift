@@ -226,7 +226,8 @@ struct LocalizationTests {
             .refused,
             .unsupportedLocale,
             .decodingFailed,
-            .generationFailed("sample")
+            .generationFailed("sample"),
+            .timedOut
         ]
         let ocrErrors: [InvoiceOCRError] = [
             .invalidImageData,
@@ -1574,5 +1575,25 @@ struct LocalizationTests {
         }
         #expect(L10n.string("documents.upload.save_failed", language: .en, bundle: .main) == "Could not store the document on this device. Try again.")
         #expect(L10n.string("documents.upload.save_failed", language: .it, bundle: .main) == "Impossibile salvare il documento sul dispositivo. Riprova.")
+    }
+
+    @Test("v1.0.2 Phase 2 follow-up keys resolve distinct en and it translations")
+    func phase2FollowUpRuntimeStringResolution() {
+        let keys = [
+            "ai.error.timed_out",
+            "wizard.bureaucracy.road_tax_confirm_registration_format"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("ai.error.timed_out", language: .en, bundle: .main) == "AI took too long to answer. Fill in the fields manually or try again later.")
+        #expect(L10n.string("ai.error.timed_out", language: .it, bundle: .main) == "L'AI ha impiegato troppo tempo a rispondere. Compila i campi a mano o riprova più tardi.")
+        #expect(L10n.format("wizard.bureaucracy.road_tax_confirm_registration_format", language: .en, bundle: .main, "5 Dec 2026") == "Registered on 5 Dec 2026")
     }
 }

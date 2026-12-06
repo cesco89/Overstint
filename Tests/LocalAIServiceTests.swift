@@ -305,7 +305,8 @@ struct LocalAIServiceTests {
             .refused,
             .unsupportedLocale,
             .decodingFailed,
-            .generationFailed("failure")
+            .generationFailed("failure"),
+            .timedOut
         ]
         let errorKeys = errors.map { $0.localizationKey }
         for key in errorKeys {
@@ -316,6 +317,7 @@ struct LocalAIServiceTests {
         #expect(uniqueErrorKeys.count == errorKeys.count)
         #expect(AIServiceError.unavailable(.modelNotReady).unavailabilityReason == .modelNotReady)
         #expect(AIServiceError.emptyInput.unavailabilityReason == nil)
+        #expect(AIServiceError.timedOut.localizationKey == "ai.error.timed_out")
     }
 
     @MainActor

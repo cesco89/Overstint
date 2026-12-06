@@ -70,6 +70,8 @@ enum AIServiceError: Error, Sendable, Hashable {
     case unsupportedLocale
     case decodingFailed
     case generationFailed(String)
+    /// The on-device model did not answer within the time bound, or the feature's previous request still runs.
+    case timedOut
 
     /// Underlying unavailability reason when the error is `.unavailable`, else `nil`.
     var unavailabilityReason: AIUnavailabilityReason? {
@@ -98,6 +100,8 @@ enum AIServiceError: Error, Sendable, Hashable {
             "ai.error.decoding_failed"
         case .generationFailed:
             "ai.error.generation_failed"
+        case .timedOut:
+            "ai.error.timed_out"
         }
     }
 }
