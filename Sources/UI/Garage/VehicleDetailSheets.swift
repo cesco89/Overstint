@@ -18,6 +18,9 @@ struct AddComponentSheet: View {
     @State private var triggerMode: TriggerMode = .bothFirstWins
     @State private var usageInterval: Double? = 10_000
     @State private var initialWearUsed: Double? = nil
+    @State private var isNewComponent: Bool = true
+    @State private var typedLastServiceDate: Date? = nil
+    @State private var currentHeatCycles: Int = 0
     @State private var hasTimeInterval: Bool = true
     @State private var timeIntervalMonths: Int = 12
     @State private var warningThresholdPct: Double = 0.85
@@ -72,6 +75,59 @@ struct AddComponentSheet: View {
         )
     }
 
+    private var ageStart: Date? {
+        ComponentWearBaseline.ageStart(
+            trackUsageMode: vehicle.trackUsageMode,
+            registrationDate: vehicle.registrationDate,
+            purchaseDate: vehicle.purchaseDate
+        )
+    }
+
+    private var resolvedUsageInterval: Double? {
+        triggerMode == .timeOnly
+            ? nil
+            : usageInterval.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    private var resolvedTimeMonths: Int? {
+        (triggerMode == .usageOnly || !hasTimeInterval)
+            ? nil
+            : max(1, timeIntervalMonths)
+    }
+
+    private var previewState: ComponentWearState {
+        ComponentWearBaseline.initialState(
+            isNew: isNewComponent,
+            typedUsed: initialWearUsed,
+            typedLastServiceDate: typedLastServiceDate,
+            vehicleCounter: vehicle.currentCounter,
+            usageInterval: resolvedUsageInterval,
+            timeIntervalMonths: resolvedTimeMonths,
+            triggerMode: triggerMode,
+            ageStart: ageStart
+        )
+    }
+
+    private var usedBinding: Binding<Double> {
+        Binding(
+            get: {
+                if let initialWearUsed { return initialWearUsed }
+                let state = previewState
+                return max(0, vehicle.currentCounter - state.lastResetCounter) + state.accumulatedUsageBeforePause
+            },
+            set: { newValue in
+                initialWearUsed = max(0, newValue.isFinite ? newValue : 0)
+            }
+        )
+    }
+
+    private var dateBinding: Binding<Date> {
+        Binding(
+            get: { typedLastServiceDate ?? previewState.lastResetDate },
+            set: { typedLastServiceDate = $0 }
+        )
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -122,22 +178,6 @@ struct AddComponentSheet: View {
                             Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
                                 .foregroundStyle(.secondary)
                         }
-
-                        HStack(spacing: OverstintSpacing.sm) {
-                            Text(L10n.string("component.config.current_wear_used", language: activeLanguage))
-                            Spacer()
-                            TextField(
-                                "0",
-                                value: $initialWearUsed,
-                                format: .number.precision(.fractionLength(0...1))
-                            )
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .monospacedDigit()
-
-                            Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
-                                .foregroundStyle(.secondary)
-                        }
                     }
 
                     if triggerMode != .usageOnly {
@@ -178,6 +218,74 @@ struct AddComponentSheet: View {
                             .monospacedDigit()
                         }
                         Slider(value: warningThresholdBinding, in: 0.70...0.95, step: 0.05)
+                    }
+                }
+
+                Section {
+                    Picker(
+                        L10n.string("vehicle.component_add.condition", language: activeLanguage),
+                        selection: $isNewComponent
+                    ) {
+                        Text(L10n.string("vehicle.component_add.condition_new", language: activeLanguage))
+                            .tag(true)
+                        Text(L10n.string("vehicle.component_add.condition_in_use", language: activeLanguage))
+                            .tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: isNewComponent) { _, _ in
+                        initialWearUsed = nil
+                        typedLastServiceDate = nil
+                    }
+
+                    if triggerMode != .timeOnly {
+                        HStack(spacing: OverstintSpacing.sm) {
+                            Text(L10n.string("component.status.effective_usage", language: activeLanguage))
+                            Spacer()
+                            TextField(
+                                "0",
+                                value: usedBinding,
+                                format: .number.precision(.fractionLength(0...1))
+                            )
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
+
+                            Text(L10n.string(vehicle.usageUnit.shortUnitLocalizationKey, language: activeLanguage))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    if triggerMode != .usageOnly && hasTimeInterval {
+                        DatePicker(
+                            L10n.string("component.status.last_reset", language: activeLanguage),
+                            selection: dateBinding,
+                            in: ...Date.now,
+                            displayedComponents: .date
+                        )
+                    }
+
+                    if vehicle.trackUsageMode != .roadOnly && trackHeatCyclesEnabled {
+                        Stepper(value: $currentHeatCycles, in: 0...500) {
+                            HStack {
+                                Text(L10n.string("component.track.current_heat_cycles", language: activeLanguage))
+                                Spacer()
+                                Text(
+                                    L10n.format(
+                                        "component.track.heat_cycles_count_format",
+                                        language: activeLanguage,
+                                        Int64(currentHeatCycles)
+                                    )
+                                )
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                            }
+                        }
+                    }
+                } header: {
+                    Text(L10n.string("component.wear.state_section", language: activeLanguage))
+                } footer: {
+                    if !isNewComponent {
+                        Text(L10n.string("vehicle.component_add.in_use_note", language: activeLanguage))
                     }
                 }
 
@@ -309,12 +417,6 @@ struct AddComponentSheet: View {
             ? L10n.string(category.localizationKey, language: activeLanguage)
             : trimmedName
 
-        let resolvedUsageInterval: Double? = triggerMode == .timeOnly
-            ? nil
-            : usageInterval.flatMap { $0 > 0 ? $0 : nil }
-        let resolvedTimeMonths: Int? = (triggerMode == .usageOnly || !hasTimeInterval)
-            ? nil
-            : max(1, timeIntervalMonths)
         let resolvedMultiplier: Double = vehicle.trackUsageMode != .roadOnly
             ? min(8.0, max(1.0, trackWearMultiplier))
             : 1.0
@@ -325,9 +427,7 @@ struct AddComponentSheet: View {
             && TrackEngine.isTireComponentCategory(category)
             && usesTireWarmers
 
-        let safeUsed = max(0, initialWearUsed ?? 0)
-        let resolvedResetCounter = max(0, vehicle.currentCounter - safeUsed)
-        let overflowAccumulated = max(0, safeUsed - vehicle.currentCounter)
+        let wearState = previewState
 
         let component = MaintenanceComponent(
             vehicle: vehicle,
@@ -336,11 +436,12 @@ struct AddComponentSheet: View {
             triggerMode: triggerMode,
             usageInterval: resolvedUsageInterval,
             timeIntervalMonths: resolvedTimeMonths,
-            lastResetCounter: resolvedResetCounter,
-            lastResetDate: .now,
-            accumulatedUsageBeforePause: overflowAccumulated,
+            lastResetCounter: wearState.lastResetCounter,
+            lastResetDate: wearState.lastResetDate,
+            accumulatedUsageBeforePause: wearState.accumulatedUsageBeforePause,
             trackWearMultiplier: resolvedMultiplier,
             maxHeatCycles: resolvedMaxHeatCycles,
+            currentHeatCycles: resolvedMaxHeatCycles == nil ? 0 : max(0, currentHeatCycles),
             usesTireWarmers: resolvedTireWarmers,
             warningThresholdPct: warningThresholdPct,
             partNumber: sanitizedOptional(partNumber),
