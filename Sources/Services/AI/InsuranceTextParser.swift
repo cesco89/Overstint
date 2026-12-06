@@ -43,6 +43,8 @@ enum InsuranceTextParser: Sendable {
     private static let intermediaryWords = #"\b(?:agenzia|agency|intermediari[oa]?|broker|agente|rui|produttore)\b"#
     private static let legalEntityPattern = #"\bs\.?\s?p\.?\s?a\b|\bassicurazioni\b"#
     private static let notInsurerLineWords = #"\b(?:certificato|contraente)\b"#
+    /// Words of a company that is not an insurer: leasing, rental, finance company or bank (G4).
+    static let nonInsurerCompanyWords = #"\b(?:leasing|noleggio|locazione|rent(?:al)?|finanz\w*|banca|bank)\b"#
     /// A company name ends with its legal-entity suffix ("... S.p.A.", "... Assicurazioni"). A row that goes on
     /// with codes or other cells (an agency value row under a header) is not the insurer.
     private static let legalEntityAtEnd = #"(?:\bs\.?\s?p\.?\s?a\.?|\bassicurazioni)$"#
@@ -72,11 +74,14 @@ enum InsuranceTextParser: Sendable {
     /// its line (a header row of several labels is followed by a row of several values that cannot
     /// be told apart, so it is never read). With `nextLineWhenLabelEndsLine`, a label that ends its line
     /// also reads the next line even with text before it (a bilingual "... / This Card has been issued by:").
+    /// With `skipsLabelLine`, when the next line is itself a label (ends with ':') the line after it is read
+    /// instead, at most 2 lines down.
     private static func labelValues(
         _ label: String,
         in lines: [String],
         nextLineOnlyWhenAlone: Bool,
-        nextLineWhenLabelEndsLine: Bool = false
+        nextLineWhenLabelEndsLine: Bool = false,
+        skipsLabelLine: Bool = false
     ) -> [String] {
         var values: [String] = []
         for (index, line) in lines.enumerated() {
@@ -88,7 +93,11 @@ enum InsuranceTextParser: Sendable {
             let labelEndsLine = after.isEmpty && (parts.before.isEmpty || nextLineWhenLabelEndsLine)
             let canReadNextLine = !nextLineOnlyWhenAlone || labelEndsLine
             if canReadNextLine, index + 1 < lines.count {
-                values.append(lines[index + 1])
+                var next = index + 1
+                if skipsLabelLine, isLabelLine(lines[next]), next + 1 < lines.count {
+                    next += 1
+                }
+                values.append(lines[next])
             }
         }
         return values
@@ -198,10 +207,17 @@ enum InsuranceTextParser: Sendable {
         return nil
     }
 
-    /// Insurer from "This Card has been issued by" / "Impresa:" / "Compagnia:"; otherwise the first line whose name (cut at its value end) ends with a legal-entity suffix (S.p.A., "Assicurazioni") and is not an agency or broker line.
+    /// Insurer from "This Card has been issued by" / "Impresa:" / "Compagnia:"; otherwise the first line whose name (cut at its value end) ends with a legal-entity suffix (S.p.A., "Assicurazioni") and is not an agency, broker, leasing, rental, finance or bank line.
     private static func insurerName(in lines: [String]) -> String? {
         for label in insurerLabels {
-            for value in labelValues(label, in: lines, nextLineOnlyWhenAlone: true, nextLineWhenLabelEndsLine: true) {
+            let values = labelValues(
+                label,
+                in: lines,
+                nextLineOnlyWhenAlone: true,
+                nextLineWhenLabelEndsLine: true,
+                skipsLabelLine: true
+            )
+            for value in values where !isLabelLine(value) {
                 if let name = cleanedName(value), !ItalianDocumentFormats.contains(intermediaryWords, in: name) {
                     return name
                 }
@@ -210,7 +226,8 @@ enum InsuranceTextParser: Sendable {
         for line in lines {
             guard ItalianDocumentFormats.contains(legalEntityPattern, in: line),
                   !ItalianDocumentFormats.contains(intermediaryWords, in: line),
-                  !ItalianDocumentFormats.contains(notInsurerLineWords, in: line)
+                  !ItalianDocumentFormats.contains(notInsurerLineWords, in: line),
+                  !ItalianDocumentFormats.contains(nonInsurerCompanyWords, in: line)
             else {
                 continue
             }
@@ -228,6 +245,11 @@ enum InsuranceTextParser: Sendable {
             }
         }
         return nil
+    }
+
+    /// A line that ends with ':' is a label (for example the same label in another language), never a value.
+    private static func isLabelLine(_ line: String) -> Bool {
+        line.trimmingCharacters(in: .whitespaces).hasSuffix(":")
     }
 
     /// Cuts a name at the end of its value and requires at least 3 letters.

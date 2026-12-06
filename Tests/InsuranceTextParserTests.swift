@@ -181,4 +181,34 @@ struct InsuranceTextParserTests {
         let fields = try Self.parse("Rata dal : Al : Scad. Contratto: Fraz.:\n15/03/2026 15/09/2026")
         #expect(fields.contractExpiryDate == nil)
     }
+
+    @Test("G4: a leasing, rental or bank company is never the insurer")
+    func leasingCompanyIsNotInsurer() throws {
+        let leasing = try Self.parse("TEST LEASING S.p.A.\nPolizza N. 1234567890")
+        #expect(leasing.insurerName == nil)
+        #expect(leasing.policyNumber == "1234567890")
+
+        let rental = try Self.parse("TESTNOLEGGIO RENT S.p.A.")
+        #expect(rental.insurerName == nil)
+
+        let bankThenInsurer = try Self.parse("TEST BANK S.p.A.\nTESTASSICURAZIONI S.p.A. - Sede legale Via Test 1")
+        #expect(bankThenInsurer.insurerName == "TESTASSICURAZIONI S.p.A.")
+    }
+
+    @Test("G4: an insurer alone is still found")
+    func insurerAloneStillFound() throws {
+        let fields = try Self.parse("TESTASSICURAZIONI S.p.A.")
+        #expect(fields.insurerName == "TESTASSICURAZIONI S.p.A.")
+    }
+
+    @Test("G5: a label line in another language after the green-card label is skipped, never taken as insurer")
+    func greenCardLabelLineSkipped() throws {
+        let fields = try Self.parse(
+            "This Card has been issued by:\nCette carte a ete delivree par:\nTESTASSICURAZIONI S.p.A."
+        )
+        #expect(fields.insurerName == "TESTASSICURAZIONI S.p.A.")
+
+        let onlyLabels = try Self.parse("This Card has been issued by:\nCette carte a ete delivree par:")
+        #expect(onlyLabels.insurerName == nil)
+    }
 }
