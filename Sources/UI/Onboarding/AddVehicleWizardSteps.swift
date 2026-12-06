@@ -875,9 +875,9 @@ struct WizardMaintenanceStepView<StepHeader: View>: View {
         }
     }
 
-    @MainActor
     /// Delete handler for the edit sheet; typed here so the closure keeps its main-actor isolation
     /// (a closure inside a conditional expression loses it).
+    @MainActor
     private func deleteAction(isNew: Bool) -> (@MainActor (UUID) -> Void)? {
         if isNew { return nil }
         return { id in
