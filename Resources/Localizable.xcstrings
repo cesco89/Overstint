@@ -7489,6 +7489,114 @@
         }
       }
     },
+    "service.add.section.components_touched": {
+      "comment": "Section header for the optional components picker on repair and warranty entries",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Components touched (optional)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Componenti interessati (facoltativo)"
+          }
+        }
+      }
+    },
+    "service.add.components.touched_footer": {
+      "comment": "Footer explaining the Replaced and Checked choices for components on repair and warranty entries",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For each component choose Replaced (wear restarts from this entry) or Checked (added to its history, wear unchanged). Leave empty for a plain entry."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ogni componente scegli Sostituito (l'usura riparte da questa voce) o Controllato (aggiunto al suo storico, usura invariata). Lascia vuoto per una voce semplice."
+          }
+        }
+      }
+    },
+    "service.add.components.replaced": {
+      "comment": "Segment label: the component was replaced and its wear restarts",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaced"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituito"
+          }
+        }
+      }
+    },
+    "service.add.components.checked": {
+      "comment": "Segment label: the component was only checked, wear unchanged",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllato"
+          }
+        }
+      }
+    },
+    "component.cost_history.checked_at_format": {
+      "comment": "Component history line for a check-only entry. Argument: odometer and wear, e.g. 16.000 km · 80 %",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked, wear unchanged: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllato, usura invariata: %@"
+          }
+        }
+      }
+    },
+    "pdf.logbook.checked_components": {
+      "comment": "Logbook PDF label for components that were checked but not replaced",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllati"
+          }
+        }
+      }
+    },
     "service.add.components.select_all": {
       "comment": "Button to select all active maintenance components for wear reset",
       "extractionState": "manual",

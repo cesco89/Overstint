@@ -1665,6 +1665,28 @@ struct LocalizationTests {
         #expect(L10n.string("vehicle.specs.purchase_date", language: .it, bundle: .main) == "Data di acquisto")
     }
 
+    @Test("v1.0.2 Phase 3 replaced or checked keys resolve distinct en and it translations")
+    func phase3ReplacedOrCheckedRuntimeStringResolution() {
+        let keys = [
+            "service.add.section.components_touched",
+            "service.add.components.touched_footer",
+            "service.add.components.replaced",
+            "service.add.components.checked",
+            "component.cost_history.checked_at_format",
+            "pdf.logbook.checked_components"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("service.add.components.checked", language: .it, bundle: .main) == "Controllato")
+    }
+
     @Test("v1.0.2 Phase 3 wear editing keys resolve distinct en and it translations")
     func phase3WearEditingRuntimeStringResolution() {
         let keys = [
