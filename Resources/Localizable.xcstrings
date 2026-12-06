@@ -8947,6 +8947,78 @@
         }
       }
     },
+    "service.detail.delete.keep_wear": {
+      "comment": "Confirmation dialog button deleting a service log while keeping the current wear of the components it reset",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete and keep current wear"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina e mantieni l'usura attuale"
+          }
+        }
+      }
+    },
+    "service.detail.delete.kept_note": {
+      "comment": "Note in the delete dialog: components serviced or edited after the entry keep their current wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Components serviced or edited again after this entry keep their current wear."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I componenti revisionati o modificati dopo questa voce mantengono l'usura attuale."
+          }
+        }
+      }
+    },
+    "service.detail.delete.restore_wear": {
+      "comment": "Confirmation dialog button deleting a service log and restoring the wear the components had before it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete and restore previous wear"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina e ripristina l'usura precedente"
+          }
+        }
+      }
+    },
+    "service.detail.delete.wear_message": {
+      "comment": "Delete dialog message asking whether to restore or keep the wear of the components the service reset",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This service reset the wear of some components. Restore the wear they had before it, or keep the current wear?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo intervento ha azzerato l'usura di alcuni componenti. Vuoi ripristinare l'usura che avevano prima o mantenere quella attuale?"
+          }
+        }
+      }
+    },
     "service.detail.delete_error.message": {
       "comment": "Error alert message when deleting a service log fails",
       "extractionState": "manual",

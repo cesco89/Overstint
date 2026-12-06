@@ -1683,4 +1683,24 @@ struct LocalizationTests {
         }
         #expect(L10n.string("component.wear.edit_button", language: .it, bundle: .main) == "Modifica usura")
     }
+
+    @Test("v1.0.2 Phase 3 service delete wear keys resolve distinct en and it translations")
+    func phase3ServiceDeleteWearRuntimeStringResolution() {
+        let keys = [
+            "service.detail.delete.wear_message",
+            "service.detail.delete.restore_wear",
+            "service.detail.delete.keep_wear",
+            "service.detail.delete.kept_note"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("service.detail.delete.keep_wear", language: .it, bundle: .main) == "Elimina e mantieni l'usura attuale")
+    }
 }

@@ -89,22 +89,31 @@ struct ServiceLogDetailView: View {
             isPresented: $isShowingDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button(
-                L10n.string("service.detail.delete.confirm_button", language: activeLanguage),
-                role: .destructive
-            ) {
-                deleteCurrentLog()
+            if !isModelUnavailable, !wearOutcome.restores.isEmpty {
+                Button(
+                    L10n.string("service.detail.delete.restore_wear", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteCurrentLog(restoringWear: true)
+                }
+                Button(
+                    L10n.string("service.detail.delete.keep_wear", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteCurrentLog(restoringWear: false)
+                }
+            } else {
+                Button(
+                    L10n.string("service.detail.delete.confirm_button", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteCurrentLog()
+                }
             }
             Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {}
         } message: {
             if !isModelUnavailable {
-                Text(
-                    L10n.format(
-                        "service.detail.delete.confirm_message",
-                        language: activeLanguage,
-                        safeNavigationTitle
-                    )
-                )
+                Text(deleteDialogMessage)
             }
         }
         .alert(
@@ -642,7 +651,26 @@ struct ServiceLogDetailView: View {
         }
     }
 
-    private func deleteCurrentLog() {
+    private var wearOutcome: ServiceLogWearRestore.Outcome {
+        ServiceLogWearRestore.outcome(for: serviceLog, vehicle: vehicle)
+    }
+
+    private var deleteDialogMessage: String {
+        let outcome = wearOutcome
+        var message = outcome.restores.isEmpty
+            ? L10n.format(
+                "service.detail.delete.confirm_message",
+                language: activeLanguage,
+                safeNavigationTitle
+            )
+            : L10n.string("service.detail.delete.wear_message", language: activeLanguage)
+        if !outcome.keptComponentIDs.isEmpty {
+            message += " " + L10n.string("service.detail.delete.kept_note", language: activeLanguage)
+        }
+        return message
+    }
+
+    private func deleteCurrentLog(restoringWear: Bool = false) {
         guard !isDeleting, !isModelUnavailable else { return }
         isDeleting = true
 
@@ -650,6 +678,7 @@ struct ServiceLogDetailView: View {
             let attachmentPaths = try ServiceLogEngine.deleteServiceLog(
                 serviceLog,
                 from: vehicle,
+                restoringWear: restoringWear,
                 in: modelContext
             )
             deleteHapticToken += 1
