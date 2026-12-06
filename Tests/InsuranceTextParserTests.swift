@@ -211,4 +211,20 @@ struct InsuranceTextParserTests {
         let onlyLabels = try Self.parse("This Card has been issued by:\nCette carte a ete delivree par:")
         #expect(onlyLabels.insurerName == nil)
     }
+
+    @Test("G4: the merge drops an AI provider that is a leasing or bank company, keeps a real insurer")
+    func mergeRejectsNonInsurerAIProvider() throws {
+        let deterministic = DeadlineDocumentMerge.document(from: try Self.parse("TEST LEASING S.p.A."))
+        #expect(deterministic.providerName == nil)
+        let leasingName = ParsedDeadlineDocument(providerName: "TESTFIN LEASING S.p.A.")
+        let bankName = ParsedDeadlineDocument(providerName: "Banca TEST S.p.A.")
+        let insurer = ParsedDeadlineDocument(providerName: "TESTASSICURAZIONI S.p.A.")
+
+        let first = DeadlineDocumentMerge.merge(deterministic: deterministic, ai: leasingName, kind: .assicurazione)
+        #expect(first?.providerName == nil)
+        let second = DeadlineDocumentMerge.merge(deterministic: deterministic, ai: bankName, kind: .assicurazione)
+        #expect(second?.providerName == nil)
+        let third = DeadlineDocumentMerge.merge(deterministic: deterministic, ai: insurer, kind: .assicurazione)
+        #expect(third?.providerName == "TESTASSICURAZIONI S.p.A.")
+    }
 }
