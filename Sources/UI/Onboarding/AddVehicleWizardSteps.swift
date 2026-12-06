@@ -335,6 +335,19 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
         isRegistrationDateSet = true
     }
 
+    /// Insurance and road tax document files read in the wizard that the saved vehicle will not reference: the
+    /// card is off or the vehicle is not road legal. Deleted after a successful save (G7).
+    func unusedDocumentPaths(isRoadLegal: Bool) -> [String] {
+        var paths: [String] = []
+        if let insuranceDocumentPath, !(isRoadLegal && enableInsurance) {
+            paths.append(insuranceDocumentPath)
+        }
+        if let roadTaxDocumentPath, !(isRoadLegal && enableRoadTax) {
+            paths.append(roadTaxDocumentPath)
+        }
+        return paths
+    }
+
     /// Returns the total number of deadlines that will be persisted for `trackUsageMode`.
     func enabledDeadlineCount(for trackUsageMode: TrackUsageMode) -> Int {
         var count = 0

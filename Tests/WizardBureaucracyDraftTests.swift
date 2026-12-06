@@ -396,4 +396,30 @@ struct WizardBureaucracyDraftTests {
         #expect(!draft.isRegistrationDateSet)
         #expect(draft.registrationDateForReceipts == nil)
     }
+
+    @Test("G7: only documents not referenced by the saved vehicle are listed for deletion")
+    func unusedDocumentPathsFollowCardsAndRoadLegal() throws {
+        let insurance = "documents/TEST-insurance.pdf"
+        let roadTax = "documents/TEST-roadtax.pdf"
+        var draft = try Self.makeDraft()
+        draft.insuranceDocumentPath = insurance
+        draft.roadTaxDocumentPath = roadTax
+        draft.enableInsurance = true
+        draft.enableRoadTax = true
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true).isEmpty)
+
+        draft.enableInsurance = false
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true) == [insurance])
+
+        draft.enableInsurance = true
+        draft.enableRoadTax = false
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true) == [roadTax])
+
+        draft.enableRoadTax = true
+        #expect(draft.unusedDocumentPaths(isRoadLegal: false) == [insurance, roadTax])
+
+        draft.insuranceDocumentPath = nil
+        draft.enableRoadTax = false
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true) == [roadTax])
+    }
 }

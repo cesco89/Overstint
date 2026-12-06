@@ -984,8 +984,10 @@ struct AddVehicleWizardView: View {
         }
 
         // Delete superseded temp files. The hero image and the registration document are referenced by the
-        // saved vehicle: never delete them.
+        // saved vehicle: never delete them. Insurance / road tax documents of a card that is off are not
+        // referenced either (G7).
         let supersededPaths = createdTempMediaPaths.filter { $0 != heroImagePath && $0 != registrationDocumentPath }
+            + bureaucracyDraft.unusedDocumentPaths(isRoadLegal: isRoadLegal)
         await cleanupMediaPaths(supersededPaths)
 
         didSaveTrigger.toggle()
