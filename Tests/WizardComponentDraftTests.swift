@@ -538,6 +538,8 @@ struct WizardComponentDraftTests {
         draft.applyUsedText("", language: .it)
         #expect(draft.usedSinceService == nil)
         #expect(draft.resolvedUsedSinceService(vehicleCounter: 57_000) == 27_000)
+        draft.applyUsedText("27.000", language: .it)
+        #expect(draft.usedSinceService == 27_000)
         draft.applyUsedText("0", language: .en)
         #expect(draft.usedSinceService == 0)
     }
