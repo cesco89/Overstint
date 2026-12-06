@@ -46,6 +46,8 @@ struct AddServiceLogView: View {
     // Ordinary maintenance
     @State private var selectedComponentIDs: Set<UUID> = []
     @State private var isShowingInactiveComponents: Bool = false
+    @State private var pendingNewComponents: [MaintenanceComponent] = []
+    @State private var isShowingNewComponentForm: Bool = false
 
     // Unexpected repair
     @State private var symptomDescription: String = ""
@@ -227,6 +229,7 @@ struct AddServiceLogView: View {
                 selectedVehicleID = newID
                 if let newVehicle = vehicles.first(where: { $0.id == newID }) {
                     counterAtServiceText = formatPlainNumber(newVehicle.currentCounter, maxFractionDigits: 1)
+                    pendingNewComponents.removeAll()
                     let validIDs = Set(newVehicle.components.map(\.id))
                     selectedComponentIDs = selectedComponentIDs.intersection(validIDs)
                     syncSuggestedTitleIfNeeded(for: newVehicle)
@@ -319,6 +322,18 @@ struct AddServiceLogView: View {
                     ) { prefill in
                         applyAIPrefill(prefill)
                     }
+                }
+            }
+            .sheet(isPresented: $isShowingNewComponentForm) {
+                if let vehicle = selectedVehicle {
+                    AddComponentSheet(
+                        vehicle: vehicle,
+                        onCreateDraft: { component in
+                            pendingNewComponents.append(component)
+                            selectedComponentIDs.insert(component.id)
+                            syncSuggestedTitleIfNeeded(for: vehicle)
+                        }
+                    )
                 }
             }
         }
@@ -766,10 +781,71 @@ struct AddServiceLogView: View {
                     }
                 }
             }
+
+            ForEach(pendingNewComponents) { component in
+                pendingComponentRow(component, vehicle: vehicle)
+            }
+
+            Button {
+                isShowingNewComponentForm = true
+            } label: {
+                Label(
+                    L10n.string("service.add.components.add_new", language: activeLanguage),
+                    systemImage: "plus.circle.fill"
+                )
+            }
         } header: {
             Text(L10n.string("service.add.section.components_reset", language: activeLanguage))
         } footer: {
             Text(L10n.string("service.add.components.reset_footer", language: activeLanguage))
+        }
+    }
+
+    private func pendingComponentRow(_ component: MaintenanceComponent, vehicle: Vehicle) -> some View {
+        let isSelected = selectedComponentIDs.contains(component.id)
+
+        return HStack(spacing: OverstintSpacing.sm) {
+            Button {
+                if isSelected {
+                    selectedComponentIDs.remove(component.id)
+                } else {
+                    selectedComponentIDs.insert(component.id)
+                }
+                syncSuggestedTitleIfNeeded(for: vehicle)
+            } label: {
+                HStack(spacing: OverstintSpacing.sm) {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(isSelected ? Color.accentColor : Color.secondary.opacity(0.45))
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(component.name)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+
+                        Text(L10n.string("service.add.components.new_pending", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer(minLength: OverstintSpacing.xs)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                pendingNewComponents.removeAll { $0.id == component.id }
+                selectedComponentIDs.remove(component.id)
+                syncSuggestedTitleIfNeeded(for: vehicle)
+            } label: {
+                Image(systemName: "minus.circle")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(L10n.string("service.add.components.remove_new", language: activeLanguage))
         }
     }
 
@@ -1115,10 +1191,11 @@ struct AddServiceLogView: View {
 
         if let currentID = selectedVehicleID,
            let matched = currentVehicles.first(where: { $0.id == currentID }) {
-            let validIDs = Set(matched.components.map(\.id))
+            let validIDs = Set(matched.components.map(\.id)).union(pendingNewComponents.map(\.id))
             selectedComponentIDs = selectedComponentIDs.intersection(validIDs)
         } else if let fallback = resolveInitialVehicle() {
             selectedVehicleID = fallback.id
+            pendingNewComponents.removeAll()
             counterAtServiceText = formatPlainNumber(fallback.currentCounter, maxFractionDigits: 1)
             let validIDs = Set(fallback.components.map(\.id))
             selectedComponentIDs = selectedComponentIDs.intersection(validIDs)
@@ -1185,8 +1262,12 @@ struct AddServiceLogView: View {
             .filter { selectedComponentIDs.contains($0.id) }
             .map { $0.component.name.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+        let pendingNames = pendingNewComponents
+            .filter { selectedComponentIDs.contains($0.id) }
+            .map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
 
-        title = selectedNames.joined(separator: ", ")
+        title = (selectedNames + pendingNames).joined(separator: ", ")
     }
 
     private func warrantyCoverageSummary(
@@ -1328,6 +1409,10 @@ struct AddServiceLogView: View {
             let trimmed = coveredValueEstimateText.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? nil : parsedCoveredValueEstimate
         }()
+
+        if ServiceLogEngine.resetsComponents(category) {
+            ServiceLogNewComponents.attach(pendingNewComponents, to: vehicle, in: modelContext)
+        }
 
         let orderedResetIDs: [UUID] = if ServiceLogEngine.resetsComponents(category) {
             vehicle.components

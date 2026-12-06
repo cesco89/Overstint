@@ -7399,6 +7399,60 @@
         }
       }
     },
+    "service.add.components.add_new": {
+      "comment": "Button in the Add Service components section creating a new wear component",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add new component"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi nuovo componente"
+          }
+        }
+      }
+    },
+    "service.add.components.new_pending": {
+      "comment": "Caption of a component created in the Add Service form, not yet saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New: created when you save"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo: creato al salvataggio"
+          }
+        }
+      }
+    },
+    "service.add.components.remove_new": {
+      "comment": "Accessibility label of the button removing a not yet saved new component",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove new component"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi nuovo componente"
+          }
+        }
+      }
+    },
     "service.add.components.inactive_disclosure": {
       "comment": "Disclosure group title for inactive maintenance components in service log form",
       "extractionState": "manual",

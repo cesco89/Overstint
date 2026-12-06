@@ -1703,4 +1703,23 @@ struct LocalizationTests {
         }
         #expect(L10n.string("service.detail.delete.keep_wear", language: .it, bundle: .main) == "Elimina e mantieni l'usura attuale")
     }
+
+    @Test("v1.0.2 Phase 3 service new component keys resolve distinct en and it translations")
+    func phase3ServiceNewComponentRuntimeStringResolution() {
+        let keys = [
+            "service.add.components.add_new",
+            "service.add.components.new_pending",
+            "service.add.components.remove_new"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("service.add.components.add_new", language: .it, bundle: .main) == "Aggiungi nuovo componente")
+    }
 }
