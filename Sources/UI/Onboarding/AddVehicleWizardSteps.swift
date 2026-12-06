@@ -886,6 +886,7 @@ struct WizardMaintenanceStepView<StepHeader: View>: View {
         }
     }
 
+    @MainActor
     private func cancelAISuggestions() {
         activeAIToken = nil
         aiSuggestionTask?.cancel()
