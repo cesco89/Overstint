@@ -369,4 +369,57 @@ struct WizardBureaucracyDraftTests {
         #expect(draft.hasManualRoadTaxOverride)
         #expect(draft.roadTaxDate == picked)
     }
+
+    @Test("G6: confirming the default registration date places a loaded road tax receipt")
+    func confirmRegistrationDatePlacesReceipt() throws {
+        var draft = try Self.makeDraft()
+        draft.registrationDate = try Self.referenceDay()
+        draft.roadTaxReceiptPaymentDate = try Self.makeDate(year: 2026, month: 12, day: 5)
+        #expect(!draft.isRegistrationDateSet)
+        #expect(draft.registrationDateForReceipts == nil)
+        #expect(draft.loadedRoadTaxReceiptOutcome(calendar: Self.utcCalendar) == nil)
+
+        draft.confirmRegistrationDate()
+        #expect(draft.isRegistrationDateSet)
+        #expect(draft.registrationDateForReceipts == draft.registrationDate)
+        let outcome = try #require(draft.loadedRoadTaxReceiptOutcome(calendar: Self.utcCalendar))
+        #expect(Self.utcCalendar.component(.month, from: outcome.settledDueDate) == 12)
+        #expect(Self.utcCalendar.component(.year, from: outcome.settledDueDate) == 2026)
+        #expect(Self.utcCalendar.component(.year, from: outcome.nextDueDate) == 2027)
+    }
+
+    @Test("G6: confirming does nothing while the registration date is off")
+    func confirmRegistrationDateWhenOff() throws {
+        var draft = try Self.makeDraft()
+        draft.hasRegistrationDate = false
+        draft.confirmRegistrationDate()
+        #expect(!draft.isRegistrationDateSet)
+        #expect(draft.registrationDateForReceipts == nil)
+    }
+
+    @Test("G7: only documents not referenced by the saved vehicle are listed for deletion")
+    func unusedDocumentPathsFollowCardsAndRoadLegal() throws {
+        let insurance = "documents/TEST-insurance.pdf"
+        let roadTax = "documents/TEST-roadtax.pdf"
+        var draft = try Self.makeDraft()
+        draft.insuranceDocumentPath = insurance
+        draft.roadTaxDocumentPath = roadTax
+        draft.enableInsurance = true
+        draft.enableRoadTax = true
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true).isEmpty)
+
+        draft.enableInsurance = false
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true) == [insurance])
+
+        draft.enableInsurance = true
+        draft.enableRoadTax = false
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true) == [roadTax])
+
+        draft.enableRoadTax = true
+        #expect(draft.unusedDocumentPaths(isRoadLegal: false) == [insurance, roadTax])
+
+        draft.insuranceDocumentPath = nil
+        draft.enableRoadTax = false
+        #expect(draft.unusedDocumentPaths(isRoadLegal: true) == [roadTax])
+    }
 }
