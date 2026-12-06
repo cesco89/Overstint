@@ -18,6 +18,12 @@ struct WizardComponentDraft: Identifiable, Sendable, Hashable {
     var warningThresholdPct: Double
     var partNumber: String
     var technicalSpec: String
+    /// Typed "used since last service" (vehicle unit); nil = calculated (total counter modulo interval).
+    var usedSinceService: Double? = nil
+    /// Typed "last service" date; nil = calculated from the vehicle age.
+    var lastServiceDate: Date? = nil
+    /// Current tyre heat cycles (asked only on track vehicles with heat-cycle tracking).
+    var currentHeatCycles: Int = 0
 
     /// Creates a draft directly from a `PresetFactory.ComponentPreset` blueprint.
     init(preset: PresetFactory.ComponentPreset) {
