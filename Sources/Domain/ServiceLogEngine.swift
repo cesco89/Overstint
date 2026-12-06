@@ -440,10 +440,17 @@ enum ServiceLogEngine: Sendable {
     static func deleteServiceLog(
         _ log: ServiceLog,
         from vehicle: Vehicle?,
+        restoringWear: Bool = false,
         in modelContext: ModelContext
     ) throws -> [String] {
         let attachmentPaths = collectAttachmentPaths(for: log)
         let targetID = log.id
+
+        // Explicit user choice only: default keeps the current wear.
+        if restoringWear, let vehicle {
+            let outcome = ServiceLogWearRestore.outcome(for: log, vehicle: vehicle)
+            ServiceLogWearRestore.apply(outcome.restores, to: vehicle)
+        }
 
         vehicle?.serviceLogs.removeAll { $0.id == targetID }
         if let ownerVehicle = log.vehicle, ownerVehicle.id != vehicle?.id {

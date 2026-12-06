@@ -323,4 +323,53 @@ struct ServiceLogWearRestoreTests {
         #expect(outcome.restores.isEmpty)
         #expect(outcome.keptComponentIDs.isEmpty)
     }
+
+    @MainActor
+    @Test("Delete with restore and delete with keep")
+    func deleteRestoringOrKeepingWear() throws {
+        let serviceDate = try Self.makeDate(year: 2026, month: 11, day: 1)
+
+        let restoreContainer = try Self.makeInMemoryContainer()
+        let restoreContext = restoreContainer.mainContext
+        let (restoreVehicle, restoreOil) = try Self.makeFixture(in: restoreContext)
+        let restoreLog = Self.logService(
+            .generalMaintenance,
+            on: serviceDate,
+            at: 57_000,
+            resetting: [restoreOil],
+            vehicle: restoreVehicle,
+            in: restoreContext
+        )
+        DashboardEngine.applyOdometerUpdate(vehicle: restoreVehicle, newCounter: 58_000, in: restoreContext)
+        try ServiceLogEngine.deleteServiceLog(
+            restoreLog,
+            from: restoreVehicle,
+            restoringWear: true,
+            in: restoreContext
+        )
+        #expect(restoreOil.lastResetCounter == 50_000)
+        #expect(restoreVehicle.serviceLogs.isEmpty)
+        #expect(ComponentHistoryHelper.costHistory(for: restoreOil.id, from: restoreVehicle.serviceLogs).isEmpty)
+
+        let keepContainer = try Self.makeInMemoryContainer()
+        let keepContext = keepContainer.mainContext
+        let (keepVehicle, keepOil) = try Self.makeFixture(in: keepContext)
+        let keepLog = Self.logService(
+            .generalMaintenance,
+            on: serviceDate,
+            at: 57_000,
+            resetting: [keepOil],
+            vehicle: keepVehicle,
+            in: keepContext
+        )
+        DashboardEngine.applyOdometerUpdate(vehicle: keepVehicle, newCounter: 58_000, in: keepContext)
+        try ServiceLogEngine.deleteServiceLog(
+            keepLog,
+            from: keepVehicle,
+            restoringWear: false,
+            in: keepContext
+        )
+        #expect(keepOil.lastResetCounter == 57_000)
+        #expect(abs(Self.criticalIndex(of: keepOil, vehicle: keepVehicle) - 0.1) < 1e-9)
+    }
 }
