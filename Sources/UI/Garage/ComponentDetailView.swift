@@ -26,6 +26,8 @@ struct ComponentDetailView: View {
     @State private var saveErrorMessage: String = ""
     @State private var isShowingDeleteConfirm: Bool = false
     @State private var isShowingWearEditor: Bool = false
+    @State private var intervalText: String = ""
+    @State private var didLoadIntervalText: Bool = false
 
     @ScaledMetric(relativeTo: .title2) private var progressRingSize: CGFloat = 72
 
@@ -87,6 +89,16 @@ struct ComponentDetailView: View {
                 } else {
                     source.wrappedValue = nil
                 }
+            }
+        )
+    }
+
+    private var intervalTextBinding: Binding<String> {
+        Binding(
+            get: { intervalText },
+            set: { newText in
+                intervalText = newText
+                usageIntervalBinding.wrappedValue = NumberFieldText.parse(newText, language: activeLanguage)
             }
         )
     }
@@ -217,6 +229,20 @@ struct ComponentDetailView: View {
         }
         .navigationTitle(resolvedNavigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(L10n.string("component.wear.edit_button", language: activeLanguage)) {
+                    isShowingWearEditor = true
+                }
+            }
+        }
+        .onAppear {
+            guard !didLoadIntervalText else { return }
+            intervalText = component.usageInterval.map {
+                NumberFieldText.format($0, language: activeLanguage)
+            } ?? ""
+            didLoadIntervalText = true
+        }
         .sheet(isPresented: $isShowingWearEditor) {
             ComponentWearEditSheet(vehicle: vehicle, component: component)
         }
@@ -334,17 +360,53 @@ struct ComponentDetailView: View {
                     systemImage: "slider.horizontal.3"
                 )
                 .fontWeight(.semibold)
+                .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
 
             if component.triggerMode != .timeOnly {
-                LabeledContent(
-                    L10n.string("component.status.effective_usage", language: activeLanguage),
-                    value: OverstintFormatters.counter(
-                        evaluation.effectiveUsage,
-                        unit: vehicle.usageUnit,
-                        language: activeLanguage
-                    )
-                )
+                Button {
+                    isShowingWearEditor = true
+                } label: {
+                    LabeledContent(
+                        L10n.string("component.status.effective_usage", language: activeLanguage)
+                    ) {
+                        HStack(spacing: OverstintSpacing.xs) {
+                            Text(
+                                OverstintFormatters.counter(
+                                    evaluation.effectiveUsage,
+                                    unit: vehicle.usageUnit,
+                                    language: activeLanguage
+                                )
+                            )
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                }
+                .tint(.primary)
+            }
+
+            if component.triggerMode != .usageOnly {
+                Button {
+                    isShowingWearEditor = true
+                } label: {
+                    LabeledContent(
+                        L10n.string("component.status.last_reset", language: activeLanguage)
+                    ) {
+                        HStack(spacing: OverstintSpacing.xs) {
+                            Text(formattedDate(component.lastResetDate))
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                }
+                .tint(.primary)
             }
 
             if component.triggerMode != .timeOnly,
@@ -395,7 +457,10 @@ struct ComponentDetailView: View {
         } header: {
             Text(L10n.string("component.status.section", language: activeLanguage))
         } footer: {
-            Text(L10n.string("component.status.pause_hint", language: activeLanguage))
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string("component.wear.edit_footer", language: activeLanguage))
+                Text(L10n.string("component.status.pause_hint", language: activeLanguage))
+            }
         }
     }
 
@@ -552,8 +617,7 @@ struct ComponentDetailView: View {
                     Spacer()
                     TextField(
                         L10n.string("component.config.usage_interval_placeholder", language: activeLanguage),
-                        value: usageIntervalBinding,
-                        format: .number.precision(.fractionLength(0...1))
+                        text: intervalTextBinding
                     )
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
