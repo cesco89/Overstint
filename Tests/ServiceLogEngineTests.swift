@@ -380,7 +380,7 @@ struct ServiceLogEngineTests {
                 workshopName: "Officina Centrale",
                 partsCost: 145,
                 laborCost: 120,
-                resetComponentIDs: [component.id],
+                checkedComponentIDs: [component.id],
                 symptomDescription: "  Coolant seep near thermostat flange  ",
                 downtimeDays: 3,
                 warrantyType: .legalManufacturer,
@@ -900,9 +900,9 @@ struct ServiceLogEngineTests {
             for: vehicle,
             in: context
         )
-        #expect(repair.serviceLog.resetComponentIDs.isEmpty)
-        #expect(repair.serviceLog.resetComponentUsages.isEmpty)
-        #expect(repair.serviceLog.resetComponentWearFractions.isEmpty)
+        #expect(repair.serviceLog.resetComponentIDs == [belt.id])
+        #expect(repair.serviceLog.resetComponentUsages == [0])
+        #expect(repair.serviceLog.resetComponentWearFractions == [0])
 
         let again = ServiceLogEngine.createServiceLog(
             draft: ServiceLogDraft(
@@ -919,12 +919,22 @@ struct ServiceLogEngineTests {
         #expect(again.serviceLog.resetComponentWearFractions == [0])
     }
 
-    @Test("Only ordinary and general maintenance reset components")
-    func resetsComponentsRule() {
+    @Test("Every category links components; check-only for repair and warranty; suggestions for ordinary and general")
+    func componentLinkRules() {
         #expect(ServiceLogEngine.resetsComponents(.ordinary))
         #expect(ServiceLogEngine.resetsComponents(.generalMaintenance))
-        #expect(!ServiceLogEngine.resetsComponents(.unexpectedRepair))
-        #expect(!ServiceLogEngine.resetsComponents(.warranty))
+        #expect(ServiceLogEngine.resetsComponents(.unexpectedRepair))
+        #expect(ServiceLogEngine.resetsComponents(.warranty))
+
+        #expect(!ServiceLogEngine.offersCheckOnly(.ordinary))
+        #expect(!ServiceLogEngine.offersCheckOnly(.generalMaintenance))
+        #expect(ServiceLogEngine.offersCheckOnly(.unexpectedRepair))
+        #expect(ServiceLogEngine.offersCheckOnly(.warranty))
+
+        #expect(ServiceLogEngine.suggestsComponents(.ordinary))
+        #expect(ServiceLogEngine.suggestsComponents(.generalMaintenance))
+        #expect(!ServiceLogEngine.suggestsComponents(.unexpectedRepair))
+        #expect(!ServiceLogEngine.suggestsComponents(.warranty))
     }
 
     @MainActor
@@ -1076,12 +1086,11 @@ struct ServiceLogEngineTests {
     }
 
     @MainActor
-    @Test("Unexpected repair and warranty never reset")
-    func unexpectedRepairAndWarrantyNeverReset() throws {
-        let container = try Self.makeInMemoryContainer()
-        let context = container.mainContext
-
-        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+    /// Car at 57,000 km with brake pads (20,000 km interval, last reset 41,000) and a chain (25,000 km, last reset 40,000).
+    @MainActor
+    private static func makePadsAndChain(
+        in context: ModelContext
+    ) -> (vehicle: Vehicle, pads: MaintenanceComponent, chain: MaintenanceComponent) {
         let vehicle = Vehicle(
             name: "Test Car",
             type: .car,
@@ -1090,37 +1099,164 @@ struct ServiceLogEngineTests {
             currentCounter: 57_000
         )
         context.insert(vehicle)
-
-        let oil = MaintenanceComponent(
+        let pads = MaintenanceComponent(
             vehicle: vehicle,
-            name: "Engine Oil",
-            category: .serviceTagliando,
+            name: "Front Pads",
+            category: .brakePadsFront,
             triggerMode: .usageOnly,
-            usageInterval: 10_000,
-            lastResetCounter: 50_000
+            usageInterval: 20_000,
+            lastResetCounter: 41_000
         )
-        context.insert(oil)
-        vehicle.components = [oil]
+        let chain = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Drive Chain",
+            category: .chainDrive,
+            triggerMode: .usageOnly,
+            usageInterval: 25_000,
+            lastResetCounter: 40_000
+        )
+        context.insert(pads)
+        context.insert(chain)
+        vehicle.components = [pads, chain]
+        return (vehicle, pads, chain)
+    }
 
-        for category in [ServiceCategory.unexpectedRepair, .warranty] {
-            let result = ServiceLogEngine.createServiceLog(
-                draft: ServiceLogDraft(
-                    category: category,
-                    title: "Not a reset",
-                    date: serviceDate,
-                    counterAtService: 57_000,
-                    resetComponentIDs: [oil.id]
-                ),
-                for: vehicle,
-                in: context
-            )
-            #expect(result.serviceLog.resetComponentIDs.isEmpty)
-            #expect(result.serviceLog.resetComponentUsages.isEmpty)
-            #expect(result.serviceLog.resetComponentWearFractions.isEmpty)
-        }
+    @MainActor
+    @Test("Repair: replaced pads reset, checked chain unchanged")
+    func repairReplacedPadsResetCheckedChainUnchanged() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let (vehicle, pads, chain) = Self.makePadsAndChain(in: context)
+
+        let result = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .unexpectedRepair,
+                title: "Brake repair",
+                date: serviceDate,
+                counterAtService: 57_000,
+                resetComponentIDs: [pads.id],
+                checkedComponentIDs: [chain.id]
+            ),
+            for: vehicle,
+            in: context
+        )
         try context.save()
 
-        #expect(oil.lastResetCounter == 50_000)
-        #expect(ComponentHistoryHelper.costHistory(for: oil.id, from: vehicle.serviceLogs).isEmpty)
+        #expect(result.serviceLog.resetComponentIDs == [pads.id])
+        #expect(result.serviceLog.resetComponentUsages == [16_000])
+        #expect(result.serviceLog.resetComponentWearFractions == [0.8])
+        #expect(result.serviceLog.checkedComponentIDs == [chain.id])
+        #expect(result.serviceLog.checkedComponentUsages == [17_000])
+        let checkedWear = result.serviceLog.checkedComponentWearFractions
+        #expect(checkedWear.count == 1)
+        if checkedWear.count == 1 {
+            #expect(abs(checkedWear[0] - 0.68) < 1e-9)
+        }
+        #expect(result.resetComponents.map(\.id) == [pads.id])
+
+        #expect(pads.lastResetCounter == 57_000)
+        let padsEval = WearEngine.evaluate(component: pads, currentCounter: 57_000, usageUnit: .kilometers)
+        #expect(padsEval.criticalIndex == 0)
+        #expect(chain.lastResetCounter == 40_000)
+        let chainEval = WearEngine.evaluate(component: chain, currentCounter: 57_000, usageUnit: .kilometers)
+        #expect(abs(chainEval.criticalIndex - 0.68) < 1e-9)
+    }
+
+    @MainActor
+    @Test("Checked only leaves 16.000 of 20.000 km unchanged")
+    func checkedOnlyLeavesWearUnchanged() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let (vehicle, pads, _) = Self.makePadsAndChain(in: context)
+
+        let result = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .warranty,
+                title: "Warranty inspection",
+                date: serviceDate,
+                counterAtService: 57_000,
+                checkedComponentIDs: [pads.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        try context.save()
+
+        #expect(result.serviceLog.resetComponentIDs.isEmpty)
+        #expect(result.serviceLog.checkedComponentIDs == [pads.id])
+        #expect(result.resetComponents.isEmpty)
+        #expect(pads.lastResetCounter == 41_000)
+        let eval = WearEngine.evaluate(component: pads, currentCounter: 57_000, usageUnit: .kilometers)
+        #expect(eval.effectiveUsage == 16_000)
+        #expect(abs(eval.criticalIndex - 0.8) < 1e-9)
+    }
+
+    @MainActor
+    @Test("Ordinary ignores checked ids; plain repair changes nothing")
+    func ordinaryIgnoresCheckedAndPlainRepairChangesNothing() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let (vehicle, pads, chain) = Self.makePadsAndChain(in: context)
+
+        let ordinary = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .ordinary,
+                title: "Service",
+                date: serviceDate,
+                counterAtService: 57_000,
+                checkedComponentIDs: [pads.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        let repair = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .unexpectedRepair,
+                title: "Plain repair",
+                date: serviceDate,
+                counterAtService: 57_000
+            ),
+            for: vehicle,
+            in: context
+        )
+        try context.save()
+
+        #expect(ordinary.serviceLog.checkedComponentIDs.isEmpty)
+        #expect(ordinary.serviceLog.checkedComponentUsages.isEmpty)
+        #expect(ordinary.serviceLog.resetComponentIDs.isEmpty)
+        #expect(repair.serviceLog.checkedComponentIDs.isEmpty)
+        #expect(repair.serviceLog.resetComponentIDs.isEmpty)
+        #expect(pads.lastResetCounter == 41_000)
+        #expect(chain.lastResetCounter == 40_000)
+    }
+
+    @MainActor
+    @Test("Same id in both lists counts as replaced")
+    func sameIDInBothListsCountsAsReplaced() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let (vehicle, pads, _) = Self.makePadsAndChain(in: context)
+
+        let result = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .unexpectedRepair,
+                title: "Brake repair",
+                date: serviceDate,
+                counterAtService: 57_000,
+                resetComponentIDs: [pads.id],
+                checkedComponentIDs: [pads.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        try context.save()
+
+        #expect(result.serviceLog.resetComponentIDs == [pads.id])
+        #expect(result.serviceLog.checkedComponentIDs.isEmpty)
+        #expect(pads.lastResetCounter == 57_000)
     }
 }

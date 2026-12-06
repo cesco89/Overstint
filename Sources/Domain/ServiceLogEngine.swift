@@ -75,7 +75,10 @@ struct ServiceLogDraft: Sendable, Hashable {
     var partsCost: Double
     var laborCost: Double
     var totalCostOverride: Double?
+    /// Components replaced by the entry (wear reset). An ID also listed in `checkedComponentIDs` counts as replaced.
     var resetComponentIDs: [UUID]
+    /// Components only checked (linked to their history, wear unchanged). Honoured for repair and warranty only.
+    var checkedComponentIDs: [UUID]
     var symptomDescription: String?
     var downtimeDays: Int?
     var warrantyType: WarrantyClaimType?
@@ -96,6 +99,7 @@ struct ServiceLogDraft: Sendable, Hashable {
         laborCost: Double = 0,
         totalCostOverride: Double? = nil,
         resetComponentIDs: [UUID] = [],
+        checkedComponentIDs: [UUID] = [],
         symptomDescription: String? = nil,
         downtimeDays: Int? = nil,
         warrantyType: WarrantyClaimType? = nil,
@@ -114,6 +118,7 @@ struct ServiceLogDraft: Sendable, Hashable {
         self.laborCost = laborCost
         self.totalCostOverride = totalCostOverride
         self.resetComponentIDs = resetComponentIDs
+        self.checkedComponentIDs = checkedComponentIDs
         self.symptomDescription = symptomDescription
         self.downtimeDays = downtimeDays
         self.warrantyType = warrantyType
@@ -346,8 +351,33 @@ enum ServiceLogEngine: Sendable {
             }
         }
 
+        // Checked components are only linked: never reset, never also replaced.
+        var resolvedCheckedIDs: [UUID] = []
+        var checkedComponents: [MaintenanceComponent] = []
+        if offersCheckOnly(draft.category) {
+            var seenCheckedIDs = Set<UUID>()
+            for componentID in draft.checkedComponentIDs {
+                guard !seenResetIDs.contains(componentID),
+                      seenCheckedIDs.insert(componentID).inserted,
+                      let component = componentsByID[componentID] else {
+                    continue
+                }
+                resolvedCheckedIDs.append(componentID)
+                checkedComponents.append(component)
+            }
+        }
+
         // Snapshot before WearEngine.reset zeroes the baseline: the component history shows it.
         let resetEvaluations = resetComponents.map { component in
+            WearEngine.evaluate(
+                component: component,
+                currentCounter: resolvedCounter,
+                usageUnit: vehicle.usageUnit,
+                referenceDate: draft.date
+            )
+        }
+
+        let checkedEvaluations = checkedComponents.map { component in
             WearEngine.evaluate(
                 component: component,
                 currentCounter: resolvedCounter,
@@ -386,6 +416,9 @@ enum ServiceLogEngine: Sendable {
             resetComponentIDs: resolvedResetIDs,
             resetComponentUsages: resetEvaluations.map(\.effectiveUsage),
             resetComponentWearFractions: resetEvaluations.map(\.criticalIndex),
+            checkedComponentIDs: resolvedCheckedIDs,
+            checkedComponentUsages: checkedEvaluations.map(\.effectiveUsage),
+            checkedComponentWearFractions: checkedEvaluations.map(\.criticalIndex),
             symptomDescription: resolvedSymptom,
             downtimeDays: resolvedDowntime,
             warrantyType: resolvedWarrantyType,
