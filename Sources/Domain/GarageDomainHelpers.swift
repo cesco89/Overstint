@@ -13,6 +13,10 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
     var laborCost: Double
     var totalCost: Double
     var resetComponentIDs: [UUID]
+    /// Components checked (not replaced) by this entry.
+    var checkedComponentIDs: [UUID]
+    /// True when the entry only checked the component; it is never a replacement.
+    var isCheckOnly: Bool
     /// Usage since the previous replacement (vehicle unit); nil when unknown.
     var usageAtReplacement: Double?
     /// Dominant wear when replaced (1.0 = 100 %); nil for services saved before v1.0.2.
@@ -32,7 +36,9 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
         totalCost: Double,
         resetComponentIDs: [UUID] = [],
         usageAtReplacement: Double? = nil,
-        wearAtReplacement: Double? = nil
+        wearAtReplacement: Double? = nil,
+        checkedComponentIDs: [UUID] = [],
+        isCheckOnly: Bool = false
     ) {
         self.id = id
         self.date = date
@@ -47,6 +53,8 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
         self.resetComponentIDs = resetComponentIDs
         self.usageAtReplacement = usageAtReplacement
         self.wearAtReplacement = wearAtReplacement
+        self.checkedComponentIDs = checkedComponentIDs
+        self.isCheckOnly = isCheckOnly
     }
 
     /// Creates a `ComponentCostHistoryEntry` snapshot from a SwiftData `ServiceLog` model.
@@ -62,7 +70,8 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
             partsCost: serviceLog.partsCost,
             laborCost: serviceLog.laborCost,
             totalCost: serviceLog.totalCost,
-            resetComponentIDs: serviceLog.resetComponentIDs
+            resetComponentIDs: serviceLog.resetComponentIDs,
+            checkedComponentIDs: serviceLog.checkedComponentIDs
         )
     }
 
@@ -77,6 +86,18 @@ struct ComponentCostHistoryEntry: Sendable, Hashable, Identifiable {
         ) {
             usageAtReplacement = snapshot.usage
             wearAtReplacement = snapshot.wear
+        } else if !serviceLog.resetComponentIDs.contains(componentID),
+                  serviceLog.checkedComponentIDs.contains(componentID) {
+            isCheckOnly = true
+            if let snapshot = ComponentHistoryHelper.replacementSnapshot(
+                for: componentID,
+                resetComponentIDs: serviceLog.checkedComponentIDs,
+                usages: serviceLog.checkedComponentUsages,
+                wearFractions: serviceLog.checkedComponentWearFractions
+            ) {
+                usageAtReplacement = snapshot.usage
+                wearAtReplacement = snapshot.wear
+            }
         }
     }
 }
@@ -89,7 +110,7 @@ enum ComponentHistoryHelper: Sendable {
         from entries: [ComponentCostHistoryEntry]
     ) -> [ComponentCostHistoryEntry] {
         entries
-            .filter { $0.resetComponentIDs.contains(componentID) }
+            .filter { $0.resetComponentIDs.contains(componentID) || $0.checkedComponentIDs.contains(componentID) }
             .sorted { lhs, rhs in
                 if lhs.date != rhs.date {
                     return lhs.date > rhs.date
@@ -115,7 +136,7 @@ enum ComponentHistoryHelper: Sendable {
         from serviceLogs: [ServiceLog]
     ) -> [ComponentCostHistoryEntry] {
         let matchingEntries = serviceLogs
-            .filter { $0.resetComponentIDs.contains(componentID) }
+            .filter { $0.resetComponentIDs.contains(componentID) || $0.checkedComponentIDs.contains(componentID) }
             .map { ComponentCostHistoryEntry(serviceLog: $0, componentID: componentID) }
         return fillingMissingReplacementUsage(costHistory(for: componentID, from: matchingEntries))
     }
@@ -145,9 +166,8 @@ enum ComponentHistoryHelper: Sendable {
         _ newestFirst: [ComponentCostHistoryEntry]
     ) -> [ComponentCostHistoryEntry] {
         var result = newestFirst
-        for index in result.indices where result[index].usageAtReplacement == nil {
-            let olderIndex = index + 1
-            guard olderIndex < result.count else { continue }
+        for index in result.indices where result[index].usageAtReplacement == nil && !result[index].isCheckOnly {
+            guard let olderIndex = result.indices.first(where: { $0 > index && !result[$0].isCheckOnly }) else { continue }
             let difference = result[index].counterAtService - result[olderIndex].counterAtService
             if difference.isFinite, difference >= 0 {
                 result[index].usageAtReplacement = difference
