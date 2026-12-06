@@ -17,6 +17,8 @@ struct AddComponentSheet: View {
     @State private var hasManuallyEditedName: Bool = false
     @State private var triggerMode: TriggerMode = .bothFirstWins
     @State private var usageInterval: Double? = 10_000
+    @State private var usageIntervalText: String = ""
+    @State private var usedTextOverride: String? = nil
     @State private var initialWearUsed: Double? = nil
     @State private var isNewComponent: Bool = true
     @State private var typedLastServiceDate: Date? = nil
@@ -108,15 +110,35 @@ struct AddComponentSheet: View {
         )
     }
 
-    private var usedBinding: Binding<Double> {
+    private var intervalTextBinding: Binding<String> {
+        Binding(
+            get: { usageIntervalText },
+            set: { newText in
+                usageIntervalText = newText
+                usageInterval = NumberFieldText.parse(newText, language: activeLanguage)
+                if initialWearUsed == nil { usedTextOverride = nil }
+            }
+        )
+    }
+
+    private var calculatedUsed: Double {
+        if let initialWearUsed { return initialWearUsed }
+        let state = previewState
+        return max(0, vehicle.currentCounter - state.lastResetCounter) + state.accumulatedUsageBeforePause
+    }
+
+    private var usedTextBinding: Binding<String> {
         Binding(
             get: {
-                if let initialWearUsed { return initialWearUsed }
-                let state = previewState
-                return max(0, vehicle.currentCounter - state.lastResetCounter) + state.accumulatedUsageBeforePause
+                usedTextOverride ?? NumberFieldText.format(calculatedUsed, language: activeLanguage)
             },
-            set: { newValue in
-                initialWearUsed = max(0, newValue.isFinite ? newValue : 0)
+            set: { newText in
+                usedTextOverride = newText
+                if newText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    initialWearUsed = nil
+                } else if let value = NumberFieldText.parse(newText, language: activeLanguage) {
+                    initialWearUsed = value
+                }
             }
         )
     }
@@ -168,8 +190,7 @@ struct AddComponentSheet: View {
                             Spacer()
                             TextField(
                                 L10n.string("component.config.usage_interval_placeholder", language: activeLanguage),
-                                value: $usageInterval,
-                                format: .number.precision(.fractionLength(0...1))
+                                text: intervalTextBinding
                             )
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
@@ -234,6 +255,7 @@ struct AddComponentSheet: View {
                     .pickerStyle(.segmented)
                     .onChange(of: isNewComponent) { _, _ in
                         initialWearUsed = nil
+                        usedTextOverride = nil
                         typedLastServiceDate = nil
                     }
 
@@ -243,8 +265,7 @@ struct AddComponentSheet: View {
                             Spacer()
                             TextField(
                                 "0",
-                                value: usedBinding,
-                                format: .number.precision(.fractionLength(0...1))
+                                text: usedTextBinding
                             )
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
@@ -379,6 +400,10 @@ struct AddComponentSheet: View {
                 guard !hasInitializedDefaults else { return }
                 hasInitializedDefaults = true
                 usageInterval = defaultUsageInterval(for: vehicle.usageUnit)
+                usageIntervalText = usageInterval.map { NumberFieldText.format($0, language: activeLanguage) } ?? ""
+            }
+            .onChange(of: triggerMode) { _, _ in
+                if initialWearUsed == nil { usedTextOverride = nil }
             }
             .onChange(of: category) { _, newCategory in
                 if !hasManuallyEditedName && newCategory != .custom {
