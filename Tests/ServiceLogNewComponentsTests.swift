@@ -188,4 +188,116 @@ struct ServiceLogNewComponentsTests {
 
         #expect(vehicle.components.count == 1)
     }
+
+    private static func makeInUseChain() -> MaintenanceComponent {
+        MaintenanceComponent(
+            vehicle: nil,
+            name: "Chain",
+            category: .chainDrive,
+            triggerMode: .usageOnly,
+            usageInterval: 25_000,
+            lastResetCounter: 30_000
+        )
+    }
+
+    @Test("Warranty with a new chain replaced creates and resets it")
+    func warrantyNewChainReplacedResets() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let vehicle = Self.makeRoadCar(in: context)
+        let chain = Self.makeInUseChain()
+
+        ServiceLogNewComponents.attach([chain], to: vehicle, in: context)
+        let draft = ServiceLogDraft(
+            category: .warranty,
+            title: "Chain claim",
+            date: serviceDate,
+            counterAtService: 57_000,
+            resetComponentIDs: [chain.id]
+        )
+        let result = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context)
+        try context.save()
+
+        #expect(vehicle.components.count == 1)
+        #expect(result.serviceLog.resetComponentUsages == [27_000])
+        let fractions = result.serviceLog.resetComponentWearFractions
+        #expect(fractions.count == 1)
+        #expect(abs((fractions.first ?? 0) - 1.08) < 1e-9)
+        #expect(chain.lastResetCounter == 57_000)
+    }
+
+    @Test("Warranty with a new chain checked keeps its wear")
+    func warrantyNewChainCheckedKeepsWear() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let vehicle = Self.makeRoadCar(in: context)
+        let chain = Self.makeInUseChain()
+
+        ServiceLogNewComponents.attach([chain], to: vehicle, in: context)
+        let draft = ServiceLogDraft(
+            category: .warranty,
+            title: "Chain claim",
+            date: serviceDate,
+            counterAtService: 57_000,
+            checkedComponentIDs: [chain.id]
+        )
+        _ = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context)
+        try context.save()
+
+        #expect(vehicle.components.count == 1)
+        #expect(chain.lastResetCounter == 30_000)
+        let evaluation = WearEngine.evaluate(
+            component: chain,
+            currentCounter: 57_000,
+            usageUnit: .kilometers,
+            referenceDate: serviceDate,
+            calendar: Self.utcCalendar
+        )
+        #expect(abs(evaluation.criticalIndex - 1.08) < 1e-9)
+        let history = ComponentHistoryHelper.costHistory(for: chain.id, from: vehicle.serviceLogs)
+        #expect(history.count == 1)
+        #expect(history.first?.isCheckOnly == true)
+    }
+
+    @Test("Plain repair entry changes no component")
+    func plainRepairChangesNoComponent() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let vehicle = Self.makeRoadCar(in: context)
+
+        let pads = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Front Pads",
+            category: .brakePadsFront,
+            triggerMode: .usageOnly,
+            usageInterval: 20_000,
+            lastResetCounter: 41_000
+        )
+        context.insert(pads)
+        vehicle.components = [pads]
+
+        let draft = ServiceLogDraft(
+            category: .unexpectedRepair,
+            title: "Roadside fix",
+            date: serviceDate,
+            counterAtService: 57_000
+        )
+        _ = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context)
+        try context.save()
+
+        #expect(vehicle.components.count == 1)
+        #expect(pads.lastResetCounter == 41_000)
+        let evaluation = WearEngine.evaluate(
+            component: pads,
+            currentCounter: 57_000,
+            usageUnit: .kilometers,
+            referenceDate: serviceDate,
+            calendar: Self.utcCalendar
+        )
+        #expect(abs(evaluation.criticalIndex - 0.8) < 1e-9)
+        #expect(ComponentHistoryHelper.costHistory(for: pads.id, from: vehicle.serviceLogs).isEmpty)
+    }
 }
