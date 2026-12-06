@@ -146,7 +146,8 @@ struct ServiceLogWearRestoreTests {
         let outcome = ServiceLogWearRestore.outcome(for: newer, vehicle: vehicle)
         #expect(outcome.restores.count == 1)
         #expect(outcome.restores.first?.lastServiceDate == olderDate)
-        #expect(outcome.restores.first?.used == 5_000 + (58_000 - 57_000))
+        // 5,000 km used at the service (57,000 - 52,000) plus 1,000 km since (58,000 - 57,000).
+        #expect(outcome.restores.first?.used == 6_000)
         #expect(outcome.keptComponentIDs.isEmpty)
     }
 
