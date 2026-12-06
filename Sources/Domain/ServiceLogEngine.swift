@@ -277,9 +277,25 @@ enum ServiceLogEngine: Sendable {
         return nonNegative(partsCost) + nonNegative(laborCost)
     }
 
-    /// Categories whose logs reset the selected components, store their replacement snapshot and appear in
-    /// their history. Exhaustive on purpose: a new category must decide.
+    /// Every category can link the components the intervention touched; no selection = plain entry.
+    /// Ordinary / General Maintenance links are Replaced; repair / warranty links are Replaced or Checked.
+    /// Exhaustive on purpose: a new category must decide.
     static func resetsComponents(_ category: ServiceCategory) -> Bool {
+        switch category {
+        case .ordinary, .generalMaintenance, .unexpectedRepair, .warranty: true
+        }
+    }
+
+    /// Categories where a linked component can be Checked (history link, wear unchanged) instead of Replaced.
+    static func offersCheckOnly(_ category: ServiceCategory) -> Bool {
+        switch category {
+        case .unexpectedRepair, .warranty: true
+        case .ordinary, .generalMaintenance: false
+        }
+    }
+
+    /// Categories where components are suggested automatically (AI matching, title from names).
+    static func suggestsComponents(_ category: ServiceCategory) -> Bool {
         switch category {
         case .ordinary, .generalMaintenance: true
         case .unexpectedRepair, .warranty: false

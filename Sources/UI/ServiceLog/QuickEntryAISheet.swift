@@ -394,7 +394,7 @@ struct ServiceLogAIPrefillPreviewRows: View {
             }
         }
 
-        if ServiceLogEngine.resetsComponents(prefill.category ?? .ordinary) || !prefill.matchedComponentIDs.isEmpty {
+        if ServiceLogEngine.suggestsComponents(prefill.category ?? .ordinary) || !prefill.matchedComponentIDs.isEmpty {
             VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
                 LabeledContent(
                     L10n.string("service.ai.invoice.matched_components", language: activeLanguage),
