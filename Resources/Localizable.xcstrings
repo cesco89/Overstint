@@ -7525,6 +7525,24 @@
         }
       }
     },
+    "service.add.components.checked_deselected_note": {
+      "comment": "Note after switching a repair or warranty entry to a category without checks",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Components marked Checked were deselected: in this category every selected component is Replaced and its wear restarts. Select them again only if they were replaced."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I componenti segnati come Controllato sono stati deselezionati: in questa categoria ogni componente selezionato è Sostituito e la sua usura riparte. Selezionali di nuovo solo se sono stati sostituiti."
+          }
+        }
+      }
+    },
     "service.add.components.replaced": {
       "comment": "Segment label: the component was replaced and its wear restarts",
       "extractionState": "manual",
@@ -17079,6 +17097,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld componenti azzerati"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.checked_components_count": {
+      "comment": "Accessibility label for the number of components checked (not replaced) in a service log",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld components checked"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld componenti controllati"
           }
         }
       }

@@ -49,6 +49,7 @@ struct AddServiceLogView: View {
     @State private var pendingNewComponents: [MaintenanceComponent] = []
     /// Selected components marked Replaced on repair and warranty entries; the others are Checked.
     @State private var replacedComponentIDs: Set<UUID> = []
+    @State private var deselectedCheckedCount = 0
     @State private var isShowingNewComponentForm: Bool = false
 
     // Unexpected repair
@@ -742,6 +743,7 @@ struct AddServiceLogView: View {
                     Spacer()
 
                     Button(L10n.string("service.add.components.select_all", language: activeLanguage)) {
+                        deselectedCheckedCount = 0
                         selectedComponentIDs.formUnion(allVisibleIDs)
                         syncSuggestedTitleIfNeeded(for: vehicle)
                     }
@@ -750,6 +752,7 @@ struct AddServiceLogView: View {
                     .disabled(allVisibleIDs.isEmpty || allVisibleIDs.isSubset(of: selectedComponentIDs))
 
                     Button(L10n.string("service.add.components.clear", language: activeLanguage)) {
+                        deselectedCheckedCount = 0
                         selectedComponentIDs.removeAll()
                         replacedComponentIDs.removeAll()
                         syncSuggestedTitleIfNeeded(for: vehicle)
@@ -807,12 +810,18 @@ struct AddServiceLogView: View {
                 language: activeLanguage
             ))
         } footer: {
-            Text(L10n.string(
-                ServiceLogEngine.suggestsComponents(category)
-                    ? "service.add.components.reset_footer"
-                    : "service.add.components.touched_footer",
-                language: activeLanguage
-            ))
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                if deselectedCheckedCount > 0 {
+                    Text(L10n.string("service.add.components.checked_deselected_note", language: activeLanguage))
+                        .foregroundStyle(.orange)
+                }
+                Text(L10n.string(
+                    ServiceLogEngine.suggestsComponents(category)
+                        ? "service.add.components.reset_footer"
+                        : "service.add.components.touched_footer",
+                    language: activeLanguage
+                ))
+            }
         }
     }
 
@@ -825,6 +834,7 @@ struct AddServiceLogView: View {
                 selection: Binding<Bool>(
                     get: { replacedComponentIDs.contains(componentID) },
                     set: { isReplaced in
+                        deselectedCheckedCount = 0
                         if isReplaced {
                             replacedComponentIDs.insert(componentID)
                         } else {
@@ -846,6 +856,7 @@ struct AddServiceLogView: View {
 
         let rowContent = HStack(spacing: OverstintSpacing.sm) {
             Button {
+                deselectedCheckedCount = 0
                 if isSelected {
                     selectedComponentIDs.remove(component.id)
                     replacedComponentIDs.remove(component.id)
@@ -908,6 +919,7 @@ struct AddServiceLogView: View {
                 : L10n.string("wear.row.no_interval", language: activeLanguage))
 
         let selectionButton = Button {
+            deselectedCheckedCount = 0
             if isSelected {
                 selectedComponentIDs.remove(item.id)
                 replacedComponentIDs.remove(item.id)
@@ -1258,10 +1270,17 @@ struct AddServiceLogView: View {
 
     private func handleCategoryChange(from oldCategory: ServiceCategory, to newCategory: ServiceCategory) {
         guard let vehicle = selectedVehicle else { return }
-        replacedComponentIDs.removeAll()
+        let result = ServiceComponentSelection.afterCategoryChange(
+            from: oldCategory,
+            to: newCategory,
+            selected: selectedComponentIDs,
+            replaced: replacedComponentIDs,
+            pendingIDs: Set(pendingNewComponents.map(\.id))
+        )
+        selectedComponentIDs = result.selected
+        replacedComponentIDs = result.replaced
+        deselectedCheckedCount = result.deselectedChecked.count
         if ServiceLogEngine.suggestsComponents(oldCategory) && !ServiceLogEngine.suggestsComponents(newCategory) {
-            // Preselection and AI selection only apply to suggesting categories; keep pending new components.
-            selectedComponentIDs = selectedComponentIDs.intersection(Set(pendingNewComponents.map(\.id)))
             if !hasManuallyEditedTitle {
                 title = ""
             }
@@ -1469,7 +1488,7 @@ struct AddServiceLogView: View {
         }()
 
         if ServiceLogEngine.resetsComponents(category) {
-            ServiceLogNewComponents.attach(pendingNewComponents, to: vehicle, in: modelContext)
+            ServiceLogNewComponents.attachCopies(of: pendingNewComponents, to: vehicle, in: modelContext)
         }
 
         let orderedSelected: [UUID] = if ServiceLogEngine.resetsComponents(category) {
