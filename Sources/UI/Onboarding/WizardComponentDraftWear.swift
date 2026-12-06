@@ -160,4 +160,32 @@ extension WizardComponentDraft {
             technicalSpec: trimmedSpec.isEmpty ? nil : trimmedSpec
         )
     }
+
+    /// Components saved by the wizard: one per included draft, all built with the same vehicle counter.
+    static func makeComponents(
+        from drafts: [WizardComponentDraft],
+        vehicle: Vehicle?,
+        vehicleCounter: Double,
+        ageStart: Date?,
+        trackUsageMode: TrackUsageMode,
+        language: AppLanguage,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> [MaintenanceComponent] {
+        drafts.filter(\.isIncluded).map {
+            $0.makeComponent(vehicle: vehicle, vehicleCounter: vehicleCounter, ageStart: ageStart,
+                             trackUsageMode: trackUsageMode, language: language,
+                             referenceDate: referenceDate, calendar: calendar)
+        }
+    }
+
+    /// Applies the typed "used since last service" text: empty = automatic (nil); a valid value is kept;
+    /// invalid text leaves the current value unchanged.
+    mutating func applyUsedText(_ text: String, language: AppLanguage) {
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            usedSinceService = nil
+        } else if let value = NumberFieldText.parse(text, language: language) {
+            usedSinceService = value
+        }
+    }
 }

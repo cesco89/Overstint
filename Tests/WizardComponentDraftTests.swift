@@ -401,4 +401,144 @@ struct WizardComponentDraftTests {
         let roadEvaluation = try Self.evaluate(draft, counter: 120, ageStart: roadAgeStart)
         #expect(roadEvaluation.timeProgress == 0)
     }
+
+    @MainActor
+    @Test("Wizard builder uses the vehicle counter and keeps wear after an odometer update")
+    func builderUsesVehicleCounterAndKeepsWear() throws {
+        let (container, vehicle) = try Self.makeVehicle(counter: 57_000)
+        let valve = WizardComponentDraft(
+            category: .valveClearance,
+            name: "Valve check",
+            triggerMode: .usageOnly,
+            usageInterval: 30_000,
+            timeIntervalMonths: nil
+        )
+        let oil = WizardComponentDraft(
+            category: .serviceTagliando,
+            name: "Oil",
+            triggerMode: .usageOnly,
+            usageInterval: 10_000,
+            timeIntervalMonths: nil,
+            isIncluded: false
+        )
+        let today = try Self.today()
+        let components = WizardComponentDraft.makeComponents(
+            from: [valve, oil],
+            vehicle: vehicle,
+            vehicleCounter: 57_000,
+            ageStart: nil,
+            trackUsageMode: .roadOnly,
+            language: .en,
+            referenceDate: today,
+            calendar: Self.utcCalendar
+        )
+        #expect(components.count == 1)
+        let component = try #require(components.first)
+        #expect(component.lastResetCounter == 30_000)
+        let initial = WearEngine.evaluate(
+            component: component,
+            currentCounter: 57_000,
+            usageUnit: .kilometers,
+            referenceDate: today,
+            calendar: Self.utcCalendar
+        )
+        #expect(abs(initial.criticalIndex - 0.9) < 1e-9)
+
+        vehicle.components.append(component)
+        container.mainContext.insert(component)
+        _ = DashboardEngine.applyOdometerUpdate(
+            vehicle: vehicle,
+            newCounter: 57_010,
+            recordedAt: today,
+            in: container.mainContext
+        )
+        #expect(component.lastResetCounter == 30_000)
+        let updated = WearEngine.evaluate(
+            component: component,
+            currentCounter: vehicle.currentCounter,
+            usageUnit: .kilometers,
+            referenceDate: today,
+            calendar: Self.utcCalendar
+        )
+        #expect(abs(updated.criticalIndex - 27_010.0 / 30_000.0) < 1e-6)
+        #expect(updated.effectiveUsage == 27_010)
+    }
+
+    @MainActor
+    @Test("Counter 0 gives 0 % and a pinned 0 blocks the rule")
+    func counterZeroAndPinnedZeroGiveNoWear() throws {
+        let (container, vehicle) = try Self.makeVehicle(counter: 0)
+        _ = container
+        let today = try Self.today()
+        let draft = WizardComponentDraft(
+            category: .valveClearance,
+            name: "Valve check",
+            triggerMode: .usageOnly,
+            usageInterval: 30_000,
+            timeIntervalMonths: nil
+        )
+        let atZero = try #require(WizardComponentDraft.makeComponents(
+            from: [draft],
+            vehicle: vehicle,
+            vehicleCounter: 0,
+            ageStart: nil,
+            trackUsageMode: .roadOnly,
+            language: .en,
+            referenceDate: today,
+            calendar: Self.utcCalendar
+        ).first)
+        #expect(atZero.lastResetCounter == 0)
+        let zeroEvaluation = WearEngine.evaluate(
+            component: atZero,
+            currentCounter: 0,
+            usageUnit: .kilometers,
+            referenceDate: today,
+            calendar: Self.utcCalendar
+        )
+        #expect(zeroEvaluation.criticalIndex == 0)
+
+        var pinned = draft
+        pinned.usedSinceService = 0
+        let pinnedComponent = try #require(WizardComponentDraft.makeComponents(
+            from: [pinned],
+            vehicle: vehicle,
+            vehicleCounter: 57_000,
+            ageStart: nil,
+            trackUsageMode: .roadOnly,
+            language: .en,
+            referenceDate: today,
+            calendar: Self.utcCalendar
+        ).first)
+        #expect(pinnedComponent.lastResetCounter == 57_000)
+        let pinnedEvaluation = WearEngine.evaluate(
+            component: pinnedComponent,
+            currentCounter: 57_000,
+            usageUnit: .kilometers,
+            referenceDate: today,
+            calendar: Self.utcCalendar
+        )
+        #expect(pinnedEvaluation.criticalIndex == 0)
+    }
+
+    @Test("Clearing the used text returns to the automatic value")
+    func clearingUsedTextReturnsToAutomatic() {
+        var draft = WizardComponentDraft(
+            category: .valveClearance,
+            name: "Valve check",
+            triggerMode: .usageOnly,
+            usageInterval: 30_000,
+            timeIntervalMonths: nil
+        )
+        draft.applyUsedText("12000", language: .it)
+        #expect(draft.usedSinceService == 12_000)
+        draft.applyUsedText("12000,5", language: .it)
+        #expect(draft.usedSinceService == 12_000.5)
+        draft.applyUsedText("abc", language: .it)
+        #expect(draft.usedSinceService == 12_000.5)
+        draft.applyUsedText("", language: .it)
+        #expect(draft.usedSinceService == nil)
+        #expect(draft.resolvedUsedSinceService(vehicleCounter: 57_000) == 27_000)
+        draft.applyUsedText("0", language: .en)
+        #expect(draft.usedSinceService == 0)
+    }
 }

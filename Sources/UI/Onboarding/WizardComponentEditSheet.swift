@@ -123,12 +123,11 @@ struct WizardComponentEditSheet: View {
     // MARK: Number helpers
 
     private func parse(_ text: String) -> Double? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return try? Double(trimmed, format: .number.locale(locale))
+        NumberFieldText.parse(text, language: activeLanguage)
     }
 
     private func format(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+        NumberFieldText.format(value, language: activeLanguage)
     }
 
     private func refreshUsedText() {
@@ -158,13 +157,9 @@ struct WizardComponentEditSheet: View {
         Binding(
             get: { usedText },
             set: { newText in
+                guard newText != usedText else { return }
                 usedText = newText
-                let trimmed = newText.trimmingCharacters(in: .whitespacesAndNewlines)
-                if trimmed.isEmpty {
-                    working.usedSinceService = 0
-                } else if let value = parse(newText), value.isFinite, value >= 0 {
-                    working.usedSinceService = value
-                }
+                working.applyUsedText(newText, language: activeLanguage)
             }
         )
     }
