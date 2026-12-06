@@ -8,7 +8,12 @@ enum ServiceLogNewComponents {
     @MainActor
     @discardableResult
     static func attach(_ drafts: [MaintenanceComponent], to vehicle: Vehicle, in context: ModelContext) -> [UUID] {
-        for component in drafts where !vehicle.components.contains(where: { $0.id == component.id }) {
+        for component in drafts {
+            // A rolled-back attempt can leave its discarded copy in the in-memory list: drop it so a retry inserts afresh.
+            vehicle.components.removeAll {
+                $0.id == component.id && ($0.isDeleted || $0.modelContext == nil || $0.modelContext !== context)
+            }
+            guard !vehicle.components.contains(where: { $0.id == component.id }) else { continue }
             context.insert(component)
             component.vehicle = vehicle
             vehicle.components.append(component)
