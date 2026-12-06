@@ -81,8 +81,8 @@ struct QuickEntryAI: Sendable {
             totalCost: parsed.totalCost
         )
 
-        let isOrdinary = (parsed.category ?? .ordinary) == .ordinary
-        let matchedComponentIDs: [UUID] = isOrdinary
+        let resetsComponents = ServiceLogEngine.resetsComponents(parsed.category ?? .ordinary)
+        let matchedComponentIDs: [UUID] = resetsComponents
             ? AIParsingHelpers.matchComponentIDs(
                 from: parsed.matchedComponentNames,
                 searchFallbackText: originalText,

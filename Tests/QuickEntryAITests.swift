@@ -186,6 +186,51 @@ struct QuickEntryAITests {
         #expect(prefill.attachmentPaths.isEmpty)
     }
 
+    @Test("Italian general maintenance note matches components")
+    func italianGeneralMaintenanceNote() async throws {
+        let oilServiceID = UUID()
+        let frontPadsID = UUID()
+        let vehicleContext = Self.makeSampleVehicleContext(
+            oilServiceID: oilServiceID,
+            frontPadsID: frontPadsID
+        )
+        let referenceDate = try Self.makeDate(year: 2026, month: 5, day: 10, hour: 16)
+
+        let input = "Ieri ho cambiato olio motore e pastiglie anteriori a 18.400 km"
+        let parsed = QuickEntryParsedData(
+            category: .generalMaintenance,
+            title: "Cambio gomme",
+            isoDate: "ieri",
+            counterAtService: 18_400,
+            performedBy: .workshop,
+            workshopName: nil,
+            partsCost: nil,
+            laborCost: nil,
+            totalCost: nil,
+            matchedComponentNames: ["olio motore", "pastiglie anteriori"],
+            notes: nil
+        )
+        let recorder = CallRecorder()
+        let mockService = MockQuickEntryAIService(
+            mockStatus: .available,
+            quickEntryResult: .success(parsed),
+            recorder: recorder
+        )
+        let quickEntryAI = QuickEntryAI(aiService: mockService)
+
+        let prefill = try await quickEntryAI.parse(
+            text: input,
+            vehicleContext: vehicleContext,
+            language: .it,
+            referenceDate: referenceDate,
+            calendar: Self.utcCalendar
+        )
+
+        #expect(prefill.category == .generalMaintenance)
+        let expectedMatchedIDs = [oilServiceID, frontPadsID]
+        #expect(prefill.matchedComponentIDs == expectedMatchedIDs)
+    }
+
     @Test("English unexpected repair note populates downtime, symptom, total override, and skips component matching")
     func englishUnexpectedRepairNote() async throws {
         let vehicleContext = Self.makeSampleVehicleContext()
