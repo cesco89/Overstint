@@ -122,12 +122,13 @@ enum ComponentHistoryHelper: Sendable {
             }
     }
 
-    /// Returns the most recent cost history entry matching `componentID`, or `nil` if none exist.
+    /// Returns the most recent replacement cost history entry matching `componentID`, or `nil` if none exist.
+    /// The cost of a check is not a replacement cost.
     static func lastCostPaid(
         for componentID: UUID,
         from entries: [ComponentCostHistoryEntry]
     ) -> ComponentCostHistoryEntry? {
-        costHistory(for: componentID, from: entries).first
+        costHistory(for: componentID, from: entries).first { !$0.isCheckOnly }
     }
 
     /// SwiftData `@Model` adapter returning sorted cost history entries for `componentID` from `serviceLogs`.
@@ -176,12 +177,13 @@ enum ComponentHistoryHelper: Sendable {
         return result
     }
 
-    /// SwiftData `@Model` adapter returning the most recent matching `ComponentCostHistoryEntry` for `componentID`.
+    /// SwiftData `@Model` adapter returning the most recent replacement `ComponentCostHistoryEntry` for `componentID`.
+    /// The cost of a check is not a replacement cost.
     static func lastCostPaid(
         for componentID: UUID,
         from serviceLogs: [ServiceLog]
     ) -> ComponentCostHistoryEntry? {
-        costHistory(for: componentID, from: serviceLogs).first
+        costHistory(for: componentID, from: serviceLogs).first { !$0.isCheckOnly }
     }
 }
 

@@ -169,4 +169,90 @@ struct ComponentCheckHistoryTests {
 
         #expect(ComponentHistoryHelper.costHistory(for: chain.id, from: [log]).isEmpty)
     }
+
+    @MainActor
+    @Test("Last cost paid skips a newer check")
+    func lastCostPaidSkipsNewerCheck() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (vehicle, pads) = try Self.makeFixture(in: context)
+
+        let replacement = ServiceLogDraft(
+            category: .ordinary,
+            title: "Synthetic replacement",
+            date: try Self.makeDate(year: 2026, month: 10, day: 1),
+            counterAtService: 57_000,
+            partsCost: 100,
+            laborCost: 20,
+            resetComponentIDs: [pads.id]
+        )
+        let replacementLog = ServiceLogEngine.createServiceLog(draft: replacement, for: vehicle, in: context).serviceLog
+
+        vehicle.currentCounter = 57_500
+        let check = ServiceLogDraft(
+            category: .unexpectedRepair,
+            title: "Synthetic check",
+            date: try Self.makeDate(year: 2026, month: 11, day: 15),
+            counterAtService: 57_500,
+            partsCost: 0,
+            laborCost: 80,
+            checkedComponentIDs: [pads.id]
+        )
+        let checkLog = ServiceLogEngine.createServiceLog(draft: check, for: vehicle, in: context).serviceLog
+
+        let history = ComponentHistoryHelper.costHistory(for: pads.id, from: vehicle.serviceLogs)
+        #expect(history.count == 2)
+        #expect(history.first?.id == checkLog.id)
+        #expect(history.first?.isCheckOnly == true)
+        #expect(history.first?.totalCost == 80)
+
+        let last = try #require(ComponentHistoryHelper.lastCostPaid(for: pads.id, from: vehicle.serviceLogs))
+        #expect(last.id == replacementLog.id)
+        #expect(last.totalCost == 120)
+        #expect(last.category == .ordinary)
+    }
+
+    @MainActor
+    @Test("Last cost paid is nil when a component was only checked")
+    func lastCostPaidNilForCheckOnly() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (vehicle, _) = try Self.makeFixture(in: context)
+        let chain = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Chain",
+            category: .chainDrive,
+            triggerMode: .usageOnly,
+            usageInterval: 25_000,
+            lastResetCounter: 40_000,
+            lastResetDate: try Self.makeDate(year: 2026, month: 1, day: 10)
+        )
+        context.insert(chain)
+        vehicle.components.append(chain)
+
+        let draft = ServiceLogDraft(
+            category: .unexpectedRepair,
+            title: "Synthetic check",
+            date: try Self.makeDate(year: 2026, month: 11, day: 15),
+            counterAtService: 57_000,
+            partsCost: 0,
+            laborCost: 80,
+            checkedComponentIDs: [chain.id]
+        )
+        _ = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context)
+
+        #expect(ComponentHistoryHelper.costHistory(for: chain.id, from: vehicle.serviceLogs).count == 1)
+        #expect(ComponentHistoryHelper.lastCostPaid(for: chain.id, from: vehicle.serviceLogs) == nil)
+
+        let handBuilt = ComponentCostHistoryEntry(
+            date: try Self.makeDate(year: 2026, month: 11, day: 15),
+            counterAtService: 57_000,
+            title: "Hand-built check",
+            category: .unexpectedRepair,
+            totalCost: 80,
+            checkedComponentIDs: [chain.id],
+            isCheckOnly: true
+        )
+        #expect(ComponentHistoryHelper.lastCostPaid(for: chain.id, from: [handBuilt]) == nil)
+    }
 }

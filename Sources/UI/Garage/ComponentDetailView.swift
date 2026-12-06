@@ -884,14 +884,20 @@ struct ComponentDetailView: View {
     @ViewBuilder
     private func costHistorySection(history: [ComponentCostHistoryEntry]) -> some View {
         Section(L10n.string("component.cost_history.section", language: activeLanguage)) {
-            if let latest = history.first {
-                lastCostPaidCard(latest)
+            if !history.isEmpty {
+                // Checks stay listed, but only a replacement is the Last Cost Paid.
+                let latest = history.first { !$0.isCheckOnly }
+                if let latest {
+                    lastCostPaidCard(latest)
+                }
 
-                let priorEntries = Array(history.dropFirst())
+                let priorEntries = history.filter { $0.id != latest?.id }
                 if !priorEntries.isEmpty {
-                    Text(L10n.string("component.cost_history.prior_services", language: activeLanguage))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    if latest != nil {
+                        Text(L10n.string("component.cost_history.prior_services", language: activeLanguage))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
 
                     ForEach(priorEntries) { entry in
                         historyEntryRow(entry)
