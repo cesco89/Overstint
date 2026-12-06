@@ -244,6 +244,10 @@ struct ServiceLogBackupDTO: Codable, Sendable, Equatable {
     /// Added in v1.0.2; nil in older backups.
     var resetComponentUsages: [Double]?
     var resetComponentWearFractions: [Double]?
+    /// Added in v1.0.2 (checked components); nil in older backups.
+    var checkedComponentIDs: [UUID]?
+    var checkedComponentUsages: [Double]?
+    var checkedComponentWearFractions: [Double]?
 }
 
 struct TrackDayBackupDTO: Codable, Sendable, Equatable {
@@ -664,7 +668,10 @@ enum BackupManager: Sendable {
                             coveredValueEstimate: log.coveredValueEstimate,
                             notes: log.notes,
                             resetComponentUsages: log.resetComponentUsages,
-                            resetComponentWearFractions: log.resetComponentWearFractions
+                            resetComponentWearFractions: log.resetComponentWearFractions,
+                            checkedComponentIDs: log.checkedComponentIDs,
+                            checkedComponentUsages: log.checkedComponentUsages,
+                            checkedComponentWearFractions: log.checkedComponentWearFractions
                         )
                     },
                 trackDays: vehicle.trackDays
@@ -1056,6 +1063,9 @@ enum BackupManager: Sendable {
                     resetComponentIDs: logDTO.resetComponentIDs,
                     resetComponentUsages: logDTO.resetComponentUsages ?? [],
                     resetComponentWearFractions: logDTO.resetComponentWearFractions ?? [],
+                    checkedComponentIDs: logDTO.checkedComponentIDs ?? [],
+                    checkedComponentUsages: logDTO.checkedComponentUsages ?? [],
+                    checkedComponentWearFractions: logDTO.checkedComponentWearFractions ?? [],
                     symptomDescription: logDTO.symptomDescription,
                     downtimeDays: logDTO.downtimeDays,
                     warrantyType: logDTO.warrantyType,

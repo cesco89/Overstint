@@ -529,6 +529,9 @@ struct BackupRoundtripTests {
             partsCost: 18.5,
             laborCost: 0,
             totalCost: 18.5,
+            checkedComponentIDs: [tireComponentID],
+            checkedComponentUsages: [16_000],
+            checkedComponentWearFractions: [0.8],
             symptomDescription: "Small coolant weep when cold",
             downtimeDays: 2,
             notes: "Replaced OEM clamp"
@@ -765,6 +768,12 @@ struct BackupRoundtripTests {
         let restoredRepair = try #require(restoredVehicle.serviceLogs.first { $0.id == repairService.id })
         #expect(restoredRepair.symptomDescription == "Small coolant weep when cold")
         #expect(restoredRepair.downtimeDays == 2)
+        #expect(restoredRepair.checkedComponentIDs == [tireComponentID])
+        #expect(restoredRepair.checkedComponentUsages == [16_000])
+        #expect(restoredRepair.checkedComponentWearFractions == [0.8])
+        #expect(restoredRepair.resetComponentIDs.isEmpty)
+        #expect(restoredOrdinary.checkedComponentIDs.isEmpty)
+        #expect(BackupManager.currentSchemaVersion == 1)
         #expect(restoredRepair.totalCost == 18.5)
 
         #expect(restoredVehicle.trackDays.count == 1)
@@ -1204,6 +1213,11 @@ struct BackupRoundtripTests {
         let decodedLegacy = try JSONDecoder().decode(ServiceLogBackupDTO.self, from: legacyData)
         #expect(decodedLegacy.resetComponentUsages == nil)
         #expect(decodedLegacy.resetComponentWearFractions == nil)
+        #expect(!legacyJSON.contains("checkedComponentIDs"))
+        #expect(decodedLegacy.checkedComponentIDs == nil)
+        #expect(decodedLegacy.checkedComponentUsages == nil)
+        #expect(decodedLegacy.checkedComponentWearFractions == nil)
+        #expect((decodedLegacy.checkedComponentIDs ?? []).isEmpty)
         #expect(decodedLegacy == legacy)
 
         var current = legacy
@@ -1213,5 +1227,14 @@ struct BackupRoundtripTests {
         let decodedCurrent = try JSONDecoder().decode(ServiceLogBackupDTO.self, from: currentData)
         #expect(decodedCurrent == current)
         #expect(decodedCurrent.resetComponentUsages == [1_000])
+
+        var checkedCurrent = legacy
+        checkedCurrent.checkedComponentIDs = [componentID]
+        checkedCurrent.checkedComponentUsages = [16_000]
+        checkedCurrent.checkedComponentWearFractions = [0.8]
+        let checkedData = try JSONEncoder().encode(checkedCurrent)
+        let decodedChecked = try JSONDecoder().decode(ServiceLogBackupDTO.self, from: checkedData)
+        #expect(decodedChecked == checkedCurrent)
+        #expect(decodedChecked.checkedComponentIDs == [componentID])
     }
 }
