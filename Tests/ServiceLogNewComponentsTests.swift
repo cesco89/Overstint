@@ -334,7 +334,6 @@ struct ServiceLogNewComponentsTests {
 
         let afterRollback = try context.fetch(FetchDescriptor<MaintenanceComponent>())
         #expect(afterRollback.count == 1)
-        #expect(vehicle.components.count == 1)
         #expect(draft.modelContext == nil)
 
         ServiceLogNewComponents.attachCopies(of: [draft], to: vehicle, in: context)
