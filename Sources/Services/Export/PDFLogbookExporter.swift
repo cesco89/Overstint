@@ -59,6 +59,7 @@ struct PDFServiceRecord: Sendable, Hashable {
     let laborCost: Double
     let totalCost: Double
     let resetComponentNames: [String]
+    let checkedComponentNames: [String]
     let symptomDescription: String?
     let downtimeDays: Int?
     let warrantyType: WarrantyClaimType?
@@ -77,6 +78,7 @@ struct PDFServiceRecord: Sendable, Hashable {
         laborCost: Double = 0,
         totalCost: Double = 0,
         resetComponentNames: [String] = [],
+        checkedComponentNames: [String] = [],
         symptomDescription: String? = nil,
         downtimeDays: Int? = nil,
         warrantyType: WarrantyClaimType? = nil,
@@ -94,6 +96,7 @@ struct PDFServiceRecord: Sendable, Hashable {
         self.laborCost = laborCost
         self.totalCost = totalCost
         self.resetComponentNames = resetComponentNames
+        self.checkedComponentNames = checkedComponentNames
         self.symptomDescription = symptomDescription
         self.downtimeDays = downtimeDays
         self.warrantyType = warrantyType
@@ -270,6 +273,13 @@ struct VehicleLogbookSnapshot: Sendable, Hashable {
                 }
                 return componentNamesByID[componentID]
             }
+            var seenCheckedIDs = Set<UUID>()
+            let checkedComponentNames = log.checkedComponentIDs.compactMap { componentID -> String? in
+                guard seenCheckedIDs.insert(componentID).inserted else {
+                    return nil
+                }
+                return componentNamesByID[componentID]
+            }
 
             return PDFServiceRecord(
                 category: log.category,
@@ -282,6 +292,7 @@ struct VehicleLogbookSnapshot: Sendable, Hashable {
                 laborCost: log.laborCost,
                 totalCost: log.totalCost,
                 resetComponentNames: resetComponentNames,
+                checkedComponentNames: checkedComponentNames,
                 symptomDescription: normalizedNonEmpty(log.symptomDescription),
                 downtimeDays: log.downtimeDays,
                 warrantyType: log.warrantyType,
@@ -1438,6 +1449,18 @@ enum PDFLogbookExporter: Sendable {
             )
             details.append(NSAttributedString(
                 string: "\n\(resetHeading): \(record.resetComponentNames.joined(separator: ", "))",
+                attributes: detailLineAttrs
+            ))
+        }
+
+        if !record.checkedComponentNames.isEmpty {
+            let checkedHeading = L10n.string(
+                "pdf.logbook.checked_components",
+                language: snapshot.language,
+                bundle: bundle
+            )
+            details.append(NSAttributedString(
+                string: "\n\(checkedHeading): \(record.checkedComponentNames.joined(separator: ", "))",
                 attributes: detailLineAttrs
             ))
         }

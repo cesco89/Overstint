@@ -623,4 +623,97 @@ struct PDFLogbookExporterTests {
         #expect(renderedFull.contains("6,000 km Oil & Filter"))
         #expect(renderedFull.contains("Engine Oil"))
     }
+
+    @MainActor
+    private static func buildRecords(
+        category: ServiceCategory,
+        resetNames: [String],
+        checkedNames: [String]
+    ) async throws -> [PDFServiceRecord] {
+        let container = try makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(
+            name: "Synthetic Roadster",
+            type: .motorcycle,
+            trackUsageMode: .roadOnly,
+            brand: "Test",
+            model: "Roadster",
+            year: 2024,
+            usageUnit: .kilometers,
+            currentCounter: 10_000
+        )
+        context.insert(vehicle)
+
+        let pads = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Front Pads",
+            category: .brakePadsFront,
+            triggerMode: .usageOnly,
+            usageInterval: 20_000,
+            lastResetCounter: 0,
+            lastResetDate: try makeDate(year: 2025, month: 1, day: 1)
+        )
+        let chain = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Chain",
+            category: .chainDrive,
+            triggerMode: .usageOnly,
+            usageInterval: 20_000,
+            lastResetCounter: 0,
+            lastResetDate: try makeDate(year: 2025, month: 1, day: 1)
+        )
+        for component in [pads, chain] {
+            context.insert(component)
+        }
+        vehicle.components = [pads, chain]
+
+        let byName = ["Front Pads": pads.id, "Chain": chain.id]
+        let draft = ServiceLogDraft(
+            category: category,
+            title: "Synthetic entry",
+            date: try makeDate(year: 2026, month: 5, day: 1),
+            counterAtService: 10_000,
+            resetComponentIDs: resetNames.compactMap { byName[$0] },
+            checkedComponentIDs: checkedNames.compactMap { byName[$0] }
+        )
+        _ = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context)
+        try context.save()
+
+        let tempMediaDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("OverstintPDFTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempMediaDir) }
+
+        let snapshot = await VehicleLogbookSnapshot.buildSnapshot(
+            for: vehicle,
+            language: .en,
+            currencyCode: "EUR",
+            mediaStore: LocalMediaStore(baseDirectory: tempMediaDir),
+            exportedAt: try makeDate(year: 2026, month: 6, day: 1),
+            calendar: utcCalendar
+        )
+        return snapshot.serviceRecords
+    }
+
+    @Test("Repair entry separates replaced and checked component names")
+    func repairSeparatesReplacedAndChecked() async throws {
+        let records = try await Self.buildRecords(
+            category: .unexpectedRepair,
+            resetNames: ["Front Pads"],
+            checkedNames: ["Chain"]
+        )
+        #expect(records.count == 1)
+        #expect(records.first?.resetComponentNames == ["Front Pads"])
+        #expect(records.first?.checkedComponentNames == ["Chain"])
+    }
+
+    @Test("Ordinary entry with a replaced component has no checked names")
+    func ordinaryHasNoCheckedNames() async throws {
+        let records = try await Self.buildRecords(
+            category: .ordinary,
+            resetNames: ["Front Pads"],
+            checkedNames: []
+        )
+        #expect(records.first?.resetComponentNames == ["Front Pads"])
+        #expect(records.first?.checkedComponentNames.isEmpty == true)
+    }
 }

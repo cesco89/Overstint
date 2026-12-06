@@ -941,7 +941,9 @@ struct VehicleDetailView: View {
     }
 
     private func serviceLogRow(_ log: ServiceLog) -> some View {
+        // Replaced components only: checks (`checkedComponentIDs`) are not resets.
         let resetCount = Set(log.resetComponentIDs).count
+        let checkedCount = resetCount == 0 ? Set(log.checkedComponentIDs).count : 0
         let attachmentCount = log.attachments.count
 
         return HStack(alignment: .center, spacing: OverstintSpacing.sm) {
@@ -993,9 +995,21 @@ struct VehicleDetailView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                if (ServiceLogEngine.resetsComponents(log.category) && resetCount > 0) || attachmentCount > 0 {
+                if resetCount > 0 || checkedCount > 0 || attachmentCount > 0 {
                     HStack(spacing: OverstintSpacing.xs) {
-                        if ServiceLogEngine.resetsComponents(log.category) && resetCount > 0 {
+                        if checkedCount > 0 {
+                            OverstintPillBadge(
+                                verbatim: "\(checkedCount)",
+                                systemImage: "checkmark.circle",
+                                tint: .secondary,
+                                accessibilityLabel: L10n.string(
+                                    "service.add.components.checked",
+                                    language: activeLanguage
+                                )
+                            )
+                        }
+
+                        if resetCount > 0 {
                             OverstintPillBadge(
                                 verbatim: "\(resetCount)",
                                 systemImage: "arrow.counterclockwise",
