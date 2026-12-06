@@ -277,7 +277,16 @@ enum ServiceLogEngine: Sendable {
         return nonNegative(partsCost) + nonNegative(laborCost)
     }
 
-    /// Creates a 3-in-1 `ServiceLog`, batch-resets selected components for `.ordinary` logs via `WearEngine`,
+    /// Categories whose logs reset the selected components, store their replacement snapshot and appear in
+    /// their history. Exhaustive on purpose: a new category must decide.
+    static func resetsComponents(_ category: ServiceCategory) -> Bool {
+        switch category {
+        case .ordinary, .generalMaintenance: true
+        case .unexpectedRepair, .warranty: false
+        }
+    }
+
+    /// Creates a 3-in-1 `ServiceLog`, batch-resets selected components for categories where `resetsComponents` is true via `WearEngine`,
     /// syncs `vehicle.currentCounter` upward with an `OdometerLog(source: .serviceLog)`, and links `MediaAttachment`s.
     @discardableResult
     static func createServiceLog(
@@ -310,7 +319,7 @@ enum ServiceLogEngine: Sendable {
         var seenResetIDs = Set<UUID>()
         var resolvedResetIDs: [UUID] = []
         var resetComponents: [MaintenanceComponent] = []
-        if draft.category == .ordinary {
+        if resetsComponents(draft.category) {
             for componentID in draft.resetComponentIDs {
                 guard seenResetIDs.insert(componentID).inserted,
                       let component = componentsByID[componentID] else {

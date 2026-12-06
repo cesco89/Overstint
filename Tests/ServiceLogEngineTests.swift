@@ -918,4 +918,209 @@ struct ServiceLogEngineTests {
         #expect(again.serviceLog.resetComponentUsages == [0])
         #expect(again.serviceLog.resetComponentWearFractions == [0])
     }
+
+    @Test("Only ordinary and general maintenance reset components")
+    func resetsComponentsRule() {
+        #expect(ServiceLogEngine.resetsComponents(.ordinary))
+        #expect(ServiceLogEngine.resetsComponents(.generalMaintenance))
+        #expect(!ServiceLogEngine.resetsComponents(.unexpectedRepair))
+        #expect(!ServiceLogEngine.resetsComponents(.warranty))
+    }
+
+    @MainActor
+    @Test("General maintenance with front and rear tyres resets both and shows in their history")
+    func generalMaintenanceResetsTyresAndShowsInHistory() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let tyreDate = try Self.makeDate(year: 2025, month: 6, day: 1)
+
+        let vehicle = Vehicle(
+            name: "Test Car",
+            type: .car,
+            trackUsageMode: .roadOnly,
+            usageUnit: .kilometers,
+            currentCounter: 57_000
+        )
+        context.insert(vehicle)
+
+        let front = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Front Tyres",
+            category: .tiresFront,
+            triggerMode: .usageOnly,
+            usageInterval: 8_000,
+            lastResetCounter: 50_000,
+            lastResetDate: tyreDate
+        )
+        let rear = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Rear Tyres",
+            category: .tiresRear,
+            triggerMode: .usageOnly,
+            usageInterval: 6_000,
+            lastResetCounter: 52_000,
+            lastResetDate: tyreDate
+        )
+        let oil = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Engine Oil",
+            category: .serviceTagliando,
+            triggerMode: .usageOnly,
+            usageInterval: 10_000,
+            lastResetCounter: 50_000,
+            lastResetDate: tyreDate
+        )
+        context.insert(front)
+        context.insert(rear)
+        context.insert(oil)
+        vehicle.components = [front, rear, oil]
+
+        let result = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .generalMaintenance,
+                title: "Tyre change",
+                date: serviceDate,
+                counterAtService: 57_000,
+                resetComponentIDs: [front.id, rear.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        try context.save()
+
+        #expect(result.serviceLog.resetComponentIDs == [front.id, rear.id])
+        #expect(result.serviceLog.resetComponentUsages == [7_000, 5_000])
+        let wear = result.serviceLog.resetComponentWearFractions
+        #expect(wear.count == 2)
+        if wear.count == 2 {
+            #expect(abs(wear[0] - 0.875) < 0.000_1)
+            #expect(abs(wear[1] - 5_000.0 / 6_000.0) < 0.000_1)
+        }
+        #expect(front.lastResetCounter == 57_000)
+        #expect(rear.lastResetCounter == 57_000)
+        #expect(front.lastResetDate == serviceDate)
+
+        let frontEval = WearEngine.evaluate(component: front, currentCounter: 57_000, usageUnit: .kilometers)
+        let rearEval = WearEngine.evaluate(component: rear, currentCounter: 57_000, usageUnit: .kilometers)
+        #expect(frontEval.criticalIndex == 0)
+        #expect(rearEval.criticalIndex == 0)
+
+        #expect(oil.lastResetCounter == 50_000)
+        let oilEval = WearEngine.evaluate(component: oil, currentCounter: 57_000, usageUnit: .kilometers)
+        #expect(abs(oilEval.criticalIndex - 0.7) < 0.000_000_001)
+
+        let frontHistory = ComponentHistoryHelper.costHistory(for: front.id, from: vehicle.serviceLogs)
+        #expect(frontHistory.count == 1)
+        #expect(frontHistory.first?.category == .generalMaintenance)
+        #expect(frontHistory.first?.usageAtReplacement == 7_000)
+
+        let rearHistory = ComponentHistoryHelper.costHistory(for: rear.id, from: vehicle.serviceLogs)
+        #expect(rearHistory.count == 1)
+        #expect(rearHistory.first?.category == .generalMaintenance)
+        #expect(rearHistory.first?.usageAtReplacement == 5_000)
+
+        #expect(ComponentHistoryHelper.costHistory(for: oil.id, from: vehicle.serviceLogs).isEmpty)
+    }
+
+    @MainActor
+    @Test("General maintenance resets with the DEBUG example")
+    func generalMaintenanceResetsDebugExample() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let vehicle = Vehicle(
+            name: "Test Car",
+            type: .car,
+            trackUsageMode: .roadOnly,
+            usageUnit: .kilometers,
+            currentCounter: 57_000
+        )
+        context.insert(vehicle)
+
+        let oil = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Engine Oil",
+            category: .serviceTagliando,
+            triggerMode: .usageOnly,
+            usageInterval: 30_000,
+            lastResetCounter: 30_000
+        )
+        context.insert(oil)
+        vehicle.components = [oil]
+
+        let result = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .generalMaintenance,
+                title: "General maintenance",
+                date: serviceDate,
+                counterAtService: 57_000,
+                resetComponentIDs: [oil.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        try context.save()
+
+        #expect(result.serviceLog.resetComponentUsages == [27_000])
+        let wear = result.serviceLog.resetComponentWearFractions
+        #expect(wear.count == 1)
+        if wear.count == 1 {
+            #expect(abs(wear[0] - 0.9) < 0.000_000_001)
+        }
+        #expect(oil.lastResetCounter == 57_000)
+        let eval = WearEngine.evaluate(component: oil, currentCounter: 57_000, usageUnit: .kilometers)
+        #expect(eval.criticalIndex == 0)
+    }
+
+    @MainActor
+    @Test("Unexpected repair and warranty never reset")
+    func unexpectedRepairAndWarrantyNeverReset() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let vehicle = Vehicle(
+            name: "Test Car",
+            type: .car,
+            trackUsageMode: .roadOnly,
+            usageUnit: .kilometers,
+            currentCounter: 57_000
+        )
+        context.insert(vehicle)
+
+        let oil = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Engine Oil",
+            category: .serviceTagliando,
+            triggerMode: .usageOnly,
+            usageInterval: 10_000,
+            lastResetCounter: 50_000
+        )
+        context.insert(oil)
+        vehicle.components = [oil]
+
+        for category in [ServiceCategory.unexpectedRepair, .warranty] {
+            let result = ServiceLogEngine.createServiceLog(
+                draft: ServiceLogDraft(
+                    category: category,
+                    title: "Not a reset",
+                    date: serviceDate,
+                    counterAtService: 57_000,
+                    resetComponentIDs: [oil.id]
+                ),
+                for: vehicle,
+                in: context
+            )
+            #expect(result.serviceLog.resetComponentIDs.isEmpty)
+            #expect(result.serviceLog.resetComponentUsages.isEmpty)
+            #expect(result.serviceLog.resetComponentWearFractions.isEmpty)
+        }
+        try context.save()
+
+        #expect(oil.lastResetCounter == 50_000)
+        #expect(ComponentHistoryHelper.costHistory(for: oil.id, from: vehicle.serviceLogs).isEmpty)
+    }
 }
