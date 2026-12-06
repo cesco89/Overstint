@@ -942,8 +942,9 @@ struct VehicleDetailView: View {
 
     private func serviceLogRow(_ log: ServiceLog) -> some View {
         // Replaced components only: checks (`checkedComponentIDs`) are not resets.
-        let resetCount = Set(log.resetComponentIDs).count
-        let checkedCount = resetCount == 0 ? Set(log.checkedComponentIDs).count : 0
+        let resetIDs = Set(log.resetComponentIDs)
+        let resetCount = resetIDs.count
+        let checkedCount = Set(log.checkedComponentIDs).subtracting(resetIDs).count
         let attachmentCount = log.attachments.count
 
         return HStack(alignment: .center, spacing: OverstintSpacing.sm) {
@@ -997,18 +998,6 @@ struct VehicleDetailView: View {
 
                 if resetCount > 0 || checkedCount > 0 || attachmentCount > 0 {
                     HStack(spacing: OverstintSpacing.xs) {
-                        if checkedCount > 0 {
-                            OverstintPillBadge(
-                                verbatim: "\(checkedCount)",
-                                systemImage: "checkmark.circle",
-                                tint: .secondary,
-                                accessibilityLabel: L10n.string(
-                                    "service.add.components.checked",
-                                    language: activeLanguage
-                                )
-                            )
-                        }
-
                         if resetCount > 0 {
                             OverstintPillBadge(
                                 verbatim: "\(resetCount)",
@@ -1018,6 +1007,19 @@ struct VehicleDetailView: View {
                                     "vehicle.logbook.reset_components_count",
                                     language: activeLanguage,
                                     Int64(resetCount)
+                                )
+                            )
+                        }
+
+                        if checkedCount > 0 {
+                            OverstintPillBadge(
+                                verbatim: "\(checkedCount)",
+                                systemImage: "checkmark.circle",
+                                tint: .secondary,
+                                accessibilityLabel: L10n.format(
+                                    "vehicle.logbook.checked_components_count",
+                                    language: activeLanguage,
+                                    Int64(checkedCount)
                                 )
                             )
                         }
