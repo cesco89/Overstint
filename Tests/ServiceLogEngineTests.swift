@@ -1085,7 +1085,6 @@ struct ServiceLogEngineTests {
         #expect(eval.criticalIndex == 0)
     }
 
-    @MainActor
     /// Car at 57,000 km with brake pads (20,000 km interval, last reset 41,000) and a chain (25,000 km, last reset 40,000).
     @MainActor
     private static func makePadsAndChain(
