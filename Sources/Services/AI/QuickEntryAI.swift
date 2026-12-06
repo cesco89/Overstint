@@ -4,10 +4,19 @@ import Foundation
 /// and maps `QuickEntryParsedData` into deterministic `ServiceLogAIPrefill` payloads.
 struct QuickEntryAI: Sendable {
     private let aiService: any LocalAIServiceProviding
+    private let aiTimeout: Duration
+    private let aiGate: OnDeviceAIGate
 
     /// Creates a quick-entry AI orchestrator backed by the provided `LocalAIServiceProviding`.
-    init(aiService: any LocalAIServiceProviding = LocalAIService.shared) {
+    /// `aiTimeout` and `aiGate` are injectable for tests; the app uses 20 s and the Quick Entry's own gate.
+    init(
+        aiService: any LocalAIServiceProviding = LocalAIService.shared,
+        aiTimeout: Duration = OnDeviceAIRequest.defaultTimeout,
+        aiGate: OnDeviceAIGate = .quickEntry
+    ) {
         self.aiService = aiService
+        self.aiTimeout = aiTimeout
+        self.aiGate = aiGate
     }
 
     /// Returns current on-device Apple Intelligence availability status.
@@ -33,11 +42,14 @@ struct QuickEntryAI: Sendable {
             throw AIServiceError.unavailable(reason)
         }
 
-        let parsed = try await aiService.parseQuickEntry(
-            text: trimmed,
-            vehicleContext: vehicleContext,
-            language: language
-        )
+        let service = aiService
+        let parsed = try await OnDeviceAIRequest.perform(timeout: aiTimeout, gate: aiGate) {
+            try await service.parseQuickEntry(
+                text: trimmed,
+                vehicleContext: vehicleContext,
+                language: language
+            )
+        }
 
         return Self.makePrefill(
             from: parsed,

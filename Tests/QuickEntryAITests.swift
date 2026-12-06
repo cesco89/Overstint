@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Overstint
 
-@Suite("QuickEntryAI")
+@Suite("QuickEntryAI", .serialized)
 struct QuickEntryAITests {
     private static let utcCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -456,5 +456,40 @@ struct QuickEntryAITests {
                 )
             }
         }
+    }
+
+    @Test("A model that never answers throws timedOut in time; the busy Quick Entry gate throws at once")
+    func stuckModelTimesOut() async throws {
+        let vehicleContext = Self.makeSampleVehicleContext()
+        let gate = OnDeviceAIGate()
+        let quickEntry = QuickEntryAI(aiService: StuckLocalAIService(), aiTimeout: .milliseconds(200), aiGate: gate)
+        let clock = ContinuousClock()
+        let start = clock.now
+        await #expect(throws: AIServiceError.timedOut) {
+            _ = try await quickEntry.parse(
+                text: "Tagliando TEST 120 euro",
+                vehicleContext: vehicleContext,
+                language: .it
+            )
+        }
+        #expect(start.duration(to: clock.now) < .seconds(5))
+
+        let busyStart = clock.now
+        let patient = QuickEntryAI(aiService: StuckLocalAIService(), aiTimeout: .seconds(30), aiGate: gate)
+        await #expect(throws: AIServiceError.timedOut) {
+            _ = try await patient.parse(
+                text: "Tagliando TEST 120 euro",
+                vehicleContext: vehicleContext,
+                language: .it
+            )
+        }
+        #expect(busyStart.duration(to: clock.now) < .seconds(1))
+
+        let freshGate = OnDeviceAIGate()
+        let emptyInput = QuickEntryAI(aiService: StuckLocalAIService(), aiTimeout: .milliseconds(200), aiGate: freshGate)
+        await #expect(throws: AIServiceError.emptyInput) {
+            _ = try await emptyInput.parse(text: "   ", vehicleContext: vehicleContext, language: .it)
+        }
+        #expect(!freshGate.isBusy)
     }
 }

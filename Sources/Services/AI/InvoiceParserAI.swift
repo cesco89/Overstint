@@ -44,15 +44,21 @@ struct InvoiceParserAI: Sendable {
     let aiService: any LocalAIServiceProviding
     let ocrService: any InvoiceOCRProviding
     let mediaStore: LocalMediaStore
+    let aiTimeout: Duration
+    let aiGate: OnDeviceAIGate
 
     init(
         aiService: any LocalAIServiceProviding = LocalAIService.shared,
         ocrService: any InvoiceOCRProviding = InvoiceOCRService.shared,
-        mediaStore: LocalMediaStore = LocalMediaStore.shared
+        mediaStore: LocalMediaStore = LocalMediaStore.shared,
+        aiTimeout: Duration = OnDeviceAIRequest.defaultTimeout,
+        aiGate: OnDeviceAIGate = .invoice
     ) {
         self.aiService = aiService
         self.ocrService = ocrService
         self.mediaStore = mediaStore
+        self.aiTimeout = aiTimeout
+        self.aiGate = aiGate
     }
 
     /// Extracts text from an image or PDF invoice, optionally persists a scan attachment in `LocalMediaStore`,
@@ -95,11 +101,15 @@ struct InvoiceParserAI: Sendable {
         }
 
         do {
-            let parsed = try await aiService.parseInvoice(
-                ocrText: ocrResult.text,
-                vehicleContext: vehicleContext,
-                language: language
-            )
+            let service = aiService
+            let recognizedText = ocrResult.text
+            let parsed = try await OnDeviceAIRequest.perform(timeout: aiTimeout, gate: aiGate) {
+                try await service.parseInvoice(
+                    ocrText: recognizedText,
+                    vehicleContext: vehicleContext,
+                    language: language
+                )
+            }
             let prefill = Self.makePrefill(
                 from: parsed,
                 ocrText: ocrResult.text,

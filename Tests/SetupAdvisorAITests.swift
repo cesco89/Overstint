@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Overstint
 
-@Suite("SetupAdvisorAI")
+@Suite("SetupAdvisorAI", .serialized)
 struct SetupAdvisorAITests {
     private actor SetupAdvisorCallRecorder {
         private var requests: [SetupAdvisorRequest] = []
@@ -536,5 +536,58 @@ struct SetupAdvisorAITests {
                 _ = try await failingAdvisor.advise(request: request, currentDrafts: drafts)
             }
         }
+    }
+
+    @Test("A model that never answers throws timedOut in time; the busy Setup Advisor gate throws at once")
+    func stuckModelTimesOut() async throws {
+        let drafts = Self.makeDrafts(vehicleType: .car, trackUsageMode: .roadOnly, usageUnit: .kilometers, language: .en)
+        let request = SetupAdvisorRequest(
+            vehicleType: .car,
+            trackUsageMode: .roadOnly,
+            usageUnit: .kilometers,
+            brand: "TESTBRAND",
+            model: "TESTMODEL",
+            year: 2020
+        )
+        let gate = OnDeviceAIGate()
+        let advisor = SetupAdvisorAI(aiService: StuckLocalAIService(), aiTimeout: .milliseconds(200), aiGate: gate)
+        let clock = ContinuousClock()
+        let start = clock.now
+        await #expect(throws: AIServiceError.timedOut) {
+            try await advisor.advise(request: request, currentDrafts: drafts)
+        }
+        #expect(start.duration(to: clock.now) < .seconds(5))
+
+        let busyStart = clock.now
+        let patient = SetupAdvisorAI(aiService: StuckLocalAIService(), aiTimeout: .seconds(30), aiGate: gate)
+        await #expect(throws: AIServiceError.timedOut) {
+            try await patient.advise(request: request, currentDrafts: drafts)
+        }
+        #expect(busyStart.duration(to: clock.now) < .seconds(1))
+    }
+
+    @Test("An unavailable model still throws unavailable, never timedOut, and never takes the gate")
+    func unavailableModelDoesNotTimeOut() async {
+        let gate = OnDeviceAIGate()
+        let advisor = SetupAdvisorAI(
+            aiService: MockSetupLocalAIService(
+                availability: .unavailable(.modelNotReady),
+                result: .failure(.unavailable(.modelNotReady))
+            ),
+            aiTimeout: .milliseconds(200),
+            aiGate: gate
+        )
+        let request = SetupAdvisorRequest(
+            vehicleType: .car,
+            trackUsageMode: .roadOnly,
+            usageUnit: .kilometers,
+            brand: "",
+            model: "",
+            year: 2020
+        )
+        await #expect(throws: AIServiceError.unavailable(.modelNotReady)) {
+            try await advisor.advise(request: request, currentDrafts: [])
+        }
+        #expect(!gate.isBusy)
     }
 }
