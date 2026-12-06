@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Overstint
 
-@Suite("GarageInsightsAI")
+@Suite("GarageInsightsAI", .serialized)
 struct GarageInsightsAITests {
     private static let utcCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -620,5 +620,67 @@ struct GarageInsightsAITests {
         #expect(repairInsights.count == 3)
         #expect(mentionsUnexpected)
         #expect(mentionsTrack)
+    }
+
+    @Test("A model that never answers makes the insights fall back within the bound")
+    func stuckModelFallsBack() async throws {
+        let suiteName = Self.makeIsolatedSuiteName()
+        defer { Self.clearSuite(suiteName) }
+
+        let (testBundle, rootURL) = try Self.makeTestLocalizationBundle()
+        defer { try? FileManager.default.removeItem(at: rootURL) }
+
+        let fixtures = try Self.makeSampleFixtures()
+        let gate = OnDeviceAIGate()
+        let orchestrator = GarageInsightsAI(
+            aiService: StuckLocalAIService(),
+            defaultsSuiteName: suiteName,
+            aiTimeout: .milliseconds(200),
+            aiGate: gate
+        )
+        let clock = ContinuousClock()
+
+        var first: GarageInsightsResult?
+        let firstElapsed = await clock.measure {
+            first = await orchestrator.generateInsights(
+                report: fixtures.report,
+                vehicles: fixtures.vehicles,
+                selectedVehicleID: fixtures.vehicleID,
+                currencyCode: "EUR",
+                language: .en,
+                locale: Locale(identifier: "en_US"),
+                forceRefresh: true,
+                referenceDate: fixtures.referenceDate,
+                bundle: testBundle
+            )
+        }
+        let firstResult = try #require(first)
+        #expect(firstElapsed < .seconds(5))
+        #expect(firstResult.isAIGenerated == false)
+        #expect(firstResult.insights.count >= 2 && firstResult.insights.count <= 3)
+
+        let busyOrchestrator = GarageInsightsAI(
+            aiService: StuckLocalAIService(),
+            defaultsSuiteName: suiteName,
+            aiTimeout: .seconds(30),
+            aiGate: gate
+        )
+        var second: GarageInsightsResult?
+        let secondElapsed = await clock.measure {
+            second = await busyOrchestrator.generateInsights(
+                report: fixtures.report,
+                vehicles: fixtures.vehicles,
+                selectedVehicleID: fixtures.vehicleID,
+                currencyCode: "EUR",
+                language: .en,
+                locale: Locale(identifier: "en_US"),
+                forceRefresh: true,
+                referenceDate: fixtures.referenceDate,
+                bundle: testBundle
+            )
+        }
+        let secondResult = try #require(second)
+        #expect(secondElapsed < .seconds(1))
+        #expect(secondResult.isAIGenerated == false)
     }
 }
