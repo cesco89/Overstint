@@ -6,6 +6,8 @@ import SwiftUI
 /// Modal form creating a new `MaintenanceComponent` on an existing `Vehicle`.
 struct AddComponentSheet: View {
     let vehicle: Vehicle
+    /// When set, saving hands an unsaved component (no vehicle, not inserted) to the caller instead of persisting it.
+    var onCreateDraft: (@MainActor (MaintenanceComponent) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -437,7 +439,7 @@ struct AddComponentSheet: View {
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    private func saveComponent() {
+    private func makeComponent(attachedTo owner: Vehicle?) -> MaintenanceComponent {
         let resolvedName = trimmedName.isEmpty
             ? L10n.string(category.localizationKey, language: activeLanguage)
             : trimmedName
@@ -454,8 +456,8 @@ struct AddComponentSheet: View {
 
         let wearState = previewState
 
-        let component = MaintenanceComponent(
-            vehicle: vehicle,
+        return MaintenanceComponent(
+            vehicle: owner,
             name: resolvedName,
             category: category,
             triggerMode: triggerMode,
@@ -473,7 +475,16 @@ struct AddComponentSheet: View {
             technicalSpec: sanitizedOptional(technicalSpec),
             purchaseURL: sanitizedOptional(purchaseURL)
         )
+    }
 
+    private func saveComponent() {
+        if let onCreateDraft {
+            onCreateDraft(makeComponent(attachedTo: nil))
+            dismiss()
+            return
+        }
+
+        let component = makeComponent(attachedTo: vehicle)
         vehicle.components.append(component)
         do {
             try modelContext.save()
