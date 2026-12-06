@@ -167,6 +167,8 @@ struct VehicleBackupDTO: Codable, Sendable, Equatable {
     var trackDays: [TrackDayBackupDTO]
     var setups: [VehicleSetupBackupDTO]
     var checklists: [TrackChecklistBackupDTO]
+    /// Added in v1.0.2; nil in older backups.
+    var purchaseDate: Date?
 }
 
 struct OdometerLogBackupDTO: Codable, Sendable, Equatable {
@@ -239,6 +241,9 @@ struct ServiceLogBackupDTO: Codable, Sendable, Equatable {
     var claimNumber: String?
     var coveredValueEstimate: Double?
     var notes: String?
+    /// Added in v1.0.2; nil in older backups.
+    var resetComponentUsages: [Double]?
+    var resetComponentWearFractions: [Double]?
 }
 
 struct TrackDayBackupDTO: Codable, Sendable, Equatable {
@@ -657,7 +662,9 @@ enum BackupManager: Sendable {
                             warrantyType: log.warrantyType,
                             claimNumber: log.claimNumber,
                             coveredValueEstimate: log.coveredValueEstimate,
-                            notes: log.notes
+                            notes: log.notes,
+                            resetComponentUsages: log.resetComponentUsages,
+                            resetComponentWearFractions: log.resetComponentWearFractions
                         )
                     },
                 trackDays: vehicle.trackDays
@@ -771,7 +778,8 @@ enum BackupManager: Sendable {
                                     )
                                 }
                         )
-                    }
+                    },
+                purchaseDate: vehicle.purchaseDate
             )
         }
 
@@ -941,6 +949,7 @@ enum BackupManager: Sendable {
                 licensePlate: vehicleDTO.licensePlate,
                 vin: vehicleDTO.vin,
                 registrationDate: vehicleDTO.registrationDate,
+                purchaseDate: vehicleDTO.purchaseDate,
                 usageUnit: vehicleDTO.usageUnit,
                 currentCounter: vehicleDTO.currentCounter,
                 accentHexColor: vehicleDTO.accentHexColor,
@@ -1045,6 +1054,8 @@ enum BackupManager: Sendable {
                     laborCost: logDTO.laborCost,
                     totalCost: logDTO.totalCost,
                     resetComponentIDs: logDTO.resetComponentIDs,
+                    resetComponentUsages: logDTO.resetComponentUsages ?? [],
+                    resetComponentWearFractions: logDTO.resetComponentWearFractions ?? [],
                     symptomDescription: logDTO.symptomDescription,
                     downtimeDays: logDTO.downtimeDays,
                     warrantyType: logDTO.warrantyType,

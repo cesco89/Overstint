@@ -19,6 +19,12 @@ final class ServiceLog {
 
     // Ordinary maintenance
     var resetComponentIDs: [UUID] = []
+    /// Per reset component, aligned by index with `resetComponentIDs`: usage since its previous service
+    /// (vehicle unit) when it was replaced. Empty for services saved before v1.0.2.
+    var resetComponentUsages: [Double] = []
+    /// Per reset component, aligned by index with `resetComponentIDs`: dominant wear when replaced
+    /// (1.0 = 100 %). Empty for services saved before v1.0.2.
+    var resetComponentWearFractions: [Double] = []
 
     // Unexpected repair
     var symptomDescription: String?
@@ -48,6 +54,8 @@ final class ServiceLog {
         laborCost: Double = 0.0,
         totalCost: Double? = nil,
         resetComponentIDs: [UUID] = [],
+        resetComponentUsages: [Double] = [],
+        resetComponentWearFractions: [Double] = [],
         symptomDescription: String? = nil,
         downtimeDays: Int? = nil,
         warrantyType: WarrantyClaimType? = nil,
@@ -74,6 +82,8 @@ final class ServiceLog {
             self.totalCost = partsCost + laborCost
         }
         self.resetComponentIDs = resetComponentIDs
+        self.resetComponentUsages = resetComponentUsages
+        self.resetComponentWearFractions = resetComponentWearFractions
         self.symptomDescription = symptomDescription
         self.downtimeDays = downtimeDays
         self.warrantyType = warrantyType
