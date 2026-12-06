@@ -328,6 +328,13 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
         recalculateRoadDeadlines(referenceDate: referenceDate, calendar: calendar)
     }
 
+    /// The user confirmed the shown registration date (for example a vehicle registered today, the default the
+    /// date picker cannot "set" again): it now places a road tax receipt. No effect while the date is off.
+    mutating func confirmRegistrationDate() {
+        guard hasRegistrationDate else { return }
+        isRegistrationDateSet = true
+    }
+
     /// Returns the total number of deadlines that will be persisted for `trackUsageMode`.
     func enabledDeadlineCount(for trackUsageMode: TrackUsageMode) -> Int {
         var count = 0
@@ -1668,6 +1675,27 @@ struct WizardBureaucracyStepView: View {
 
                 if let roadTaxReadFeedback {
                     DocumentReadFeedbackView(feedback: roadTaxReadFeedback, locale: locale, language: activeLanguage)
+                    if roadTaxReadFeedback.roadTaxDueMonthUnknown,
+                       draft.hasRegistrationDate,
+                       !draft.isRegistrationDateSet {
+                        Button {
+                            draft.confirmRegistrationDate()
+                            draft.recalculateRoadDeadlines()
+                            refreshRoadTaxFromLoadedReceipt()
+                        } label: {
+                            Label(
+                                L10n.format(
+                                    "wizard.bureaucracy.road_tax_confirm_registration_format",
+                                    language: activeLanguage,
+                                    draft.registrationDate.formatted(
+                                        Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+                                    )
+                                ),
+                                systemImage: "checkmark.circle"
+                            )
+                        }
+                        .font(.caption.weight(.semibold))
+                    }
                 }
             }
         }
