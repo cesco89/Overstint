@@ -808,4 +808,114 @@ struct ServiceLogEngineTests {
         #expect(result.serviceLog.workshopName == nil)
         #expect(result.serviceLog.notes == nil)
     }
+
+    @MainActor
+    @Test("Ordinary service stores usage and wear of each reset component before resetting it")
+    func ordinaryServiceStoresReplacementSnapshot() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let beltDate = try Self.makeDate(year: 2024, month: 1, day: 10)
+        let batteryDate = try Self.makeDate(year: 2023, month: 3, day: 15)
+
+        let vehicle = Vehicle(
+            name: "Test Car",
+            type: .car,
+            trackUsageMode: .roadOnly,
+            usageUnit: .kilometers,
+            currentCounter: 57_000
+        )
+        context.insert(vehicle)
+
+        let belt = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Timing Belt",
+            category: .timingBelt,
+            triggerMode: .usageOnly,
+            usageInterval: 30_000,
+            lastResetCounter: 30_000,
+            lastResetDate: beltDate,
+            trackWearBonusUsage: 1_000
+        )
+        let battery = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Battery",
+            category: .battery,
+            triggerMode: .timeOnly,
+            timeIntervalMonths: 48,
+            lastResetCounter: 57_000,
+            lastResetDate: batteryDate
+        )
+        let tyres = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Front Tyres",
+            category: .tiresFront,
+            triggerMode: .usageOnly,
+            usageInterval: 8_000,
+            lastResetCounter: 50_000,
+            isPaused: true,
+            accumulatedUsageBeforePause: 2_500,
+            maxHeatCycles: 10,
+            currentHeatCycles: 9
+        )
+        context.insert(belt)
+        context.insert(battery)
+        context.insert(tyres)
+        vehicle.components = [belt, battery, tyres]
+
+        let result = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .ordinary,
+                title: "Big service",
+                date: serviceDate,
+                counterAtService: 58_000,
+                resetComponentIDs: [belt.id, battery.id, tyres.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        try context.save()
+
+        let usages = result.serviceLog.resetComponentUsages
+        let wear = result.serviceLog.resetComponentWearFractions
+        #expect(usages == [29_000, 1_000, 2_500])
+        #expect(wear.count == 3)
+        if wear.count == 3 {
+            #expect(abs(wear[0] - 29_000.0 / 30_000.0) < 0.000_1)
+            #expect(abs(wear[1] - 1362.0 / 1461.0) < 0.01)
+            #expect(abs(wear[2] - 0.9) < 0.000_1)
+        }
+        #expect(belt.lastResetCounter == 58_000)
+        #expect(belt.trackWearBonusUsage == 0)
+
+        let repair = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .unexpectedRepair,
+                title: "Repair",
+                date: serviceDate,
+                counterAtService: 58_000,
+                resetComponentIDs: [belt.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        #expect(repair.serviceLog.resetComponentIDs.isEmpty)
+        #expect(repair.serviceLog.resetComponentUsages.isEmpty)
+        #expect(repair.serviceLog.resetComponentWearFractions.isEmpty)
+
+        let again = ServiceLogEngine.createServiceLog(
+            draft: ServiceLogDraft(
+                category: .ordinary,
+                title: "Second service",
+                date: serviceDate,
+                counterAtService: 58_000,
+                resetComponentIDs: [belt.id]
+            ),
+            for: vehicle,
+            in: context
+        )
+        #expect(again.serviceLog.resetComponentUsages == [0])
+        #expect(again.serviceLog.resetComponentWearFractions == [0])
+    }
 }

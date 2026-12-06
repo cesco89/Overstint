@@ -321,6 +321,16 @@ enum ServiceLogEngine: Sendable {
             }
         }
 
+        // Snapshot before WearEngine.reset zeroes the baseline: the component history shows it.
+        let resetEvaluations = resetComponents.map { component in
+            WearEngine.evaluate(
+                component: component,
+                currentCounter: resolvedCounter,
+                usageUnit: vehicle.usageUnit,
+                referenceDate: draft.date
+            )
+        }
+
         let resolvedSymptom = draft.category == .unexpectedRepair
             ? sanitizedOptionalString(draft.symptomDescription)
             : nil
@@ -349,6 +359,8 @@ enum ServiceLogEngine: Sendable {
             laborCost: resolvedLaborCost,
             totalCost: resolvedTotalCost,
             resetComponentIDs: resolvedResetIDs,
+            resetComponentUsages: resetEvaluations.map(\.effectiveUsage),
+            resetComponentWearFractions: resetEvaluations.map(\.criticalIndex),
             symptomDescription: resolvedSymptom,
             downtimeDays: resolvedDowntime,
             warrantyType: resolvedWarrantyType,
