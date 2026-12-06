@@ -43,6 +43,8 @@ struct AddVehicleWizardView: View {
     @State private var vin: String = ""
     @State private var usageUnit: UsageUnit = .kilometers
     @State private var currentCounter: Double = 0
+    @State private var currentCounterText: String = ""
+    @FocusState private var isCounterFieldFocused: Bool
     @State private var visualStyle: VehicleVisualStyle = .silhouette
     @State private var silhouetteCategory: SilhouetteCategory = .nakedMoto
     @State private var hasCustomSilhouette: Bool = false
@@ -188,6 +190,16 @@ struct AddVehicleWizardView: View {
         return Array((1950...maxYear).reversed())
     }
 
+    private var currentCounterTextBinding: Binding<String> {
+        Binding(
+            get: { currentCounterText },
+            set: { newText in
+                currentCounterText = newText
+                currentCounter = NumberFieldText.parse(newText, language: activeLanguage) ?? 0
+            }
+        )
+    }
+
     private var canAdvanceFromCurrentStep: Bool {
         switch currentStep {
         case .identityVisuals:
@@ -232,6 +244,9 @@ struct AddVehicleWizardView: View {
                 Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
             } message: {
                 Text(saveErrorMessage)
+            }
+            .onChange(of: currentStep) { _, _ in
+                isCounterFieldFocused = false
             }
             .onAppear {
                 if !didInitializePresets {
@@ -369,6 +384,7 @@ struct AddVehicleWizardView: View {
         HStack(spacing: OverstintSpacing.md) {
             if let previousStep = WizardStep(rawValue: currentStep.rawValue - 1) {
                 Button {
+                    isCounterFieldFocused = false
                     withAnimation(.snappy) {
                         currentStep = previousStep
                     }
@@ -387,6 +403,7 @@ struct AddVehicleWizardView: View {
 
             if let nextStep = WizardStep(rawValue: currentStep.rawValue + 1) {
                 Button {
+                    isCounterFieldFocused = false
                     withAnimation(.snappy) {
                         currentStep = nextStep
                     }
@@ -404,6 +421,7 @@ struct AddVehicleWizardView: View {
                 .disabled(!canAdvanceFromCurrentStep)
             } else {
                 Button {
+                    isCounterFieldFocused = false
                     Task {
                         await saveVehicle()
                     }
@@ -690,10 +708,10 @@ struct AddVehicleWizardView: View {
 
                 TextField(
                     L10n.string("wizard.identity.current_counter_label", language: activeLanguage),
-                    value: $currentCounter,
-                    format: .number.precision(.fractionLength(0...1)),
+                    text: currentCounterTextBinding,
                     prompt: Text("0")
                 )
+                .focused($isCounterFieldFocused)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .textFieldStyle(.roundedBorder)
@@ -785,7 +803,7 @@ struct AddVehicleWizardView: View {
         defer { isSaving = false }
 
         let now = Date.now
-        let safeCounter = max(0, currentCounter)
+        let safeCounter = max(0, NumberFieldText.parse(currentCounterText, language: activeLanguage) ?? currentCounter)
         let isRoadLegal = BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode)
         let effectiveRegistrationDate: Date? = (isRoadLegal && bureaucracyDraft.hasRegistrationDate)
             ? bureaucracyDraft.registrationDate
@@ -825,17 +843,15 @@ struct AddVehicleWizardView: View {
         vehicle.odometerLogs.append(initialOdometerLog)
 
         // Included MaintenanceComponents
-        for draft in componentDrafts where draft.isIncluded {
-            let component = draft.makeComponent(
-                vehicle: vehicle,
-                vehicleCounter: safeCounter,
-                ageStart: componentAgeStart,
-                trackUsageMode: trackUsageMode,
-                language: activeLanguage,
-                referenceDate: now
-            )
-            vehicle.components.append(component)
-        }
+        vehicle.components.append(contentsOf: WizardComponentDraft.makeComponents(
+            from: componentDrafts,
+            vehicle: vehicle,
+            vehicleCounter: safeCounter,
+            ageStart: componentAgeStart,
+            trackUsageMode: trackUsageMode,
+            language: activeLanguage,
+            referenceDate: now
+        ))
 
         // Bureaucracy & Warranties via BureaucracyEngine
         if isRoadLegal {
