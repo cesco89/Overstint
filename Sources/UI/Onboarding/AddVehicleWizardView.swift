@@ -58,6 +58,7 @@ struct AddVehicleWizardView: View {
     // Step 2: Maintenance Plan
     @State private var componentDrafts: [WizardComponentDraft] = []
     @State private var hasCustomizedComponents: Bool = false
+    @State private var purchaseDate: Date? = nil
 
     // Step 3: Bureaucracy & Warranty
     @State private var bureaucracyDraft: WizardBureaucracyDraft = .makeDefault(for: .roadOnly)
@@ -200,6 +201,88 @@ struct AddVehicleWizardView: View {
 
     var body: some View {
         NavigationStack {
+            stepContent
+            .background(Color(uiColor: .systemGroupedBackground))
+            .navigationTitle(L10n.string("wizard.nav_title", language: activeLanguage))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.string("common.cancel", language: activeLanguage)) {
+                        Task {
+                            await cancelWizard()
+                        }
+                    }
+                    .disabled(isSaving)
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                bottomNavigationBar
+            }
+            .interactiveDismissDisabled(
+                !createdTempMediaPaths.isEmpty
+                    || !trimmedName.isEmpty
+                    || bureaucracyDraft.insuranceDocumentPath != nil
+                    || bureaucracyDraft.roadTaxDocumentPath != nil
+            )
+            .sensoryFeedback(.success, trigger: didSaveTrigger)
+            .alert(
+                L10n.string("wizard.save_error.title", language: activeLanguage),
+                isPresented: $isShowingSaveError
+            ) {
+                Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
+            } message: {
+                Text(saveErrorMessage)
+            }
+            .onAppear {
+                if !didInitializePresets {
+                    loadComponentPresets()
+                    didInitializePresets = true
+                }
+            }
+        }
+    }
+
+    private var componentAgeStart: Date? {
+        ComponentWearBaseline.ageStart(
+            trackUsageMode: trackUsageMode,
+            registrationDate: BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode)
+                ? bureaucracyDraft.registrationDateForReceipts
+                : nil,
+            purchaseDate: purchaseDate
+        )
+    }
+
+    private var showsComponentAgeNote: Bool {
+        BureaucracyEngine.shouldGenerateRoadDeadlines(for: trackUsageMode) && componentAgeStart == nil
+    }
+
+    @ViewBuilder
+    private var stepContent: some View {
+        if currentStep == .maintenancePlan {
+            WizardMaintenanceStepView(
+                drafts: $componentDrafts,
+                vehicleType: vehicleType,
+                trackUsageMode: trackUsageMode,
+                usageUnit: usageUnit,
+                brand: brand,
+                model: model,
+                year: year,
+                currentCounter: max(0, currentCounter),
+                ageStart: componentAgeStart,
+                showsAgeNote: showsComponentAgeNote,
+                purchaseDate: $purchaseDate,
+                aiService: aiService,
+                onChanged: {
+                    hasCustomizedComponents = true
+                },
+                onResetToPresets: {
+                    hasCustomizedComponents = false
+                    loadComponentPresets()
+                }
+            ) {
+                stepProgressHeader
+            }
+        } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: OverstintSpacing.lg) {
                     stepProgressHeader
@@ -208,24 +291,7 @@ struct AddVehicleWizardView: View {
                     case .identityVisuals:
                         identityVisualsStepView
                     case .maintenancePlan:
-                        WizardMaintenanceStepView(
-                            drafts: $componentDrafts,
-                            vehicleType: vehicleType,
-                            trackUsageMode: trackUsageMode,
-                            usageUnit: usageUnit,
-                            brand: brand,
-                            model: model,
-                            year: year,
-                            currentCounter: max(0, currentCounter),
-                            aiService: aiService,
-                            onChanged: {
-                                hasCustomizedComponents = true
-                            },
-                            onResetToPresets: {
-                                hasCustomizedComponents = false
-                                loadComponentPresets()
-                            }
-                        )
+                        EmptyView()
                     case .bureaucracyWarranty:
                         WizardBureaucracyStepView(
                             draft: $bureaucracyDraft,
@@ -265,43 +331,6 @@ struct AddVehicleWizardView: View {
                 .padding(.horizontal, OverstintSpacing.lg)
                 .padding(.top, OverstintSpacing.sm)
                 .padding(.bottom, OverstintSpacing.xxl)
-            }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle(L10n.string("wizard.nav_title", language: activeLanguage))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.string("common.cancel", language: activeLanguage)) {
-                        Task {
-                            await cancelWizard()
-                        }
-                    }
-                    .disabled(isSaving)
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                bottomNavigationBar
-            }
-            .interactiveDismissDisabled(
-                !createdTempMediaPaths.isEmpty
-                    || !trimmedName.isEmpty
-                    || bureaucracyDraft.insuranceDocumentPath != nil
-                    || bureaucracyDraft.roadTaxDocumentPath != nil
-            )
-            .sensoryFeedback(.success, trigger: didSaveTrigger)
-            .alert(
-                L10n.string("wizard.save_error.title", language: activeLanguage),
-                isPresented: $isShowingSaveError
-            ) {
-                Button(L10n.string("common.ok", language: activeLanguage), role: .cancel) {}
-            } message: {
-                Text(saveErrorMessage)
-            }
-            .onAppear {
-                if !didInitializePresets {
-                    loadComponentPresets()
-                    didInitializePresets = true
-                }
             }
         }
     }
