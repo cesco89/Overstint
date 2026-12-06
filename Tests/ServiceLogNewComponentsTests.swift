@@ -300,4 +300,102 @@ struct ServiceLogNewComponentsTests {
         #expect(abs(evaluation.criticalIndex - 0.8) < 1e-9)
         #expect(ComponentHistoryHelper.costHistory(for: pads.id, from: vehicle.serviceLogs).isEmpty)
     }
+
+    @Test("A failed save can be retried without duplicates")
+    func failedSaveRetryHasNoDuplicates() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let serviceDate = try Self.makeDate(year: 2026, month: 12, day: 6)
+        let vehicle = Self.makeRoadCar(in: context)
+        let front = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Front Tyre",
+            category: .tiresFront,
+            triggerMode: .usageOnly,
+            usageInterval: 8_000,
+            lastResetCounter: 50_000
+        )
+        context.insert(front)
+        vehicle.components = [front]
+        try context.save()
+
+        let draft = MaintenanceComponent(
+            vehicle: nil,
+            name: "Rear Tyre",
+            category: .tiresRear,
+            triggerMode: .usageOnly,
+            usageInterval: 6_000,
+            lastResetCounter: 57_000,
+            partNumber: "RT-1"
+        )
+
+        ServiceLogNewComponents.attachCopies(of: [draft], to: vehicle, in: context)
+        context.rollback()
+
+        let afterRollback = try context.fetch(FetchDescriptor<MaintenanceComponent>())
+        #expect(afterRollback.count == 1)
+        #expect(vehicle.components.count == 1)
+        #expect(draft.modelContext == nil)
+
+        ServiceLogNewComponents.attachCopies(of: [draft], to: vehicle, in: context)
+        let serviceDraft = ServiceLogDraft(
+            category: .generalMaintenance,
+            title: "Tyres",
+            date: serviceDate,
+            counterAtService: 57_000,
+            resetComponentIDs: [front.id, draft.id]
+        )
+        _ = ServiceLogEngine.createServiceLog(draft: serviceDraft, for: vehicle, in: context)
+        try context.save()
+
+        let stored = try context.fetch(FetchDescriptor<MaintenanceComponent>())
+        #expect(stored.count == 2)
+        let rear = try #require(stored.first { $0.id == draft.id })
+        #expect(rear.usageInterval == 6_000)
+        #expect(rear.partNumber == "RT-1")
+        #expect(rear.lastResetCounter == 57_000)
+        #expect(draft.modelContext == nil)
+    }
+
+    @Test("Copy keeps every value")
+    func copyKeepsEveryValue() {
+        let draft = MaintenanceComponent(
+            vehicle: nil,
+            name: "Track Tyre",
+            category: .tiresRear,
+            triggerMode: .usageOnly,
+            usageInterval: 6_000,
+            lastResetCounter: 57_000,
+            isPaused: true,
+            accumulatedUsageBeforePause: 1_200,
+            trackWearMultiplier: 1.5,
+            maxHeatCycles: 16,
+            currentHeatCycles: 3
+        )
+        let copy = ServiceLogNewComponents.copy(of: draft)
+
+        #expect(copy !== draft)
+        #expect(copy.id == draft.id)
+        #expect(copy.name == draft.name)
+        #expect(copy.category == draft.category)
+        #expect(copy.maxHeatCycles == 16)
+        #expect(copy.currentHeatCycles == 3)
+        #expect(copy.trackWearMultiplier == 1.5)
+        #expect(copy.accumulatedUsageBeforePause == 1_200)
+        #expect(copy.isPaused)
+        #expect(copy.vehicle == nil)
+    }
+
+    @Test("Attaching copies twice in one attempt adds the component once")
+    func attachCopiesTwiceAddsOnce() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Self.makeRoadCar(in: context)
+        let draft = Self.makeInUseChain()
+
+        ServiceLogNewComponents.attachCopies(of: [draft], to: vehicle, in: context)
+        ServiceLogNewComponents.attachCopies(of: [draft], to: vehicle, in: context)
+
+        #expect(vehicle.components.count == 1)
+    }
 }
