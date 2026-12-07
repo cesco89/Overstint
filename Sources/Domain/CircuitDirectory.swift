@@ -158,6 +158,12 @@ enum CircuitDirectory: Sendable {
         }
     }
 
+    /// Initial state of the track day form switch "Add to Circuits" (G2): ON for a new day (D4), OFF when a saved day is edited,
+    /// so a day saved with the switch OFF (or typed before the switch existed) never becomes a circuit without a new tap (V12-L5).
+    static func addsTypedCircuitByDefault(isEditingExistingDay: Bool) -> Bool {
+        !isEditingExistingDay
+    }
+
     static func selection(circuit: ResolvedCircuit, layoutID: String?) -> CircuitSelection {
         let layout = layoutID.flatMap { id in circuit.layouts.first { $0.id == id } }
         return CircuitSelection(

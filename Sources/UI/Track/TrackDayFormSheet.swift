@@ -727,6 +727,7 @@ struct TrackDayFormSheet: View {
     private func initializeIfNeeded() {
         guard !didInitialize else { return }
         didInitialize = true
+        addTypedCircuitToDatabase = CircuitDirectory.addsTypedCircuitByDefault(isEditingExistingDay: trackDayToEdit != nil)
 
         if let existing = trackDayToEdit {
             lastAppliedCircuitName = existing.circuitName.trimmingCharacters(in: .whitespacesAndNewlines)

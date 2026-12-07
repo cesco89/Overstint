@@ -218,4 +218,10 @@ struct CircuitDirectoryTests {
         #expect(CircuitDirectory.validate(draft(layouts: [good])).isEmpty)
         #expect(CircuitDirectory.validate(draft(website: "https://pista.example.com", layouts: [good])).isEmpty)
     }
+
+    @Test("Add to Circuits is on for a new day and off when editing (V12-L5)")
+    func addTypedCircuitDefault() {
+        #expect(CircuitDirectory.addsTypedCircuitByDefault(isEditingExistingDay: false))
+        #expect(!CircuitDirectory.addsTypedCircuitByDefault(isEditingExistingDay: true))
+    }
 }
