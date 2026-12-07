@@ -175,6 +175,7 @@ struct TrackDayDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+                .accessibilityLabel(L10n.string("track.day.actions_accessibility", language: activeLanguage))
             }
         }
         .safeAreaInset(edge: .bottom) {

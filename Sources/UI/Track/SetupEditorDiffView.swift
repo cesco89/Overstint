@@ -1408,9 +1408,10 @@ private struct OptionalIntStepperField: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.subheadline)
                         .foregroundStyle(.tertiary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .frame(width: 22, height: 22)
                 .opacity(value != nil ? 1 : 0)
                 .disabled(value == nil)
                 .accessibilityHidden(value == nil)
@@ -1523,9 +1524,10 @@ private struct OptionalDoubleStepperField: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.subheadline)
                         .foregroundStyle(.tertiary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .frame(width: 22, height: 22)
                 .opacity(value != nil ? 1 : 0)
                 .disabled(value == nil)
                 .accessibilityHidden(value == nil)

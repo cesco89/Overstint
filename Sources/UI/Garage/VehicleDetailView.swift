@@ -784,7 +784,8 @@ struct VehicleDetailView: View {
                 Image(systemName: "ellipsis.circle")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .frame(minWidth: 28, minHeight: 28)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel(
                 L10n.string("vehicle.component.actions_accessibility", language: activeLanguage)
@@ -1438,7 +1439,8 @@ struct VehicleDetailView: View {
             Image(systemName: "ellipsis.circle")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .frame(minWidth: 28, minHeight: 28)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(
             L10n.string("vehicle.deadlines.actions_accessibility", language: activeLanguage)
