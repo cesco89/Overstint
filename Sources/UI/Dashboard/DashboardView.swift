@@ -598,10 +598,11 @@ struct DashboardView: View {
                 ? L10n.string("wear.row.tracking_paused", language: activeLanguage)
                 : L10n.string("wear.row.no_interval", language: activeLanguage))
         let etaText: String? = if !isPaused, let earliestDue = projection.earliestDueDate {
-            L10n.format("wear.eta_prefix", language: activeLanguage, formattedDate(earliestDue))
+            L10n.format("wear.eta_prefix", language: activeLanguage, OverstintFormatters.date(earliestDue, locale: locale))
         } else {
             nil
         }
+        let hidesStatusBadge = item.bucket == .healthy && evaluation.status == .ok
 
         let rowHeader = VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
             if showsVehicleTag {
@@ -641,7 +642,9 @@ struct DashboardView: View {
 
                 Spacer(minLength: OverstintSpacing.xs)
 
-                StatusBadge(status: evaluation.status, prefixLabel: item.title)
+                if !hidesStatusBadge {
+                    StatusBadge(status: evaluation.status, prefixLabel: item.title)
+                }
 
                 if vehicle != nil && resolvedComponent != nil {
                     Image(systemName: "chevron.right")
@@ -652,6 +655,7 @@ struct DashboardView: View {
             }
         }
         .contentShape(Rectangle())
+        .accessibilityValue(hidesStatusBadge ? L10n.string(evaluation.status.localizationKey, language: activeLanguage) : "")
 
         return VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
             if let vehicle, let component = resolvedComponent {
@@ -662,26 +666,35 @@ struct DashboardView: View {
                 }
                 .buttonStyle(.plain)
 
-                // Keep 1-tap service button outside NavigationLink so SwiftUI hit-testing remains unambiguous.
-                HStack {
-                    Spacer()
-
+                .contextMenu {
                     Button {
-                        router.presentAddServiceLog(
-                            vehicleID: vehicle.id,
-                            category: .ordinary,
-                            preselectedComponentIDs: [component.id]
-                        )
+                        presentLogService(vehicleID: vehicle.id, componentID: component.id)
                     } label: {
                         Label(
                             L10n.string("dashboard.action.log_service", language: activeLanguage),
                             systemImage: "wrench.and.screwdriver"
                         )
-                        .font(.caption.weight(.semibold))
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .tint(bucketTint(item.bucket))
+                }
+
+                if item.bucket != .healthy {
+                    // Keep 1-tap service button outside NavigationLink so SwiftUI hit-testing remains unambiguous.
+                    HStack {
+                        Spacer()
+
+                        Button {
+                            presentLogService(vehicleID: vehicle.id, componentID: component.id)
+                        } label: {
+                            Label(
+                                L10n.string("dashboard.action.log_service", language: activeLanguage),
+                                systemImage: "wrench.and.screwdriver"
+                            )
+                            .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .tint(bucketTint(item.bucket))
+                    }
                 }
             } else {
                 rowHeader
@@ -864,6 +877,14 @@ struct DashboardView: View {
         return ""
     }
 
+    private func presentLogService(vehicleID: UUID, componentID: UUID) {
+        router.presentAddServiceLog(
+            vehicleID: vehicleID,
+            category: .ordinary,
+            preselectedComponentIDs: [componentID]
+        )
+    }
+
     private func bucketTint(_ bucket: DashboardPriorityBucket) -> Color {
         switch bucket {
         case .overdue: .red
@@ -901,7 +922,7 @@ struct DashboardView: View {
         let expiresText = L10n.format(
             "vehicle.deadlines.expires_on",
             language: activeLanguage,
-            formattedDate(expiryDate)
+            OverstintFormatters.date(expiryDate, locale: locale)
         )
 
         let dateParts: [String] = if kind == .bollo {
@@ -970,12 +991,5 @@ struct DashboardView: View {
         }
 
         return detailParts.joined(separator: " · ")
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
-        )
     }
 }
