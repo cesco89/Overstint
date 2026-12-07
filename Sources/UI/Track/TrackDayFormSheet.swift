@@ -29,6 +29,7 @@ struct TrackDayFormSheet: View {
     @State private var ambientTempText: String = ""
     @State private var trackTempText: String = ""
     @State private var trackUsageText: String = ""
+    @State private var isManualUsage: Bool = false
     @State private var appliedSetupID: UUID?
     @State private var applyWearOnSave: Bool = false
     @State private var registrationCostText: String = ""
@@ -170,9 +171,54 @@ struct TrackDayFormSheet: View {
         return (celsius, true)
     }
 
+    private var canCompute: Bool {
+        switch vehicle.usageUnit {
+        case .kilometers, .miles:
+            return parsedLength.value != nil
+        case .hours:
+            return true
+        case .cycles:
+            return false
+        }
+    }
+
+    private var isManualUsageEffective: Bool {
+        !canCompute || isManualUsage
+    }
+
+    private func computedUsage(lengthMeters: Double?) -> Double? {
+        guard let existing = trackDayToEdit else { return nil }
+        return TrackEngine.computedTrackUsage(
+            unit: vehicle.usageUnit,
+            lengthMeters: lengthMeters,
+            lapCounts: existing.sessions.map(\.lapCount),
+            durationMinutes: existing.sessions.map(\.durationMinutes)
+        )
+    }
+
+    private var displayedComputedUsage: Double {
+        computedUsage(lengthMeters: parsedLength.value)
+            ?? max(0, trackDayToEdit?.trackUsageAmount ?? 0)
+    }
+
+    private var computedUsageHintKey: String {
+        vehicle.usageUnit == .hours
+            ? "track.day.form.usage_from_minutes_hint"
+            : "track.day.form.usage_from_laps_hint"
+    }
+
+    private var forcedManualHintKey: String {
+        vehicle.usageUnit == .cycles
+            ? "track.day.form.usage_manual_only_hint"
+            : "track.day.form.usage_needs_length_hint"
+    }
+
     private var parsedTrackUsage: (value: Double, isValid: Bool) {
         if let existing = trackDayToEdit, existing.multiplierApplied {
             return (max(0, existing.trackUsageAmount), true)
+        }
+        if !isManualUsageEffective {
+            return (displayedComputedUsage, true)
         }
         let result = parseOptionalNonNegativeDecimal(trackUsageText)
         return (result.value ?? 0.0, result.isValid)
@@ -437,13 +483,46 @@ struct TrackDayFormSheet: View {
                     .foregroundStyle(.secondary)
                 }
             } else {
-                numericInputRow(
-                    labelKey: "track.day.form.usage_label",
-                    placeholderKey: "track.day.form.usage_placeholder",
-                    unitText: usageUnitSymbol,
-                    text: $trackUsageText,
-                    isValid: parsedTrackUsage.isValid
-                )
+                if canCompute {
+                    Toggle(
+                        L10n.string("track.day.form.usage_manual_toggle", language: activeLanguage),
+                        isOn: $isManualUsage
+                    )
+                }
+
+                if isManualUsageEffective {
+                    numericInputRow(
+                        labelKey: "track.day.form.usage_label",
+                        placeholderKey: "track.day.form.usage_placeholder",
+                        unitText: usageUnitSymbol,
+                        text: $trackUsageText,
+                        isValid: parsedTrackUsage.isValid
+                    )
+
+                    if !canCompute {
+                        Text(L10n.string(forcedManualHintKey, language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                        LabeledContent(L10n.string("track.day.form.usage_label", language: activeLanguage)) {
+                            Text(
+                                OverstintFormatters.counter(
+                                    displayedComputedUsage,
+                                    unit: vehicle.usageUnit,
+                                    language: activeLanguage
+                                )
+                            )
+                            .font(.body.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        }
+
+                        Text(L10n.string(computedUsageHintKey, language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
 
             Picker(
@@ -459,7 +538,7 @@ struct TrackDayFormSheet: View {
                 }
             }
 
-            if isCreating && parsedTrackUsage.isValid && parsedTrackUsage.value > 0 {
+            if isCreating && isManualUsageEffective && parsedTrackUsage.isValid && parsedTrackUsage.value > 0 {
                 VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
                     Toggle(
                         L10n.string("track.day.form.apply_wear_toggle", language: activeLanguage),
@@ -654,7 +733,11 @@ struct TrackDayFormSheet: View {
                 : ""
             notes = existing.notes ?? ""
             applyWearOnSave = false
+            let storedComputed = computedUsage(lengthMeters: existing.circuitLengthMeters)
+            isManualUsage = existing.usageManualOverride
+                || (existing.trackUsageAmount > 0 && storedComputed == nil)
         } else {
+            isManualUsage = false
             if let activeID = vehicle.activeSetupID,
                vehicle.setups.contains(where: { $0.id == activeID }) {
                 appliedSetupID = activeID
@@ -725,6 +808,7 @@ struct TrackDayFormSheet: View {
         let ambientC = parsedAmbientTempC.value
         let trackC = parsedTrackTempC.value
         let usageAmount = parsedTrackUsage.value
+        let isManual = isManualUsageEffective
         let lengthMeters = parsedLength.value
         let regCost = parsedRegistrationCost.value
         let logCost = parsedLogisticsCost.value
@@ -744,6 +828,10 @@ struct TrackDayFormSheet: View {
             existing.trackTempC = trackC
             if !existing.multiplierApplied {
                 existing.trackUsageAmount = usageAmount
+                existing.usageManualOverride = isManual
+                if !isManual {
+                    _ = TrackEngine.refreshComputedTrackUsage(existing, unit: vehicle.usageUnit)
+                }
             }
             existing.appliedSetupID = appliedSetupID
             existing.registrationCost = regCost
@@ -766,12 +854,16 @@ struct TrackDayFormSheet: View {
                 notes: cleanedNotes,
                 circuitID: circuitID,
                 circuitLayoutID: circuitLayoutID,
-                circuitLengthMeters: lengthMeters
+                circuitLengthMeters: lengthMeters,
+                usageManualOverride: isManual
             )
+            if !isManual {
+                _ = TrackEngine.refreshComputedTrackUsage(newTrackDay, unit: vehicle.usageUnit)
+            }
             modelContext.insert(newTrackDay)
             vehicle.trackDays.append(newTrackDay)
 
-            if applyWearOnSave && usageAmount > 0 {
+            if applyWearOnSave && isManual && usageAmount > 0 {
                 TrackEngine.applyTrackDay(newTrackDay, to: vehicle)
             }
             savedTrackDay = newTrackDay
