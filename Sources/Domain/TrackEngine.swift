@@ -1386,6 +1386,7 @@ extension TrackEngine {
 
     /// "Subtract" (user choice, never automatic): lowers the counter and the wear added by Apply (rules in 13-PLAN.md Design).
     /// Components unchanged since Apply keep their last service counter and date, so deleting that service can still restore their wear.
+    /// Not when the counter was lowered by hand below their last service counter: then they are re-based to the new counter (V13-L1).
     /// Returns the Apply odometer log, already removed from `vehicle.odometerLogs`, for the caller to delete from its context;
     /// nil when not found or when the day has no undo data (then nothing changes). Heat cycles are not touched.
     @discardableResult
@@ -1413,6 +1414,9 @@ extension TrackEngine {
         }
         var targets: [(component: MaintenanceComponent, used: Double, bonus: Double)] = []
         for component in vehicle.components {
+            // Counter above the last service holds the whole reduction (1e-6: float noise of Apply's addition). Otherwise the counter was
+            // lowered by hand below the last service: re-base, or the next road use would not be counted (V13-L1).
+            let coversReduction = oldCounter - component.lastResetCounter >= reduction - 1e-6
             if subtractedIDs.contains(component.id) {
                 let storedBonus = bonusByID[component.id] ?? 0
                 let newBonus = max(0, component.trackWearBonusUsage - storedBonus)
@@ -1420,7 +1424,7 @@ extension TrackEngine {
                     // Paused after Apply: the day's counter usage is in the pause accumulator; lastResetCounter is not read while paused.
                     component.accumulatedUsageBeforePause = max(0, component.accumulatedUsageBeforePause - reduction)
                     component.trackWearBonusUsage = newBonus
-                } else if component.accumulatedUsageBeforePause <= 0 {
+                } else if component.accumulatedUsageBeforePause <= 0, coversReduction {
                     // Exact inverse of Apply: the counter part falls with the counter; last service counter and date stay (V12-L1).
                     component.trackWearBonusUsage = newBonus
                 } else {
@@ -1437,7 +1441,7 @@ extension TrackEngine {
                 if let counterAfterApply {
                     dayUsage = min(reduction, max(0, counterAfterApply - component.lastResetCounter))
                 }
-                if !component.isPaused, component.accumulatedUsageBeforePause <= 0, dayUsage >= reduction {
+                if !component.isPaused, component.accumulatedUsageBeforePause <= 0, dayUsage >= reduction, coversReduction {
                     // Its wear holds the whole day: the counter drop removes it; last service counter and date stay.
                     continue
                 }
