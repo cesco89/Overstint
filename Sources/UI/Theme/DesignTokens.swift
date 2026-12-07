@@ -557,14 +557,24 @@ enum OverstintFormatters: Sendable {
         return "\(numberText) \(unitSymbol)"
     }
 
-    /// Formats a vehicle counter reading (`km`, `mi`, `hrs`/`ore`, or `cycles`/`cicli`).
+    /// Formats a vehicle counter reading (`km`, `mi`, `hrs`/`ore`, or `cycles`/`cicli`) in the display locale.
     static func counter(
         _ value: Double,
         unit: UsageUnit,
         language: AppLanguage? = nil,
         bundle: Bundle = .main
     ) -> String {
-        let locale = L10n.locale(for: language)
+        counter(value, unit: unit, locale: L10n.displayLocale(for: language), language: language, bundle: bundle)
+    }
+
+    /// Formats a vehicle counter reading with an explicit locale (unit symbol from `language`).
+    static func counter(
+        _ value: Double,
+        unit: UsageUnit,
+        locale: Locale,
+        language: AppLanguage?,
+        bundle: Bundle = .main
+    ) -> String {
         let formattedValue = max(0, value).formatted(
             .number
                 .precision(.fractionLength(0...1))
@@ -576,6 +586,44 @@ enum OverstintFormatters: Sendable {
             bundle: bundle
         )
         return "\(formattedValue) \(unitSymbol)"
+    }
+
+    // MARK: Dates, Percent, Multiplier (Phase 4: one style per use)
+
+    /// App standard date, e.g. "7 dic 2026" / "Dec 7, 2026".
+    static func date(_ date: Date, locale: Locale) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+    }
+
+    /// Date and time, e.g. "7 dic 2026, 10:30" (backups, insights footer).
+    static func dateTime(_ date: Date, locale: Locale) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale))
+    }
+
+    /// Time only, e.g. "10:30" (session time, reminder hour).
+    static func time(_ date: Date, locale: Locale) -> String {
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(locale))
+    }
+
+    /// Wide month and year, e.g. "dicembre 2026". Only for the road tax due month.
+    static func monthYear(_ date: Date, locale: Locale) -> String {
+        date.formatted(Date.FormatStyle.dateTime.month(.wide).year().locale(locale))
+    }
+
+    /// Whole percent of a fraction (0.85 -> "85%"). The caller clamps the value.
+    static func percent(_ fraction: Double, locale: Locale) -> String {
+        fraction.formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
+
+    /// Track wear multiplier text, e.g. "2,5x" / "2.5x" (`badge.track_multiplier_format`).
+    static func multiplier(
+        _ value: Double,
+        locale: Locale,
+        language: AppLanguage?,
+        bundle: Bundle = .main
+    ) -> String {
+        let number = value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+        return L10n.format("badge.track_multiplier_format", language: language, bundle: bundle, number)
     }
 
     // MARK: Private Helpers

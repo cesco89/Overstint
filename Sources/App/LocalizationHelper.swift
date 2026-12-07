@@ -24,6 +24,23 @@ public enum L10n: Sendable {
         language.map { Locale(identifier: $0.rawValue) } ?? .current
     }
 
+    /// Locale for user-visible dates and numbers (Phase 4, Q3): the app language plus the device region.
+    /// Returns `current` unchanged when it already uses `language`, so user settings such as the
+    /// 24-hour clock are kept. Number PARSING keeps using `locale(for:)`.
+    public nonisolated static func displayLocale(
+        for language: AppLanguage?,
+        current: Locale = .current
+    ) -> Locale {
+        guard let language else { return current }
+        if current.language.languageCode?.identifier == language.rawValue {
+            return current
+        }
+        guard let regionCode = current.region?.identifier else {
+            return Locale(identifier: language.rawValue)
+        }
+        return Locale(identifier: "\(language.rawValue)_\(regionCode)")
+    }
+
     /// Resolves a localized string for `key` from the target language `.lproj` bundle (or `baseBundle`).
     public nonisolated static func string(
         _ key: String,
