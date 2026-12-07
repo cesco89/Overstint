@@ -18,6 +18,7 @@ struct CircuitBriefingSheet: View {
 
     @State private var fallbackPreferences = AppPreferences()
     @State private var circuitName: String
+    @State private var isShowingCircuitPicker = false
     @State private var result: CircuitBriefingResult?
     @State private var isLoading: Bool = false
     @State private var briefingTask: Task<Void, Never>?
@@ -273,6 +274,17 @@ struct CircuitBriefingSheet: View {
                     .fill(Color(uiColor: .tertiarySystemGroupedBackground))
             )
 
+            Button {
+                isShowingCircuitPicker = true
+            } label: {
+                Label(
+                    L10n.string("circuit.picker.choose_button", language: activeLanguage),
+                    systemImage: "list.bullet"
+                )
+                .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+
             if !suggestedCircuits.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: OverstintSpacing.sm) {
@@ -297,6 +309,12 @@ struct CircuitBriefingSheet: View {
         }
         .padding(OverstintSpacing.lg)
         .overstintSurfaceCard()
+        .sheet(isPresented: $isShowingCircuitPicker) {
+            CircuitPickerSheet(mode: .circuitOnly) { selection in
+                circuitName = selection.displayName
+                startBriefingRefresh(debounce: false)
+            }
+        }
     }
 
     private var briefingContentCard: some View {
