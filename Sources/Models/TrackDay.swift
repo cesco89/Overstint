@@ -26,6 +26,14 @@ final class TrackDay {
     var circuitLengthMeters: Double?
     /// Added in v1.0.2 (Phase 3.1). True = `trackUsageAmount` typed by the user; false = computed from sessions when possible.
     var usageManualOverride: Bool = false
+    /// Added in v1.0.2 (Phase 3.1, G1). Odometer log written by Apply; nil = not applied, nothing added, or applied before v1.0.2 (no undo data).
+    var appliedOdometerLogID: UUID?
+    /// Added in v1.0.2 (Phase 3.1, G1). Components not paused when the wear was applied; aligned with the two arrays below.
+    var appliedComponentIDs: [UUID] = []
+    /// Aligned with `appliedComponentIDs`: track bonus added by Apply (vehicle unit; 0 when none).
+    var appliedComponentBonuses: [Double] = []
+    /// Aligned with `appliedComponentIDs`: `lastResetDate` at Apply. A different date at delete = serviced/replaced after the day.
+    var appliedComponentResetDates: [Date] = []
 
     @Relationship(deleteRule: .cascade, inverse: \TrackSession.trackDay)
     var sessions: [TrackSession] = []
@@ -48,7 +56,11 @@ final class TrackDay {
         circuitID: String? = nil,
         circuitLayoutID: String? = nil,
         circuitLengthMeters: Double? = nil,
-        usageManualOverride: Bool = false
+        usageManualOverride: Bool = false,
+        appliedOdometerLogID: UUID? = nil,
+        appliedComponentIDs: [UUID] = [],
+        appliedComponentBonuses: [Double] = [],
+        appliedComponentResetDates: [Date] = []
     ) {
         self.id = id
         self.vehicle = vehicle
@@ -67,5 +79,9 @@ final class TrackDay {
         self.circuitLayoutID = circuitLayoutID
         self.circuitLengthMeters = circuitLengthMeters
         self.usageManualOverride = usageManualOverride
+        self.appliedOdometerLogID = appliedOdometerLogID
+        self.appliedComponentIDs = appliedComponentIDs
+        self.appliedComponentBonuses = appliedComponentBonuses
+        self.appliedComponentResetDates = appliedComponentResetDates
     }
 }

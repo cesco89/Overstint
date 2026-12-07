@@ -1375,6 +1375,74 @@ struct BackupRoundtripTests {
     }
 
     @MainActor
+    @Test("Track day undo data round-trips through a backup")
+    func trackDayUndoDataRoundtrip() async throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (mediaStore, tempMediaDir) = Self.makeIsolatedMediaStore()
+        let suiteName = "com.local.overstint.tests.backup.undo.\(UUID().uuidString)"
+        defer {
+            try? FileManager.default.removeItem(at: tempMediaDir)
+            UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        }
+
+        let dayDate = try Self.makeDate(year: 2026, month: 7, day: 4)
+        let resetDate = try Self.makeDate(year: 2026, month: 6, day: 1)
+        let exportDate = try Self.makeDate(year: 2026, month: 7, day: 5, hour: 9, minute: 0)
+        let componentID = UUID()
+
+        let vehicle = Vehicle(name: "Yamaha R6", type: .motorcycle, usageUnit: .kilometers, currentCounter: 1_120)
+        context.insert(vehicle)
+        let applyLog = OdometerLog(vehicle: vehicle, value: 1_120, recordedAt: dayDate, source: .trackDay)
+        context.insert(applyLog)
+        vehicle.odometerLogs = [applyLog]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Misano",
+            date: dayDate,
+            trackUsageAmount: 120,
+            multiplierApplied: true,
+            appliedOdometerLogID: applyLog.id,
+            appliedComponentIDs: [componentID],
+            appliedComponentBonuses: [300],
+            appliedComponentResetDates: [resetDate]
+        )
+        context.insert(day)
+        vehicle.trackDays = [day]
+        try context.save()
+
+        let data = try await BackupManager.exportBackupData(
+            from: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName,
+            appVersion: "1.0.2",
+            now: exportDate
+        )
+
+        try BackupManager.deleteAllModels(in: context)
+        try context.save()
+
+        _ = try await BackupManager.restoreBackup(
+            data: data,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+
+        let restoredDay = try #require(try context.fetch(FetchDescriptor<TrackDay>()).first)
+        #expect(restoredDay.multiplierApplied)
+        let restoredLogID = try #require(restoredDay.appliedOdometerLogID)
+        #expect(restoredLogID == applyLog.id)
+        #expect(restoredDay.appliedComponentIDs == [componentID])
+        #expect(restoredDay.appliedComponentBonuses.count == 1)
+        let restoredBonus = try #require(restoredDay.appliedComponentBonuses.first)
+        #expect(abs(restoredBonus - 300) < 1e-9)
+        #expect(restoredDay.appliedComponentResetDates == [resetDate])
+        let restoredVehicle = try #require(try context.fetch(FetchDescriptor<Vehicle>()).first)
+        #expect(restoredVehicle.odometerLogs.contains { $0.id == restoredLogID })
+    }
+
+    @MainActor
     @Test("Backup without Phase 3.1 data restores and keeps existing circuits")
     func backupWithoutCircuitDataKeepsExistingCircuits() async throws {
         let dayDate = try Self.makeDate(year: 2026, month: 3, day: 1)
@@ -1396,11 +1464,14 @@ struct BackupRoundtripTests {
         let dayJSON = String(decoding: try JSONEncoder().encode(legacyDay), as: UTF8.self)
         #expect(!dayJSON.contains("circuitID"))
         #expect(!dayJSON.contains("usageManualOverride"))
+        #expect(!dayJSON.contains("appliedOdometerLogID"))
         let decodedDay = try JSONDecoder().decode(TrackDayBackupDTO.self, from: Data(dayJSON.utf8))
         #expect(decodedDay.circuitID == nil)
         #expect(decodedDay.circuitLayoutID == nil)
         #expect(decodedDay.circuitLengthMeters == nil)
         #expect(decodedDay.usageManualOverride == nil)
+        #expect(decodedDay.appliedOdometerLogID == nil)
+        #expect(decodedDay.appliedComponentIDs == nil)
 
         let legacySession = TrackSessionBackupDTO(
             id: UUID(),

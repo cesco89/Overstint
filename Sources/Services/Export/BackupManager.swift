@@ -291,6 +291,11 @@ struct TrackDayBackupDTO: Codable, Sendable, Equatable {
     var circuitLayoutID: String?
     var circuitLengthMeters: Double?
     var usageManualOverride: Bool?
+    /// Added in v1.0.2 (Phase 3.1, G1); nil in older backups.
+    var appliedOdometerLogID: UUID?
+    var appliedComponentIDs: [UUID]?
+    var appliedComponentBonuses: [Double]?
+    var appliedComponentResetDates: [Date]?
     var sessions: [TrackSessionBackupDTO]
 }
 
@@ -730,6 +735,10 @@ enum BackupManager: Sendable {
                             circuitLayoutID: day.circuitLayoutID,
                             circuitLengthMeters: day.circuitLengthMeters,
                             usageManualOverride: day.usageManualOverride,
+                            appliedOdometerLogID: day.appliedOdometerLogID,
+                            appliedComponentIDs: day.appliedComponentIDs,
+                            appliedComponentBonuses: day.appliedComponentBonuses,
+                            appliedComponentResetDates: day.appliedComponentResetDates,
                             sessions: day.sessions
                                 .sorted { lhs, rhs in
                                     if lhs.sessionNumber != rhs.sessionNumber {
@@ -1173,7 +1182,11 @@ enum BackupManager: Sendable {
                     circuitID: dayDTO.circuitID,
                     circuitLayoutID: dayDTO.circuitLayoutID,
                     circuitLengthMeters: dayDTO.circuitLengthMeters,
-                    usageManualOverride: dayDTO.usageManualOverride ?? false
+                    usageManualOverride: dayDTO.usageManualOverride ?? false,
+                    appliedOdometerLogID: dayDTO.appliedOdometerLogID,
+                    appliedComponentIDs: dayDTO.appliedComponentIDs ?? [],
+                    appliedComponentBonuses: dayDTO.appliedComponentBonuses ?? [],
+                    appliedComponentResetDates: dayDTO.appliedComponentResetDates ?? []
                 )
                 modelContext.insert(trackDay)
                 if !vehicle.trackDays.contains(where: { $0.id == trackDay.id }) {
