@@ -458,12 +458,19 @@ struct QuickOdometerSheet: View {
                 displayedComponents: [.date, .hourAndMinute]
             )
 
-            TextField(
-                L10n.string("odometer.field.note_placeholder", language: activeLanguage),
-                text: $note,
-                axis: .vertical
-            )
-            .lineLimit(1...3)
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string("odometer.field.note_label", language: activeLanguage))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField(
+                    L10n.string("odometer.field.note_placeholder", language: activeLanguage),
+                    text: $note,
+                    axis: .vertical
+                )
+                .lineLimit(1...3)
+                .accessibilityLabel(L10n.string("odometer.field.note_label", language: activeLanguage))
+            }
         }
     }
 

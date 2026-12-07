@@ -1265,19 +1265,26 @@ struct WizardSummaryStepView: View {
                     .foregroundStyle(.secondary)
             }
 
-            TextField(
-                L10n.string("wizard.summary.baseline_notes", language: activeLanguage),
-                text: Binding(
-                    get: { roadBaselineDraft.notes },
-                    set: { newNotes in
-                        onEditedRoadBaseline()
-                        roadBaselineDraft.notes = newNotes
-                    }
-                ),
-                axis: .vertical
-            )
-            .lineLimit(2...4)
-            .textFieldStyle(.roundedBorder)
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string("wizard.summary.baseline_notes_label", language: activeLanguage))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField(
+                    L10n.string("wizard.summary.baseline_notes", language: activeLanguage),
+                    text: Binding(
+                        get: { roadBaselineDraft.notes },
+                        set: { newNotes in
+                            onEditedRoadBaseline()
+                            roadBaselineDraft.notes = newNotes
+                        }
+                    ),
+                    axis: .vertical
+                )
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel(L10n.string("wizard.summary.baseline_notes_label", language: activeLanguage))
+            }
         }
         .padding(OverstintSpacing.lg)
         .overstintSurfaceCard()
