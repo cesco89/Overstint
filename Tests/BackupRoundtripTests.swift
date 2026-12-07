@@ -1317,10 +1317,10 @@ struct BackupRoundtripTests {
             now: exportDate
         )
         let entries = try ZipArchive.decode(data: data)
-        let databaseEntry = try #require(entries.first { $0.path == BackupManager.databaseEntryPath })
+        let databaseData = try #require(entries[BackupManager.databaseEntryPath])
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        let exported = try decoder.decode(BackupDatabaseDTO.self, from: databaseEntry.data)
+        let exported = try decoder.decode(BackupDatabaseDTO.self, from: databaseData)
         #expect(exported.schemaVersion == 1)
         #expect(exported.userCircuits?.count == 3)
 
@@ -1476,8 +1476,8 @@ struct BackupRoundtripTests {
             now: dayDate
         )
         let currentEntries = try ZipArchive.decode(data: currentData)
-        let databaseEntry = try #require(currentEntries.first { $0.path == BackupManager.databaseEntryPath })
-        var database = try decoder.decode(BackupDatabaseDTO.self, from: databaseEntry.data)
+        let databaseData = try #require(currentEntries[BackupManager.databaseEntryPath])
+        var database = try decoder.decode(BackupDatabaseDTO.self, from: databaseData)
         database.userCircuits = nil
         for vehicleIndex in database.vehicles.indices {
             for dayIndex in database.vehicles[vehicleIndex].trackDays.indices {
