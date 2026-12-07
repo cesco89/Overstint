@@ -1016,7 +1016,7 @@ struct VehicleDetailView: View {
                     .foregroundStyle(.primary)
                     .lineLimit(2)
 
-                let dateText = formattedDate(log.date)
+                let dateText = OverstintFormatters.date(log.date, locale: locale)
                 let counterText = OverstintFormatters.counter(
                     log.counterAtService,
                     unit: vehicle.usageUnit,
@@ -1254,7 +1254,7 @@ struct VehicleDetailView: View {
                     L10n.format(
                         "vehicle.deadlines.expires_on",
                         language: activeLanguage,
-                        formattedDate(deadline.expiryDate)
+                        OverstintFormatters.date(deadline.expiryDate, locale: locale)
                     )
                 )
                 .font(.caption)
@@ -1263,9 +1263,7 @@ struct VehicleDetailView: View {
 
             if let cost = deadline.estimatedCost, cost > 0 {
                 Text(
-                    cost.formatted(
-                        .currency(code: effectiveCurrencyCode).locale(locale)
-                    )
+                    OverstintFormatters.currency(cost, currencyCode: effectiveCurrencyCode, locale: locale)
                 )
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
@@ -1282,7 +1280,7 @@ struct VehicleDetailView: View {
                         L10n.format(
                             "vehicle.deadlines.policy_suspended_since",
                             language: activeLanguage,
-                            formattedDate(suspendedAt)
+                            OverstintFormatters.date(suspendedAt, locale: locale)
                         )
                     )
                     .font(.caption)
@@ -1677,7 +1675,7 @@ struct VehicleDetailView: View {
                 .font(.subheadline)
 
                 if let regDate = vehicle.registrationDate {
-                    adaptiveCopyableControl(field: .registrationDate, copyValue: formattedDate(regDate)) {
+                    adaptiveCopyableControl(field: .registrationDate, copyValue: OverstintFormatters.date(regDate, locale: locale)) {
                         DatePicker(
                             L10n.string("vehicle.specs.registration_date", language: activeLanguage),
                             selection: registrationDateBinding,
@@ -2142,13 +2140,6 @@ struct VehicleDetailView: View {
         pdfCleanupTask = Task.detached(priority: .utility) {
             try? FileManager.default.removeItem(at: url)
         }
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
-        )
     }
 
     private func formattedProviderLine(for deadline: DocumentDeadline) -> String? {
