@@ -146,7 +146,7 @@ struct PolicySuspensionSheet: View {
 
             LabeledContent(
                 L10n.string("policy.field.current_expiry", language: activeLanguage),
-                value: formattedDate(deadline.expiryDate)
+                value: OverstintFormatters.date(deadline.expiryDate, locale: locale)
             )
 
             if let providerName = trimmedProviderName {
@@ -191,7 +191,7 @@ struct PolicySuspensionSheet: View {
             if let suspendedAt = deadline.suspendedAt {
                 LabeledContent(
                     L10n.string("policy.resume.suspended_since", language: activeLanguage),
-                    value: formattedDate(suspendedAt)
+                    value: OverstintFormatters.date(suspendedAt, locale: locale)
                 )
             }
 
@@ -234,7 +234,7 @@ struct PolicySuspensionSheet: View {
             LabeledContent(
                 L10n.string("policy.resume.proposed_expiry", language: activeLanguage)
             ) {
-                Text(formattedDate(proposal.proposedExpiryDate))
+                Text(OverstintFormatters.date(proposal.proposedExpiryDate, locale: locale))
                     .fontWeight(.semibold)
                     .foregroundStyle(.green)
             }
@@ -320,13 +320,6 @@ struct PolicySuspensionSheet: View {
             saveErrorMessage = L10n.string("policy.save_error.message", language: activeLanguage)
             isShowingSaveError = true
         }
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
-        )
     }
 
     private func formattedDaysCount(_ days: Int) -> String {
