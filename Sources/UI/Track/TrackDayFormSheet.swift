@@ -17,7 +17,13 @@ struct TrackDayFormSheet: View {
 
     @State private var fallbackPreferences = AppPreferences()
 
+    @Query(sort: \UserCircuit.createdAt) private var userCircuitRecords: [UserCircuit]
+
     @State private var circuitName: String = ""
+    @State private var circuitID: String?
+    @State private var circuitLayoutID: String?
+    @State private var lengthText: String = ""
+    @State private var isShowingCircuitPicker: Bool = false
     @State private var date: Date = .now
     @State private var weatherCondition: TrackWeather = .sunny
     @State private var ambientTempText: String = ""
@@ -82,15 +88,36 @@ struct TrackDayFormSheet: View {
         circuitName.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var suggestedCircuits: [String] {
-        var seen: Set<String> = []
-        var result: [String] = []
-        let orderedDays = vehicle.trackDays.sorted { lhs, rhs in
+    private var selectedCircuit: ResolvedCircuit? {
+        guard let circuitID else { return nil }
+        return CircuitDirectory.circuit(
+            id: circuitID,
+            in: CircuitStore.resolvedCircuits(records: userCircuitRecords)
+        )
+    }
+
+    private var parsedLength: (value: Double?, isValid: Bool) {
+        let trimmed = lengthText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return (nil, true) }
+        guard let meters = CircuitDirectory.lengthMeters(fromInput: trimmed, language: activeLanguage) else {
+            return (nil, false)
+        }
+        return (meters, true)
+    }
+
+    private var orderedTrackDays: [TrackDay] {
+        vehicle.trackDays.sorted { lhs, rhs in
             if lhs.date != rhs.date {
                 return lhs.date > rhs.date
             }
             return lhs.id.uuidString < rhs.id.uuidString
         }
+    }
+
+    private var suggestedCircuits: [String] {
+        var seen: Set<String> = []
+        var result: [String] = []
+        let orderedDays = orderedTrackDays
         for day in orderedDays {
             let trimmed = day.circuitName.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { continue }
@@ -165,6 +192,7 @@ struct TrackDayFormSheet: View {
         !trimmedCircuitName.isEmpty
             && parsedAmbientTempC.isValid
             && parsedTrackTempC.isValid
+            && parsedLength.isValid
             && parsedTrackUsage.isValid
             && parsedRegistrationCost.isValid
             && parsedLogisticsCost.isValid
@@ -210,6 +238,14 @@ struct TrackDayFormSheet: View {
             }
             .sensoryFeedback(.success, trigger: didSaveTrigger)
             .onAppear(perform: initializeIfNeeded)
+            .onChange(of: circuitName) { _, newName in
+                clearCircuitIdentityIfRenamed(newName)
+            }
+            .sheet(isPresented: $isShowingCircuitPicker) {
+                CircuitPickerSheet(mode: .circuitAndLayout) { selection in
+                    applyCircuitSelection(selection)
+                }
+            }
             .onChange(of: activeTemperatureUnit) { oldUnit, newUnit in
                 convertVisibleTemperatures(from: oldUnit, to: newUnit)
             }
@@ -233,6 +269,16 @@ struct TrackDayFormSheet: View {
 
     private var circuitAndDateSection: some View {
         Section {
+            Button {
+                isShowingCircuitPicker = true
+            } label: {
+                Label(
+                    L10n.string("circuit.picker.choose_button", language: activeLanguage),
+                    systemImage: "list.bullet"
+                )
+            }
+            .disabled(isUsageLockedAfterApply)
+
             VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
                 Text(L10n.string("track.day.form.circuit_label", language: activeLanguage))
                     .font(.caption)
@@ -243,6 +289,55 @@ struct TrackDayFormSheet: View {
                     text: $circuitName
                 )
                 .textInputAutocapitalization(.words)
+                .disabled(isUsageLockedAfterApply)
+            }
+
+            if let circuit = selectedCircuit, circuit.layouts.count > 1 {
+                Picker(
+                    L10n.string("track.day.form.circuit_layout_label", language: activeLanguage),
+                    selection: layoutSelection
+                ) {
+                    ForEach(circuit.layouts) { layout in
+                        Text(circuitLayoutLabel(layout, language: activeLanguage))
+                            .tag(Optional<String>.some(layout.id))
+                    }
+                }
+                .disabled(isUsageLockedAfterApply)
+            }
+
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                LabeledContent(L10n.string("track.day.form.circuit_length_label", language: activeLanguage)) {
+                    HStack(spacing: OverstintSpacing.sm) {
+                        TextField(
+                            L10n.string("circuit.editor.length_hint", language: activeLanguage),
+                            text: $lengthText
+                        )
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        .frame(minWidth: 84)
+                        .disabled(isUsageLockedAfterApply)
+
+                        Text(L10n.string("unit.km", language: activeLanguage))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if !parsedLength.isValid {
+                    Text(L10n.string("circuit.editor.length_invalid", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+
+                if isUsageLockedAfterApply {
+                    Label(
+                        L10n.string("track.day.form.circuit_locked_after_apply", language: activeLanguage),
+                        systemImage: "lock.fill"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
             }
 
             if !suggestedCircuits.isEmpty {
@@ -256,7 +351,7 @@ struct TrackDayFormSheet: View {
                             ForEach(suggestedCircuits, id: \.self) { circuit in
                                 let isSelected = trimmedCircuitName.caseInsensitiveCompare(circuit) == .orderedSame
                                 Button {
-                                    circuitName = circuit
+                                    applyRecentCircuit(circuit)
                                 } label: {
                                     OverstintPillBadge(
                                         verbatim: circuit,
@@ -265,6 +360,7 @@ struct TrackDayFormSheet: View {
                                     )
                                 }
                                 .buttonStyle(.plain)
+                                .disabled(isUsageLockedAfterApply)
                             }
                         }
                         .padding(.vertical, 2)
@@ -450,6 +546,49 @@ struct TrackDayFormSheet: View {
         }
     }
 
+    private var layoutSelection: Binding<String?> {
+        Binding(
+            get: { circuitLayoutID },
+            set: { newID in
+                circuitLayoutID = newID
+                if let layout = selectedCircuit?.layouts.first(where: { $0.id == newID }) {
+                    lengthText = lengthFieldText(layout.lengthMeters)
+                }
+            }
+        )
+    }
+
+    private func lengthFieldText(_ meters: Double?) -> String {
+        guard let meters, meters.isFinite, meters > 0 else { return "" }
+        return NumberFieldText.format(meters / 1000.0, language: activeLanguage, maxFractionDigits: 3)
+    }
+
+    private func applyCircuitSelection(_ selection: CircuitSelection) {
+        circuitID = selection.circuitID
+        circuitLayoutID = selection.layoutID
+        lengthText = lengthFieldText(selection.lengthMeters)
+        circuitName = selection.displayName
+    }
+
+    private func applyRecentCircuit(_ name: String) {
+        let latest = orderedTrackDays.first {
+            $0.circuitName.trimmingCharacters(in: .whitespacesAndNewlines)
+                .caseInsensitiveCompare(name) == .orderedSame
+        }
+        circuitID = latest?.circuitID
+        circuitLayoutID = latest?.circuitLayoutID
+        lengthText = lengthFieldText(latest?.circuitLengthMeters)
+        circuitName = name
+    }
+
+    private func clearCircuitIdentityIfRenamed(_ newName: String) {
+        guard circuitID != nil, let circuit = selectedCircuit else { return }
+        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed != circuit.displayName else { return }
+        circuitID = nil
+        circuitLayoutID = nil
+    }
+
     private func setupOptionTitle(_ setup: VehicleSetup) -> String {
         var tags: [String] = []
         if setup.isRoadBaseline {
@@ -481,6 +620,9 @@ struct TrackDayFormSheet: View {
 
         if let existing = trackDayToEdit {
             circuitName = existing.circuitName
+            circuitID = existing.circuitID
+            circuitLayoutID = existing.circuitLayoutID
+            lengthText = lengthFieldText(existing.circuitLengthMeters)
             date = existing.date
             weatherCondition = existing.weatherCondition
             ambientTempText = existing.ambientTempC.map {
@@ -583,6 +725,7 @@ struct TrackDayFormSheet: View {
         let ambientC = parsedAmbientTempC.value
         let trackC = parsedTrackTempC.value
         let usageAmount = parsedTrackUsage.value
+        let lengthMeters = parsedLength.value
         let regCost = parsedRegistrationCost.value
         let logCost = parsedLogisticsCost.value
         let cleanedNotes = sanitizedOptional(notes)
@@ -590,6 +733,11 @@ struct TrackDayFormSheet: View {
         let savedTrackDay: TrackDay
         if let existing = trackDayToEdit {
             existing.circuitName = cleanedCircuit
+            if !existing.multiplierApplied {
+                existing.circuitID = circuitID
+                existing.circuitLayoutID = circuitLayoutID
+                existing.circuitLengthMeters = lengthMeters
+            }
             existing.date = date
             existing.weatherCondition = weatherCondition
             existing.ambientTempC = ambientC
@@ -615,7 +763,10 @@ struct TrackDayFormSheet: View {
                 registrationCost: regCost,
                 logisticsCost: logCost,
                 multiplierApplied: false,
-                notes: cleanedNotes
+                notes: cleanedNotes,
+                circuitID: circuitID,
+                circuitLayoutID: circuitLayoutID,
+                circuitLengthMeters: lengthMeters
             )
             modelContext.insert(newTrackDay)
             vehicle.trackDays.append(newTrackDay)
