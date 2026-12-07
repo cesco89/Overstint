@@ -928,14 +928,26 @@ struct TrackEngineTests {
 
     @Test("Parsing laps and minutes")
     func parsingLapsAndMinutes() {
-        #expect(TrackEngine.parseLapCount("8") == (8, true))
-        #expect(TrackEngine.parseLapCount("") == (nil, true))
+        let eight = TrackEngine.parseLapCount("8")
+        #expect(eight.value == 8)
+        #expect(eight.isValid)
+        let empty = TrackEngine.parseLapCount("")
+        #expect(empty.value == nil)
+        #expect(empty.isValid)
         for text in ["201", "-1", "8.5", "abc"] {
-            #expect(TrackEngine.parseLapCount(text) == (nil, false))
+            let invalid = TrackEngine.parseLapCount(text)
+            #expect(invalid.value == nil)
+            #expect(!invalid.isValid)
         }
-        #expect(TrackEngine.parseSessionMinutes("0") == (nil, false))
-        #expect(TrackEngine.parseSessionMinutes("20") == (20, true))
-        #expect(TrackEngine.parseSessionMinutes("601") == (nil, false))
+        let zero = TrackEngine.parseSessionMinutes("0")
+        #expect(zero.value == nil)
+        #expect(!zero.isValid)
+        let twenty = TrackEngine.parseSessionMinutes("20")
+        #expect(twenty.value == 20)
+        #expect(twenty.isValid)
+        let tooLong = TrackEngine.parseSessionMinutes("601")
+        #expect(tooLong.value == nil)
+        #expect(!tooLong.isValid)
     }
 
     @MainActor

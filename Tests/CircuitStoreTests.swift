@@ -6,7 +6,7 @@ import Testing
 @Suite("CircuitStore")
 @MainActor
 struct CircuitStoreTests {
-    private static func makeContext() throws -> ModelContext {
+    private static func makeContainer() throws -> ModelContainer {
         let schema = Schema([
             Vehicle.self,
             OdometerLog.self,
@@ -24,7 +24,7 @@ struct CircuitStoreTests {
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container = try ModelContainer(for: schema, configurations: [configuration])
-        return ModelContext(container)
+        return container
     }
 
     private static func resolved(_ id: String, in context: ModelContext) throws -> ResolvedCircuit {
@@ -56,7 +56,8 @@ struct CircuitStoreTests {
 
     @Test("Editing Vallelunga Club stores only the change")
     func editingStoresOnlyChange() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
         var draft = try Self.baseDraft("vallelunga", in: context)
         let index = try #require(draft.layouts.firstIndex { $0.id == "club" })
         draft.layouts[index].lengthMeters = 1750
@@ -80,7 +81,8 @@ struct CircuitStoreTests {
 
     @Test("Saving the original values stores nothing")
     func originalValuesStoreNothing() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
         let draft = try Self.baseDraft("vallelunga", in: context)
         try CircuitStore.saveEdits(presetID: "vallelunga", draft: draft, in: context)
         try context.save()
@@ -89,7 +91,8 @@ struct CircuitStoreTests {
 
     @Test("Restore removes the edits")
     func restoreRemovesEdits() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
         var draft = try Self.baseDraft("vallelunga", in: context)
         let index = try #require(draft.layouts.firstIndex { $0.id == "club" })
         draft.layouts[index].lengthMeters = 1750
@@ -107,7 +110,8 @@ struct CircuitStoreTests {
 
     @Test("Added layout on a bundled circuit")
     func addedLayoutOnBundled() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
         var draft = try Self.baseDraft("monza", in: context)
         draft.layouts.append(CircuitLayoutDraft(id: UUID().uuidString, name: "Anello", lengthMeters: 4250, isPreset: false))
         try CircuitStore.saveEdits(presetID: "monza", draft: draft, in: context)
@@ -121,7 +125,8 @@ struct CircuitStoreTests {
 
     @Test("Create, update, delete a user circuit")
     func createUpdateDeleteUserCircuit() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
         let record = try CircuitStore.createUserCircuit(Self.userDraft(), in: context)
         try context.save()
         let id = CircuitDirectory.userIDPrefix + record.id.uuidString
@@ -146,7 +151,8 @@ struct CircuitStoreTests {
 
     @Test("Website on a bundled circuit")
     func websiteOnBundledCircuit() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
 
         var pergusa = try Self.baseDraft("pergusa", in: context)
         pergusa.website = "https://pergusa.example.org"
@@ -181,7 +187,8 @@ struct CircuitStoreTests {
 
     @Test("Website on a user circuit")
     func websiteOnUserCircuit() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
         let record = try CircuitStore.createUserCircuit(
             Self.userDraft(name: "Pista Web", website: "https://pista.example.it"), in: context)
         try context.save()
@@ -196,7 +203,8 @@ struct CircuitStoreTests {
 
     @Test("Invalid drafts are rejected")
     func invalidDraftsRejected() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
 
         #expect(throws: CircuitStoreError.invalidDraft([.missingName])) {
             try CircuitStore.createUserCircuit(Self.userDraft(name: "  "), in: context)
@@ -216,7 +224,8 @@ struct CircuitStoreTests {
 
     @Test("Deleting a circuit keeps track days")
     func deletingKeepsTrackDays() throws {
-        let context = try Self.makeContext()
+        let container = try Self.makeContainer()
+        let context = container.mainContext
         let record = try CircuitStore.createUserCircuit(Self.userDraft(), in: context)
         let id = CircuitDirectory.userIDPrefix + record.id.uuidString
         let day = TrackDay(circuitName: "Pista Test", circuitID: id, circuitLengthMeters: 1200)

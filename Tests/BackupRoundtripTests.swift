@@ -1240,6 +1240,7 @@ struct BackupRoundtripTests {
         #expect(decodedChecked.checkedComponentIDs == [componentID])
     }
 
+    @MainActor
     @Test("Circuit, lap, minutes and user circuit data round-trip through a backup")
     func circuitLapAndUserCircuitRoundtrip() async throws {
         let container = try Self.makeInMemoryContainer()
@@ -1373,6 +1374,7 @@ struct BackupRoundtripTests {
         #expect(restoredLayouts.map { $0.layoutID } == [longLayout.layoutID, shortLayout.layoutID])
     }
 
+    @MainActor
     @Test("Backup without Phase 3.1 data restores and keeps existing circuits")
     func backupWithoutCircuitDataKeepsExistingCircuits() async throws {
         let dayDate = try Self.makeDate(year: 2026, month: 3, day: 1)
@@ -1506,6 +1508,7 @@ struct BackupRoundtripTests {
         #expect(restoredDay.circuitID == nil)
     }
 
+    @MainActor
     @Test("Backup with an empty circuit list removes existing circuits")
     func backupWithEmptyCircuitListRemovesExistingCircuits() async throws {
         let container = try Self.makeInMemoryContainer()
