@@ -402,7 +402,9 @@ struct VehicleDetailView: View {
 
     @ViewBuilder
     private var wearTabContent: some View {
-        seasonalStorageCard
+        if vehicle.isInSeasonalStorage {
+            seasonalStorageBanner
+        }
 
         if seasonalTireSets.contains(where: { $0.category == .tireSetSummer })
             && seasonalTireSets.contains(where: { $0.category == .tireSetWinter }) {
@@ -410,46 +412,38 @@ struct VehicleDetailView: View {
         }
 
         componentsListCard
+
+        if !vehicle.isInSeasonalStorage {
+            seasonalStorageRow
+        }
     }
 
-    private var seasonalStorageCard: some View {
-        let isStored = vehicle.isInSeasonalStorage
-        let durationDays = SeasonalStorageHelper.activeStorageDurationDays(
-            for: vehicle,
-            calendar: calendar
-        )
-
-        let storageTitle = Label(
-            L10n.string("vehicle.storage.title", language: activeLanguage),
-            systemImage: isStored ? "snowflake" : "road.lanes"
-        )
-        .font(.headline)
-        .foregroundStyle(isStored ? .cyan : .primary)
-
-        let storageBadge = OverstintPillBadge(
-            titleKey: isStored ? "badge.seasonal_storage" : "vehicle.storage.status_active",
-            systemImage: isStored ? "snowflake" : "checkmark.circle.fill",
-            tint: isStored ? .cyan : .green
-        )
+    /// Top of the Wear tab while the vehicle is in storage: since when, how long, what is paused, how to resume.
+    private var seasonalStorageBanner: some View {
+        let startDate = vehicle.seasonalStorageStartedAt
+            ?? vehicle.seasonalStorageIntervals.last(where: { $0.endDate == nil })?.startDate
+        let durationDays = SeasonalStorageHelper.activeStorageDurationDays(for: vehicle, calendar: calendar)
 
         return VStack(alignment: .leading, spacing: OverstintSpacing.md) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: OverstintSpacing.sm) {
-                    storageTitle
-                        .fixedSize(horizontal: true, vertical: false)
+            Label(
+                L10n.string("vehicle.storage.banner_title", language: activeLanguage),
+                systemImage: "snowflake"
+            )
+            .font(.headline)
+            .foregroundStyle(.cyan)
 
-                    Spacer(minLength: OverstintSpacing.xs)
-
-                    storageBadge
-                }
-
-                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
-                    storageTitle
-                    storageBadge
-                }
+            if let startDate {
+                Text(
+                    L10n.format(
+                        "vehicle.storage.since_format",
+                        language: activeLanguage,
+                        OverstintFormatters.date(startDate, locale: locale)
+                    )
+                )
+                .font(.subheadline.weight(.semibold))
             }
 
-            if isStored, let durationDays {
+            if let durationDays {
                 Text(
                     L10n.format(
                         "vehicle.storage.duration_format",
@@ -457,43 +451,75 @@ struct VehicleDetailView: View {
                         Int64(durationDays)
                     )
                 )
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.cyan)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
 
-            Text(
-                L10n.string(
-                    isStored ? "vehicle.storage.paused_description" : "vehicle.storage.active_description",
-                    language: activeLanguage
-                )
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            Text(L10n.string("vehicle.storage.paused_description", language: activeLanguage))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             Button {
-                SeasonalStorageHelper.toggleStorage(vehicle: vehicle)
-                if saveChanges() {
-                    storageHapticToken += 1
-                }
+                toggleSeasonalStorage()
             } label: {
                 Label(
-                    L10n.string(
-                        isStored ? "vehicle.storage.exit_action" : "vehicle.storage.enter_action",
-                        language: activeLanguage
-                    ),
-                    systemImage: isStored ? "play.circle.fill" : "snowflake"
+                    L10n.string("vehicle.storage.exit_action", language: activeLanguage),
+                    systemImage: "play.circle.fill"
                 )
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(isStored ? .green : .cyan)
+            .tint(.green)
             .accessibilityHint(
                 L10n.string("accessibility.hint.toggle_seasonal_storage", language: activeLanguage)
             )
         }
         .padding(OverstintSpacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .overstintSurfaceCard()
+    }
+
+    /// Bottom of the Wear tab when the vehicle is in use: one line of explanation and a secondary button. No status badge.
+    private var seasonalStorageRow: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.sm) {
+            Label(
+                L10n.string("vehicle.storage.title", language: activeLanguage),
+                systemImage: "snowflake"
+            )
+            .font(.subheadline.weight(.semibold))
+
+            Text(L10n.string("vehicle.storage.active_description", language: activeLanguage))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                toggleSeasonalStorage()
+            } label: {
+                Label(
+                    L10n.string("vehicle.storage.enter_action", language: activeLanguage),
+                    systemImage: "snowflake"
+                )
+                .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(.cyan)
+            .accessibilityHint(
+                L10n.string("accessibility.hint.toggle_seasonal_storage", language: activeLanguage)
+            )
+        }
+        .padding(OverstintSpacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overstintSurfaceCard()
+    }
+
+    private func toggleSeasonalStorage() {
+        SeasonalStorageHelper.toggleStorage(vehicle: vehicle)
+        if saveChanges() {
+            storageHapticToken += 1
+        }
     }
 
     private func seasonalTireSetCard(sets: [MaintenanceComponent]) -> some View {
