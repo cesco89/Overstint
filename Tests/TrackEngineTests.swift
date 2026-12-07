@@ -905,9 +905,14 @@ struct TrackEngineTests {
         ))
         #expect(abs(hours - 1.0833333333333333) < 1e-9)
 
-        #expect(TrackEngine.computedTrackUsage(
+        let none = try #require(TrackEngine.computedTrackUsage(
             unit: .hours, lengthMeters: 4226, lapCounts: [8], durationMinutes: [nil, nil]
-        ) == nil)
+        ))
+        #expect(none == 0)
+        let noSessions = try #require(TrackEngine.computedTrackUsage(
+            unit: .hours, lengthMeters: 4226, lapCounts: [8], durationMinutes: []
+        ))
+        #expect(noSessions == 0)
     }
 
     @Test("No computed usage")
@@ -1126,5 +1131,104 @@ struct TrackEngineTests {
         day.sessions.append(TrackSession(trackDay: day, lapCount: 10))
         #expect(!TrackEngine.refreshComputedTrackUsage(day, unit: .kilometers))
         #expect(day.trackUsageAmount == 80)
+    }
+
+    @MainActor
+    @Test("Hour usage follows removed and re-entered minutes (V-M1)")
+    func hourUsageFollowsRemovedMinutes() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Kart", type: .motorcycle, trackUsageMode: .trackOnly, usageUnit: .hours, currentCounter: 120)
+        context.insert(vehicle)
+
+        let day = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(day)
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        let a = TrackSession(trackDay: day, durationMinutes: 20)
+        day.sessions.append(a)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(abs(day.trackUsageAmount - 0.3333333333333333) < 1e-9)
+
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.removeAll { $0.id == a.id }
+        context.delete(a)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 0)
+
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        #expect(!day.usageManualOverride)
+        day.sessions.append(TrackSession(trackDay: day, durationMinutes: 25))
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(abs(day.trackUsageAmount - 0.4166666666666667) < 1e-9)
+
+        let day2 = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(day2)
+        let edited = TrackSession(trackDay: day2, durationMinutes: 20)
+        day2.sessions.append(edited)
+        #expect(TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day2))
+        edited.durationMinutes = nil
+        #expect(TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(day2.trackUsageAmount == 0)
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day2))
+        day2.sessions.append(TrackSession(trackDay: day2, durationMinutes: 25))
+        #expect(TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(abs(day2.trackUsageAmount - 0.4166666666666667) < 1e-9)
+        #expect(!day2.usageManualOverride)
+    }
+
+    @MainActor
+    @Test("Deleting the only timed session applies no stale hours (V-L2)")
+    func deletingOnlyTimedSessionAppliesNoStaleHours() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Kart", type: .motorcycle, trackUsageMode: .trackOnly, usageUnit: .hours, currentCounter: 120)
+        context.insert(vehicle)
+        let day = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(day)
+        let only = TrackSession(trackDay: day, durationMinutes: 30)
+        day.sessions.append(only)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(abs(day.trackUsageAmount - 0.5) < 1e-9)
+
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.removeAll { $0.id == only.id }
+        context.delete(only)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 0)
+
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(vehicle.currentCounter == 120)
+    }
+
+    @MainActor
+    @Test("Legacy hour day with sessions but no minutes stays protected")
+    func legacyHourDayWithSessionsStaysProtected() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .hours, currentCounter: 100)
+        context.insert(vehicle)
+
+        let day = TrackDay(vehicle: vehicle, circuitName: "Old Circuit", trackUsageAmount: 3)
+        let first = TrackSession(trackDay: day)
+        day.sessions.append(first)
+        day.sessions.append(TrackSession(trackDay: day))
+        #expect(TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.removeAll { $0.id == first.id }
+        context.delete(first)
+        #expect(!TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 3)
+
+        let day2 = TrackDay(vehicle: vehicle, circuitName: "Old Circuit", trackUsageAmount: 3)
+        let session = TrackSession(trackDay: day2)
+        day2.sessions.append(session)
+        #expect(TrackEngine.protectManualUsageBeforeSessionChange(day2))
+        session.durationMinutes = 20
+        #expect(!TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(day2.trackUsageAmount == 3)
+
+        #expect(TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 3, lapCounts: [nil], durationMinutes: [nil]
+        ))
     }
 }

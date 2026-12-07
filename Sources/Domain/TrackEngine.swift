@@ -1209,7 +1209,7 @@ extension TrackEngine {
 
     /// Usage in the vehicle unit, or nil when it cannot be computed:
     /// .kilometers -> distanceKm; .miles -> distanceKm * 1000 / metersPerMile;
-    /// .hours -> totalMinutes / 60, nil when no session has minutes; .cycles -> nil.
+    /// .hours -> totalMinutes / 60 (0 when no session has minutes, so removed minutes are not kept); .cycles -> nil.
     static func computedTrackUsage(
         unit: UsageUnit,
         lengthMeters: Double?,
@@ -1223,9 +1223,7 @@ extension TrackEngine {
             guard let km = distanceKm(lengthMeters: lengthMeters, totalLaps: totalLaps(lapCounts)) else { return nil }
             return km * 1000.0 / metersPerMile
         case .hours:
-            let minutes = totalMinutes(durationMinutes)
-            guard minutes > 0 else { return nil }
-            return Double(minutes) / 60.0
+            return Double(totalMinutes(durationMinutes)) / 60.0
         case .cycles:
             return nil
         }
@@ -1292,7 +1290,7 @@ extension TrackEngine {
 
     /// Writes the computed usage into `trackDay.trackUsageAmount` when the day is not applied, not in manual mode and a value
     /// can be computed. Returns true when the stored value changed. Never touches counters or wear (Apply does).
-    /// Known limit: for hour vehicles, removing every minute value leaves the last computed value (nil = cannot compute).
+    /// Legacy hand-typed days are protected by protectManualUsageBeforeSessionChange, which callers run before the change.
     @MainActor
     static func refreshComputedTrackUsage(_ trackDay: TrackDay, unit: UsageUnit) -> Bool {
         guard !trackDay.multiplierApplied, !trackDay.usageManualOverride else { return false }
