@@ -1250,6 +1250,19 @@ extension TrackEngine {
         return (value, true)
     }
 
+    /// Legacy protection: a non-applied day that already has hand-typed usage but no session with laps or minutes yet
+    /// is switched to manual mode, so the first computed value never overwrites the typed amount. Call it BEFORE
+    /// saving or deleting a session. Returns true when the day was switched.
+    @MainActor
+    @discardableResult
+    static func protectManualUsageBeforeSessionChange(_ trackDay: TrackDay) -> Bool {
+        guard !trackDay.multiplierApplied, !trackDay.usageManualOverride, trackDay.trackUsageAmount > 0 else { return false }
+        let hasSessionUsage = trackDay.sessions.contains { $0.lapCount != nil || $0.durationMinutes != nil }
+        guard !hasSessionUsage else { return false }
+        trackDay.usageManualOverride = true
+        return true
+    }
+
     /// Writes the computed usage into `trackDay.trackUsageAmount` when the day is not applied, not in manual mode and a value
     /// can be computed. Returns true when the stored value changed. Never touches counters or wear (Apply does).
     /// Known limit: for hour vehicles, removing every minute value leaves the last computed value (nil = cannot compute).

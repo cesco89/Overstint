@@ -961,6 +961,7 @@ struct TrackDayDetailView: View {
         )
         let mediaPaths = session.attachments.map(\.relativePath)
 
+        TrackEngine.protectManualUsageBeforeSessionChange(trackDay)
         trackDay.sessions.removeAll { $0.id == session.id }
         modelContext.delete(session)
         _ = TrackEngine.refreshComputedTrackUsage(trackDay, unit: vehicle.usageUnit)

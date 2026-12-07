@@ -1025,6 +1025,26 @@ struct TrackEngineTests {
     }
 
     @MainActor
+    @Test("Legacy hand-typed hours survive the first session with minutes")
+    func legacyTypedHoursAreProtected() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .hours, currentCounter: 100)
+        context.insert(vehicle)
+        let day = TrackDay(vehicle: vehicle, circuitName: "Misano", trackUsageAmount: 3)
+        #expect(!day.usageManualOverride)
+
+        #expect(TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.append(TrackSession(trackDay: day, durationMinutes: 20))
+        #expect(!TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 3)
+
+        let fresh = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(fresh))
+        #expect(!fresh.usageManualOverride)
+    }
+
+    @MainActor
     @Test("Manual mode and applied days are not refreshed")
     func manualAndAppliedDaysAreNotRefreshed() throws {
         let container = try Self.makeInMemoryContainer()

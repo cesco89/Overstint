@@ -1557,6 +1557,7 @@ struct SessionLoggerSheet: View {
         let lapsValue = parsedLaps.value
         let minutesValue = parsedMinutes.value
         let usageLocked = trackDay.multiplierApplied
+        TrackEngine.protectManualUsageBeforeSessionChange(trackDay)
 
         let session: TrackSession
         if let existing = sessionToEdit {
