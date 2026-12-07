@@ -130,9 +130,7 @@ struct ComponentWearEditSheet: View {
                     }
 
                     let evaluation = previewEvaluation
-                    let percentText = max(0, evaluation.criticalIndex).formatted(
-                        .percent.precision(.fractionLength(0)).locale(locale)
-                    )
+                    let percentText = OverstintFormatters.percent(max(0, evaluation.criticalIndex), locale: locale)
                     HStack {
                         Text(
                             L10n.format(

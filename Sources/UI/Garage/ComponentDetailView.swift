@@ -336,7 +336,7 @@ struct ComponentDetailView: View {
                         .foregroundStyle(evaluation.status == .overdue ? .red : .secondary)
 
                     let lastResetLabel = L10n.string("component.status.last_reset", language: activeLanguage)
-                    let lastResetDateText = formattedDate(component.lastResetDate)
+                    let lastResetDateText = OverstintFormatters.date(component.lastResetDate, locale: locale)
                     let lastResetCounterText = OverstintFormatters.counter(
                         component.lastResetCounter,
                         unit: vehicle.usageUnit,
@@ -398,7 +398,7 @@ struct ComponentDetailView: View {
                         L10n.string("component.status.last_reset", language: activeLanguage)
                     ) {
                         HStack(spacing: OverstintSpacing.xs) {
-                            Text(formattedDate(component.lastResetDate))
+                            Text(OverstintFormatters.date(component.lastResetDate, locale: locale))
                             Image(systemName: "chevron.right")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.tertiary)
@@ -469,9 +469,7 @@ struct ComponentDetailView: View {
         let pctLabel: String = if evaluation.dominantTrigger == nil {
             "—"
         } else {
-            max(0, evaluation.criticalIndex).formatted(
-                .percent.precision(.fractionLength(0)).locale(locale)
-            )
+            OverstintFormatters.percent(max(0, evaluation.criticalIndex), locale: locale)
         }
 
         return ZStack {
@@ -522,13 +520,13 @@ struct ComponentDetailView: View {
             if let earliestDueDate = projection.earliestDueDate {
                 LabeledContent(
                     L10n.string("component.status.time_due", language: activeLanguage),
-                    value: formattedDate(earliestDueDate)
+                    value: OverstintFormatters.date(earliestDueDate, locale: locale)
                 )
             }
         } else if let earliestDueDate = projection.earliestDueDate {
             LabeledContent {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(formattedDate(earliestDueDate))
+                    Text(OverstintFormatters.date(earliestDueDate, locale: locale))
                         .fontWeight(.semibold)
                     if let trigger = projection.dominantEstimatedTrigger {
                         Text(
@@ -551,7 +549,7 @@ struct ComponentDetailView: View {
                projection.dominantEstimatedTrigger != .time {
                 LabeledContent(
                     L10n.string("component.status.time_due", language: activeLanguage),
-                    value: formattedDate(timeDueDate)
+                    value: OverstintFormatters.date(timeDueDate, locale: locale)
                 )
             }
         } else if component.triggerMode != .timeOnly,
@@ -657,9 +655,7 @@ struct ComponentDetailView: View {
                     Text(L10n.string("component.config.warning_threshold", language: activeLanguage))
                     Spacer()
                     Text(
-                        clampedWarningThreshold.formatted(
-                            .percent.precision(.fractionLength(0)).locale(locale)
-                        )
+                        OverstintFormatters.percent(clampedWarningThreshold, locale: locale)
                     )
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
@@ -669,9 +665,7 @@ struct ComponentDetailView: View {
                         L10n.string("component.config.warning_threshold", language: activeLanguage)
                     )
                     .accessibilityValue(
-                        clampedWarningThreshold.formatted(
-                            .percent.precision(.fractionLength(0)).locale(locale)
-                        )
+                        OverstintFormatters.percent(clampedWarningThreshold, locale: locale)
                     )
             }
 
@@ -695,10 +689,7 @@ struct ComponentDetailView: View {
                     Text(L10n.string("component.track.wear_multiplier", language: activeLanguage))
                     Spacer()
                     let multiplierValue = min(8.0, max(1.0, component.trackWearMultiplier))
-                    let formatted = multiplierValue.formatted(
-                        .number.precision(.fractionLength(0...1)).locale(locale)
-                    )
-                    Text(L10n.format("badge.track_multiplier_format", language: activeLanguage, formatted))
+                    Text(OverstintFormatters.multiplier(multiplierValue, locale: locale, language: activeLanguage))
                         .foregroundStyle(.purple)
                         .fontWeight(.semibold)
                         .monospacedDigit()
@@ -953,7 +944,7 @@ struct ComponentDetailView: View {
                 )
             }
 
-            let entryDateText = formattedDate(entry.date)
+            let entryDateText = OverstintFormatters.date(entry.date, locale: locale)
             let entryCounterText = OverstintFormatters.counter(
                 entry.counterAtService,
                 unit: vehicle.usageUnit,
@@ -999,7 +990,7 @@ struct ComponentDetailView: View {
                     .font(.subheadline.weight(.semibold).monospacedDigit())
             }
 
-            let rowDateText = formattedDate(entry.date)
+            let rowDateText = OverstintFormatters.date(entry.date, locale: locale)
             let rowCounterText = OverstintFormatters.counter(
                 entry.counterAtService,
                 unit: vehicle.usageUnit,
@@ -1068,7 +1059,7 @@ struct ComponentDetailView: View {
             parts.append(OverstintFormatters.counter(usage, unit: vehicle.usageUnit, language: activeLanguage))
         }
         if let wear = entry.wearAtReplacement {
-            parts.append(max(0, wear).formatted(.percent.precision(.fractionLength(0)).locale(locale)))
+            parts.append(OverstintFormatters.percent(max(0, wear), locale: locale))
         }
         guard !parts.isEmpty else { return nil }
         return L10n.format(
@@ -1112,13 +1103,6 @@ struct ComponentDetailView: View {
             isShowingSaveError = true
             return false
         }
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
-        )
     }
 
     private func normalizedNonEmpty(_ raw: String?) -> String? {
