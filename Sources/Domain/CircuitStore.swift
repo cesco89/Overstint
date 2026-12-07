@@ -135,6 +135,31 @@ enum CircuitStore {
         return record
     }
 
+    /// User circuit from a circuit typed in the track day form: region Other, one layout. Caller saves the context.
+    static func createFromTypedCircuit(
+        name: String,
+        lengthMeters: Double,
+        layoutName: String,
+        in context: ModelContext
+    ) throws -> CircuitSelection {
+        let layoutID = UUID().uuidString
+        let draft = CircuitDraft(
+            name: name,
+            locality: "",
+            province: "",
+            regionKey: CircuitDirectory.otherRegionKey,
+            website: "",
+            layouts: [CircuitLayoutDraft(id: layoutID, name: layoutName, lengthMeters: lengthMeters, isPreset: false)]
+        )
+        let record = try createUserCircuit(draft, in: context)
+        return CircuitSelection(
+            circuitID: CircuitDirectory.userIDPrefix + record.id.uuidString,
+            layoutID: layoutID,
+            displayName: record.name ?? name,
+            lengthMeters: lengthMeters
+        )
+    }
+
     static func updateUserCircuit(recordID: UUID, draft: CircuitDraft, in context: ModelContext) throws {
         try validate(draft)
         guard let record = try fetchRecords(in: context).first(where: { $0.id == recordID && $0.presetID == nil }) else {

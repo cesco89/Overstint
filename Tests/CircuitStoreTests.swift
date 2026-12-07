@@ -238,4 +238,50 @@ struct CircuitStoreTests {
         #expect(day.circuitName == "Pista Test")
         #expect(day.circuitLengthMeters == 1200)
     }
+
+    @Test("A typed circuit is added to Circuits and linked (G2)")
+    func typedCircuitIsAddedToDatabase() throws {
+        let container = try Self.makeContainer()
+        let context = container.mainContext
+        let selection = try CircuitStore.createFromTypedCircuit(
+            name: " Autodromo del Sele ",
+            lengthMeters: 2500,
+            layoutName: "Circuito completo",
+            in: context
+        )
+        try context.save()
+
+        let circuit = try Self.resolved(selection.circuitID, in: context)
+        #expect(circuit.name == "Autodromo del Sele")
+        #expect(circuit.isUserCreated)
+        #expect(circuit.regionKey == "region.other")
+        #expect(circuit.layouts.count == 1)
+        let layout = try #require(circuit.layouts.first)
+        #expect(layout.id == selection.layoutID)
+        #expect(layout.lengthMeters == 2500)
+        #expect(layout.customName == "Circuito completo")
+        #expect(selection.lengthMeters == 2500)
+    }
+
+    @Test("Circuit name lookup ignores case, spaces and accents")
+    func containsCircuitByName() throws {
+        let container = try Self.makeContainer()
+        let context = container.mainContext
+        let bundled = CircuitStore.resolvedCircuits(records: [])
+        #expect(CircuitDirectory.containsCircuit(named: "mugello", in: bundled))
+        #expect(CircuitDirectory.containsCircuit(named: "  MONZA ", in: bundled))
+        #expect(CircuitDirectory.containsCircuit(named: "Autodromo Nazionale Monza", in: bundled))
+        #expect(!CircuitDirectory.containsCircuit(named: "Autodromo del Sele", in: bundled))
+        #expect(!CircuitDirectory.containsCircuit(named: "", in: bundled))
+
+        _ = try CircuitStore.createFromTypedCircuit(
+            name: " Autodromo del Sele ",
+            lengthMeters: 2500,
+            layoutName: "Circuito completo",
+            in: context
+        )
+        try context.save()
+        let all = CircuitStore.resolvedCircuits(records: try CircuitStore.fetchRecords(in: context))
+        #expect(CircuitDirectory.containsCircuit(named: "autodromo del sele", in: all))
+    }
 }

@@ -1904,7 +1904,9 @@ struct LocalizationTests {
             "track.hub.delete_day.keep_usage",
             "track.hub.delete_day.applied_message_format",
             "track.hub.delete_day.kept_note",
-            "track.hub.delete_day.legacy_note"
+            "track.hub.delete_day.legacy_note",
+            "track.day.form.add_to_circuits",
+            "track.day.form.add_to_circuits_hint"
         ]
         for key in keys {
             let enValue = L10n.string(key, language: .en, bundle: .main)

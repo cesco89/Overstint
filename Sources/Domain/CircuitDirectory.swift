@@ -147,6 +147,17 @@ enum CircuitDirectory: Sendable {
         circuits.first { $0.id == id }
     }
 
+    /// True when a circuit has this name or display name (trimmed, case and diacritics ignored). Empty name: false.
+    static func containsCircuit(named name: String, in circuits: [ResolvedCircuit]) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
+        return circuits.contains { circuit in
+            circuit.name.compare(trimmed, options: options) == .orderedSame
+                || circuit.displayName.compare(trimmed, options: options) == .orderedSame
+        }
+    }
+
     static func selection(circuit: ResolvedCircuit, layoutID: String?) -> CircuitSelection {
         let layout = layoutID.flatMap { id in circuit.layouts.first { $0.id == id } }
         return CircuitSelection(

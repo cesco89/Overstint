@@ -4267,6 +4267,42 @@
         }
       }
     },
+    "track.day.form.add_to_circuits": {
+      "comment": "Track day form switch: save the typed circuit in the Circuits list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Circuits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi a Circuiti"
+          }
+        }
+      }
+    },
+    "track.day.form.add_to_circuits_hint": {
+      "comment": "Track day form hint under the Add to Circuits switch",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves this circuit with one layout and this lap length, so you can choose it from the list next time."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva questo circuito con un tracciato e questa lunghezza del giro, così la prossima volta potrai sceglierlo dall'elenco."
+          }
+        }
+      }
+    },
     "track.day.form.circuit_layout_label": {
       "comment": "Phase 3.1: track.day.form.circuit_layout_label",
       "extractionState": "manual",

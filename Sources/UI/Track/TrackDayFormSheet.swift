@@ -25,6 +25,7 @@ struct TrackDayFormSheet: View {
     /// Last name set programmatically (stored day, picker, recent). Only a different typed name clears the circuit identity.
     @State private var lastAppliedCircuitName: String?
     @State private var lengthText: String = ""
+    @State private var addTypedCircuitToDatabase: Bool = true
     @State private var isShowingCircuitPicker: Bool = false
     @State private var date: Date = .now
     @State private var weatherCondition: TrackWeather = .sunny
@@ -106,6 +107,20 @@ struct TrackDayFormSheet: View {
             return (nil, false)
         }
         return (meters, true)
+    }
+
+    /// Typed circuit (not from the list) with a valid length and no circuit of that name: it can be added to Circuits (G2).
+    private var canAddTypedCircuit: Bool {
+        guard !isUsageLockedAfterApply,
+              circuitID == nil,
+              !trimmedCircuitName.isEmpty,
+              parsedLength.value != nil else {
+            return false
+        }
+        return !CircuitDirectory.containsCircuit(
+            named: trimmedCircuitName,
+            in: CircuitStore.resolvedCircuits(records: userCircuitRecords)
+        )
     }
 
     private var orderedTrackDays: [TrackDay] {
@@ -385,6 +400,18 @@ struct TrackDayFormSheet: View {
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                }
+            }
+
+            if canAddTypedCircuit {
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Toggle(
+                        L10n.string("track.day.form.add_to_circuits", language: activeLanguage),
+                        isOn: $addTypedCircuitToDatabase
+                    )
+                    Text(L10n.string("track.day.form.add_to_circuits_hint", language: activeLanguage))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -823,13 +850,25 @@ struct TrackDayFormSheet: View {
         let regCost = parsedRegistrationCost.value
         let logCost = parsedLogisticsCost.value
         let cleanedNotes = sanitizedOptional(notes)
+        var savedCircuitID = circuitID
+        var savedLayoutID = circuitLayoutID
+        if canAddTypedCircuit, addTypedCircuitToDatabase, let lengthMeters,
+           let created = try? CircuitStore.createFromTypedCircuit(
+               name: cleanedCircuit,
+               lengthMeters: lengthMeters,
+               layoutName: L10n.string("circuit.layout.full", language: activeLanguage),
+               in: modelContext
+           ) {
+            savedCircuitID = created.circuitID
+            savedLayoutID = created.layoutID
+        }
 
         let savedTrackDay: TrackDay
         if let existing = trackDayToEdit {
             existing.circuitName = cleanedCircuit
             if !existing.multiplierApplied {
-                existing.circuitID = circuitID
-                existing.circuitLayoutID = circuitLayoutID
+                existing.circuitID = savedCircuitID
+                existing.circuitLayoutID = savedLayoutID
                 existing.circuitLengthMeters = lengthMeters
             }
             existing.date = date
@@ -862,8 +901,8 @@ struct TrackDayFormSheet: View {
                 logisticsCost: logCost,
                 multiplierApplied: false,
                 notes: cleanedNotes,
-                circuitID: circuitID,
-                circuitLayoutID: circuitLayoutID,
+                circuitID: savedCircuitID,
+                circuitLayoutID: savedLayoutID,
                 circuitLengthMeters: lengthMeters,
                 usageManualOverride: isManual
             )
