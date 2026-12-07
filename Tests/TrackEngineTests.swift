@@ -469,7 +469,8 @@ struct TrackEngineTests {
         #expect(enBarPressure.formattedSummary.contains("bar"))
         #expect(itBarPressure.formattedSummary.contains("bar"))
         #expect(enBarPressure.formattedSummary.contains("-0.2"))
-        #expect(itBarPressure.formattedSummary.contains("-0,2"))
+        let itSep = L10n.displayLocale(for: .it).decimalSeparator ?? ","
+        #expect(itBarPressure.formattedSummary.contains("-0\(itSep)2"))
 
         // Verify psi conversion output
         let enPsiDiffs = TrackEngine.computeSetupDiff(
@@ -491,8 +492,8 @@ struct TrackEngineTests {
         #expect(!enPsiPressure.formattedSummary.contains("bar"))
         #expect(enPsiPressure.baselineDisplay.contains("33.4 psi"))
         #expect(enPsiPressure.targetDisplay.contains("30.5 psi"))
-        #expect(itPsiPressure.baselineDisplay.contains("33,4 psi"))
-        #expect(itPsiPressure.targetDisplay.contains("30,5 psi"))
+        #expect(itPsiPressure.baselineDisplay.contains("33\(itSep)4 psi"))
+        #expect(itPsiPressure.targetDisplay.contains("30\(itSep)5 psi"))
     }
 
     @Test("VehicleSetup SwiftData adapter matches SetupSnapshot Setup Diff")
@@ -540,7 +541,8 @@ struct TrackEngineTests {
             "tractionControlLevel"
         ])
         #expect(modelDiffs[0].formattedSummary.contains("-4"))
-        #expect(modelDiffs[1].formattedSummary.contains("-0,6"))
+        let itSep = L10n.displayLocale(for: .it).decimalSeparator ?? ","
+        #expect(modelDiffs[1].formattedSummary.contains("-0\(itSep)6"))
         #expect(modelDiffs[2].formattedSummary.contains("4 → 2"))
     }
 
