@@ -22,6 +22,8 @@ struct TrackDayFormSheet: View {
     @State private var circuitName: String = ""
     @State private var circuitID: String?
     @State private var circuitLayoutID: String?
+    /// Last name set programmatically (stored day, picker, recent). Only a different typed name clears the circuit identity.
+    @State private var lastAppliedCircuitName: String?
     @State private var lengthText: String = ""
     @State private var isShowingCircuitPicker: Bool = false
     @State private var date: Date = .now
@@ -646,6 +648,7 @@ struct TrackDayFormSheet: View {
         circuitID = selection.circuitID
         circuitLayoutID = selection.layoutID
         lengthText = lengthFieldText(selection.lengthMeters)
+        lastAppliedCircuitName = selection.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         circuitName = selection.displayName
     }
 
@@ -657,13 +660,14 @@ struct TrackDayFormSheet: View {
         circuitID = latest?.circuitID
         circuitLayoutID = latest?.circuitLayoutID
         lengthText = lengthFieldText(latest?.circuitLengthMeters)
+        lastAppliedCircuitName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         circuitName = name
     }
 
     private func clearCircuitIdentityIfRenamed(_ newName: String) {
-        guard circuitID != nil, let circuit = selectedCircuit else { return }
+        guard circuitID != nil else { return }
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed != circuit.displayName else { return }
+        guard trimmed != lastAppliedCircuitName else { return }
         circuitID = nil
         circuitLayoutID = nil
     }
@@ -698,6 +702,7 @@ struct TrackDayFormSheet: View {
         didInitialize = true
 
         if let existing = trackDayToEdit {
+            lastAppliedCircuitName = existing.circuitName.trimmingCharacters(in: .whitespacesAndNewlines)
             circuitName = existing.circuitName
             circuitID = existing.circuitID
             circuitLayoutID = existing.circuitLayoutID
