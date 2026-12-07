@@ -15,6 +15,8 @@ struct SessionLoggerSheet: View {
         var frontReturnText: String
         var rearReturnText: String
         var bestLapText: String
+        var lapsText: String
+        var minutesText: String
         var countedAsHeatCycle: Bool
         var riderFeedback: String
         var setupDeltaNotes: String
@@ -78,6 +80,8 @@ struct SessionLoggerSheet: View {
     @State private var frontReturnText: String = ""
     @State private var rearReturnText: String = ""
     @State private var bestLapText: String = ""
+    @State private var lapsText: String = ""
+    @State private var minutesText: String = ""
     @State private var countedAsHeatCycle: Bool = false
     @State private var previousCountedAsHeatCycle: Bool = false
     @State private var riderFeedback: String = ""
@@ -198,6 +202,14 @@ struct SessionLoggerSheet: View {
         trimmedBestLapText.isEmpty || parsedBestLapSeconds != nil
     }
 
+    private var parsedLaps: (value: Int?, isValid: Bool) {
+        TrackEngine.parseLapCount(lapsText)
+    }
+
+    private var parsedMinutes: (value: Int?, isValid: Bool) {
+        TrackEngine.parseSessionMinutes(minutesText)
+    }
+
     private var remainingPhotoSlots: Int {
         max(0, Self.maxPhotoCount - photoPaths.count)
     }
@@ -211,6 +223,8 @@ struct SessionLoggerSheet: View {
             frontReturnText: frontReturnText.trimmingCharacters(in: .whitespacesAndNewlines),
             rearReturnText: rearReturnText.trimmingCharacters(in: .whitespacesAndNewlines),
             bestLapText: trimmedBestLapText,
+            lapsText: lapsText.trimmingCharacters(in: .whitespacesAndNewlines),
+            minutesText: minutesText.trimmingCharacters(in: .whitespacesAndNewlines),
             countedAsHeatCycle: countedAsHeatCycle,
             riderFeedback: riderFeedback.trimmingCharacters(in: .whitespacesAndNewlines),
             setupDeltaNotes: setupDeltaNotes.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -230,6 +244,8 @@ struct SessionLoggerSheet: View {
     private var canSave: Bool {
         arePressuresValid
             && isBestLapValid
+            && parsedLaps.isValid
+            && parsedMinutes.isValid
             && !isSaving
             && !isCanceling
             && !isImportingPhotos
@@ -247,6 +263,7 @@ struct SessionLoggerSheet: View {
                     weatherAndSetupStripIfNeeded
                     aiNoteButton
                     sessionHeaderCard
+                    lapsAndTimeCard
                     pressuresCard
                     bestLapCard
                     heatCycleCard
@@ -556,6 +573,98 @@ struct SessionLoggerSheet: View {
         }
         .padding(PitModeTokens.cardPadding)
         .modifier(PitModeCardModifier(isPitMode: isPitMode, cornerRadius: cardCornerRadius))
+    }
+
+    // MARK: - Laps and Time Card
+
+    private var lapsAndTimeCard: some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.md) {
+            sectionHeaderLabel("track.session.section.laps_time")
+
+            usageNumberField(
+                titleKey: "track.session.field.laps",
+                placeholderKey: "track.session.field.laps_placeholder",
+                text: $lapsText,
+                isValid: parsedLaps.isValid
+            )
+            if !parsedLaps.isValid {
+                usageInvalidLabel("track.session.laps_invalid")
+            }
+
+            usageNumberField(
+                titleKey: "track.session.field.minutes",
+                placeholderKey: "track.session.field.minutes_placeholder",
+                text: $minutesText,
+                isValid: parsedMinutes.isValid
+            )
+            if !parsedMinutes.isValid {
+                usageInvalidLabel("track.session.minutes_invalid")
+            } else {
+                Text(L10n.string("track.session.field.minutes_hint", language: activeLanguage))
+                    .font(.caption)
+                    .foregroundStyle(isPitMode ? Color.white.opacity(0.72) : Color.secondary)
+            }
+
+            if trackDay.multiplierApplied {
+                Label(
+                    L10n.string("track.session.usage_locked_note", language: activeLanguage),
+                    systemImage: "lock.fill"
+                )
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isPitMode ? Color.white.opacity(0.80) : Color.secondary)
+            }
+        }
+        .padding(PitModeTokens.cardPadding)
+        .modifier(PitModeCardModifier(isPitMode: isPitMode, cornerRadius: cardCornerRadius))
+    }
+
+    private func usageNumberField(
+        titleKey: String,
+        placeholderKey: String,
+        text: Binding<String>,
+        isValid: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+            Text(L10n.string(titleKey, language: activeLanguage))
+                .font(.subheadline.weight(.semibold))
+            TextField(
+                L10n.string(placeholderKey, language: activeLanguage),
+                text: text
+            )
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.center)
+            .font(
+                isPitMode
+                    ? .system(size: PitModeTokens.statFontSize, weight: .bold, design: .monospaced)
+                    : .title2.weight(.bold).monospacedDigit()
+            )
+            .monospacedDigit()
+            .frame(minHeight: PitModeTokens.minTouchTarget)
+            .padding(.horizontal, OverstintSpacing.md)
+            .background(
+                RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous)
+                    .fill(isPitMode ? Color.white.opacity(0.10) : Color(uiColor: .tertiarySystemGroupedBackground))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: OverstintSpacing.controlCornerRadius, style: .continuous)
+                    .strokeBorder(
+                        isValid
+                            ? (isPitMode ? Color.white.opacity(0.28) : Color.primary.opacity(0.10))
+                            : Color.red,
+                        lineWidth: isValid ? 1 : 2
+                    )
+            )
+            .disabled(trackDay.multiplierApplied)
+        }
+    }
+
+    private func usageInvalidLabel(_ key: String) -> some View {
+        Label(
+            L10n.string(key, language: activeLanguage),
+            systemImage: "exclamationmark.triangle.fill"
+        )
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.red)
     }
 
     // MARK: - Tire Pressures Card
@@ -1085,6 +1194,8 @@ struct SessionLoggerSheet: View {
             bestLapText = existing.manualBestLapSeconds.flatMap { seconds in
                 seconds.isFinite && seconds > 0 ? TrackEngine.formatLapTime(seconds) : nil
             } ?? ""
+            lapsText = existing.lapCount.map { String($0) } ?? ""
+            minutesText = existing.durationMinutes.map { String($0) } ?? ""
             countedAsHeatCycle = existing.countedAsHeatCycle
             previousCountedAsHeatCycle = existing.countedAsHeatCycle
             riderFeedback = existing.riderFeedback ?? ""
@@ -1105,6 +1216,10 @@ struct SessionLoggerSheet: View {
             let maxSessionNumber = trackDay.sessions.map(\.sessionNumber).max() ?? 0
             sessionNumber = min(Self.sessionNumberRange.upperBound, max(1, maxSessionNumber + 1))
             recordedAt = .now
+            let previousWithMinutes = trackDay.sessions
+                .filter { $0.durationMinutes != nil }
+                .max { $0.sessionNumber < $1.sessionNumber }
+            minutesText = previousWithMinutes?.durationMinutes.map { String($0) } ?? ""
             let hasHeatCycleTargets = !eligibleHeatCycleComponents.isEmpty
             countedAsHeatCycle = hasHeatCycleTargets
             previousCountedAsHeatCycle = false
@@ -1439,6 +1554,9 @@ struct SessionLoggerSheet: View {
         let bestLapSeconds = parsedBestLapSeconds
         let feedback = sanitizedOptional(riderFeedback)
         let deltas = sanitizedOptional(setupDeltaNotes)
+        let lapsValue = parsedLaps.value
+        let minutesValue = parsedMinutes.value
+        let usageLocked = trackDay.multiplierApplied
 
         let session: TrackSession
         if let existing = sessionToEdit {
@@ -1452,6 +1570,10 @@ struct SessionLoggerSheet: View {
             existing.countedAsHeatCycle = countedAsHeatCycle
             existing.riderFeedback = feedback
             existing.setupDeltaNotes = deltas
+            if !usageLocked {
+                existing.lapCount = lapsValue
+                existing.durationMinutes = minutesValue
+            }
             session = existing
 
             if !previousCountedAsHeatCycle && countedAsHeatCycle {
@@ -1471,7 +1593,9 @@ struct SessionLoggerSheet: View {
                 manualBestLapSeconds: bestLapSeconds,
                 countedAsHeatCycle: countedAsHeatCycle,
                 riderFeedback: feedback,
-                setupDeltaNotes: deltas
+                setupDeltaNotes: deltas,
+                lapCount: usageLocked ? nil : lapsValue,
+                durationMinutes: usageLocked ? nil : minutesValue
             )
             modelContext.insert(newSession)
             trackDay.sessions.append(newSession)
@@ -1500,6 +1624,8 @@ struct SessionLoggerSheet: View {
             modelContext.insert(attachment)
             session.attachments.append(attachment)
         }
+
+        _ = TrackEngine.refreshComputedTrackUsage(trackDay, unit: vehicle.usageUnit)
 
         do {
             try modelContext.save()
