@@ -1816,7 +1816,7 @@ struct TrackEngineTests {
         vehicle.currentCounter = 1
         let clamped = TrackHubView.deleteDayMessage(for: day, vehicle: vehicle, language: .it)
         #expect(clamped.contains(dayUsage))
-        #expect(clamped.contains("solo " + oneHour))
+        #expect(clamped.contains("sottrarre solo " + oneHour))
 
         vehicle.currentCounter = 3.5
         let normal = TrackHubView.deleteDayMessage(for: day, vehicle: vehicle, language: .it)

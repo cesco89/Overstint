@@ -1927,6 +1927,7 @@ struct LocalizationTests {
             "1 h"
         )
         #expect(clamped.contains("1,5 h"))
-        #expect(clamped.contains("solo 1 h"))
+        #expect(clamped.contains("se ne possono sottrarre solo 1 h"))
+        #expect(!clamped.contains("sottratte"))
     }
 }

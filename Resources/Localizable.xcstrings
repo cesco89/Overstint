@@ -15800,7 +15800,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa giornata ha aggiunto %1$@ al contatore del veicolo e all'usura dei componenti, ma ora il contatore è più basso: verranno sottratte solo %2$@. Vuoi sottrarre questo utilizzo o mantenere i valori attuali?"
+            "value": "Questa giornata ha aggiunto %1$@ al contatore del veicolo e all'usura dei componenti, ma ora il contatore è più basso: se ne possono sottrarre solo %2$@. Vuoi sottrarre questo utilizzo o mantenere i valori attuali?"
           }
         }
       }
