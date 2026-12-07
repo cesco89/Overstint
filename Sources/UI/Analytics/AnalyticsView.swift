@@ -810,9 +810,7 @@ struct AnalyticsView: View {
         let displayCircuit = trimmedCircuit.isEmpty
             ? L10n.string("analytics.category.track_season", language: activeLanguage)
             : trimmedCircuit
-        let dateText = trackDay.date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
-        )
+        let dateText = OverstintFormatters.date(trackDay.date, locale: locale)
         let bestLapText = TrackEngine.bestLapSeconds(for: trackDay).map {
             TrackEngine.formatLapTime($0)
         }
@@ -1036,10 +1034,7 @@ struct AnalyticsView: View {
             }
 
             if let loaded = insightsResult {
-                let dateText = loaded.generatedAt.formatted(
-                    Date.FormatStyle(date: .abbreviated, time: .shortened)
-                        .locale(locale)
-                )
+                let dateText = OverstintFormatters.dateTime(loaded.generatedAt, locale: locale)
                 Text(
                     L10n.format(
                         loaded.isAIGenerated
@@ -1139,12 +1134,7 @@ struct AnalyticsView: View {
     }
 
     private func formattedPercentage(_ percentage: Double) -> String {
-        let ratio = max(0, percentage) / 100.0
-        return ratio.formatted(
-            .percent
-                .precision(.fractionLength(0))
-                .locale(locale)
-        )
+        OverstintFormatters.percent(max(0, percentage) / 100.0, locale: locale)
     }
 
     private func deduplicatedNames(_ rawNames: [String]) -> [String] {
