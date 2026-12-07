@@ -877,4 +877,176 @@ struct TrackEngineTests {
         #expect(shareText.contains("Cremona"))
         #expect(shareText.contains("15/45"))
     }
+
+    // MARK: - Usage from Laps and Minutes (Phase 3.1)
+
+    @Test("Misano laps to km and miles")
+    func misanoLapsToKmAndMiles() throws {
+        let km = try #require(TrackEngine.computedTrackUsage(
+            unit: .kilometers, lengthMeters: 4226, lapCounts: [8, 7, 9], durationMinutes: []
+        ))
+        #expect(abs(km - 101.424) < 1e-9)
+
+        let miles = try #require(TrackEngine.computedTrackUsage(
+            unit: .miles, lengthMeters: 4226, lapCounts: [8, 7, 9], durationMinutes: []
+        ))
+        #expect(abs(miles - 63.02195180147936) < 1e-9)
+
+        let partial = try #require(TrackEngine.computedTrackUsage(
+            unit: .kilometers, lengthMeters: 4226, lapCounts: [8, nil, -3], durationMinutes: []
+        ))
+        #expect(abs(partial - 33.808) < 1e-9)
+    }
+
+    @Test("Hours from minutes")
+    func hoursFromMinutes() throws {
+        let hours = try #require(TrackEngine.computedTrackUsage(
+            unit: .hours, lengthMeters: 4226, lapCounts: [8, 7], durationMinutes: [20, 20, 25, nil]
+        ))
+        #expect(abs(hours - 1.0833333333333333) < 1e-9)
+
+        #expect(TrackEngine.computedTrackUsage(
+            unit: .hours, lengthMeters: 4226, lapCounts: [8], durationMinutes: [nil, nil]
+        ) == nil)
+    }
+
+    @Test("No computed usage")
+    func noComputedUsage() throws {
+        #expect(TrackEngine.computedTrackUsage(
+            unit: .cycles, lengthMeters: 4226, lapCounts: [8], durationMinutes: [20]
+        ) == nil)
+        for length in [nil, 0, -1, Double.nan] as [Double?] {
+            #expect(TrackEngine.computedTrackUsage(
+                unit: .kilometers, lengthMeters: length, lapCounts: [8], durationMinutes: []
+            ) == nil)
+        }
+        let zero = try #require(TrackEngine.computedTrackUsage(
+            unit: .kilometers, lengthMeters: 4226, lapCounts: [], durationMinutes: []
+        ))
+        #expect(zero == 0)
+    }
+
+    @Test("Parsing laps and minutes")
+    func parsingLapsAndMinutes() {
+        #expect(TrackEngine.parseLapCount("8") == (8, true))
+        #expect(TrackEngine.parseLapCount("") == (nil, true))
+        for text in ["201", "-1", "8.5", "abc"] {
+            #expect(TrackEngine.parseLapCount(text) == (nil, false))
+        }
+        #expect(TrackEngine.parseSessionMinutes("0") == (nil, false))
+        #expect(TrackEngine.parseSessionMinutes("20") == (20, true))
+        #expect(TrackEngine.parseSessionMinutes("601") == (nil, false))
+    }
+
+    @MainActor
+    @Test("Refresh writes usage, then apply adds wear")
+    func refreshWritesUsageThenApplyAddsWear() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 12_000
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Rear Tyre",
+            category: .tireSetSummer,
+            triggerMode: .usageOnly,
+            usageInterval: 5_000,
+            lastResetCounter: 12_000,
+            trackWearMultiplier: 6.0
+        )
+        vehicle.components = [tyre]
+        let trackDay = TrackDay(vehicle: vehicle, circuitName: "Misano", circuitLengthMeters: 4226)
+        vehicle.trackDays.append(trackDay)
+        for laps in [8, 7, 9] {
+            trackDay.sessions.append(TrackSession(trackDay: trackDay, lapCount: laps))
+        }
+
+        #expect(TrackEngine.refreshComputedTrackUsage(trackDay, unit: .kilometers))
+        #expect(abs(trackDay.trackUsageAmount - 101.424) < 1e-9)
+
+        TrackEngine.applyTrackDay(trackDay, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 12_101.424) < 1e-9)
+        #expect(abs(tyre.trackWearBonusUsage - 507.12) < 1e-6)
+    }
+
+    @MainActor
+    @Test("Track-only hour vehicle")
+    func trackOnlyHourVehicle() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(
+            name: "Kart",
+            type: .motorcycle,
+            trackUsageMode: .trackOnly,
+            usageUnit: .hours,
+            currentCounter: 120
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Tyres",
+            category: .tireSetSummer,
+            triggerMode: .usageOnly,
+            usageInterval: 50,
+            lastResetCounter: 120,
+            trackWearMultiplier: 1.0
+        )
+        vehicle.components = [tyre]
+        let trackDay = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(trackDay)
+        for minutes in [20, 20, 25] {
+            trackDay.sessions.append(TrackSession(trackDay: trackDay, durationMinutes: minutes))
+        }
+
+        #expect(TrackEngine.refreshComputedTrackUsage(trackDay, unit: .hours))
+        #expect(abs(trackDay.trackUsageAmount - 1.0833333333333333) < 1e-9)
+
+        TrackEngine.applyTrackDay(trackDay, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 121.08333333333333) < 1e-9)
+        #expect(tyre.trackWearBonusUsage == 0)
+    }
+
+    @MainActor
+    @Test("Manual mode and applied days are not refreshed")
+    func manualAndAppliedDaysAreNotRefreshed() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .kilometers, currentCounter: 1_000)
+        context.insert(vehicle)
+
+        let manual = TrackDay(
+            vehicle: vehicle, circuitName: "Misano", trackUsageAmount: 50,
+            circuitLengthMeters: 4226, usageManualOverride: true
+        )
+        manual.sessions.append(TrackSession(trackDay: manual, lapCount: 8))
+        #expect(!TrackEngine.refreshComputedTrackUsage(manual, unit: .kilometers))
+        #expect(manual.trackUsageAmount == 50)
+
+        let applied = TrackDay(
+            vehicle: vehicle, circuitName: "Misano", trackUsageAmount: 50,
+            multiplierApplied: true, circuitLengthMeters: 4226
+        )
+        applied.sessions.append(TrackSession(trackDay: applied, lapCount: 12))
+        #expect(!TrackEngine.refreshComputedTrackUsage(applied, unit: .kilometers))
+        #expect(applied.trackUsageAmount == 50)
+    }
+
+    @MainActor
+    @Test("Legacy day without length keeps its typed usage")
+    func legacyDayWithoutLengthKeepsTypedUsage() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .kilometers, currentCounter: 1_000)
+        context.insert(vehicle)
+        let day = TrackDay(vehicle: vehicle, circuitName: "Old Circuit", trackUsageAmount: 80)
+        day.sessions.append(TrackSession(trackDay: day, lapCount: 10))
+        #expect(!TrackEngine.refreshComputedTrackUsage(day, unit: .kilometers))
+        #expect(day.trackUsageAmount == 80)
+    }
 }
