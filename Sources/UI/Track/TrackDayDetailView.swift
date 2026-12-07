@@ -266,11 +266,7 @@ struct TrackDayDetailView: View {
                     .font(.title2.weight(.bold))
                     .foregroundStyle(.primary)
 
-                Text(
-                    trackDay.date.formatted(
-                        Date.FormatStyle(date: .long, time: .omitted).locale(locale)
-                    )
-                )
+                Text(OverstintFormatters.date(trackDay.date, locale: locale))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             }
@@ -753,11 +749,7 @@ struct TrackDayDetailView: View {
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.primary)
 
-                            Text(
-                                session.recordedAt.formatted(
-                                    Date.FormatStyle(date: .omitted, time: .shortened).locale(locale)
-                                )
-                            )
+                            Text(OverstintFormatters.time(session.recordedAt, locale: locale))
                             .font(.caption)
                             .foregroundStyle(.secondary)
 

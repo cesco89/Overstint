@@ -100,7 +100,7 @@ struct TrackDayComparisonSheet: View {
                 )
             ) {
                 ForEach(candidateDays) { day in
-                    Text("\(day.circuitName) · \(day.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)))")
+                    Text("\(day.circuitName) · \(OverstintFormatters.date(day.date, locale: locale))")
                         .tag(day.id)
                 }
             }
@@ -281,7 +281,7 @@ struct TrackDayComparisonSheet: View {
     }
 
     private func shortDayLabel(_ day: TrackDay) -> String {
-        day.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+        OverstintFormatters.date(day.date, locale: locale)
     }
 
     private func latestHotPressures(for day: TrackDay) -> (front: Double?, rear: Double?) {

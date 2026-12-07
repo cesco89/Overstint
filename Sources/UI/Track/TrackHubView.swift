@@ -569,16 +569,11 @@ struct TrackHubView: View {
                         heatCycleBadge(for: component, evaluation: evaluation)
 
                         if component.trackWearMultiplier > 1.0 {
-                            let formattedMult = component.trackWearMultiplier.formatted(
-                                .number
-                                    .precision(.fractionLength(0...1))
-                                    .locale(locale)
-                            )
                             OverstintPillBadge(
-                                verbatim: L10n.format(
-                                    "badge.track_multiplier_format",
-                                    language: activeLanguage,
-                                    formattedMult
+                                verbatim: OverstintFormatters.multiplier(
+                                    component.trackWearMultiplier,
+                                    locale: locale,
+                                    language: activeLanguage
                                 ),
                                 systemImage: "flag.checkered",
                                 tint: .purple
@@ -722,11 +717,7 @@ struct TrackHubView: View {
                             .foregroundStyle(.primary)
                             .multilineTextAlignment(.leading)
 
-                        Text(
-                            trackDay.date.formatted(
-                                Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
-                            )
-                        )
+                        Text(OverstintFormatters.date(trackDay.date, locale: locale))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     }
