@@ -123,7 +123,7 @@ struct BackupPreferencesDTO: Codable, Sendable, Equatable {
     }
 }
 
-// MARK: - Versioned Backup DTOs (Schema v1, 11 SwiftData Models)
+// MARK: - Versioned Backup DTOs (Schema v1, 13 SwiftData Models)
 
 /// Root JSON document (`database.json`) encoded inside an Overstint `.zip` backup archive.
 struct BackupDatabaseDTO: Codable, Sendable, Equatable {
@@ -133,6 +133,29 @@ struct BackupDatabaseDTO: Codable, Sendable, Equatable {
     var preferences: BackupPreferencesDTO?
     var vehicles: [VehicleBackupDTO]
     var mediaAttachments: [MediaAttachmentBackupDTO]
+    /// Added in v1.0.2 (Phase 3.1); nil in older backups (existing circuits are then kept on restore).
+    var userCircuits: [UserCircuitBackupDTO]?
+}
+
+struct UserCircuitBackupDTO: Codable, Sendable, Equatable {
+    var id: UUID
+    var presetID: String?
+    var name: String?
+    var locality: String?
+    var province: String?
+    var regionKey: String?
+    var website: String?
+    var createdAt: Date
+    var updatedAt: Date
+    var layouts: [UserCircuitLayoutBackupDTO]
+}
+
+struct UserCircuitLayoutBackupDTO: Codable, Sendable, Equatable {
+    var id: UUID
+    var layoutID: String
+    var name: String?
+    var lengthMeters: Double?
+    var sortOrder: Int
 }
 
 struct VehicleBackupDTO: Codable, Sendable, Equatable {
@@ -263,6 +286,11 @@ struct TrackDayBackupDTO: Codable, Sendable, Equatable {
     var logisticsCost: Double
     var multiplierApplied: Bool
     var notes: String?
+    /// Added in v1.0.2 (Phase 3.1); nil in older backups.
+    var circuitID: String?
+    var circuitLayoutID: String?
+    var circuitLengthMeters: Double?
+    var usageManualOverride: Bool?
     var sessions: [TrackSessionBackupDTO]
 }
 
@@ -278,6 +306,9 @@ struct TrackSessionBackupDTO: Codable, Sendable, Equatable {
     var countedAsHeatCycle: Bool
     var riderFeedback: String?
     var setupDeltaNotes: String?
+    /// Added in v1.0.2 (Phase 3.1); nil in older backups.
+    var lapCount: Int?
+    var durationMinutes: Int?
 }
 
 struct VehicleSetupBackupDTO: Codable, Sendable, Equatable {
@@ -351,7 +382,7 @@ struct BackupPreview: Sendable, Equatable {
     let totalMediaBytes: Int
 }
 
-/// Versioned `.zip` export, preview validation, and atomic replace-all restore manager covering all 11 SwiftData models.
+/// Versioned `.zip` export, preview validation, and atomic replace-all restore manager covering all 13 SwiftData models.
 enum BackupManager: Sendable {
     static let currentSchemaVersion = 1
     static let databaseEntryPath = "database.json"
@@ -369,7 +400,7 @@ enum BackupManager: Sendable {
 
     // MARK: - Export
 
-    /// Exports all 11 SwiftData models, preferences, and `LocalMediaStore` files into an in-memory `.zip` archive.
+    /// Exports all 13 SwiftData models, preferences, and `LocalMediaStore` files into an in-memory `.zip` archive.
     @MainActor
     static func exportBackupData(
         from modelContext: ModelContext,
@@ -695,6 +726,10 @@ enum BackupManager: Sendable {
                             logisticsCost: day.logisticsCost,
                             multiplierApplied: day.multiplierApplied,
                             notes: day.notes,
+                            circuitID: day.circuitID,
+                            circuitLayoutID: day.circuitLayoutID,
+                            circuitLengthMeters: day.circuitLengthMeters,
+                            usageManualOverride: day.usageManualOverride,
                             sessions: day.sessions
                                 .sorted { lhs, rhs in
                                     if lhs.sessionNumber != rhs.sessionNumber {
@@ -717,7 +752,9 @@ enum BackupManager: Sendable {
                                         manualBestLapSeconds: session.manualBestLapSeconds,
                                         countedAsHeatCycle: session.countedAsHeatCycle,
                                         riderFeedback: session.riderFeedback,
-                                        setupDeltaNotes: session.setupDeltaNotes
+                                        setupDeltaNotes: session.setupDeltaNotes,
+                                        lapCount: session.lapCount,
+                                        durationMinutes: session.durationMinutes
                                     )
                                 }
                         )
@@ -809,13 +846,51 @@ enum BackupManager: Sendable {
                 )
             }
 
+        let userCircuitDTOs = try modelContext.fetch(FetchDescriptor<UserCircuit>())
+            .sorted { lhs, rhs in
+                if lhs.createdAt != rhs.createdAt {
+                    return lhs.createdAt < rhs.createdAt
+                }
+                return lhs.id.uuidString < rhs.id.uuidString
+            }
+            .map { circuit in
+                UserCircuitBackupDTO(
+                    id: circuit.id,
+                    presetID: circuit.presetID,
+                    name: circuit.name,
+                    locality: circuit.locality,
+                    province: circuit.province,
+                    regionKey: circuit.regionKey,
+                    website: circuit.website,
+                    createdAt: circuit.createdAt,
+                    updatedAt: circuit.updatedAt,
+                    layouts: circuit.layouts
+                        .sorted { lhs, rhs in
+                            if lhs.sortOrder != rhs.sortOrder {
+                                return lhs.sortOrder < rhs.sortOrder
+                            }
+                            return lhs.layoutID < rhs.layoutID
+                        }
+                        .map { layout in
+                            UserCircuitLayoutBackupDTO(
+                                id: layout.id,
+                                layoutID: layout.layoutID,
+                                name: layout.name,
+                                lengthMeters: layout.lengthMeters,
+                                sortOrder: layout.sortOrder
+                            )
+                        }
+                )
+            }
+
         return BackupDatabaseDTO(
             schemaVersion: currentSchemaVersion,
             appVersion: appVersion,
             exportedAt: now,
             preferences: BackupPreferencesDTO.capture(defaultsSuiteName: defaultsSuiteName),
             vehicles: vehicleDTOs,
-            mediaAttachments: attachments
+            mediaAttachments: attachments,
+            userCircuits: userCircuitDTOs
         )
     }
 
@@ -1094,7 +1169,11 @@ enum BackupManager: Sendable {
                     registrationCost: dayDTO.registrationCost,
                     logisticsCost: dayDTO.logisticsCost,
                     multiplierApplied: dayDTO.multiplierApplied,
-                    notes: dayDTO.notes
+                    notes: dayDTO.notes,
+                    circuitID: dayDTO.circuitID,
+                    circuitLayoutID: dayDTO.circuitLayoutID,
+                    circuitLengthMeters: dayDTO.circuitLengthMeters,
+                    usageManualOverride: dayDTO.usageManualOverride ?? false
                 )
                 modelContext.insert(trackDay)
                 if !vehicle.trackDays.contains(where: { $0.id == trackDay.id }) {
@@ -1114,7 +1193,9 @@ enum BackupManager: Sendable {
                         manualBestLapSeconds: sessionDTO.manualBestLapSeconds,
                         countedAsHeatCycle: sessionDTO.countedAsHeatCycle,
                         riderFeedback: sessionDTO.riderFeedback,
-                        setupDeltaNotes: sessionDTO.setupDeltaNotes
+                        setupDeltaNotes: sessionDTO.setupDeltaNotes,
+                        lapCount: sessionDTO.lapCount,
+                        durationMinutes: sessionDTO.durationMinutes
                     )
                     modelContext.insert(session)
                     trackSessionByID[session.id] = session
@@ -1210,6 +1291,39 @@ enum BackupManager: Sendable {
             }
             if let ownerTrackSession, !ownerTrackSession.attachments.contains(where: { $0.id == attachment.id }) {
                 ownerTrackSession.attachments.append(attachment)
+            }
+        }
+
+        // Backups from before Phase 3.1 carry no circuit list: keep the circuits already on the phone.
+        if let userCircuits = database.userCircuits {
+            try deleteAllInstances(of: UserCircuit.self, in: modelContext)
+            for circuitDTO in userCircuits {
+                let circuit = UserCircuit(
+                    id: circuitDTO.id,
+                    presetID: circuitDTO.presetID,
+                    name: circuitDTO.name,
+                    locality: circuitDTO.locality,
+                    province: circuitDTO.province,
+                    regionKey: circuitDTO.regionKey,
+                    website: circuitDTO.website,
+                    createdAt: circuitDTO.createdAt,
+                    updatedAt: circuitDTO.updatedAt
+                )
+                modelContext.insert(circuit)
+                for layoutDTO in circuitDTO.layouts {
+                    let layout = UserCircuitLayout(
+                        id: layoutDTO.id,
+                        circuit: circuit,
+                        layoutID: layoutDTO.layoutID,
+                        name: layoutDTO.name,
+                        lengthMeters: layoutDTO.lengthMeters,
+                        sortOrder: layoutDTO.sortOrder
+                    )
+                    modelContext.insert(layout)
+                    if !circuit.layouts.contains(where: { $0.id == layout.id }) {
+                        circuit.layouts.append(layout)
+                    }
+                }
             }
         }
     }
