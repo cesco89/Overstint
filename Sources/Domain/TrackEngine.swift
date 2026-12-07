@@ -1183,3 +1183,87 @@ extension TrackEngine {
         return lines.joined(separator: "\n")
     }
 }
+
+// MARK: - Usage from Laps and Minutes (Phase 3.1)
+
+extension TrackEngine {
+    static let metersPerMile: Double = 1609.344
+    static let lapCountRange: ClosedRange<Int> = 0...200
+    static let sessionMinutesRange: ClosedRange<Int> = 1...600
+
+    /// Sum of positive lap counts; nil entries count 0.
+    static func totalLaps(_ lapCounts: [Int?]) -> Int {
+        lapCounts.reduce(0) { $0 + max(0, $1 ?? 0) }
+    }
+
+    /// Sum of positive minutes; nil entries count 0.
+    static func totalMinutes(_ minutes: [Int?]) -> Int {
+        minutes.reduce(0) { $0 + max(0, $1 ?? 0) }
+    }
+
+    /// Distance in km; nil when the length is nil, not finite or <= 0. 0 laps -> 0.
+    static func distanceKm(lengthMeters: Double?, totalLaps: Int) -> Double? {
+        guard let lengthMeters, lengthMeters.isFinite, lengthMeters > 0 else { return nil }
+        return lengthMeters / 1000.0 * Double(max(0, totalLaps))
+    }
+
+    /// Usage in the vehicle unit, or nil when it cannot be computed:
+    /// .kilometers -> distanceKm; .miles -> distanceKm * 1000 / metersPerMile;
+    /// .hours -> totalMinutes / 60, nil when no session has minutes; .cycles -> nil.
+    static func computedTrackUsage(
+        unit: UsageUnit,
+        lengthMeters: Double?,
+        lapCounts: [Int?],
+        durationMinutes: [Int?]
+    ) -> Double? {
+        switch unit {
+        case .kilometers:
+            return distanceKm(lengthMeters: lengthMeters, totalLaps: totalLaps(lapCounts))
+        case .miles:
+            guard let km = distanceKm(lengthMeters: lengthMeters, totalLaps: totalLaps(lapCounts)) else { return nil }
+            return km * 1000.0 / metersPerMile
+        case .hours:
+            let minutes = totalMinutes(durationMinutes)
+            guard minutes > 0 else { return nil }
+            return Double(minutes) / 60.0
+        case .cycles:
+            return nil
+        }
+    }
+
+    /// "8" -> 8; "" -> nil (valid, not entered); returns (value, isValid). Digits only, inside lapCountRange.
+    static func parseLapCount(_ text: String) -> (value: Int?, isValid: Bool) {
+        parseWholeNumber(text, range: lapCountRange)
+    }
+
+    /// Same for minutes inside sessionMinutesRange.
+    static func parseSessionMinutes(_ text: String) -> (value: Int?, isValid: Bool) {
+        parseWholeNumber(text, range: sessionMinutesRange)
+    }
+
+    private static func parseWholeNumber(_ text: String, range: ClosedRange<Int>) -> (value: Int?, isValid: Bool) {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return (nil, true) }
+        guard trimmed.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
+              let value = Int(trimmed),
+              range.contains(value) else { return (nil, false) }
+        return (value, true)
+    }
+
+    /// Writes the computed usage into `trackDay.trackUsageAmount` when the day is not applied, not in manual mode and a value
+    /// can be computed. Returns true when the stored value changed. Never touches counters or wear (Apply does).
+    /// Known limit: for hour vehicles, removing every minute value leaves the last computed value (nil = cannot compute).
+    @MainActor
+    static func refreshComputedTrackUsage(_ trackDay: TrackDay, unit: UsageUnit) -> Bool {
+        guard !trackDay.multiplierApplied, !trackDay.usageManualOverride else { return false }
+        guard let usage = computedTrackUsage(
+            unit: unit,
+            lengthMeters: trackDay.circuitLengthMeters,
+            lapCounts: trackDay.sessions.map(\.lapCount),
+            durationMinutes: trackDay.sessions.map(\.durationMinutes)
+        ) else { return false }
+        guard abs(usage - trackDay.trackUsageAmount) > 1e-12 else { return false }
+        trackDay.trackUsageAmount = usage
+        return true
+    }
+}
