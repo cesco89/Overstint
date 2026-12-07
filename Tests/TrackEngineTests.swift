@@ -1778,4 +1778,62 @@ struct TrackEngineTests {
         #expect(oil.lastResetDate == friday)
         #expect(abs(oil.lastResetCounter - 10_000) < 1e-9)
     }
+
+    @MainActor
+    @Test("Delete dialog shows the amount subtract removes (V12-L4)")
+    func deleteDialogShowsCounterReduction() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(
+            name: "R6 Track",
+            type: .motorcycle,
+            trackUsageMode: .trackOnly,
+            usageUnit: .hours,
+            currentCounter: 2
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 10, lastResetCounter: 0,
+            lastResetDate: Date(timeIntervalSince1970: 1_770_000_000), trackWearMultiplier: 2.0
+        )
+        context.insert(tyre)
+        vehicle.components = [tyre]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Mugello",
+            date: Date(timeIntervalSince1970: 1_780_000_000),
+            trackUsageAmount: 1.5
+        )
+        vehicle.trackDays.append(day)
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 3.5) < 1e-9)
+        try context.save()
+
+        let oneHour = OverstintFormatters.counter(1, unit: .hours, language: .it)
+        let dayUsage = OverstintFormatters.counter(1.5, unit: .hours, language: .it)
+
+        vehicle.currentCounter = 1
+        let clamped = TrackHubView.deleteDayMessage(for: day, vehicle: vehicle, language: .it)
+        #expect(clamped.contains(dayUsage))
+        #expect(clamped.contains("solo " + oneHour))
+
+        vehicle.currentCounter = 3.5
+        let normal = TrackHubView.deleteDayMessage(for: day, vehicle: vehicle, language: .it)
+        let normalSentence = L10n.format("track.hub.delete_day.applied_message_format", language: .it, dayUsage)
+        #expect(normal.contains(normalSentence))
+        #expect(!normal.contains("solo " + oneHour))
+
+        let notApplied = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Misano",
+            date: Date(timeIntervalSince1970: 1_781_000_000),
+            trackUsageAmount: 0.8
+        )
+        vehicle.trackDays.append(notApplied)
+        try context.save()
+        let notAppliedMessage = TrackHubView.deleteDayMessage(for: notApplied, vehicle: vehicle, language: .it)
+        #expect(!notAppliedMessage.contains(OverstintFormatters.counter(0.8, unit: .hours, language: .it)))
+        #expect(!notAppliedMessage.contains(dayUsage))
+    }
 }

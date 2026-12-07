@@ -187,7 +187,7 @@ struct TrackHubView: View {
                 trackDayPendingDeletion = nil
             }
         } message: { trackDay in
-            Text(deleteDayMessage(for: trackDay))
+            Text(Self.deleteDayMessage(for: trackDay, vehicle: vehicle, language: activeLanguage))
         }
         .alert(
             L10n.string("track.hub.error_title", language: activeLanguage),
@@ -844,25 +844,37 @@ struct TrackHubView: View {
 
     // MARK: - Deletion & Helpers
 
-    private func deleteDayMessage(for trackDay: TrackDay) -> String {
+    /// Delete dialog text. With undo data the amount is what "subtract" removes from the counter: min(usage, counter) (V12-L4).
+    /// When the counter is now lower than the day's usage, the message names both amounts (clamped case).
+    static func deleteDayMessage(for trackDay: TrackDay, vehicle: Vehicle, language: AppLanguage) -> String {
         var message = L10n.format(
             "track.hub.delete_day.confirm_message_format",
-            language: activeLanguage,
+            language: language,
             trackDay.circuitName,
             Int64(trackDay.sessions.count)
         )
         if let undo = TrackEngine.appliedUsageUndo(for: trackDay, vehicle: vehicle) {
-            let amount = OverstintFormatters.counter(
-                trackDay.trackUsageAmount,
-                unit: vehicle.usageUnit,
-                language: activeLanguage
-            )
-            message += " " + L10n.format("track.hub.delete_day.applied_message_format", language: activeLanguage, amount)
+            let reduction = OverstintFormatters.counter(undo.counterReduction, unit: vehicle.usageUnit, language: language)
+            if undo.counterReduction < trackDay.trackUsageAmount {
+                let dayUsage = OverstintFormatters.counter(
+                    trackDay.trackUsageAmount,
+                    unit: vehicle.usageUnit,
+                    language: language
+                )
+                message += " " + L10n.format(
+                    "track.hub.delete_day.applied_clamped_message_format",
+                    language: language,
+                    dayUsage,
+                    reduction
+                )
+            } else {
+                message += " " + L10n.format("track.hub.delete_day.applied_message_format", language: language, reduction)
+            }
             if !undo.keptComponentIDs.isEmpty {
-                message += " " + L10n.string("track.hub.delete_day.kept_note", language: activeLanguage)
+                message += " " + L10n.string("track.hub.delete_day.kept_note", language: language)
             }
         } else if TrackEngine.isAppliedWithoutUndoData(trackDay) {
-            message += " " + L10n.string("track.hub.delete_day.legacy_note", language: activeLanguage)
+            message += " " + L10n.string("track.hub.delete_day.legacy_note", language: language)
         }
         return message
     }

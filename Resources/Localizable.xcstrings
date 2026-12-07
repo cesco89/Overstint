@@ -15787,6 +15787,24 @@
         }
       }
     },
+    "track.hub.delete_day.applied_clamped_message_format": {
+      "comment": "Delete dialog message for an applied track day when the counter is now lower than the day's usage; %1$@ is the day's usage with unit, %2$@ the amount that will be subtracted",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This track day added %1$@ to the vehicle counter and to component wear, but the counter is now lower: only %2$@ will be subtracted. Subtract it, or keep the current values?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa giornata ha aggiunto %1$@ al contatore del veicolo e all'usura dei componenti, ma ora il contatore è più basso: verranno sottratte solo %2$@. Vuoi sottrarre questo utilizzo o mantenere i valori attuali?"
+          }
+        }
+      }
+    },
     "track.hub.delete_day.applied_message_format": {
       "comment": "Delete dialog message for an applied track day; %@ is the usage amount with unit",
       "extractionState": "manual",

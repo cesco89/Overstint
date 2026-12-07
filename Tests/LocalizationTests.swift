@@ -1903,6 +1903,7 @@ struct LocalizationTests {
             "track.hub.delete_day.subtract_usage",
             "track.hub.delete_day.keep_usage",
             "track.hub.delete_day.applied_message_format",
+            "track.hub.delete_day.applied_clamped_message_format",
             "track.hub.delete_day.kept_note",
             "track.hub.delete_day.legacy_note",
             "track.day.form.add_to_circuits",
@@ -1918,5 +1919,14 @@ struct LocalizationTests {
             #expect(enValue != itValue)
         }
         #expect(L10n.format("track.hub.delete_day.applied_message_format", language: .it, bundle: .main, "101,4 km").contains("101,4 km"))
+        let clamped = L10n.format(
+            "track.hub.delete_day.applied_clamped_message_format",
+            language: .it,
+            bundle: .main,
+            "1,5 h",
+            "1 h"
+        )
+        #expect(clamped.contains("1,5 h"))
+        #expect(clamped.contains("solo 1 h"))
     }
 }
