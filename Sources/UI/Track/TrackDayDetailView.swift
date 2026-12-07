@@ -700,14 +700,12 @@ struct TrackDayDetailView: View {
                 unit: isMiles ? .miles : .kilometers,
                 language: activeLanguage
             )
-            let lapLengthNumber = (lengthMeters / 1000.0)
-                .formatted(.number.precision(.fractionLength(3)).locale(locale))
             Text(
                 L10n.format(
                     "track.day.distance_from_laps_format",
                     language: activeLanguage,
                     Int64(laps),
-                    "\(lapLengthNumber) km",
+                    circuitLengthText(lengthMeters, language: activeLanguage),
                     distanceText
                 )
             )
