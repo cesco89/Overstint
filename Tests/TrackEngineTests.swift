@@ -926,6 +926,52 @@ struct TrackEngineTests {
         #expect(zero == 0)
     }
 
+    @Test("Initial manual toggle (V-L1, Q4, legacy)")
+    func initialManualToggle() {
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: nil, usageAmount: 50, lapCounts: [8, 7], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: false, storedLengthMeters: nil, usageAmount: 80, lapCounts: [nil], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: nil, usageAmount: 50, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: false, storedLengthMeters: nil, usageAmount: 0, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .miles, storedOverride: true, storedLengthMeters: nil, usageAmount: 30, lapCounts: [5], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: 4226, usageAmount: 50, lapCounts: [8], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: false, storedLengthMeters: 4226, usageAmount: 50, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: 0, usageAmount: 50, lapCounts: [8], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 3, lapCounts: [], durationMinutes: [nil]
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 0.5, lapCounts: [], durationMinutes: [20, 10]
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: true, storedLengthMeters: nil, usageAmount: 0.5, lapCounts: [], durationMinutes: [20, 10]
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 0, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .cycles, storedOverride: false, storedLengthMeters: nil, usageAmount: 0, lapCounts: [], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .cycles, storedOverride: false, storedLengthMeters: nil, usageAmount: 12, lapCounts: [], durationMinutes: []
+        ))
+    }
+
     @Test("Parsing laps and minutes")
     func parsingLapsAndMinutes() {
         let eight = TrackEngine.parseLapCount("8")

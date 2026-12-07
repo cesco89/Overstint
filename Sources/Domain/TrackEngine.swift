@@ -1263,6 +1263,33 @@ extension TrackEngine {
         return true
     }
 
+    /// Initial state of the "manual usage" toggle when an existing, non-applied day is opened for editing.
+    /// km/mi without a valid stored length: a stored override was forced by the missing length (the toggle is hidden then),
+    /// so it is ignored; manual only when a typed value exists and no session has laps (V-L1, legacy km days).
+    /// km/mi with a length: the user's choice (Q4). Hours: the user's choice, or a typed value with no session minutes (legacy, M4).
+    /// Cycles: never computed.
+    static func initialManualUsage(
+        unit: UsageUnit,
+        storedOverride: Bool,
+        storedLengthMeters: Double?,
+        usageAmount: Double,
+        lapCounts: [Int?],
+        durationMinutes: [Int?]
+    ) -> Bool {
+        let hasTypedValue = usageAmount > 0
+        switch unit {
+        case .kilometers, .miles:
+            guard distanceKm(lengthMeters: storedLengthMeters, totalLaps: 0) != nil else {
+                return hasTypedValue && totalLaps(lapCounts) == 0
+            }
+            return storedOverride
+        case .hours:
+            return storedOverride || (hasTypedValue && totalMinutes(durationMinutes) == 0)
+        case .cycles:
+            return storedOverride || hasTypedValue
+        }
+    }
+
     /// Writes the computed usage into `trackDay.trackUsageAmount` when the day is not applied, not in manual mode and a value
     /// can be computed. Returns true when the stored value changed. Never touches counters or wear (Apply does).
     /// Known limit: for hour vehicles, removing every minute value leaves the last computed value (nil = cannot compute).

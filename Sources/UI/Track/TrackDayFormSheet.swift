@@ -738,9 +738,14 @@ struct TrackDayFormSheet: View {
                 : ""
             notes = existing.notes ?? ""
             applyWearOnSave = false
-            let storedComputed = computedUsage(lengthMeters: existing.circuitLengthMeters)
-            isManualUsage = existing.usageManualOverride
-                || (existing.trackUsageAmount > 0 && storedComputed == nil)
+            isManualUsage = TrackEngine.initialManualUsage(
+                unit: vehicle.usageUnit,
+                storedOverride: existing.usageManualOverride,
+                storedLengthMeters: existing.circuitLengthMeters,
+                usageAmount: existing.trackUsageAmount,
+                lapCounts: existing.sessions.map(\.lapCount),
+                durationMinutes: existing.sessions.map(\.durationMinutes)
+            )
         } else {
             isManualUsage = false
             if let activeID = vehicle.activeSetupID,
