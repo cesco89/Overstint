@@ -595,6 +595,7 @@ private struct SetupDetailEditorView: View {
     @State private var draft: SetupEditorDraft
     @State private var didSaveTrigger: Int = 0
     @State private var isShowingSagCalculator = false
+    @State private var isShowingCircuitPicker = false
     @State private var isShowingSaveError = false
     @State private var saveErrorMessage = ""
 
@@ -744,6 +745,11 @@ private struct SetupDetailEditorView: View {
         .sheet(isPresented: $isShowingSagCalculator) {
             SagCalculatorSheet()
         }
+        .sheet(isPresented: $isShowingCircuitPicker) {
+            CircuitPickerSheet(mode: .circuitOnly) { selection in
+                draft.circuitName = selection.displayName
+            }
+        }
         .alert(
             L10n.string("track.setup.error_title", language: activeLanguage),
             isPresented: $isShowingSaveError
@@ -789,6 +795,17 @@ private struct SetupDetailEditorView: View {
                         L10n.string("track.setup.editor.circuit_placeholder", language: activeLanguage),
                         text: $draft.circuitName
                     )
+
+                    Button {
+                        isShowingCircuitPicker = true
+                    } label: {
+                        Label(
+                            L10n.string("circuit.picker.choose_button", language: activeLanguage),
+                            systemImage: "list.bullet"
+                        )
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
 
                     if !suggestedCircuits.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
