@@ -3,8 +3,8 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Comprehensive single-vehicle management screen with segmented Wear, Logbook,
-/// Deadlines & Specs, and conditional Track & Setup tabs.
+/// Comprehensive single-vehicle management screen with icon segments for Wear, Logbook,
+/// Deadlines & Specs, and conditional Track & Setup tabs; the selected section name is shown below them.
 struct VehicleDetailView: View {
     enum VehicleDetailTab: String, CaseIterable, Hashable, Identifiable {
         case wear
@@ -20,6 +20,16 @@ struct VehicleDetailView: View {
             case .logbook: "vehicle.tab.logbook"
             case .deadlinesAndSpecs: "vehicle.tab.deadlines_specs"
             case .trackAndSetup: "vehicle.tab.track_setup"
+            }
+        }
+
+        /// Monochrome SF Symbol of the segment (Phase 4, Q1). The tab name stays the VoiceOver label.
+        var systemImage: String {
+            switch self {
+            case .wear: "wrench.adjustable"
+            case .logbook: "book.closed"
+            case .deadlinesAndSpecs: "calendar.badge.clock"
+            case .trackAndSetup: "flag.checkered"
             }
         }
     }
@@ -216,11 +226,17 @@ struct VehicleDetailView: View {
                     selection: $selectedTab
                 ) {
                     ForEach(availableTabs) { tab in
-                        Text(L10n.string(tab.localizationKey, language: activeLanguage))
+                        Image(systemName: tab.systemImage)
+                            .accessibilityLabel(Text(L10n.string(tab.localizationKey, language: activeLanguage)))
                             .tag(tab)
                     }
                 }
                 .pickerStyle(.segmented)
+
+                Text(L10n.string(selectedTab.localizationKey, language: activeLanguage))
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
 
                 switch selectedTab {
                 case .wear:
