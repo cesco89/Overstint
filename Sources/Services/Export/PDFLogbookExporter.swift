@@ -323,7 +323,7 @@ struct VehicleLogbookSnapshot: Sendable, Hashable {
         }
 
         let resolvedCurrency = normalizedNonEmpty(currencyCode)?.uppercased()
-            ?? OverstintFormatters.effectiveCurrencyCode(locale: L10n.locale(for: language))
+            ?? OverstintFormatters.effectiveCurrencyCode(locale: L10n.displayLocale(for: language))
 
         return VehicleLogbookSnapshot(
             vehicleName: vehicle.name,
@@ -1792,7 +1792,7 @@ enum PDFLogbookExporter: Sendable {
         OverstintFormatters.currency(
             amount,
             currencyCode: snapshot.currencyCode,
-            locale: L10n.locale(for: snapshot.language)
+            locale: L10n.displayLocale(for: snapshot.language)
         )
     }
 
@@ -1803,7 +1803,7 @@ enum PDFLogbookExporter: Sendable {
     ) -> String {
         date.formatted(
             Date.FormatStyle(date: style, time: .omitted)
-                .locale(L10n.locale(for: language))
+                .locale(L10n.displayLocale(for: language))
         )
     }
 

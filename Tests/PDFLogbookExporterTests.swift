@@ -394,7 +394,7 @@ struct PDFLogbookExporterTests {
 
         let page0Text = Self.normalizedPDFText(doc.page(at: 0)?.string)
         let fullText = Self.normalizedPDFText(doc.string)
-        let enLocale = L10n.locale(for: .en)
+        let enLocale = L10n.displayLocale(for: .en)
 
         #expect(page0Text.contains("Resale Dossier"))
         #expect(page0Text.contains("Ducati Panigale V2"))

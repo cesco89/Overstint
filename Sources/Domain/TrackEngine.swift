@@ -696,7 +696,7 @@ public enum TrackEngine: Sendable {
         let label = L10n.string(labelKey, language: language, bundle: bundle)
         let unit = L10n.string(unitKey, language: language, bundle: bundle)
         let noneText = L10n.string("common.none", language: language, bundle: bundle)
-        let locale = L10n.locale(for: language)
+        let locale = L10n.displayLocale(for: language)
 
         if let b = baseline, let t = target {
             let delta = t - b
