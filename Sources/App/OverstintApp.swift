@@ -22,7 +22,9 @@ struct OverstintApp: App {
             VehicleSetup.self,
             TrackChecklist.self,
             ChecklistItem.self,
-            MediaAttachment.self
+            MediaAttachment.self,
+            UserCircuit.self,
+            UserCircuitLayout.self
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {

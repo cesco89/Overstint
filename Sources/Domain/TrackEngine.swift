@@ -930,6 +930,7 @@ extension TrackEngine.TrackDaySummaryInput {
 extension TrackEngine {
     /// Applies a track day's real counter delta and component wear-multiplier bonus idempotently.
     /// Re-invoking on an already applied `TrackDay` (`multiplierApplied == true`) is a no-op.
+    /// Records undo data (log id, per-component bonus and last service date) used by subtractAppliedUsage.
     static func applyTrackDay(_ trackDay: TrackDay, to vehicle: Vehicle) {
         guard vehicle.trackUsageMode != .roadOnly else { return }
         guard !trackDay.multiplierApplied else { return }
@@ -944,7 +945,11 @@ extension TrackEngine {
                 note: trackDay.circuitName
             )
             vehicle.odometerLogs.append(odometerLog)
+            trackDay.appliedOdometerLogID = odometerLog.id
 
+            var appliedIDs: [UUID] = []
+            var appliedBonuses: [Double] = []
+            var appliedResetDates: [Date] = []
             for component in vehicle.components {
                 let extraWear = extraTrackWear(
                     trackUsageAmount: trackDay.trackUsageAmount,
@@ -956,7 +961,15 @@ extension TrackEngine {
                 if extraWear > 0 {
                     component.trackWearBonusUsage += extraWear
                 }
+                if !component.isPaused {
+                    appliedIDs.append(component.id)
+                    appliedBonuses.append(max(0, extraWear))
+                    appliedResetDates.append(component.lastResetDate)
+                }
             }
+            trackDay.appliedComponentIDs = appliedIDs
+            trackDay.appliedComponentBonuses = appliedBonuses
+            trackDay.appliedComponentResetDates = appliedResetDates
         }
 
         trackDay.multiplierApplied = true
@@ -1181,5 +1194,319 @@ extension TrackEngine {
         }
 
         return lines.joined(separator: "\n")
+    }
+}
+
+// MARK: - Usage from Laps and Minutes (Phase 3.1)
+
+extension TrackEngine {
+    static let metersPerMile: Double = 1609.344
+    static let lapCountRange: ClosedRange<Int> = 0...200
+    static let sessionMinutesRange: ClosedRange<Int> = 1...600
+
+    /// Sum of positive lap counts; nil entries count 0.
+    static func totalLaps(_ lapCounts: [Int?]) -> Int {
+        lapCounts.reduce(0) { $0 + max(0, $1 ?? 0) }
+    }
+
+    /// Sum of positive minutes; nil entries count 0.
+    static func totalMinutes(_ minutes: [Int?]) -> Int {
+        minutes.reduce(0) { $0 + max(0, $1 ?? 0) }
+    }
+
+    /// Distance in km; nil when the length is nil, not finite or <= 0. 0 laps -> 0.
+    static func distanceKm(lengthMeters: Double?, totalLaps: Int) -> Double? {
+        guard let lengthMeters, lengthMeters.isFinite, lengthMeters > 0 else { return nil }
+        return lengthMeters / 1000.0 * Double(max(0, totalLaps))
+    }
+
+    /// Usage in the vehicle unit, or nil when it cannot be computed:
+    /// .kilometers -> distanceKm; .miles -> distanceKm * 1000 / metersPerMile;
+    /// .hours -> totalMinutes / 60 (0 when no session has minutes, so removed minutes are not kept); .cycles -> nil.
+    static func computedTrackUsage(
+        unit: UsageUnit,
+        lengthMeters: Double?,
+        lapCounts: [Int?],
+        durationMinutes: [Int?]
+    ) -> Double? {
+        switch unit {
+        case .kilometers:
+            return distanceKm(lengthMeters: lengthMeters, totalLaps: totalLaps(lapCounts))
+        case .miles:
+            guard let km = distanceKm(lengthMeters: lengthMeters, totalLaps: totalLaps(lapCounts)) else { return nil }
+            return km * 1000.0 / metersPerMile
+        case .hours:
+            return Double(totalMinutes(durationMinutes)) / 60.0
+        case .cycles:
+            return nil
+        }
+    }
+
+    /// "8" -> 8; "" -> nil (valid, not entered); returns (value, isValid). Digits only, inside lapCountRange.
+    static func parseLapCount(_ text: String) -> (value: Int?, isValid: Bool) {
+        parseWholeNumber(text, range: lapCountRange)
+    }
+
+    /// Same for minutes inside sessionMinutesRange.
+    static func parseSessionMinutes(_ text: String) -> (value: Int?, isValid: Bool) {
+        parseWholeNumber(text, range: sessionMinutesRange)
+    }
+
+    private static func parseWholeNumber(_ text: String, range: ClosedRange<Int>) -> (value: Int?, isValid: Bool) {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return (nil, true) }
+        guard trimmed.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
+              let value = Int(trimmed),
+              range.contains(value) else { return (nil, false) }
+        return (value, true)
+    }
+
+    /// Legacy protection: a non-applied day that already has hand-typed usage but no session with laps or minutes yet
+    /// is switched to manual mode, so the first computed value never overwrites the typed amount. Call it BEFORE
+    /// saving or deleting a session. Returns true when the day was switched.
+    @MainActor
+    @discardableResult
+    static func protectManualUsageBeforeSessionChange(_ trackDay: TrackDay) -> Bool {
+        guard !trackDay.multiplierApplied, !trackDay.usageManualOverride, trackDay.trackUsageAmount > 0 else { return false }
+        let hasSessionUsage = trackDay.sessions.contains { $0.lapCount != nil || $0.durationMinutes != nil }
+        guard !hasSessionUsage else { return false }
+        trackDay.usageManualOverride = true
+        return true
+    }
+
+    /// Initial state of the "manual usage" toggle when an existing, non-applied day is opened for editing.
+    /// km/mi without a valid stored length: a stored override was forced by the missing length (the toggle is hidden then),
+    /// so it is ignored; manual only when a typed value exists and no session has laps (V-L1, legacy km days).
+    /// km/mi with a length: the user's choice (Q4). Hours: the user's choice, or a typed value with no session minutes (legacy, M4).
+    /// Cycles: never computed.
+    static func initialManualUsage(
+        unit: UsageUnit,
+        storedOverride: Bool,
+        storedLengthMeters: Double?,
+        usageAmount: Double,
+        lapCounts: [Int?],
+        durationMinutes: [Int?]
+    ) -> Bool {
+        let hasTypedValue = usageAmount > 0
+        switch unit {
+        case .kilometers, .miles:
+            guard distanceKm(lengthMeters: storedLengthMeters, totalLaps: 0) != nil else {
+                return hasTypedValue && totalLaps(lapCounts) == 0
+            }
+            return storedOverride
+        case .hours:
+            return storedOverride || (hasTypedValue && totalMinutes(durationMinutes) == 0)
+        case .cycles:
+            return storedOverride || hasTypedValue
+        }
+    }
+
+    /// Writes the computed usage into `trackDay.trackUsageAmount` when the day is not applied, not in manual mode and a value
+    /// can be computed. Returns true when the stored value changed. Never touches counters or wear (Apply does).
+    /// Legacy hand-typed days are protected by protectManualUsageBeforeSessionChange, which callers run before the change.
+    @MainActor
+    static func refreshComputedTrackUsage(_ trackDay: TrackDay, unit: UsageUnit) -> Bool {
+        guard !trackDay.multiplierApplied, !trackDay.usageManualOverride else { return false }
+        guard let usage = computedTrackUsage(
+            unit: unit,
+            lengthMeters: trackDay.circuitLengthMeters,
+            lapCounts: trackDay.sessions.map(\.lapCount),
+            durationMinutes: trackDay.sessions.map(\.durationMinutes)
+        ) else { return false }
+        guard abs(usage - trackDay.trackUsageAmount) > 1e-12 else { return false }
+        trackDay.trackUsageAmount = usage
+        return true
+    }
+}
+
+// MARK: - Undo of Applied Usage on Delete (Phase 3.1, G1)
+
+extension TrackEngine {
+    /// Effect of "subtract" for a track day being deleted (read-only preview for the dialog and the delete).
+    struct AppliedUsageUndo: Sendable, Hashable {
+        /// Removed from the vehicle counter: min(trackUsageAmount, currentCounter), never negative.
+        let counterReduction: Double
+        /// In the Apply snapshot, last service date unchanged: lose what Apply added.
+        let subtractedComponentIDs: [UUID]
+        /// In the Apply snapshot, last service date changed after Apply to a calendar day before the track day (service or correction
+        /// recorded later but dated earlier): only the day's counter usage still in their wear is removed; bonus and heat cycles stay.
+        let servicedBeforeDayComponentIDs: [UUID]
+        /// Not paused and serviced or corrected on or after the day's date, or not in the snapshot (added later, paused at Apply): wear kept.
+        let keptComponentIDs: [UUID]
+    }
+
+    /// Applied day with usage and undo data (applied with v1.0.2 or later): the delete dialog offers the choice.
+    static func canSubtractAppliedUsage(_ trackDay: TrackDay) -> Bool {
+        trackDay.multiplierApplied
+            && trackDay.trackUsageAmount > 0
+            && trackDay.appliedOdometerLogID != nil
+            && trackDay.appliedComponentIDs.count == trackDay.appliedComponentBonuses.count
+            && trackDay.appliedComponentIDs.count == trackDay.appliedComponentResetDates.count
+    }
+
+    /// Applied day with usage but no undo data (applied before this update or restored from an older backup).
+    static func isAppliedWithoutUndoData(_ trackDay: TrackDay) -> Bool {
+        trackDay.multiplierApplied && trackDay.trackUsageAmount > 0 && !canSubtractAppliedUsage(trackDay)
+    }
+
+    /// nil when `canSubtractAppliedUsage` is false. Time-only components are never listed; paused components not lived are not listed.
+    /// A service on the same calendar day as the track day counts as after it (order inside the day unknown; keeping wear is the safe side).
+    static func appliedUsageUndo(for trackDay: TrackDay, vehicle: Vehicle, calendar: Calendar = .current) -> AppliedUsageUndo? {
+        guard canSubtractAppliedUsage(trackDay) else { return nil }
+        var snapshotDates: [UUID: Date] = [:]
+        for (id, date) in zip(trackDay.appliedComponentIDs, trackDay.appliedComponentResetDates) where snapshotDates[id] == nil {
+            snapshotDates[id] = date
+        }
+        let dayStart = calendar.startOfDay(for: trackDay.date)
+        var subtracted: [UUID] = []
+        var servicedBefore: [UUID] = []
+        var kept: [UUID] = []
+        for component in vehicle.components where component.triggerMode != .timeOnly {
+            if let date = snapshotDates[component.id] {
+                if component.lastResetDate == date {
+                    subtracted.append(component.id)
+                    continue
+                }
+                if calendar.startOfDay(for: component.lastResetDate) < dayStart {
+                    servicedBefore.append(component.id)
+                    continue
+                }
+            }
+            if !component.isPaused {
+                kept.append(component.id)
+            }
+        }
+        return AppliedUsageUndo(
+            counterReduction: min(trackDay.trackUsageAmount, max(0, vehicle.currentCounter)),
+            subtractedComponentIDs: subtracted,
+            servicedBeforeDayComponentIDs: servicedBefore,
+            keptComponentIDs: kept
+        )
+    }
+
+    /// "Subtract" (user choice, never automatic): lowers the counter and the wear added by Apply (rules in 13-PLAN.md Design).
+    /// Components unchanged since Apply keep their last service counter and date, so deleting that service can still restore their wear.
+    /// Not when the counter was lowered by hand below their last service counter: then they are re-based to the new counter (V13-L1).
+    /// Returns the Apply odometer log, already removed from `vehicle.odometerLogs`, for the caller to delete from its context;
+    /// nil when not found or when the day has no undo data (then nothing changes). Heat cycles are not touched.
+    @discardableResult
+    static func subtractAppliedUsage(
+        of trackDay: TrackDay,
+        from vehicle: Vehicle,
+        referenceDate: Date = .now,
+        calendar: Calendar = .current
+    ) -> OdometerLog? {
+        guard let undo = appliedUsageUndo(for: trackDay, vehicle: vehicle, calendar: calendar) else { return nil }
+        let oldCounter = vehicle.currentCounter
+        let reduction = undo.counterReduction
+        let newCounter = max(0, oldCounter - reduction)
+        var bonusByID: [UUID: Double] = [:]
+        for (id, bonus) in zip(trackDay.appliedComponentIDs, trackDay.appliedComponentBonuses) where bonusByID[id] == nil {
+            bonusByID[id] = bonus.isFinite ? max(0, bonus) : 0
+        }
+        let subtractedIDs = Set(undo.subtractedComponentIDs)
+        let keptIDs = Set(undo.keptComponentIDs)
+        let servicedBeforeIDs = Set(undo.servicedBeforeDayComponentIDs)
+        var counterAfterApply: Double?
+        if let logID = trackDay.appliedOdometerLogID,
+           let appliedLog = vehicle.odometerLogs.first(where: { $0.id == logID }) {
+            counterAfterApply = appliedLog.value
+        }
+        var targets: [(component: MaintenanceComponent, used: Double, bonus: Double)] = []
+        for component in vehicle.components {
+            // Counter above the last service holds the whole reduction (1e-6: float noise of Apply's addition). Otherwise the counter was
+            // lowered by hand below the last service: re-base, or the next road use would not be counted (V13-L1).
+            let coversReduction = oldCounter - component.lastResetCounter >= reduction - 1e-6
+            if subtractedIDs.contains(component.id) {
+                let storedBonus = bonusByID[component.id] ?? 0
+                let newBonus = max(0, component.trackWearBonusUsage - storedBonus)
+                if component.isPaused {
+                    // Paused after Apply: the day's counter usage is in the pause accumulator; lastResetCounter is not read while paused.
+                    component.accumulatedUsageBeforePause = max(0, component.accumulatedUsageBeforePause - reduction)
+                    component.trackWearBonusUsage = newBonus
+                } else if component.accumulatedUsageBeforePause <= 0, coversReduction {
+                    // Exact inverse of Apply: the counter part falls with the counter; last service counter and date stay (V12-L1).
+                    component.trackWearBonusUsage = newBonus
+                } else {
+                    let used = WearEngine.evaluate(
+                        component: component,
+                        currentCounter: oldCounter,
+                        usageUnit: vehicle.usageUnit,
+                        referenceDate: referenceDate
+                    ).effectiveUsage
+                    targets.append((component: component, used: max(0, used - reduction - storedBonus), bonus: newBonus))
+                }
+            } else if servicedBeforeIDs.contains(component.id) {
+                var dayUsage: Double = 0
+                if let counterAfterApply {
+                    dayUsage = min(reduction, max(0, counterAfterApply - component.lastResetCounter))
+                }
+                if !component.isPaused, component.accumulatedUsageBeforePause <= 0, dayUsage >= reduction, coversReduction {
+                    // Its wear holds the whole day: the counter drop removes it; last service counter and date stay.
+                    continue
+                }
+                let used = WearEngine.evaluate(
+                    component: component,
+                    currentCounter: oldCounter,
+                    usageUnit: vehicle.usageUnit,
+                    referenceDate: referenceDate
+                ).effectiveUsage
+                targets.append((component: component, used: max(0, used - dayUsage), bonus: component.trackWearBonusUsage))
+            } else if keptIDs.contains(component.id) {
+                let used = WearEngine.evaluate(
+                    component: component,
+                    currentCounter: oldCounter,
+                    usageUnit: vehicle.usageUnit,
+                    referenceDate: referenceDate
+                ).effectiveUsage
+                targets.append((component: component, used: used, bonus: component.trackWearBonusUsage))
+            }
+        }
+        vehicle.currentCounter = newCounter
+        for target in targets {
+            let state = ComponentWearBaseline.state(
+                used: target.used,
+                lastServiceDate: target.component.lastResetDate,
+                currentCounter: newCounter,
+                isPaused: target.component.isPaused,
+                existingTrackBonus: target.bonus,
+                referenceDate: max(referenceDate, target.component.lastResetDate)
+            )
+            ComponentWearBaseline.apply(state, to: target.component)
+        }
+        guard let logID = trackDay.appliedOdometerLogID,
+              let log = vehicle.odometerLogs.first(where: { $0.id == logID }) else {
+            return nil
+        }
+        vehicle.odometerLogs.removeAll { $0.id == logID }
+        return log
+    }
+
+    /// Changes made when a track day is deleted, before the caller removes it: heat cycles of its counted sessions and,
+    /// only when the user chose it, the applied usage (D2). Returns the odometer log the caller must delete from its context.
+    /// Heat cycles are not reverted on components serviced or corrected after Apply (their count was reset or rewritten).
+    @discardableResult
+    static func prepareTrackDayDeletion(
+        _ trackDay: TrackDay,
+        vehicle: Vehicle,
+        subtractingUsage: Bool,
+        calendar: Calendar = .current
+    ) -> OdometerLog? {
+        let countedSessions = trackDay.sessions.filter(\.countedAsHeatCycle).count
+        guard canSubtractAppliedUsage(trackDay) else {
+            for _ in 0..<countedSessions {
+                revertHeatCycleIfNeeded(countedAsHeatCycle: true, from: vehicle.components)
+            }
+            return nil
+        }
+        guard subtractingUsage else { return nil }
+        let undo = appliedUsageUndo(for: trackDay, vehicle: vehicle, calendar: calendar)
+        var excludedIDs = Set(undo?.keptComponentIDs ?? [])
+        excludedIDs.formUnion(undo?.servicedBeforeDayComponentIDs ?? [])
+        let heatCycleComponents = vehicle.components.filter { !excludedIDs.contains($0.id) }
+        for _ in 0..<countedSessions {
+            revertHeatCycleIfNeeded(countedAsHeatCycle: true, from: heatCycleComponents)
+        }
+        return subtractAppliedUsage(of: trackDay, from: vehicle, calendar: calendar)
     }
 }

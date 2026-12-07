@@ -1,0 +1,328 @@
+{
+  "formatVersion": 1,
+  "catalogRevision": 1,
+  "circuits": [
+    {
+      "id": "monza",
+      "shortName": "Monza",
+      "name": "Autodromo Nazionale Monza",
+      "locality": "Monza",
+      "province": "MB",
+      "regionKey": "region.it.lombardia",
+      "layouts": [
+        {
+          "id": "gp",
+          "labelKey": "circuit.layout.gp",
+          "lengthMeters": 5793
+        },
+        {
+          "id": "junior",
+          "labelKey": "circuit.layout.junior",
+          "lengthMeters": 2405
+        }
+      ],
+      "officialSite": "https://www.monzanet.it",
+      "sourceURLs": [
+        "https://www.monzanet.it/en/?p=4265",
+        "https://www.monzanet.it/wp-content/uploads/2023/05/2023_Brochure_Experience_Monza_compressed.pdf",
+        "https://www.formula1.com/en/information.italy-autodromo-nazionale-monza.FiJN1jnQlRLeHqOxIt13m.html",
+        "https://en.wikipedia.org/wiki/Monza_Circuit"
+      ]
+    },
+    {
+      "id": "mugello",
+      "shortName": "Mugello",
+      "name": "Autodromo Internazionale del Mugello",
+      "locality": "Scarperia e San Piero",
+      "province": "FI",
+      "regionKey": "region.it.toscana",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 5245
+        }
+      ],
+      "officialSite": "https://www.mugellocircuit.com",
+      "sourceURLs": [
+        "https://www.ferrari.com/en-EN/corse-clienti/mugello",
+        "https://en.wikipedia.org/wiki/Mugello_Circuit",
+        "https://www.motogp.com/en/event/Italy"
+      ]
+    },
+    {
+      "id": "imola",
+      "shortName": "Imola",
+      "name": "Autodromo Internazionale Enzo e Dino Ferrari",
+      "locality": "Imola",
+      "province": "BO",
+      "regionKey": "region.it.emilia_romagna",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 4909
+        }
+      ],
+      "officialSite": "https://www.autodromoimola.it",
+      "sourceURLs": [
+        "https://www.formula1.com/en/racing/2021/EmiliaRomagna/Circuit.html",
+        "https://en.wikipedia.org/wiki/Imola_Circuit",
+        "https://www.alvolante.it/formula1/campionato/2025/circuito/autodromo-enzo-e-dino-ferrari-0"
+      ]
+    },
+    {
+      "id": "misano",
+      "shortName": "Misano",
+      "name": "Misano World Circuit Marco Simoncelli",
+      "locality": "Misano Adriatico",
+      "province": "RN",
+      "regionKey": "region.it.emilia_romagna",
+      "layouts": [
+        {
+          "id": "gp",
+          "labelKey": "circuit.layout.gp",
+          "lengthMeters": 4226
+        }
+      ],
+      "officialSite": "https://www.misanocircuit.com",
+      "sourceURLs": [
+        "https://www.ferrari.com/en-BE/corse-clienti/misano",
+        "https://www.motogp.com/en/event/San+Marino",
+        "https://en.wikipedia.org/wiki/Misano_Circuit"
+      ]
+    },
+    {
+      "id": "vallelunga",
+      "shortName": "Vallelunga",
+      "name": "Autodromo di Vallelunga \"Piero Taruffi\"",
+      "locality": "Campagnano di Roma",
+      "province": "RM",
+      "regionKey": "region.it.lazio",
+      "layouts": [
+        {
+          "id": "full_car",
+          "labelKey": "circuit.layout.full_car",
+          "lengthMeters": 4085
+        },
+        {
+          "id": "full_moto",
+          "labelKey": "circuit.layout.full_moto",
+          "lengthMeters": 4110
+        },
+        {
+          "id": "club",
+          "labelKey": "circuit.layout.club",
+          "lengthMeters": 1746
+        }
+      ],
+      "officialSite": "https://www.vallelunga.it",
+      "sourceURLs": [
+        "https://motorsport.vallelunga.it/wp-content/uploads/sites/3/2024/07/Tech-sheet_2025.pdf",
+        "https://www.motorbox.com/auto/sport/news/campionato-gt-italiano-2017-circuito-vallelunga",
+        "https://www.racingcircuits.info/europe/italy/vallelunga.html",
+        "https://en.wikipedia.org/wiki/Vallelunga_Circuit"
+      ]
+    },
+    {
+      "id": "franciacorta",
+      "shortName": "Franciacorta",
+      "name": "Autodromo di Franciacorta",
+      "locality": "Castrezzato",
+      "province": "BS",
+      "regionKey": "region.it.lombardia",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 2519
+        },
+        {
+          "id": "short",
+          "labelKey": "circuit.layout.short",
+          "lengthMeters": 1683
+        }
+      ],
+      "officialSite": "https://www.porsche-franciacorta.it",
+      "sourceURLs": [
+        "https://newsroom.porsche.com/christophorus/it/2021/401/porsche-italia-experience-center-franciacorta.html",
+        "https://en.wikipedia.org/wiki/Autodromo_di_Franciacorta",
+        "https://www.racingcircuits.info/europe/italy/franciacorta.html"
+      ]
+    },
+    {
+      "id": "cremona",
+      "shortName": "Cremona",
+      "name": "Cremona Circuit",
+      "locality": "San Martino del Lago",
+      "province": "CR",
+      "regionKey": "region.it.lombardia",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 3768
+        }
+      ],
+      "officialSite": "https://cremonacircuit.it",
+      "sourceURLs": [
+        "https://cremonacircuit.it/wp-content/uploads/2024/04/1-CS-CREMONA-CIRCUIT.pdf",
+        "https://en.wikipedia.org/wiki/Cremona_Circuit",
+        "https://51gt3.com/en/track/cremona-circuit"
+      ]
+    },
+    {
+      "id": "magione",
+      "shortName": "Magione",
+      "name": "Autodromo dell'Umbria",
+      "locality": "Magione",
+      "province": "PG",
+      "regionKey": "region.it.umbria",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 2507
+        }
+      ],
+      "officialSite": "https://www.autodromomagione.com",
+      "sourceURLs": [
+        "https://en.wikipedia.org/wiki/Autodromo_dell%27Umbria",
+        "https://freedome.it/guida-sportiva/magione/",
+        "https://www.racingcircuits.info/europe/italy/magione.html"
+      ]
+    },
+    {
+      "id": "varano",
+      "shortName": "Varano",
+      "name": "Autodromo Riccardo Paletti",
+      "locality": "Varano de' Melegari",
+      "province": "PR",
+      "regionKey": "region.it.emilia_romagna",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 2350
+        },
+        {
+          "id": "short",
+          "labelKey": "circuit.layout.short",
+          "lengthMeters": 1640
+        }
+      ],
+      "officialSite": "https://www.autodromovarano.it",
+      "sourceURLs": [
+        "https://www.autodromovarano.it/track/?lang=en",
+        "https://www.autodromovarano.it/history/?lang=en",
+        "https://51gt3.com/en/track/Autodromo-Riccardo-Paletti"
+      ]
+    },
+    {
+      "id": "tazio_nuvolari",
+      "shortName": "Tazio Nuvolari",
+      "name": "Circuito Tazio Nuvolari",
+      "locality": "Cervesina",
+      "province": "PV",
+      "regionKey": "region.it.lombardia",
+      "layouts": [
+        {
+          "id": "standard",
+          "labelKey": "circuit.layout.standard",
+          "lengthMeters": 2805
+        },
+        {
+          "id": "extended",
+          "labelKey": "circuit.layout.extended",
+          "lengthMeters": 5260
+        }
+      ],
+      "officialSite": "https://www.circuitotazionuvolari.it",
+      "sourceURLs": [
+        "https://www.in-lombardia.it/en/circuito-tazio-nuvolari",
+        "https://pistenclub.de/en/news/pistenclub-news/new-track-layout-at-the-tazio-nuvolari-circuit-from-may",
+        "https://lapmeta.com/es/track/variation/361",
+        "https://lapmeta.com/pt/track/variation/671",
+        "https://freedome.it/guida-sportiva/circuito-tazio-nuvolari/"
+      ]
+    },
+    {
+      "id": "binetto",
+      "shortName": "Binetto",
+      "name": "Autodromo del Levante",
+      "locality": "Binetto",
+      "province": "BA",
+      "regionKey": "region.it.puglia",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 1577
+        }
+      ],
+      "sourceURLs": [
+        "https://www.racingcircuits.info/europe/italy/binetto.html",
+        "https://en.wikipedia.org/wiki/Autodromo_del_Levante",
+        "https://app-cdn.sportity.com/d35a9bca-1b14-42d4-a11a-0f029c08f3dc/5eda771e-33a9-42bf-9bfe-dace28737897_Briefing%20AUTO%2025.pdf"
+      ]
+    },
+    {
+      "id": "pergusa",
+      "shortName": "Pergusa",
+      "name": "Autodromo di Pergusa",
+      "locality": "Enna",
+      "province": "EN",
+      "regionKey": "region.it.sicilia",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 4950
+        }
+      ],
+      "sourceURLs": [
+        "https://en.wikipedia.org/wiki/Autodromo_di_Pergusa",
+        "https://www.24hseries.com/circuits/pergusa"
+      ]
+    },
+    {
+      "id": "mores",
+      "shortName": "Mores",
+      "name": "Autodromo di Sardegna \"Franco di Suni\"",
+      "locality": "Mores",
+      "province": "SS",
+      "regionKey": "region.it.sardegna",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 1650
+        }
+      ],
+      "officialSite": "https://www.autodromosardegna.net",
+      "sourceURLs": [
+        "https://en.wikipedia.org/wiki/Autodromo_di_Mores",
+        "https://freedome.it/attivita/guida-sportiva-autodromo-franco-di-suni-mores-sardegna/"
+      ]
+    },
+    {
+      "id": "castelletto",
+      "shortName": "Castelletto",
+      "name": "Autodromo di Castelletto di Branduzzo",
+      "locality": "Castelletto di Branduzzo",
+      "province": "PV",
+      "regionKey": "region.it.lombardia",
+      "layouts": [
+        {
+          "id": "full",
+          "labelKey": "circuit.layout.full",
+          "lengthMeters": 1900
+        }
+      ],
+      "sourceURLs": [
+        "https://www.oasport.it/2017/02/il-circuito-di-castelletto-apre-le-porte-a-chi-ama-la-velocita/",
+        "https://www.italia.it/pt/lombardia/pavia/castelletto-di-branduzzo/motodromo-de-castelletto-di-branduzzo"
+      ]
+    }
+  ]
+}

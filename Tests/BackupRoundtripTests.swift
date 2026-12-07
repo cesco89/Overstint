@@ -46,7 +46,9 @@ struct BackupRoundtripTests {
             VehicleSetup.self,
             TrackChecklist.self,
             ChecklistItem.self,
-            MediaAttachment.self
+            MediaAttachment.self,
+            UserCircuit.self,
+            UserCircuitLayout.self
         ])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [configuration])
@@ -1236,5 +1238,387 @@ struct BackupRoundtripTests {
         let decodedChecked = try JSONDecoder().decode(ServiceLogBackupDTO.self, from: checkedData)
         #expect(decodedChecked == checkedCurrent)
         #expect(decodedChecked.checkedComponentIDs == [componentID])
+    }
+
+    @MainActor
+    @Test("Circuit, lap, minutes and user circuit data round-trip through a backup")
+    func circuitLapAndUserCircuitRoundtrip() async throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (mediaStore, tempMediaDir) = Self.makeIsolatedMediaStore()
+        let suiteName = "com.local.overstint.tests.backup.circuits.\(UUID().uuidString)"
+        defer {
+            try? FileManager.default.removeItem(at: tempMediaDir)
+            UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        }
+
+        let dayDate = try Self.makeDate(year: 2026, month: 7, day: 4)
+        let exportDate = try Self.makeDate(year: 2026, month: 7, day: 5, hour: 9, minute: 0)
+        let createdFirst = try Self.makeDate(year: 2026, month: 5, day: 1)
+        let createdSecond = try Self.makeDate(year: 2026, month: 5, day: 2)
+        let createdThird = try Self.makeDate(year: 2026, month: 5, day: 3)
+
+        let vehicle = Vehicle(name: "Yamaha R6", type: .motorcycle, usageUnit: .kilometers, currentCounter: 1_000)
+        context.insert(vehicle)
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Misano",
+            date: dayDate,
+            trackUsageAmount: 120,
+            circuitID: "misano",
+            circuitLayoutID: "gp",
+            circuitLengthMeters: 4226,
+            usageManualOverride: true
+        )
+        context.insert(day)
+        vehicle.trackDays = [day]
+        let session = TrackSession(trackDay: day, sessionNumber: 1, lapCount: 8, durationMinutes: 20)
+        context.insert(session)
+        day.sessions = [session]
+
+        let vallelunga = UserCircuit(
+            presetID: "vallelunga", website: nil, createdAt: createdFirst, updatedAt: createdFirst
+        )
+        context.insert(vallelunga)
+        let clubLayout = UserCircuitLayout(circuit: vallelunga, layoutID: "club", lengthMeters: 1750)
+        context.insert(clubLayout)
+        vallelunga.layouts = [clubLayout]
+
+        let pergusa = UserCircuit(
+            presetID: "pergusa",
+            website: "https://pergusa.example.org",
+            createdAt: createdSecond,
+            updatedAt: createdSecond
+        )
+        context.insert(pergusa)
+
+        let custom = UserCircuit(
+            name: "Pista Test",
+            locality: "Testville",
+            province: "TS",
+            regionKey: "lombardia",
+            website: "http://pista-test.example.it",
+            createdAt: createdThird,
+            updatedAt: createdThird
+        )
+        context.insert(custom)
+        let longLayout = UserCircuitLayout(circuit: custom, layoutID: UUID().uuidString, name: "Long", lengthMeters: 1200, sortOrder: 0)
+        let shortLayout = UserCircuitLayout(circuit: custom, layoutID: UUID().uuidString, name: "Short", lengthMeters: 900, sortOrder: 1)
+        context.insert(longLayout)
+        context.insert(shortLayout)
+        custom.layouts = [shortLayout, longLayout]
+        try context.save()
+
+        let data = try await BackupManager.exportBackupData(
+            from: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName,
+            appVersion: "1.0.2",
+            now: exportDate
+        )
+        let entries = try ZipArchive.decode(data: data)
+        let databaseData = try #require(entries[BackupManager.databaseEntryPath])
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let exported = try decoder.decode(BackupDatabaseDTO.self, from: databaseData)
+        #expect(exported.schemaVersion == 1)
+        #expect(exported.userCircuits?.count == 3)
+
+        for circuit in try context.fetch(FetchDescriptor<UserCircuit>()) {
+            context.delete(circuit)
+        }
+        try BackupManager.deleteAllModels(in: context)
+        try context.save()
+        #expect(try context.fetch(FetchDescriptor<UserCircuit>()).isEmpty)
+
+        _ = try await BackupManager.restoreBackup(
+            data: data,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+
+        let restoredDay = try #require(try context.fetch(FetchDescriptor<TrackDay>()).first)
+        #expect(restoredDay.circuitID == "misano")
+        #expect(restoredDay.circuitLayoutID == "gp")
+        #expect(restoredDay.circuitLengthMeters == 4226)
+        #expect(restoredDay.usageManualOverride == true)
+        let restoredSession = try #require(restoredDay.sessions.first)
+        #expect(restoredSession.lapCount == 8)
+        #expect(restoredSession.durationMinutes == 20)
+
+        let restoredCircuits = try context.fetch(FetchDescriptor<UserCircuit>())
+            .sorted { $0.createdAt < $1.createdAt }
+        #expect(restoredCircuits.count == 3)
+        let restoredVallelunga = restoredCircuits[0]
+        #expect(restoredVallelunga.presetID == "vallelunga")
+        #expect(restoredVallelunga.website == nil)
+        #expect(restoredVallelunga.layouts.count == 1)
+        #expect(restoredVallelunga.layouts.first?.layoutID == "club")
+        #expect(restoredVallelunga.layouts.first?.lengthMeters == 1750)
+        #expect(restoredVallelunga.layouts.first?.name == nil)
+        let restoredPergusa = restoredCircuits[1]
+        #expect(restoredPergusa.presetID == "pergusa")
+        #expect(restoredPergusa.website == "https://pergusa.example.org")
+        #expect(restoredPergusa.layouts.isEmpty)
+        let restoredCustom = restoredCircuits[2]
+        #expect(restoredCustom.presetID == nil)
+        #expect(restoredCustom.name == "Pista Test")
+        #expect(restoredCustom.locality == "Testville")
+        #expect(restoredCustom.province == "TS")
+        #expect(restoredCustom.regionKey == "lombardia")
+        #expect(restoredCustom.website == "http://pista-test.example.it")
+        let restoredLayouts = restoredCustom.layouts.sorted { $0.sortOrder < $1.sortOrder }
+        #expect(restoredLayouts.map { $0.lengthMeters } == [1200, 900])
+        #expect(restoredLayouts.map { $0.sortOrder } == [0, 1])
+        #expect(restoredLayouts.map { $0.layoutID } == [longLayout.layoutID, shortLayout.layoutID])
+    }
+
+    @MainActor
+    @Test("Track day undo data round-trips through a backup")
+    func trackDayUndoDataRoundtrip() async throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (mediaStore, tempMediaDir) = Self.makeIsolatedMediaStore()
+        let suiteName = "com.local.overstint.tests.backup.undo.\(UUID().uuidString)"
+        defer {
+            try? FileManager.default.removeItem(at: tempMediaDir)
+            UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        }
+
+        let dayDate = try Self.makeDate(year: 2026, month: 7, day: 4)
+        let resetDate = try Self.makeDate(year: 2026, month: 6, day: 1)
+        let exportDate = try Self.makeDate(year: 2026, month: 7, day: 5, hour: 9, minute: 0)
+        let componentID = UUID()
+
+        let vehicle = Vehicle(name: "Yamaha R6", type: .motorcycle, usageUnit: .kilometers, currentCounter: 1_120)
+        context.insert(vehicle)
+        let applyLog = OdometerLog(vehicle: vehicle, value: 1_120, recordedAt: dayDate, source: .trackDay)
+        context.insert(applyLog)
+        vehicle.odometerLogs = [applyLog]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Misano",
+            date: dayDate,
+            trackUsageAmount: 120,
+            multiplierApplied: true,
+            appliedOdometerLogID: applyLog.id,
+            appliedComponentIDs: [componentID],
+            appliedComponentBonuses: [300],
+            appliedComponentResetDates: [resetDate]
+        )
+        context.insert(day)
+        vehicle.trackDays = [day]
+        try context.save()
+
+        let data = try await BackupManager.exportBackupData(
+            from: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName,
+            appVersion: "1.0.2",
+            now: exportDate
+        )
+
+        try BackupManager.deleteAllModels(in: context)
+        try context.save()
+
+        _ = try await BackupManager.restoreBackup(
+            data: data,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+
+        let restoredDay = try #require(try context.fetch(FetchDescriptor<TrackDay>()).first)
+        #expect(restoredDay.multiplierApplied)
+        let restoredLogID = try #require(restoredDay.appliedOdometerLogID)
+        #expect(restoredLogID == applyLog.id)
+        #expect(restoredDay.appliedComponentIDs == [componentID])
+        #expect(restoredDay.appliedComponentBonuses.count == 1)
+        let restoredBonus = try #require(restoredDay.appliedComponentBonuses.first)
+        #expect(abs(restoredBonus - 300) < 1e-9)
+        #expect(restoredDay.appliedComponentResetDates == [resetDate])
+        let restoredVehicle = try #require(try context.fetch(FetchDescriptor<Vehicle>()).first)
+        #expect(restoredVehicle.odometerLogs.contains { $0.id == restoredLogID })
+    }
+
+    @MainActor
+    @Test("Backup without Phase 3.1 data restores and keeps existing circuits")
+    func backupWithoutCircuitDataKeepsExistingCircuits() async throws {
+        let dayDate = try Self.makeDate(year: 2026, month: 3, day: 1)
+        let legacyDay = TrackDayBackupDTO(
+            id: UUID(),
+            circuitName: "Imola",
+            date: dayDate,
+            trackUsageAmount: 90,
+            ambientTempC: nil,
+            trackTempC: nil,
+            weatherCondition: .sunny,
+            appliedSetupID: nil,
+            registrationCost: 0,
+            logisticsCost: 0,
+            multiplierApplied: false,
+            notes: nil,
+            sessions: []
+        )
+        let dayJSON = String(decoding: try JSONEncoder().encode(legacyDay), as: UTF8.self)
+        #expect(!dayJSON.contains("circuitID"))
+        #expect(!dayJSON.contains("usageManualOverride"))
+        #expect(!dayJSON.contains("appliedOdometerLogID"))
+        let decodedDay = try JSONDecoder().decode(TrackDayBackupDTO.self, from: Data(dayJSON.utf8))
+        #expect(decodedDay.circuitID == nil)
+        #expect(decodedDay.circuitLayoutID == nil)
+        #expect(decodedDay.circuitLengthMeters == nil)
+        #expect(decodedDay.usageManualOverride == nil)
+        #expect(decodedDay.appliedOdometerLogID == nil)
+        #expect(decodedDay.appliedComponentIDs == nil)
+
+        let legacySession = TrackSessionBackupDTO(
+            id: UUID(),
+            sessionNumber: 1,
+            recordedAt: dayDate,
+            frontPressureHotBar: nil,
+            rearPressureHotBar: nil,
+            frontPressureReturnBar: nil,
+            rearPressureReturnBar: nil,
+            manualBestLapSeconds: nil,
+            countedAsHeatCycle: false,
+            riderFeedback: nil,
+            setupDeltaNotes: nil
+        )
+        let sessionData = try JSONEncoder().encode(legacySession)
+        #expect(!String(decoding: sessionData, as: UTF8.self).contains("lapCount"))
+        let decodedSession = try JSONDecoder().decode(TrackSessionBackupDTO.self, from: sessionData)
+        #expect(decodedSession.lapCount == nil)
+        #expect(decodedSession.durationMinutes == nil)
+
+        let legacyCircuit = UserCircuitBackupDTO(
+            id: UUID(),
+            presetID: "mugello",
+            name: nil,
+            locality: nil,
+            province: nil,
+            regionKey: nil,
+            website: nil,
+            createdAt: dayDate,
+            updatedAt: dayDate,
+            layouts: []
+        )
+        let circuitData = try JSONEncoder().encode(legacyCircuit)
+        #expect(!String(decoding: circuitData, as: UTF8.self).contains("website"))
+        let decodedCircuit = try JSONDecoder().decode(UserCircuitBackupDTO.self, from: circuitData)
+        #expect(decodedCircuit.website == nil)
+
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (mediaStore, tempMediaDir) = Self.makeIsolatedMediaStore()
+        let suiteName = "com.local.overstint.tests.backup.legacycircuits.\(UUID().uuidString)"
+        defer {
+            try? FileManager.default.removeItem(at: tempMediaDir)
+            UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        }
+        let existing = UserCircuit(name: "Already here")
+        context.insert(existing)
+        let vehicle = Vehicle(name: "Old Bike", type: .motorcycle, usageUnit: .kilometers, currentCounter: 500)
+        context.insert(vehicle)
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Imola",
+            date: dayDate,
+            trackUsageAmount: 90,
+            circuitID: "imola",
+            circuitLengthMeters: 4909,
+            usageManualOverride: true
+        )
+        context.insert(day)
+        vehicle.trackDays = [day]
+        try context.save()
+
+        // Build an older-app archive: same data, but without any Phase 3.1 field.
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let currentData = try await BackupManager.exportBackupData(
+            from: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName,
+            appVersion: "1.0.1",
+            now: dayDate
+        )
+        let currentEntries = try ZipArchive.decode(data: currentData)
+        let databaseData = try #require(currentEntries[BackupManager.databaseEntryPath])
+        var database = try decoder.decode(BackupDatabaseDTO.self, from: databaseData)
+        database.userCircuits = nil
+        for vehicleIndex in database.vehicles.indices {
+            for dayIndex in database.vehicles[vehicleIndex].trackDays.indices {
+                database.vehicles[vehicleIndex].trackDays[dayIndex].circuitID = nil
+                database.vehicles[vehicleIndex].trackDays[dayIndex].circuitLayoutID = nil
+                database.vehicles[vehicleIndex].trackDays[dayIndex].circuitLengthMeters = nil
+                database.vehicles[vehicleIndex].trackDays[dayIndex].usageManualOverride = nil
+            }
+        }
+        let archive = try ZipArchive.encode(
+            entries: [ZipEntry(path: "database.json", data: try encoder.encode(database), preferCompression: true)]
+        )
+        let archiveJSON = String(decoding: try encoder.encode(database), as: UTF8.self)
+        #expect(!archiveJSON.contains("userCircuits"))
+        _ = try await BackupManager.restoreBackup(
+            data: archive,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+
+        let circuits = try context.fetch(FetchDescriptor<UserCircuit>())
+        #expect(circuits.count == 1)
+        #expect(circuits.first?.name == "Already here")
+        let restoredDay = try #require(try context.fetch(FetchDescriptor<TrackDay>()).first)
+        #expect(restoredDay.usageManualOverride == false)
+        #expect(restoredDay.circuitLengthMeters == nil)
+        #expect(restoredDay.circuitID == nil)
+    }
+
+    @MainActor
+    @Test("Backup with an empty circuit list removes existing circuits")
+    func backupWithEmptyCircuitListRemovesExistingCircuits() async throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (mediaStore, tempMediaDir) = Self.makeIsolatedMediaStore()
+        let suiteName = "com.local.overstint.tests.backup.emptycircuits.\(UUID().uuidString)"
+        defer {
+            try? FileManager.default.removeItem(at: tempMediaDir)
+            UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        }
+        let existing = UserCircuit(name: "To be removed")
+        context.insert(existing)
+        let layout = UserCircuitLayout(circuit: existing, layoutID: "x", lengthMeters: 1000)
+        context.insert(layout)
+        existing.layouts = [layout]
+        try context.save()
+
+        let exportedAt = try Self.makeDate(year: 2026, month: 3, day: 1)
+        let database = BackupDatabaseDTO(
+            schemaVersion: 1,
+            appVersion: "1.0.2",
+            exportedAt: exportedAt,
+            preferences: nil,
+            vehicles: [],
+            mediaAttachments: [],
+            userCircuits: []
+        )
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let archive = try ZipArchive.encode(
+            entries: [ZipEntry(path: "database.json", data: try encoder.encode(database), preferCompression: true)]
+        )
+        _ = try await BackupManager.restoreBackup(
+            data: archive,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+        #expect(try context.fetch(FetchDescriptor<UserCircuit>()).isEmpty)
+        #expect(try context.fetch(FetchDescriptor<UserCircuitLayout>()).isEmpty)
     }
 }

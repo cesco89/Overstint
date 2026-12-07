@@ -161,25 +161,33 @@ struct TrackHubView: View {
             titleVisibility: .visible,
             presenting: trackDayPendingDeletion
         ) { trackDay in
-            Button(
-                L10n.string("track.hub.delete_day.confirm_action", language: activeLanguage),
-                role: .destructive
-            ) {
-                deleteTrackDay(trackDay)
+            if TrackEngine.canSubtractAppliedUsage(trackDay) {
+                Button(
+                    L10n.string("track.hub.delete_day.subtract_usage", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteTrackDay(trackDay, subtractingUsage: true)
+                }
+                Button(
+                    L10n.string("track.hub.delete_day.keep_usage", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteTrackDay(trackDay, subtractingUsage: false)
+                }
+            } else {
+                Button(
+                    L10n.string("track.hub.delete_day.confirm_action", language: activeLanguage),
+                    role: .destructive
+                ) {
+                    deleteTrackDay(trackDay, subtractingUsage: false)
+                }
             }
 
             Button(L10n.string("common.cancel", language: activeLanguage), role: .cancel) {
                 trackDayPendingDeletion = nil
             }
         } message: { trackDay in
-            Text(
-                L10n.format(
-                    "track.hub.delete_day.confirm_message_format",
-                    language: activeLanguage,
-                    trackDay.circuitName,
-                    Int64(trackDay.sessions.count)
-                )
-            )
+            Text(Self.deleteDayMessage(for: trackDay, vehicle: vehicle, language: activeLanguage))
         }
         .alert(
             L10n.string("track.hub.error_title", language: activeLanguage),
@@ -393,6 +401,19 @@ struct TrackHubView: View {
                         ?? L10n.string("track.hub.tool.briefing_hint", language: activeLanguage),
                     systemImage: "sparkles",
                     tint: .purple,
+                    progress: nil
+                )
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                CircuitDatabaseView()
+            } label: {
+                paddockToolCardContent(
+                    title: L10n.string("circuit.database.title", language: activeLanguage),
+                    subtitle: L10n.string("circuit.database.hub_subtitle", language: activeLanguage),
+                    systemImage: "point.topleft.down.to.point.bottomright.curvepath",
+                    tint: .teal,
                     progress: nil
                 )
             }
@@ -823,16 +844,52 @@ struct TrackHubView: View {
 
     // MARK: - Deletion & Helpers
 
-    private func deleteTrackDay(_ trackDay: TrackDay) {
+    /// Delete dialog text. With undo data the amount is what "subtract" removes from the counter: min(usage, counter) (V12-L4).
+    /// When the counter is now lower than the day's usage, the message names both amounts (clamped case).
+    static func deleteDayMessage(for trackDay: TrackDay, vehicle: Vehicle, language: AppLanguage) -> String {
+        var message = L10n.format(
+            "track.hub.delete_day.confirm_message_format",
+            language: language,
+            trackDay.circuitName,
+            Int64(trackDay.sessions.count)
+        )
+        if let undo = TrackEngine.appliedUsageUndo(for: trackDay, vehicle: vehicle) {
+            let reduction = OverstintFormatters.counter(undo.counterReduction, unit: vehicle.usageUnit, language: language)
+            if undo.counterReduction < trackDay.trackUsageAmount {
+                let dayUsage = OverstintFormatters.counter(
+                    trackDay.trackUsageAmount,
+                    unit: vehicle.usageUnit,
+                    language: language
+                )
+                message += " " + L10n.format(
+                    "track.hub.delete_day.applied_clamped_message_format",
+                    language: language,
+                    dayUsage,
+                    reduction
+                )
+            } else {
+                message += " " + L10n.format("track.hub.delete_day.applied_message_format", language: language, reduction)
+            }
+            if !undo.keptComponentIDs.isEmpty {
+                message += " " + L10n.string("track.hub.delete_day.kept_note", language: language)
+            }
+        } else if TrackEngine.isAppliedWithoutUndoData(trackDay) {
+            message += " " + L10n.string("track.hub.delete_day.legacy_note", language: language)
+        }
+        return message
+    }
+
+    private func deleteTrackDay(_ trackDay: TrackDay, subtractingUsage: Bool) {
         trackDayPendingDeletion = nil
 
         let mediaPaths = collectMediaPaths(for: trackDay)
 
-        for session in trackDay.sessions where session.countedAsHeatCycle {
-            TrackEngine.revertHeatCycleIfNeeded(
-                countedAsHeatCycle: true,
-                from: vehicle.components
-            )
+        if let appliedLog = TrackEngine.prepareTrackDayDeletion(
+            trackDay,
+            vehicle: vehicle,
+            subtractingUsage: subtractingUsage
+        ) {
+            modelContext.delete(appliedLog)
         }
 
         vehicle.trackDays.removeAll { $0.id == trackDay.id }

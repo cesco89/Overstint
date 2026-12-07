@@ -1819,6 +1819,978 @@
         }
       }
     },
+    "circuit.database.custom_badge": {
+      "comment": "Phase 3.1: circuit.database.custom_badge",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personale"
+          }
+        }
+      }
+    },
+    "circuit.database.edited_badge": {
+      "comment": "Phase 3.1: circuit.database.edited_badge",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edited"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificato"
+          }
+        }
+      }
+    },
+    "circuit.database.footer_note": {
+      "comment": "Phase 3.1: circuit.database.footer_note",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes are stored apart from the built-in list and are kept after app updates."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue modifiche sono salvate separatamente dall'elenco integrato e restano dopo gli aggiornamenti dell'app."
+          }
+        }
+      }
+    },
+    "circuit.database.hub_subtitle": {
+      "comment": "Phase 3.1: circuit.database.hub_subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lengths and layouts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunghezze e tracciati"
+          }
+        }
+      }
+    },
+    "circuit.database.title": {
+      "comment": "Phase 3.1: circuit.database.title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuiti"
+          }
+        }
+      }
+    },
+    "circuit.detail.delete_button": {
+      "comment": "Phase 3.1: circuit.detail.delete_button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina circuito"
+          }
+        }
+      }
+    },
+    "circuit.detail.delete_confirm_message": {
+      "comment": "Phase 3.1: circuit.detail.delete_confirm_message",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved track days keep their circuit name and lap length."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I giorni in pista salvati mantengono nome del circuito e lunghezza del giro."
+          }
+        }
+      }
+    },
+    "circuit.detail.delete_confirm_title": {
+      "comment": "Phase 3.1: circuit.detail.delete_confirm_title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this circuit?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare questo circuito?"
+          }
+        }
+      }
+    },
+    "circuit.detail.layouts_section": {
+      "comment": "Phase 3.1: circuit.detail.layouts_section",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layouts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracciati"
+          }
+        }
+      }
+    },
+    "circuit.detail.open_website": {
+      "comment": "Phase 3.1: circuit.detail.open_website",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open official website"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri sito ufficiale"
+          }
+        }
+      }
+    },
+    "circuit.detail.original_length_format": {
+      "comment": "Phase 3.1: circuit.detail.original_length_format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originale: %@"
+          }
+        }
+      }
+    },
+    "circuit.detail.place_section": {
+      "comment": "Phase 3.1: circuit.detail.place_section",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Località"
+          }
+        }
+      }
+    },
+    "circuit.detail.restore_button": {
+      "comment": "Phase 3.1: circuit.detail.restore_button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore original values"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina valori originali"
+          }
+        }
+      }
+    },
+    "circuit.detail.restore_confirm_message": {
+      "comment": "Phase 3.1: circuit.detail.restore_confirm_message",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes to this circuit will be removed. Saved track days keep their values."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modifiche a questo circuito verranno rimosse. I giorni in pista salvati mantengono i loro valori."
+          }
+        }
+      }
+    },
+    "circuit.detail.restore_confirm_title": {
+      "comment": "Phase 3.1: circuit.detail.restore_confirm_title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore original values?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristinare i valori originali?"
+          }
+        }
+      }
+    },
+    "circuit.editor.add_layout": {
+      "comment": "Phase 3.1: circuit.editor.add_layout",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add layout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi tracciato"
+          }
+        }
+      }
+    },
+    "circuit.editor.layout_name_label": {
+      "comment": "Phase 3.1: circuit.editor.layout_name_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout name"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome tracciato"
+          }
+        }
+      }
+    },
+    "circuit.editor.layout_name_placeholder": {
+      "comment": "Phase 3.1: circuit.editor.layout_name_placeholder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Full circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es. Circuito completo"
+          }
+        }
+      }
+    },
+    "circuit.editor.layout_required": {
+      "comment": "Phase 3.1: circuit.editor.layout_required",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least one layout with a valid length."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi almeno un tracciato con una lunghezza valida."
+          }
+        }
+      }
+    },
+    "circuit.editor.length_hint": {
+      "comment": "Phase 3.1: circuit.editor.length_hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In km (e.g. 4.085) or metres (e.g. 4085)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In km (es. 4,085) o metri (es. 4085)."
+          }
+        }
+      }
+    },
+    "circuit.editor.length_invalid": {
+      "comment": "Phase 3.1: circuit.editor.length_invalid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a length from 0.1 to 30 km."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci una lunghezza tra 0,1 e 30 km."
+          }
+        }
+      }
+    },
+    "circuit.editor.length_label": {
+      "comment": "Phase 3.1: circuit.editor.length_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunghezza"
+          }
+        }
+      }
+    },
+    "circuit.editor.locality_label": {
+      "comment": "Phase 3.1: circuit.editor.locality_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Town"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comune"
+          }
+        }
+      }
+    },
+    "circuit.editor.name_label": {
+      "comment": "Phase 3.1: circuit.editor.name_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
+        }
+      }
+    },
+    "circuit.editor.name_placeholder": {
+      "comment": "Phase 3.1: circuit.editor.name_placeholder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Autodromo del Sele"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es. Autodromo del Sele"
+          }
+        }
+      }
+    },
+    "circuit.editor.name_required": {
+      "comment": "Phase 3.1: circuit.editor.name_required",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the circuit name."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci il nome del circuito."
+          }
+        }
+      }
+    },
+    "circuit.editor.next": {
+      "comment": "Phase 3.1: circuit.editor.next",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanti"
+          }
+        }
+      }
+    },
+    "circuit.editor.preset_layout_note": {
+      "comment": "Phase 3.1: circuit.editor.preset_layout_note",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in layouts cannot be removed; you can change their length."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tracciati integrati non si possono rimuovere; puoi modificarne la lunghezza."
+          }
+        }
+      }
+    },
+    "circuit.editor.province_label": {
+      "comment": "Phase 3.1: circuit.editor.province_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Province"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provincia"
+          }
+        }
+      }
+    },
+    "circuit.editor.region_label": {
+      "comment": "Phase 3.1: circuit.editor.region_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Region"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regione"
+          }
+        }
+      }
+    },
+    "circuit.editor.remove_layout": {
+      "comment": "Phase 3.1: circuit.editor.remove_layout",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove layout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi tracciato"
+          }
+        }
+      }
+    },
+    "circuit.editor.save_error": {
+      "comment": "Phase 3.1: circuit.editor.save_error",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the circuit. Please try again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare il circuito. Riprova."
+          }
+        }
+      }
+    },
+    "circuit.editor.section_identity": {
+      "comment": "Phase 3.1: circuit.editor.section_identity",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito"
+          }
+        }
+      }
+    },
+    "circuit.editor.step_format": {
+      "comment": "Phase 3.1: circuit.editor.step_format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo %1$lld di %2$lld"
+          }
+        }
+      }
+    },
+    "circuit.editor.title_edit": {
+      "comment": "Phase 3.1: circuit.editor.title_edit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica circuito"
+          }
+        }
+      }
+    },
+    "circuit.editor.title_new": {
+      "comment": "Phase 3.1: circuit.editor.title_new",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo circuito"
+          }
+        }
+      }
+    },
+    "circuit.editor.website_invalid": {
+      "comment": "Phase 3.1: circuit.editor.website_invalid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a web address starting with http:// or https://."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci un indirizzo web che inizi con http:// o https://."
+          }
+        }
+      }
+    },
+    "circuit.editor.website_label": {
+      "comment": "Phase 3.1: circuit.editor.website_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sito web"
+          }
+        }
+      }
+    },
+    "circuit.editor.website_placeholder": {
+      "comment": "Phase 3.1: circuit.editor.website_placeholder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. https://www.example.com"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es. https://www.esempio.it"
+          }
+        }
+      }
+    },
+    "circuit.layout.club": {
+      "comment": "Phase 3.1: circuit.layout.club",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Club circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pista Club"
+          }
+        }
+      }
+    },
+    "circuit.layout.extended": {
+      "comment": "Phase 3.1: circuit.layout.extended",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extended layout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracciato lungo"
+          }
+        }
+      }
+    },
+    "circuit.layout.full": {
+      "comment": "Phase 3.1: circuit.layout.full",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito completo"
+          }
+        }
+      }
+    },
+    "circuit.layout.full_car": {
+      "comment": "Phase 3.1: circuit.layout.full_car",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full circuit (cars)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito completo (auto)"
+          }
+        }
+      }
+    },
+    "circuit.layout.full_moto": {
+      "comment": "Phase 3.1: circuit.layout.full_moto",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full circuit (motorcycles)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito completo (moto)"
+          }
+        }
+      }
+    },
+    "circuit.layout.gp": {
+      "comment": "Phase 3.1: circuit.layout.gp",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GP circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito GP"
+          }
+        }
+      }
+    },
+    "circuit.layout.junior": {
+      "comment": "Phase 3.1: circuit.layout.junior",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Junior circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito Junior"
+          }
+        }
+      }
+    },
+    "circuit.layout.short": {
+      "comment": "Phase 3.1: circuit.layout.short",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito corto"
+          }
+        }
+      }
+    },
+    "circuit.layout.standard": {
+      "comment": "Phase 3.1: circuit.layout.standard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard layout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracciato standard"
+          }
+        }
+      }
+    },
+    "circuit.picker.add_button": {
+      "comment": "Phase 3.1: circuit.picker.add_button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi circuito"
+          }
+        }
+      }
+    },
+    "circuit.picker.choose_button": {
+      "comment": "Phase 3.1: circuit.picker.choose_button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose from list"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli dall'elenco"
+          }
+        }
+      }
+    },
+    "circuit.picker.layout_title": {
+      "comment": "Phase 3.1: circuit.picker.layout_title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose layout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli tracciato"
+          }
+        }
+      }
+    },
+    "circuit.picker.no_results": {
+      "comment": "Phase 3.1: circuit.picker.no_results",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No circuits match your search."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun circuito corrisponde alla ricerca."
+          }
+        }
+      }
+    },
+    "circuit.picker.search_prompt": {
+      "comment": "Phase 3.1: circuit.picker.search_prompt",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by name or town"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca per nome o comune"
+          }
+        }
+      }
+    },
+    "circuit.picker.title": {
+      "comment": "Phase 3.1: circuit.picker.title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose circuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli circuito"
+          }
+        }
+      }
+    },
     "common.active": {
       "comment": "Active state badge",
       "extractionState": "manual",
@@ -2895,6 +3867,798 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alla sostituzione: %@"
+          }
+        }
+      }
+    },
+    "region.it.abruzzo": {
+      "comment": "Phase 3.1: region.it.abruzzo",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abruzzo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abruzzo"
+          }
+        }
+      }
+    },
+    "region.it.basilicata": {
+      "comment": "Phase 3.1: region.it.basilicata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basilicata"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basilicata"
+          }
+        }
+      }
+    },
+    "region.it.calabria": {
+      "comment": "Phase 3.1: region.it.calabria",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calabria"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calabria"
+          }
+        }
+      }
+    },
+    "region.it.campania": {
+      "comment": "Phase 3.1: region.it.campania",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campania"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campania"
+          }
+        }
+      }
+    },
+    "region.it.emilia_romagna": {
+      "comment": "Phase 3.1: region.it.emilia_romagna",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emilia-Romagna"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emilia-Romagna"
+          }
+        }
+      }
+    },
+    "region.it.friuli_venezia_giulia": {
+      "comment": "Phase 3.1: region.it.friuli_venezia_giulia",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friuli-Venezia Giulia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friuli-Venezia Giulia"
+          }
+        }
+      }
+    },
+    "region.it.lazio": {
+      "comment": "Phase 3.1: region.it.lazio",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lazio"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lazio"
+          }
+        }
+      }
+    },
+    "region.it.liguria": {
+      "comment": "Phase 3.1: region.it.liguria",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liguria"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liguria"
+          }
+        }
+      }
+    },
+    "region.it.lombardia": {
+      "comment": "Phase 3.1: region.it.lombardia",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lombardy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lombardia"
+          }
+        }
+      }
+    },
+    "region.it.marche": {
+      "comment": "Phase 3.1: region.it.marche",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marche"
+          }
+        }
+      }
+    },
+    "region.it.molise": {
+      "comment": "Phase 3.1: region.it.molise",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Molise"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Molise"
+          }
+        }
+      }
+    },
+    "region.it.piemonte": {
+      "comment": "Phase 3.1: region.it.piemonte",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piedmont"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piemonte"
+          }
+        }
+      }
+    },
+    "region.it.puglia": {
+      "comment": "Phase 3.1: region.it.puglia",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apulia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puglia"
+          }
+        }
+      }
+    },
+    "region.it.sardegna": {
+      "comment": "Phase 3.1: region.it.sardegna",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sardinia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sardegna"
+          }
+        }
+      }
+    },
+    "region.it.sicilia": {
+      "comment": "Phase 3.1: region.it.sicilia",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicily"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicilia"
+          }
+        }
+      }
+    },
+    "region.it.toscana": {
+      "comment": "Phase 3.1: region.it.toscana",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuscany"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toscana"
+          }
+        }
+      }
+    },
+    "region.it.trentino_alto_adige": {
+      "comment": "Phase 3.1: region.it.trentino_alto_adige",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trentino-South Tyrol"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trentino-Alto Adige"
+          }
+        }
+      }
+    },
+    "region.it.umbria": {
+      "comment": "Phase 3.1: region.it.umbria",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbria"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbria"
+          }
+        }
+      }
+    },
+    "region.it.valle_d_aosta": {
+      "comment": "Phase 3.1: region.it.valle_d_aosta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aosta Valley"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valle d'Aosta"
+          }
+        }
+      }
+    },
+    "region.it.veneto": {
+      "comment": "Phase 3.1: region.it.veneto",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veneto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veneto"
+          }
+        }
+      }
+    },
+    "region.other": {
+      "comment": "Phase 3.1: region.other",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other / outside Italy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altro / estero"
+          }
+        }
+      }
+    },
+    "track.day.distance_from_laps_format": {
+      "comment": "Phase 3.1: track.day.distance_from_laps_format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laps: %1$lld × %2$@ = %3$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giri: %1$lld × %2$@ = %3$@"
+          }
+        }
+      }
+    },
+    "track.day.form.add_to_circuits": {
+      "comment": "Track day form switch: save the typed circuit in the Circuits list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Circuits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi a Circuiti"
+          }
+        }
+      }
+    },
+    "track.day.form.add_to_circuits_hint": {
+      "comment": "Track day form hint under the Add to Circuits switch",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves this circuit with one layout and this lap length, so you can choose it from the list next time."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva questo circuito con un tracciato e questa lunghezza del giro, così la prossima volta potrai sceglierlo dall'elenco."
+          }
+        }
+      }
+    },
+    "track.day.form.circuit_layout_label": {
+      "comment": "Phase 3.1: track.day.form.circuit_layout_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracciato"
+          }
+        }
+      }
+    },
+    "track.day.form.circuit_length_label": {
+      "comment": "Phase 3.1: track.day.form.circuit_length_label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lap length"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunghezza giro"
+          }
+        }
+      }
+    },
+    "track.day.form.circuit_locked_after_apply": {
+      "comment": "Phase 3.1: track.day.form.circuit_locked_after_apply",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuit and lap length are locked after the wear is applied."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito e lunghezza del giro sono bloccati dopo l'applicazione dell'usura."
+          }
+        }
+      }
+    },
+    "track.day.form.usage_from_laps_hint": {
+      "comment": "Phase 3.1: track.day.form.usage_from_laps_hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculated from laps × lap length of the sessions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcolato da giri × lunghezza giro delle sessioni."
+          }
+        }
+      }
+    },
+    "track.day.form.usage_from_minutes_hint": {
+      "comment": "Phase 3.1: track.day.form.usage_from_minutes_hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculated from the minutes on track of the sessions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcolato dai minuti in pista delle sessioni."
+          }
+        }
+      }
+    },
+    "track.day.form.usage_manual_only_hint": {
+      "comment": "Phase 3.1: track.day.form.usage_manual_only_hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage in cycles cannot be calculated from laps: enter it manually."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'utilizzo in cicli non si calcola dai giri: inseriscilo manualmente."
+          }
+        }
+      }
+    },
+    "track.day.form.usage_manual_toggle": {
+      "comment": "Phase 3.1: track.day.form.usage_manual_toggle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter usage manually"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci utilizzo manualmente"
+          }
+        }
+      }
+    },
+    "track.day.form.usage_needs_length_hint": {
+      "comment": "Phase 3.1: track.day.form.usage_needs_length_hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a circuit or enter the lap length to calculate usage from laps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un circuito o inserisci la lunghezza del giro per calcolare l'utilizzo dai giri."
+          }
+        }
+      }
+    },
+    "track.day.session.laps_format": {
+      "comment": "Phase 3.1: track.day.session.laps_format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laps: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giri: %lld"
+          }
+        }
+      }
+    },
+    "track.day.session.minutes_format": {
+      "comment": "Phase 3.1: track.day.session.minutes_format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min on track"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min in pista"
+          }
+        }
+      }
+    },
+    "track.day.time_from_minutes_format": {
+      "comment": "Phase 3.1: track.day.time_from_minutes_format",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time on track: %1$lld min = %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo in pista: %1$lld min = %2$@"
+          }
+        }
+      }
+    },
+    "track.session.field.laps": {
+      "comment": "Phase 3.1: track.session.field.laps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giri"
+          }
+        }
+      }
+    },
+    "track.session.field.laps_placeholder": {
+      "comment": "Phase 3.1: track.session.field.laps_placeholder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 8"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es. 8"
+          }
+        }
+      }
+    },
+    "track.session.field.minutes": {
+      "comment": "Phase 3.1: track.session.field.minutes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes on track"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuti in pista"
+          }
+        }
+      }
+    },
+    "track.session.field.minutes_hint": {
+      "comment": "Phase 3.1: track.session.field.minutes_hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From pit exit to pit entry."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dall'uscita all'ingresso ai box."
+          }
+        }
+      }
+    },
+    "track.session.field.minutes_placeholder": {
+      "comment": "Phase 3.1: track.session.field.minutes_placeholder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 20"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es. 20"
+          }
+        }
+      }
+    },
+    "track.session.laps_invalid": {
+      "comment": "Phase 3.1: track.session.laps_invalid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a whole number from 0 to 200."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci un numero intero da 0 a 200."
+          }
+        }
+      }
+    },
+    "track.session.minutes_invalid": {
+      "comment": "Phase 3.1: track.session.minutes_invalid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter whole minutes from 1 to 600."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci minuti interi da 1 a 600."
+          }
+        }
+      }
+    },
+    "track.session.section.laps_time": {
+      "comment": "Phase 3.1: track.session.section.laps_time",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laps and time"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giri e tempo"
+          }
+        }
+      }
+    },
+    "track.session.usage_locked_note": {
+      "comment": "Phase 3.1: track.session.usage_locked_note",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wear already applied: laps and minutes no longer change usage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usura già applicata: giri e minuti non cambiano più l'utilizzo."
           }
         }
       }
@@ -14023,6 +15787,42 @@
         }
       }
     },
+    "track.hub.delete_day.applied_clamped_message_format": {
+      "comment": "Delete dialog message for an applied track day when the counter is now lower than the day's usage; %1$@ is the day's usage with unit, %2$@ the amount that will be subtracted",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This track day added %1$@ to the vehicle counter and to component wear, but the counter is now lower: only %2$@ will be subtracted. Subtract it, or keep the current values?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa giornata ha aggiunto %1$@ al contatore del veicolo e all'usura dei componenti, ma ora il contatore è più basso: se ne possono sottrarre solo %2$@. Vuoi sottrarre questo utilizzo o mantenere i valori attuali?"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.applied_message_format": {
+      "comment": "Delete dialog message for an applied track day; %@ is the usage amount with unit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This track day added %@ to the vehicle counter and to component wear. Subtract it, or keep the current values?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa giornata ha aggiunto %@ al contatore del veicolo e all'usura dei componenti. Vuoi sottrarre questo utilizzo o mantenere i valori attuali?"
+          }
+        }
+      }
+    },
     "track.hub.delete_day.confirm_action": {
       "comment": "Confirmation button to permanently delete a track day",
       "extractionState": "manual",
@@ -14073,6 +15873,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminare la Giornata in Pista?"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.keep_usage": {
+      "comment": "Delete dialog button: delete the applied track day and keep the current counter and wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete and keep current wear"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina e mantieni l'usura attuale"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.kept_note": {
+      "comment": "Delete dialog note: components serviced or added after the track day keep their wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Components serviced or replaced after this track day, or added later, keep their current wear."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I componenti revisionati o sostituiti dopo questa giornata, o aggiunti in seguito, mantengono l'usura attuale."
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.legacy_note": {
+      "comment": "Delete dialog note for a track day applied before undo data existed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its usage was applied before this app update and cannot be subtracted automatically. If needed, correct the counter and wear by hand."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo utilizzo è stato applicato prima di questo aggiornamento dell'app e non può essere sottratto automaticamente. Se serve, correggi a mano contatore e usura."
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.subtract_usage": {
+      "comment": "Delete dialog button: delete the applied track day and subtract its usage from counter and wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete and subtract usage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina e sottrai l'utilizzo"
           }
         }
       }

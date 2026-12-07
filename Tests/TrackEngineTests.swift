@@ -24,6 +24,23 @@ struct TrackEngineTests {
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 
+    private static let utcCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    private static func makeDate(year: Int, month: Int, day: Int) throws -> Date {
+        let components = DateComponents(
+            calendar: utcCalendar,
+            timeZone: .gmt,
+            year: year,
+            month: month,
+            day: day
+        )
+        return try #require(utcCalendar.date(from: components))
+    }
+
     @Test("Computes exact extra track wear bonus k_track * (m - 1)")
     func extraTrackWearFormula() {
         let extraMixed = TrackEngine.extraTrackWear(
@@ -876,5 +893,1022 @@ struct TrackEngineTests {
         #expect(shareText.contains("RCR"))
         #expect(shareText.contains("Cremona"))
         #expect(shareText.contains("15/45"))
+    }
+
+    // MARK: - Usage from Laps and Minutes (Phase 3.1)
+
+    @Test("Misano laps to km and miles")
+    func misanoLapsToKmAndMiles() throws {
+        let km = try #require(TrackEngine.computedTrackUsage(
+            unit: .kilometers, lengthMeters: 4226, lapCounts: [8, 7, 9], durationMinutes: []
+        ))
+        #expect(abs(km - 101.424) < 1e-9)
+
+        let miles = try #require(TrackEngine.computedTrackUsage(
+            unit: .miles, lengthMeters: 4226, lapCounts: [8, 7, 9], durationMinutes: []
+        ))
+        #expect(abs(miles - 63.02195180147936) < 1e-9)
+
+        let partial = try #require(TrackEngine.computedTrackUsage(
+            unit: .kilometers, lengthMeters: 4226, lapCounts: [8, nil, -3], durationMinutes: []
+        ))
+        #expect(abs(partial - 33.808) < 1e-9)
+    }
+
+    @Test("Hours from minutes")
+    func hoursFromMinutes() throws {
+        let hours = try #require(TrackEngine.computedTrackUsage(
+            unit: .hours, lengthMeters: 4226, lapCounts: [8, 7], durationMinutes: [20, 20, 25, nil]
+        ))
+        #expect(abs(hours - 1.0833333333333333) < 1e-9)
+
+        let none = try #require(TrackEngine.computedTrackUsage(
+            unit: .hours, lengthMeters: 4226, lapCounts: [8], durationMinutes: [nil, nil]
+        ))
+        #expect(none == 0)
+        let noSessions = try #require(TrackEngine.computedTrackUsage(
+            unit: .hours, lengthMeters: 4226, lapCounts: [8], durationMinutes: []
+        ))
+        #expect(noSessions == 0)
+    }
+
+    @Test("No computed usage")
+    func noComputedUsage() throws {
+        #expect(TrackEngine.computedTrackUsage(
+            unit: .cycles, lengthMeters: 4226, lapCounts: [8], durationMinutes: [20]
+        ) == nil)
+        for length in [nil, 0, -1, Double.nan] as [Double?] {
+            #expect(TrackEngine.computedTrackUsage(
+                unit: .kilometers, lengthMeters: length, lapCounts: [8], durationMinutes: []
+            ) == nil)
+        }
+        let zero = try #require(TrackEngine.computedTrackUsage(
+            unit: .kilometers, lengthMeters: 4226, lapCounts: [], durationMinutes: []
+        ))
+        #expect(zero == 0)
+    }
+
+    @Test("Initial manual toggle (V-L1, Q4, legacy)")
+    func initialManualToggle() {
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: nil, usageAmount: 50, lapCounts: [8, 7], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: false, storedLengthMeters: nil, usageAmount: 80, lapCounts: [nil], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: nil, usageAmount: 50, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: false, storedLengthMeters: nil, usageAmount: 0, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .miles, storedOverride: true, storedLengthMeters: nil, usageAmount: 30, lapCounts: [5], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: 4226, usageAmount: 50, lapCounts: [8], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: false, storedLengthMeters: 4226, usageAmount: 50, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .kilometers, storedOverride: true, storedLengthMeters: 0, usageAmount: 50, lapCounts: [8], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 3, lapCounts: [], durationMinutes: [nil]
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 0.5, lapCounts: [], durationMinutes: [20, 10]
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: true, storedLengthMeters: nil, usageAmount: 0.5, lapCounts: [], durationMinutes: [20, 10]
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 0, lapCounts: [], durationMinutes: []
+        ))
+        #expect(!TrackEngine.initialManualUsage(
+            unit: .cycles, storedOverride: false, storedLengthMeters: nil, usageAmount: 0, lapCounts: [], durationMinutes: []
+        ))
+        #expect(TrackEngine.initialManualUsage(
+            unit: .cycles, storedOverride: false, storedLengthMeters: nil, usageAmount: 12, lapCounts: [], durationMinutes: []
+        ))
+    }
+
+    @Test("Parsing laps and minutes")
+    func parsingLapsAndMinutes() {
+        let eight = TrackEngine.parseLapCount("8")
+        #expect(eight.value == 8)
+        #expect(eight.isValid)
+        let empty = TrackEngine.parseLapCount("")
+        #expect(empty.value == nil)
+        #expect(empty.isValid)
+        for text in ["201", "-1", "8.5", "abc"] {
+            let invalid = TrackEngine.parseLapCount(text)
+            #expect(invalid.value == nil)
+            #expect(!invalid.isValid)
+        }
+        let zero = TrackEngine.parseSessionMinutes("0")
+        #expect(zero.value == nil)
+        #expect(!zero.isValid)
+        let twenty = TrackEngine.parseSessionMinutes("20")
+        #expect(twenty.value == 20)
+        #expect(twenty.isValid)
+        let tooLong = TrackEngine.parseSessionMinutes("601")
+        #expect(tooLong.value == nil)
+        #expect(!tooLong.isValid)
+    }
+
+    @MainActor
+    @Test("Refresh writes usage, then apply adds wear")
+    func refreshWritesUsageThenApplyAddsWear() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 12_000
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Rear Tyre",
+            category: .tireSetSummer,
+            triggerMode: .usageOnly,
+            usageInterval: 5_000,
+            lastResetCounter: 12_000,
+            trackWearMultiplier: 6.0
+        )
+        vehicle.components = [tyre]
+        let trackDay = TrackDay(vehicle: vehicle, circuitName: "Misano", circuitLengthMeters: 4226)
+        vehicle.trackDays.append(trackDay)
+        for laps in [8, 7, 9] {
+            trackDay.sessions.append(TrackSession(trackDay: trackDay, lapCount: laps))
+        }
+
+        #expect(TrackEngine.refreshComputedTrackUsage(trackDay, unit: .kilometers))
+        #expect(abs(trackDay.trackUsageAmount - 101.424) < 1e-9)
+
+        TrackEngine.applyTrackDay(trackDay, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 12_101.424) < 1e-9)
+        #expect(abs(tyre.trackWearBonusUsage - 507.12) < 1e-6)
+    }
+
+    @MainActor
+    @Test("Track-only hour vehicle")
+    func trackOnlyHourVehicle() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(
+            name: "Kart",
+            type: .motorcycle,
+            trackUsageMode: .trackOnly,
+            usageUnit: .hours,
+            currentCounter: 120
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle,
+            name: "Tyres",
+            category: .tireSetSummer,
+            triggerMode: .usageOnly,
+            usageInterval: 50,
+            lastResetCounter: 120,
+            trackWearMultiplier: 1.0
+        )
+        vehicle.components = [tyre]
+        let trackDay = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(trackDay)
+        for minutes in [20, 20, 25] {
+            trackDay.sessions.append(TrackSession(trackDay: trackDay, durationMinutes: minutes))
+        }
+
+        #expect(TrackEngine.refreshComputedTrackUsage(trackDay, unit: .hours))
+        #expect(abs(trackDay.trackUsageAmount - 1.0833333333333333) < 1e-9)
+
+        TrackEngine.applyTrackDay(trackDay, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 121.08333333333333) < 1e-9)
+        #expect(tyre.trackWearBonusUsage == 0)
+    }
+
+    @MainActor
+    @Test("Legacy hand-typed hours survive the first session with minutes")
+    func legacyTypedHoursAreProtected() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .hours, currentCounter: 100)
+        context.insert(vehicle)
+        let day = TrackDay(vehicle: vehicle, circuitName: "Misano", trackUsageAmount: 3)
+        #expect(!day.usageManualOverride)
+
+        #expect(TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.append(TrackSession(trackDay: day, durationMinutes: 20))
+        #expect(!TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 3)
+
+        let fresh = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(fresh))
+        #expect(!fresh.usageManualOverride)
+    }
+
+    @MainActor
+    @Test("Manual mode and applied days are not refreshed")
+    func manualAndAppliedDaysAreNotRefreshed() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .kilometers, currentCounter: 1_000)
+        context.insert(vehicle)
+
+        let manual = TrackDay(
+            vehicle: vehicle, circuitName: "Misano", trackUsageAmount: 50,
+            circuitLengthMeters: 4226, usageManualOverride: true
+        )
+        manual.sessions.append(TrackSession(trackDay: manual, lapCount: 8))
+        #expect(!TrackEngine.refreshComputedTrackUsage(manual, unit: .kilometers))
+        #expect(manual.trackUsageAmount == 50)
+
+        let applied = TrackDay(
+            vehicle: vehicle, circuitName: "Misano", trackUsageAmount: 50,
+            multiplierApplied: true, circuitLengthMeters: 4226
+        )
+        applied.sessions.append(TrackSession(trackDay: applied, lapCount: 12))
+        #expect(!TrackEngine.refreshComputedTrackUsage(applied, unit: .kilometers))
+        #expect(applied.trackUsageAmount == 50)
+    }
+
+    @MainActor
+    @Test("Legacy day without length keeps its typed usage")
+    func legacyDayWithoutLengthKeepsTypedUsage() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .kilometers, currentCounter: 1_000)
+        context.insert(vehicle)
+        let day = TrackDay(vehicle: vehicle, circuitName: "Old Circuit", trackUsageAmount: 80)
+        day.sessions.append(TrackSession(trackDay: day, lapCount: 10))
+        #expect(!TrackEngine.refreshComputedTrackUsage(day, unit: .kilometers))
+        #expect(day.trackUsageAmount == 80)
+    }
+
+    @MainActor
+    @Test("Hour usage follows removed and re-entered minutes (V-M1)")
+    func hourUsageFollowsRemovedMinutes() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Kart", type: .motorcycle, trackUsageMode: .trackOnly, usageUnit: .hours, currentCounter: 120)
+        context.insert(vehicle)
+
+        let day = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(day)
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        let a = TrackSession(trackDay: day, durationMinutes: 20)
+        day.sessions.append(a)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(abs(day.trackUsageAmount - 0.3333333333333333) < 1e-9)
+
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.removeAll { $0.id == a.id }
+        context.delete(a)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 0)
+
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        #expect(!day.usageManualOverride)
+        day.sessions.append(TrackSession(trackDay: day, durationMinutes: 25))
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(abs(day.trackUsageAmount - 0.4166666666666667) < 1e-9)
+
+        let day2 = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(day2)
+        let edited = TrackSession(trackDay: day2, durationMinutes: 20)
+        day2.sessions.append(edited)
+        #expect(TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day2))
+        edited.durationMinutes = nil
+        #expect(TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(day2.trackUsageAmount == 0)
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day2))
+        day2.sessions.append(TrackSession(trackDay: day2, durationMinutes: 25))
+        #expect(TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(abs(day2.trackUsageAmount - 0.4166666666666667) < 1e-9)
+        #expect(!day2.usageManualOverride)
+    }
+
+    @MainActor
+    @Test("Deleting the only timed session applies no stale hours (V-L2)")
+    func deletingOnlyTimedSessionAppliesNoStaleHours() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Kart", type: .motorcycle, trackUsageMode: .trackOnly, usageUnit: .hours, currentCounter: 120)
+        context.insert(vehicle)
+        let day = TrackDay(vehicle: vehicle, circuitName: "Misano")
+        vehicle.trackDays.append(day)
+        let only = TrackSession(trackDay: day, durationMinutes: 30)
+        day.sessions.append(only)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(abs(day.trackUsageAmount - 0.5) < 1e-9)
+
+        #expect(!TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.removeAll { $0.id == only.id }
+        context.delete(only)
+        #expect(TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 0)
+
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(vehicle.currentCounter == 120)
+    }
+
+    @MainActor
+    @Test("Legacy hour day with sessions but no minutes stays protected")
+    func legacyHourDayWithSessionsStaysProtected() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(name: "Bike", type: .motorcycle, usageUnit: .hours, currentCounter: 100)
+        context.insert(vehicle)
+
+        let day = TrackDay(vehicle: vehicle, circuitName: "Old Circuit", trackUsageAmount: 3)
+        let first = TrackSession(trackDay: day)
+        day.sessions.append(first)
+        day.sessions.append(TrackSession(trackDay: day))
+        #expect(TrackEngine.protectManualUsageBeforeSessionChange(day))
+        day.sessions.removeAll { $0.id == first.id }
+        context.delete(first)
+        #expect(!TrackEngine.refreshComputedTrackUsage(day, unit: .hours))
+        #expect(day.trackUsageAmount == 3)
+
+        let day2 = TrackDay(vehicle: vehicle, circuitName: "Old Circuit", trackUsageAmount: 3)
+        let session = TrackSession(trackDay: day2)
+        day2.sessions.append(session)
+        #expect(TrackEngine.protectManualUsageBeforeSessionChange(day2))
+        session.durationMinutes = 20
+        #expect(!TrackEngine.refreshComputedTrackUsage(day2, unit: .hours))
+        #expect(day2.trackUsageAmount == 3)
+
+        #expect(TrackEngine.initialManualUsage(
+            unit: .hours, storedOverride: false, storedLengthMeters: nil, usageAmount: 3, lapCounts: [nil], durationMinutes: [nil]
+        ))
+    }
+
+    // MARK: - Undo of Applied Usage on Delete (Phase 3.1, G1)
+
+    @MainActor
+    private static func usage(of component: MaintenanceComponent, in vehicle: Vehicle) -> Double {
+        WearEngine.evaluate(
+            component: component,
+            currentCounter: vehicle.currentCounter,
+            usageUnit: vehicle.usageUnit
+        ).effectiveUsage
+    }
+
+    @MainActor
+    @Test("Apply records undo data")
+    func applyRecordsUndoData() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let resetDate = Date(timeIntervalSince1970: 1_770_000_000)
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 10_000
+        )
+        context.insert(vehicle)
+        let oil = MaintenanceComponent(
+            vehicle: vehicle, name: "Oil", category: .serviceTagliando, triggerMode: .usageOnly,
+            usageInterval: 10_000, lastResetCounter: 5_000, lastResetDate: resetDate, trackWearMultiplier: 1.0
+        )
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 3_000, lastResetCounter: 9_000, lastResetDate: resetDate, trackWearMultiplier: 3.0
+        )
+        let winterSet = MaintenanceComponent(
+            vehicle: vehicle, name: "Winter set", triggerMode: .usageOnly, usageInterval: 5_000,
+            lastResetCounter: 8_000, lastResetDate: resetDate, isPaused: true,
+            accumulatedUsageBeforePause: 500, trackWearMultiplier: 2.0
+        )
+        let battery = MaintenanceComponent(
+            vehicle: vehicle, name: "Battery", category: .battery, triggerMode: .timeOnly,
+            timeIntervalMonths: 36, lastResetCounter: 10_000, lastResetDate: resetDate
+        )
+        vehicle.components = [oil, tyre, winterSet, battery]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Mugello",
+            date: Date(timeIntervalSince1970: 1_780_000_000),
+            trackUsageAmount: 150
+        )
+        vehicle.trackDays.append(day)
+
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        try context.save()
+
+        #expect(day.appliedOdometerLogID != nil)
+        #expect(day.appliedOdometerLogID == vehicle.odometerLogs.first?.id)
+        #expect(Set(day.appliedComponentIDs) == Set([oil.id, tyre.id, battery.id]))
+        #expect(!day.appliedComponentIDs.contains(winterSet.id))
+        #expect(day.appliedComponentIDs.count == 3)
+        #expect(day.appliedComponentBonuses.count == 3)
+        #expect(day.appliedComponentResetDates.count == 3)
+        let tyreIndex = try #require(day.appliedComponentIDs.firstIndex(of: tyre.id))
+        let oilIndex = try #require(day.appliedComponentIDs.firstIndex(of: oil.id))
+        let batteryIndex = try #require(day.appliedComponentIDs.firstIndex(of: battery.id))
+        #expect(abs(day.appliedComponentBonuses[tyreIndex] - 300) < 1e-9)
+        #expect(day.appliedComponentBonuses[oilIndex] == 0)
+        #expect(day.appliedComponentBonuses[batteryIndex] == 0)
+        #expect(day.appliedComponentResetDates[tyreIndex] == tyre.lastResetDate)
+        #expect(day.appliedComponentResetDates[oilIndex] == oil.lastResetDate)
+        #expect(day.appliedComponentResetDates[batteryIndex] == battery.lastResetDate)
+        #expect(TrackEngine.canSubtractAppliedUsage(day))
+
+        let emptyDay = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Misano",
+            date: Date(timeIntervalSince1970: 1_781_000_000),
+            trackUsageAmount: 0
+        )
+        vehicle.trackDays.append(emptyDay)
+        TrackEngine.applyTrackDay(emptyDay, to: vehicle)
+        #expect(emptyDay.multiplierApplied)
+        #expect(emptyDay.appliedOdometerLogID == nil)
+        #expect(emptyDay.appliedComponentIDs.isEmpty)
+        #expect(emptyDay.appliedComponentBonuses.isEmpty)
+        #expect(emptyDay.appliedComponentResetDates.isEmpty)
+        #expect(!TrackEngine.canSubtractAppliedUsage(emptyDay))
+    }
+
+    @MainActor
+    @Test("Subtract removes the applied usage and keeps components serviced after the day")
+    func subtractAppliedUsageRules() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let resetDate = Date(timeIntervalSince1970: 1_770_000_000)
+        let serviceDate = Date(timeIntervalSince1970: 1_782_000_000)
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 10_000
+        )
+        context.insert(vehicle)
+        let oil = MaintenanceComponent(
+            vehicle: vehicle, name: "Oil", category: .serviceTagliando, triggerMode: .usageOnly,
+            usageInterval: 10_000, lastResetCounter: 5_000, lastResetDate: resetDate, trackWearMultiplier: 1.0
+        )
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 3_000, lastResetCounter: 9_000, lastResetDate: resetDate, trackWearMultiplier: 3.0
+        )
+        let winterSet = MaintenanceComponent(
+            vehicle: vehicle, name: "Winter set", triggerMode: .usageOnly, usageInterval: 5_000,
+            lastResetCounter: 8_000, lastResetDate: resetDate, isPaused: true,
+            accumulatedUsageBeforePause: 500, trackWearMultiplier: 2.0
+        )
+        let battery = MaintenanceComponent(
+            vehicle: vehicle, name: "Battery", category: .battery, triggerMode: .timeOnly,
+            timeIntervalMonths: 36, lastResetCounter: 10_000, lastResetDate: resetDate
+        )
+        let chain = MaintenanceComponent(
+            vehicle: vehicle, name: "Chain", category: .chainDrive, triggerMode: .usageOnly,
+            usageInterval: 20_000, lastResetCounter: 6_000, lastResetDate: resetDate, trackWearMultiplier: 1.5
+        )
+        vehicle.components = [oil, tyre, winterSet, battery, chain]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Mugello",
+            date: Date(timeIntervalSince1970: 1_780_000_000),
+            trackUsageAmount: 150
+        )
+        vehicle.trackDays.append(day)
+
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 10_150) < 1e-9)
+        #expect(abs(chain.trackWearBonusUsage - 75) < 1e-9)
+        WearEngine.reset(component: chain, at: 10_150, date: serviceDate)
+        vehicle.currentCounter = 10_350
+        try context.save()
+
+        let undo = try #require(TrackEngine.appliedUsageUndo(for: day, vehicle: vehicle))
+        #expect(abs(undo.counterReduction - 150) < 1e-9)
+        #expect(Set(undo.subtractedComponentIDs) == Set([oil.id, tyre.id]))
+        #expect(undo.keptComponentIDs == [chain.id])
+        #expect(undo.servicedBeforeDayComponentIDs.isEmpty)
+
+        let log = try #require(TrackEngine.subtractAppliedUsage(of: day, from: vehicle))
+        context.delete(log)
+        try context.save()
+
+        #expect(abs(vehicle.currentCounter - 10_200) < 1e-9)
+        #expect(abs(Self.usage(of: oil, in: vehicle) - 5_200) < 1e-9)
+        #expect(abs(Self.usage(of: tyre, in: vehicle) - 1_200) < 1e-9)
+        #expect(tyre.trackWearBonusUsage == 0)
+        #expect(abs(Self.usage(of: chain, in: vehicle) - 200) < 1e-9)
+        #expect(abs(winterSet.accumulatedUsageBeforePause - 500) < 1e-9)
+        #expect(winterSet.trackWearBonusUsage == 0)
+        #expect(abs(winterSet.lastResetCounter - 8_000) < 1e-9)
+        #expect(!vehicle.odometerLogs.contains { $0.source == .trackDay })
+        #expect(oil.lastResetDate == resetDate)
+        #expect(tyre.lastResetDate == resetDate)
+        #expect(chain.lastResetDate == serviceDate)
+    }
+
+    @MainActor
+    @Test("Two applied days subtracted one after the other restore the starting values")
+    func sequentialSubtracts() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let resetDate = Date(timeIntervalSince1970: 1_770_000_000)
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 10_000
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 3_000, lastResetCounter: 9_000, lastResetDate: resetDate, trackWearMultiplier: 3.0
+        )
+        vehicle.components = [tyre]
+        let dayA = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Mugello",
+            date: Date(timeIntervalSince1970: 1_780_000_000),
+            trackUsageAmount: 100
+        )
+        let dayB = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Misano",
+            date: Date(timeIntervalSince1970: 1_781_000_000),
+            trackUsageAmount: 50
+        )
+        vehicle.trackDays.append(dayA)
+        vehicle.trackDays.append(dayB)
+
+        TrackEngine.applyTrackDay(dayA, to: vehicle)
+        TrackEngine.applyTrackDay(dayB, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 10_150) < 1e-9)
+        #expect(abs(tyre.trackWearBonusUsage - 300) < 1e-9)
+        try context.save()
+
+        let logB = try #require(TrackEngine.subtractAppliedUsage(of: dayB, from: vehicle))
+        context.delete(logB)
+        let logA = try #require(TrackEngine.subtractAppliedUsage(of: dayA, from: vehicle))
+        context.delete(logA)
+        try context.save()
+
+        #expect(abs(vehicle.currentCounter - 10_000) < 1e-9)
+        #expect(abs(tyre.trackWearBonusUsage) < 1e-9)
+        #expect(abs(Self.usage(of: tyre, in: vehicle) - 1_000) < 1e-9)
+        #expect(abs(tyre.lastResetCounter - 9_000) < 1e-9)
+    }
+
+    @MainActor
+    @Test("Subtract never goes below zero")
+    func subtractClampsAtZero() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let resetDate = Date(timeIntervalSince1970: 1_770_000_000)
+        let vehicle = Vehicle(
+            name: "R6 Track",
+            type: .motorcycle,
+            trackUsageMode: .trackOnly,
+            usageUnit: .hours,
+            currentCounter: 2
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 10, lastResetCounter: 0, lastResetDate: resetDate, trackWearMultiplier: 2.0
+        )
+        let oil = MaintenanceComponent(
+            vehicle: vehicle, name: "Oil", category: .serviceTagliando, triggerMode: .usageOnly,
+            usageInterval: 20, lastResetCounter: 1, lastResetDate: resetDate, trackWearMultiplier: 1.0
+        )
+        vehicle.components = [tyre, oil]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Mugello",
+            date: Date(timeIntervalSince1970: 1_780_000_000),
+            trackUsageAmount: 1.5
+        )
+        vehicle.trackDays.append(day)
+
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 3.5) < 1e-9)
+        vehicle.currentCounter = 1
+        try context.save()
+
+        let undo = try #require(TrackEngine.appliedUsageUndo(for: day, vehicle: vehicle))
+        #expect(abs(undo.counterReduction - 1) < 1e-9)
+        let log = try #require(TrackEngine.subtractAppliedUsage(of: day, from: vehicle))
+        context.delete(log)
+        try context.save()
+
+        #expect(vehicle.currentCounter == 0)
+        #expect(Self.usage(of: tyre, in: vehicle) >= 0)
+        #expect(Self.usage(of: oil, in: vehicle) >= 0)
+        #expect(tyre.trackWearBonusUsage >= 0)
+    }
+
+    @MainActor
+    private static func makeDeletionScenario(
+        in context: ModelContext,
+        multiplierApplied: Bool,
+        usage: Double
+    ) -> (vehicle: Vehicle, tyre: MaintenanceComponent, day: TrackDay) {
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 10_000
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 3_000, lastResetCounter: 9_000,
+            lastResetDate: Date(timeIntervalSince1970: 1_770_000_000),
+            trackWearMultiplier: 2.0, maxHeatCycles: 10, currentHeatCycles: 3
+        )
+        vehicle.components = [tyre]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Mugello",
+            date: Date(timeIntervalSince1970: 1_780_000_000),
+            trackUsageAmount: usage,
+            multiplierApplied: multiplierApplied
+        )
+        vehicle.trackDays.append(day)
+        let first = TrackSession(trackDay: day, sessionNumber: 1, countedAsHeatCycle: true)
+        let second = TrackSession(trackDay: day, sessionNumber: 2, countedAsHeatCycle: true)
+        context.insert(first)
+        context.insert(second)
+        day.sessions = [first, second]
+        return (vehicle, tyre, day)
+    }
+
+    @MainActor
+    @Test("Delete choices: keep changes nothing, legacy and not-applied days revert heat cycles")
+    func trackDayDeletionChoices() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+
+        // Applied with undo data, keep current wear.
+        let keep = Self.makeDeletionScenario(in: context, multiplierApplied: false, usage: 100)
+        TrackEngine.applyTrackDay(keep.day, to: keep.vehicle)
+        try context.save()
+        #expect(TrackEngine.canSubtractAppliedUsage(keep.day))
+        let keepLog = TrackEngine.prepareTrackDayDeletion(keep.day, vehicle: keep.vehicle, subtractingUsage: false)
+        #expect(keepLog == nil)
+        #expect(abs(keep.vehicle.currentCounter - 10_100) < 1e-9)
+        #expect(abs(keep.tyre.trackWearBonusUsage - 100) < 1e-9)
+        #expect(keep.tyre.currentHeatCycles == 3)
+        #expect(keep.vehicle.odometerLogs.contains { $0.source == .trackDay })
+
+        // Applied with undo data, subtract.
+        let subtract = Self.makeDeletionScenario(in: context, multiplierApplied: false, usage: 100)
+        TrackEngine.applyTrackDay(subtract.day, to: subtract.vehicle)
+        try context.save()
+        let subtractLog = TrackEngine.prepareTrackDayDeletion(
+            subtract.day,
+            vehicle: subtract.vehicle,
+            subtractingUsage: true
+        )
+        let returnedLog = try #require(subtractLog)
+        context.delete(returnedLog)
+        try context.save()
+        #expect(subtract.tyre.currentHeatCycles == 1)
+        #expect(abs(subtract.vehicle.currentCounter - 10_000) < 1e-9)
+
+        // Applied before the update: no undo data.
+        let legacy = Self.makeDeletionScenario(in: context, multiplierApplied: true, usage: 50)
+        try context.save()
+        #expect(TrackEngine.isAppliedWithoutUndoData(legacy.day))
+        #expect(!TrackEngine.canSubtractAppliedUsage(legacy.day))
+        let legacyLog = TrackEngine.prepareTrackDayDeletion(legacy.day, vehicle: legacy.vehicle, subtractingUsage: true)
+        #expect(legacyLog == nil)
+        #expect(abs(legacy.vehicle.currentCounter - 10_000) < 1e-9)
+        #expect(legacy.tyre.currentHeatCycles == 1)
+
+        // Not applied.
+        let notApplied = Self.makeDeletionScenario(in: context, multiplierApplied: false, usage: 80)
+        try context.save()
+        #expect(!TrackEngine.isAppliedWithoutUndoData(notApplied.day))
+        let notAppliedLog = TrackEngine.prepareTrackDayDeletion(
+            notApplied.day,
+            vehicle: notApplied.vehicle,
+            subtractingUsage: false
+        )
+        #expect(notAppliedLog == nil)
+        #expect(notApplied.tyre.currentHeatCycles == 1)
+        #expect(abs(notApplied.vehicle.currentCounter - 10_000) < 1e-9)
+    }
+
+    @MainActor
+    @Test("After subtract, deleting the service before the day still restores its wear (V12-L1)")
+    func subtractKeepsServiceRestorable() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let startDate = try Self.makeDate(year: 2026, month: 1, day: 1)
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 5_000
+        )
+        context.insert(vehicle)
+        let oil = MaintenanceComponent(
+            vehicle: vehicle, name: "Oil", category: .serviceTagliando, triggerMode: .usageOnly,
+            usageInterval: 10_000, lastResetCounter: 0, lastResetDate: startDate, trackWearMultiplier: 1.0
+        )
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 10_000, lastResetCounter: 0, lastResetDate: startDate, trackWearMultiplier: 3.0
+        )
+        context.insert(oil)
+        context.insert(tyre)
+        vehicle.components = [oil, tyre]
+        let draft = ServiceLogDraft(
+            category: .generalMaintenance,
+            title: "Service",
+            date: try Self.makeDate(year: 2026, month: 1, day: 10),
+            counterAtService: 5_000,
+            resetComponentIDs: [oil.id, tyre.id]
+        )
+        let service = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context).serviceLog
+        try context.save()
+        let dayDate = try Self.makeDate(year: 2026, month: 3, day: 1)
+
+        for usage in [101.424, 33.8, 0.3, 29.582] {
+            let day = TrackDay(vehicle: vehicle, circuitName: "Misano", date: dayDate, trackUsageAmount: usage)
+            vehicle.trackDays.append(day)
+            TrackEngine.applyTrackDay(day, to: vehicle)
+            try context.save()
+            let log = try #require(TrackEngine.prepareTrackDayDeletion(day, vehicle: vehicle, subtractingUsage: true))
+            context.delete(log)
+            vehicle.trackDays.removeAll { $0.id == day.id }
+            context.delete(day)
+            try context.save()
+            #expect(oil.lastResetCounter == service.counterAtService)
+            #expect(tyre.lastResetCounter == service.counterAtService)
+            #expect(oil.lastResetDate == service.date)
+            #expect(abs(tyre.trackWearBonusUsage) < 1e-9)
+            #expect(abs(vehicle.currentCounter - 5_000) < 1e-6)
+        }
+
+        let outcome = ServiceLogWearRestore.outcome(for: service, vehicle: vehicle)
+        #expect(Set(outcome.restores.map(\.componentID)) == Set([oil.id, tyre.id]))
+        #expect(outcome.keptComponentIDs.isEmpty)
+
+        // Paused after Apply.
+        let pausedDay = TrackDay(vehicle: vehicle, circuitName: "Misano", date: dayDate, trackUsageAmount: 101.424)
+        vehicle.trackDays.append(pausedDay)
+        TrackEngine.applyTrackDay(pausedDay, to: vehicle)
+        try context.save()
+        WearEngine.pause(component: tyre, currentCounter: vehicle.currentCounter)
+        let pausedLog = try #require(TrackEngine.prepareTrackDayDeletion(pausedDay, vehicle: vehicle, subtractingUsage: true))
+        context.delete(pausedLog)
+        vehicle.trackDays.removeAll { $0.id == pausedDay.id }
+        context.delete(pausedDay)
+        try context.save()
+        #expect(tyre.isPaused)
+        #expect(tyre.lastResetCounter == service.counterAtService)
+        #expect(abs(tyre.accumulatedUsageBeforePause) < 1e-6)
+        #expect(abs(tyre.trackWearBonusUsage) < 1e-9)
+        #expect(ServiceLogWearRestore.outcome(for: service, vehicle: vehicle).restores.contains { $0.componentID == tyre.id })
+    }
+
+    @MainActor
+    @discardableResult
+    private static func logService(
+        on date: Date,
+        at counter: Double,
+        resetting components: [MaintenanceComponent],
+        vehicle: Vehicle,
+        in context: ModelContext
+    ) -> ServiceLog {
+        let draft = ServiceLogDraft(
+            category: .generalMaintenance,
+            title: "Service",
+            date: date,
+            counterAtService: counter,
+            resetComponentIDs: components.map(\.id)
+        )
+        return ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context).serviceLog
+    }
+
+    @MainActor
+    @Test("A service dated before the day counts as before it, even if recorded after Apply (V12-L2)")
+    func servicedBeforeDayByDate() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let resetDate = try Self.makeDate(year: 2026, month: 1, day: 10)
+        let friday = try Self.makeDate(year: 2026, month: 3, day: 6)
+        let saturday = try Self.makeDate(year: 2026, month: 3, day: 7)
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 10_000
+        )
+        context.insert(vehicle)
+        let oil = MaintenanceComponent(
+            vehicle: vehicle, name: "Oil", category: .serviceTagliando, triggerMode: .usageOnly,
+            usageInterval: 10_000, lastResetCounter: 5_000, lastResetDate: resetDate, trackWearMultiplier: 1.0
+        )
+        let chain = MaintenanceComponent(
+            vehicle: vehicle, name: "Chain", category: .chainDrive, triggerMode: .usageOnly,
+            usageInterval: 20_000, lastResetCounter: 6_000, lastResetDate: resetDate, trackWearMultiplier: 1.5
+        )
+        let rear = MaintenanceComponent(
+            vehicle: vehicle, name: "Rear", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 3_000, lastResetCounter: 9_000, lastResetDate: resetDate, trackWearMultiplier: 3.0
+        )
+        let front = MaintenanceComponent(
+            vehicle: vehicle, name: "Front", category: .tiresFront, triggerMode: .usageOnly,
+            usageInterval: 3_000, lastResetCounter: 9_000, lastResetDate: resetDate, trackWearMultiplier: 3.0,
+            maxHeatCycles: 10, currentHeatCycles: 0
+        )
+        context.insert(oil)
+        context.insert(chain)
+        context.insert(rear)
+        context.insert(front)
+        vehicle.components = [oil, chain, rear, front]
+        let day = TrackDay(vehicle: vehicle, circuitName: "Mugello", date: saturday, trackUsageAmount: 150)
+        vehicle.trackDays.append(day)
+        let session = TrackSession(trackDay: day, sessionNumber: 1, countedAsHeatCycle: true)
+        context.insert(session)
+        day.sessions = [session]
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 10_150) < 1e-9)
+        try context.save()
+
+        Self.logService(on: friday, at: 10_000, resetting: [oil], vehicle: vehicle, in: context)
+        Self.logService(on: friday, at: 10_150, resetting: [chain, front], vehicle: vehicle, in: context)
+        Self.logService(on: saturday, at: 10_150, resetting: [rear], vehicle: vehicle, in: context)
+        front.currentHeatCycles = 2
+        vehicle.currentCounter = 10_350
+        try context.save()
+
+        let undo = try #require(TrackEngine.appliedUsageUndo(for: day, vehicle: vehicle, calendar: Self.utcCalendar))
+        #expect(undo.subtractedComponentIDs.isEmpty)
+        #expect(Set(undo.servicedBeforeDayComponentIDs) == Set([oil.id, chain.id, front.id]))
+        #expect(undo.keptComponentIDs == [rear.id])
+
+        let log = try #require(TrackEngine.prepareTrackDayDeletion(
+            day,
+            vehicle: vehicle,
+            subtractingUsage: true,
+            calendar: Self.utcCalendar
+        ))
+        context.delete(log)
+        try context.save()
+
+        #expect(abs(vehicle.currentCounter - 10_200) < 1e-9)
+        #expect(abs(Self.usage(of: oil, in: vehicle) - 200) < 1e-9)
+        #expect(abs(Self.usage(of: chain, in: vehicle) - 200) < 1e-9)
+        #expect(abs(Self.usage(of: front, in: vehicle) - 200) < 1e-9)
+        #expect(abs(Self.usage(of: rear, in: vehicle) - 200) < 1e-9)
+        #expect(front.currentHeatCycles == 2)
+        #expect(oil.lastResetDate == friday)
+        #expect(abs(oil.lastResetCounter - 10_000) < 1e-9)
+    }
+
+    @MainActor
+    @Test("Delete dialog shows the amount subtract removes (V12-L4)")
+    func deleteDialogShowsCounterReduction() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let vehicle = Vehicle(
+            name: "R6 Track",
+            type: .motorcycle,
+            trackUsageMode: .trackOnly,
+            usageUnit: .hours,
+            currentCounter: 2
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 10, lastResetCounter: 0,
+            lastResetDate: Date(timeIntervalSince1970: 1_770_000_000), trackWearMultiplier: 2.0
+        )
+        context.insert(tyre)
+        vehicle.components = [tyre]
+        let day = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Mugello",
+            date: Date(timeIntervalSince1970: 1_780_000_000),
+            trackUsageAmount: 1.5
+        )
+        vehicle.trackDays.append(day)
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 3.5) < 1e-9)
+        try context.save()
+
+        let oneHour = OverstintFormatters.counter(1, unit: .hours, language: .it)
+        let dayUsage = OverstintFormatters.counter(1.5, unit: .hours, language: .it)
+
+        vehicle.currentCounter = 1
+        let clamped = TrackHubView.deleteDayMessage(for: day, vehicle: vehicle, language: .it)
+        #expect(clamped.contains(dayUsage))
+        #expect(clamped.contains("sottrarre solo " + oneHour))
+
+        vehicle.currentCounter = 3.5
+        let normal = TrackHubView.deleteDayMessage(for: day, vehicle: vehicle, language: .it)
+        let normalSentence = L10n.format("track.hub.delete_day.applied_message_format", language: .it, dayUsage)
+        #expect(normal.contains(normalSentence))
+        #expect(!normal.contains("solo " + oneHour))
+
+        let notApplied = TrackDay(
+            vehicle: vehicle,
+            circuitName: "Misano",
+            date: Date(timeIntervalSince1970: 1_781_000_000),
+            trackUsageAmount: 0.8
+        )
+        vehicle.trackDays.append(notApplied)
+        try context.save()
+        let notAppliedMessage = TrackHubView.deleteDayMessage(for: notApplied, vehicle: vehicle, language: .it)
+        #expect(!notAppliedMessage.contains(OverstintFormatters.counter(0.8, unit: .hours, language: .it)))
+        #expect(!notAppliedMessage.contains(dayUsage))
+    }
+
+    @MainActor
+    @Test("Subtract after a counter lowered by hand keeps counting road use (V13-L1)")
+    func subtractAfterCounterLoweredKeepsRoadWear() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let startDate = try Self.makeDate(year: 2026, month: 1, day: 1)
+        let serviceDate = try Self.makeDate(year: 2026, month: 2, day: 1)
+        let chainServiceDate = try Self.makeDate(year: 2026, month: 2, day: 15)
+        let dayDate = try Self.makeDate(year: 2026, month: 3, day: 1)
+        let vehicle = Vehicle(
+            name: "R6 Track",
+            type: .motorcycle,
+            trackUsageMode: .trackOnly,
+            usageUnit: .hours,
+            currentCounter: 10
+        )
+        context.insert(vehicle)
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 50, lastResetCounter: 0, lastResetDate: startDate, trackWearMultiplier: 2.0
+        )
+        let chain = MaintenanceComponent(
+            vehicle: vehicle, name: "Chain", category: .chainDrive, triggerMode: .usageOnly,
+            usageInterval: 50, lastResetCounter: 0, lastResetDate: startDate, trackWearMultiplier: 1.0
+        )
+        let oil = MaintenanceComponent(
+            vehicle: vehicle, name: "Oil", category: .serviceTagliando, triggerMode: .usageOnly,
+            usageInterval: 50, lastResetCounter: 0, lastResetDate: startDate, trackWearMultiplier: 1.0
+        )
+        context.insert(tyre)
+        context.insert(chain)
+        context.insert(oil)
+        vehicle.components = [tyre, chain, oil]
+        Self.logService(on: serviceDate, at: 10, resetting: [tyre], vehicle: vehicle, in: context)
+        try context.save()
+
+        let day = TrackDay(vehicle: vehicle, circuitName: "Mugello", date: dayDate, trackUsageAmount: 1.5)
+        vehicle.trackDays.append(day)
+        TrackEngine.applyTrackDay(day, to: vehicle)
+        #expect(abs(vehicle.currentCounter - 11.5) < 1e-9)
+        try context.save()
+
+        Self.logService(on: chainServiceDate, at: 10, resetting: [chain], vehicle: vehicle, in: context)
+        vehicle.currentCounter = 1
+        try context.save()
+
+        let undo = try #require(TrackEngine.appliedUsageUndo(for: day, vehicle: vehicle, calendar: Self.utcCalendar))
+        #expect(Set(undo.subtractedComponentIDs) == Set([tyre.id, oil.id]))
+        #expect(undo.servicedBeforeDayComponentIDs == [chain.id])
+        #expect(abs(undo.counterReduction - 1) < 1e-9)
+
+        let log = try #require(TrackEngine.prepareTrackDayDeletion(
+            day,
+            vehicle: vehicle,
+            subtractingUsage: true,
+            calendar: Self.utcCalendar
+        ))
+        context.delete(log)
+        try context.save()
+
+        #expect(vehicle.currentCounter == 0)
+        #expect(abs(tyre.lastResetCounter) < 1e-9)
+        #expect(abs(chain.lastResetCounter) < 1e-9)
+        #expect(oil.lastResetCounter == 0)
+        #expect(tyre.lastResetDate == serviceDate)
+        #expect(chain.lastResetDate == chainServiceDate)
+        #expect(abs(tyre.trackWearBonusUsage) < 1e-9)
+        #expect(abs(Self.usage(of: tyre, in: vehicle)) < 1e-9)
+
+        vehicle.currentCounter = 5
+        #expect(abs(Self.usage(of: tyre, in: vehicle) - 5) < 1e-9)
+        #expect(abs(Self.usage(of: chain, in: vehicle) - 5) < 1e-9)
+        #expect(abs(Self.usage(of: oil, in: vehicle) - 5) < 1e-9)
     }
 }
