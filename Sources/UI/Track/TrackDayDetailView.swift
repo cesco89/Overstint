@@ -487,6 +487,8 @@ struct TrackDayDetailView: View {
                 }
             }
 
+            calculationLines
+
             if trackDay.multiplierApplied {
                 Text(L10n.string("track.day.wear_applied_subtitle", language: activeLanguage))
                     .font(.subheadline)
@@ -674,6 +676,65 @@ struct TrackDayDetailView: View {
         .padding(.vertical, OverstintSpacing.md)
     }
 
+    private func lapsAndMinutesLine(for session: TrackSession) -> String? {
+        var parts: [String] = []
+        if let laps = session.lapCount {
+            parts.append(L10n.format("track.day.session.laps_format", language: activeLanguage, Int64(laps)))
+        }
+        if let minutes = session.durationMinutes {
+            parts.append(L10n.format("track.day.session.minutes_format", language: activeLanguage, Int64(minutes)))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    @ViewBuilder
+    private var calculationLines: some View {
+        let laps = TrackEngine.totalLaps(trackDay.sessions.map(\.lapCount))
+        let minutes = TrackEngine.totalMinutes(trackDay.sessions.map(\.durationMinutes))
+        if let lengthMeters = trackDay.circuitLengthMeters,
+           laps > 0,
+           let distanceKm = TrackEngine.distanceKm(lengthMeters: lengthMeters, totalLaps: laps) {
+            let isMiles = vehicle.usageUnit == .miles
+            let distanceText = OverstintFormatters.counter(
+                isMiles ? distanceKm * 1000.0 / TrackEngine.metersPerMile : distanceKm,
+                unit: isMiles ? .miles : .kilometers,
+                language: activeLanguage
+            )
+            let lapLengthNumber = (lengthMeters / 1000.0)
+                .formatted(.number.precision(.fractionLength(3)).locale(locale))
+            Text(
+                L10n.format(
+                    "track.day.distance_from_laps_format",
+                    language: activeLanguage,
+                    Int64(laps),
+                    "\(lapLengthNumber) km",
+                    distanceText
+                )
+            )
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        if minutes > 0 {
+            let hoursText = OverstintFormatters.counter(
+                Double(minutes) / 60.0,
+                unit: .hours,
+                language: activeLanguage
+            )
+            Text(
+                L10n.format(
+                    "track.day.time_from_minutes_format",
+                    language: activeLanguage,
+                    Int64(minutes),
+                    hoursText
+                )
+            )
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func sessionRow(for session: TrackSession) -> some View {
         let sortedAttachments = session.attachments.sorted { $0.createdAt < $1.createdAt }
 
@@ -701,6 +762,12 @@ struct TrackDayDetailView: View {
                             )
                             .font(.caption)
                             .foregroundStyle(.secondary)
+
+                            if let lapsMinutesLine = lapsAndMinutesLine(for: session) {
+                                Text(lapsMinutesLine)
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
                         }
 
                         Spacer()
@@ -896,6 +963,7 @@ struct TrackDayDetailView: View {
 
         trackDay.sessions.removeAll { $0.id == session.id }
         modelContext.delete(session)
+        _ = TrackEngine.refreshComputedTrackUsage(trackDay, unit: vehicle.usageUnit)
 
         do {
             try modelContext.save()
