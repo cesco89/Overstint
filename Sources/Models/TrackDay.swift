@@ -32,7 +32,7 @@ final class TrackDay {
     var appliedComponentIDs: [UUID] = []
     /// Aligned with `appliedComponentIDs`: track bonus added by Apply (vehicle unit; 0 when none).
     var appliedComponentBonuses: [Double] = []
-    /// Aligned with `appliedComponentIDs`: `lastResetDate` at Apply. A different date at delete = serviced/replaced after the day.
+    /// Aligned with `appliedComponentIDs`: `lastResetDate` at Apply. Compared at delete with the current date and the day's date (TrackEngine.appliedUsageUndo).
     var appliedComponentResetDates: [Date] = []
 
     @Relationship(deleteRule: .cascade, inverse: \TrackSession.trackDay)
