@@ -4,7 +4,7 @@ import SwiftUI
 /// Length in km with 3 decimals in the app language, e.g. "4,309 km".
 func circuitLengthText(_ meters: Double, language: AppLanguage) -> String {
     let km = (meters / 1000).formatted(
-        .number.precision(.fractionLength(3)).locale(L10n.locale(for: language))
+        .number.precision(.fractionLength(3)).locale(L10n.displayLocale(for: language))
     )
     return km + " " + L10n.string("unit.km", language: language)
 }

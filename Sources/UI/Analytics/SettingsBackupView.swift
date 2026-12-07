@@ -504,7 +504,7 @@ struct SettingsBackupView: View {
         components.hour = hour
         components.minute = 0
         if let date = calendar.date(from: components) {
-            return date.formatted(.dateTime.hour().minute().locale(locale))
+            return OverstintFormatters.time(date, locale: locale)
         }
         return String(format: "%02d:00", hour)
     }
@@ -819,9 +819,7 @@ struct SettingsBackupView: View {
     }
 
     private func restoreConfirmationMessage(for preview: BackupPreview) -> String {
-        let formattedDate = preview.exportedAt.formatted(
-            .dateTime.year().month().day().hour().minute().locale(locale)
-        )
+        let formattedDate = OverstintFormatters.dateTime(preview.exportedAt, locale: locale)
         return L10n.format(
             "settings.backup.restore_confirm.message_format",
             language: activeLanguage,
@@ -882,9 +880,7 @@ private struct ExportedBackupSheet: View {
     }
 
     private var formattedExportDate: String {
-        item.preview.exportedAt.formatted(
-            .dateTime.year().month().day().hour().minute().locale(locale)
-        )
+        OverstintFormatters.dateTime(item.preview.exportedAt, locale: locale)
     }
 
     private var formattedMediaSize: String {
