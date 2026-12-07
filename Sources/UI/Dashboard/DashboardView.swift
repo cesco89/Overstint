@@ -598,7 +598,7 @@ struct DashboardView: View {
                 ? L10n.string("wear.row.tracking_paused", language: activeLanguage)
                 : L10n.string("wear.row.no_interval", language: activeLanguage))
         let etaText: String? = if !isPaused, let earliestDue = projection.earliestDueDate {
-            L10n.format("wear.eta_prefix", language: activeLanguage, formattedDate(earliestDue))
+            L10n.format("wear.eta_prefix", language: activeLanguage, OverstintFormatters.date(earliestDue, locale: locale))
         } else {
             nil
         }
@@ -922,7 +922,7 @@ struct DashboardView: View {
         let expiresText = L10n.format(
             "vehicle.deadlines.expires_on",
             language: activeLanguage,
-            formattedDate(expiryDate)
+            OverstintFormatters.date(expiryDate, locale: locale)
         )
 
         let dateParts: [String] = if kind == .bollo {
@@ -991,12 +991,5 @@ struct DashboardView: View {
         }
 
         return detailParts.joined(separator: " · ")
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
-        )
     }
 }
