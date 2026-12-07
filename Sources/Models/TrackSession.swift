@@ -16,6 +16,10 @@ final class TrackSession {
     var countedAsHeatCycle: Bool
     var riderFeedback: String?
     var setupDeltaNotes: String?
+    /// Added in v1.0.2 (Phase 3.1). Laps done in the session; nil = not recorded.
+    var lapCount: Int?
+    /// Added in v1.0.2 (Phase 3.1). Minutes on track (pit exit to pit entry), typed by the user; drives wear of hour-counted vehicles.
+    var durationMinutes: Int?
 
     @Relationship(deleteRule: .cascade, inverse: \MediaAttachment.trackSession)
     var attachments: [MediaAttachment] = []
@@ -33,7 +37,9 @@ final class TrackSession {
         manualBestLapSeconds: Double? = nil,
         countedAsHeatCycle: Bool = false,
         riderFeedback: String? = nil,
-        setupDeltaNotes: String? = nil
+        setupDeltaNotes: String? = nil,
+        lapCount: Int? = nil,
+        durationMinutes: Int? = nil
     ) {
         self.id = id
         self.trackDay = trackDay
@@ -47,5 +53,7 @@ final class TrackSession {
         self.countedAsHeatCycle = countedAsHeatCycle
         self.riderFeedback = riderFeedback
         self.setupDeltaNotes = setupDeltaNotes
+        self.lapCount = lapCount
+        self.durationMinutes = durationMinutes
     }
 }

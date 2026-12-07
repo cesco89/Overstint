@@ -17,6 +17,15 @@ final class TrackDay {
     var logisticsCost: Double
     var multiplierApplied: Bool = false
     var notes: String?
+    /// Added in v1.0.2 (Phase 3.1). Id from `CircuitDirectory` (bundled id like "mugello" or "user-<UUID>"); nil = free-text circuit.
+    /// `circuitName` keeps the shown name.
+    var circuitID: String?
+    /// Added in v1.0.2 (Phase 3.1). Layout id within the circuit; nil = none chosen.
+    var circuitLayoutID: String?
+    /// Added in v1.0.2 (Phase 3.1). Lap length copied when the day is entered, so later edits to the circuit database do not change history.
+    var circuitLengthMeters: Double?
+    /// Added in v1.0.2 (Phase 3.1). True = `trackUsageAmount` typed by the user; false = computed from sessions when possible.
+    var usageManualOverride: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \TrackSession.trackDay)
     var sessions: [TrackSession] = []
@@ -35,7 +44,11 @@ final class TrackDay {
         registrationCost: Double = 0.0,
         logisticsCost: Double = 0.0,
         multiplierApplied: Bool = false,
-        notes: String? = nil
+        notes: String? = nil,
+        circuitID: String? = nil,
+        circuitLayoutID: String? = nil,
+        circuitLengthMeters: Double? = nil,
+        usageManualOverride: Bool = false
     ) {
         self.id = id
         self.vehicle = vehicle
@@ -50,5 +63,9 @@ final class TrackDay {
         self.logisticsCost = logisticsCost
         self.multiplierApplied = multiplierApplied
         self.notes = notes
+        self.circuitID = circuitID
+        self.circuitLayoutID = circuitLayoutID
+        self.circuitLengthMeters = circuitLengthMeters
+        self.usageManualOverride = usageManualOverride
     }
 }
