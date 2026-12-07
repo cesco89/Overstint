@@ -193,6 +193,9 @@ enum CircuitStore {
                 sortOrder: value.3
             )
             context.insert(layout)
+            if !record.layouts.contains(where: { $0.id == layout.id }) {
+                record.layouts.append(layout)
+            }
         }
     }
 
