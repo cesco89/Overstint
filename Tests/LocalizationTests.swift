@@ -1896,4 +1896,25 @@ struct LocalizationTests {
         #expect(L10n.string("circuit.editor.website_label", language: .en, bundle: .main) == "Website")
         #expect(L10n.string("circuit.editor.website_label", language: .it, bundle: .main) == "Sito web")
     }
+
+    @Test("v1.0.2 Phase 3.1 gap G1/G2 keys resolve in en and it")
+    func phase31GapKeysRuntimeStringResolution() {
+        let keys = [
+            "track.hub.delete_day.subtract_usage",
+            "track.hub.delete_day.keep_usage",
+            "track.hub.delete_day.applied_message_format",
+            "track.hub.delete_day.kept_note",
+            "track.hub.delete_day.legacy_note"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.format("track.hub.delete_day.applied_message_format", language: .it, bundle: .main, "101,4 km").contains("101,4 km"))
+    }
 }

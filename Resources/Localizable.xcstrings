@@ -15751,6 +15751,24 @@
         }
       }
     },
+    "track.hub.delete_day.applied_message_format": {
+      "comment": "Delete dialog message for an applied track day; %@ is the usage amount with unit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This track day added %@ to the vehicle counter and to component wear. Subtract it, or keep the current values?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa giornata ha aggiunto %@ al contatore del veicolo e all'usura dei componenti. Vuoi sottrarre questo utilizzo o mantenere i valori attuali?"
+          }
+        }
+      }
+    },
     "track.hub.delete_day.confirm_action": {
       "comment": "Confirmation button to permanently delete a track day",
       "extractionState": "manual",
@@ -15801,6 +15819,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminare la Giornata in Pista?"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.keep_usage": {
+      "comment": "Delete dialog button: delete the applied track day and keep the current counter and wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete and keep current wear"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina e mantieni l'usura attuale"
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.kept_note": {
+      "comment": "Delete dialog note: components serviced or added after the track day keep their wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Components serviced or replaced after this track day, or added later, keep their current wear."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I componenti revisionati o sostituiti dopo questa giornata, o aggiunti in seguito, mantengono l'usura attuale."
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.legacy_note": {
+      "comment": "Delete dialog note for a track day applied before undo data existed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its usage was applied before this app update and cannot be subtracted automatically. If needed, correct the counter and wear by hand."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suo utilizzo è stato applicato prima di questo aggiornamento dell'app e non può essere sottratto automaticamente. Se serve, correggi a mano contatore e usura."
+          }
+        }
+      }
+    },
+    "track.hub.delete_day.subtract_usage": {
+      "comment": "Delete dialog button: delete the applied track day and subtract its usage from counter and wear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete and subtract usage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina e sottrai l'utilizzo"
           }
         }
       }
