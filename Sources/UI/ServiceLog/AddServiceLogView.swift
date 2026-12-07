@@ -1351,9 +1351,7 @@ struct AddServiceLogView: View {
         _ coverage: ActiveWarrantyCoverage,
         unit: UsageUnit
     ) -> String {
-        let expiryText = coverage.expiryDate.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
-        )
+        let expiryText = OverstintFormatters.date(coverage.expiryDate, locale: locale)
         var parts = [
             L10n.format("service.add.warranty_banner.expires_format", language: activeLanguage, expiryText)
         ]

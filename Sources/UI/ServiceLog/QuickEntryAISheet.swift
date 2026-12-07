@@ -346,7 +346,7 @@ struct ServiceLogAIPrefillPreviewRows: View {
         if let date = prefill.date {
             LabeledContent(
                 L10n.string("service.add.field.date", language: activeLanguage),
-                value: date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+                value: OverstintFormatters.date(date, locale: locale)
             )
         }
 
