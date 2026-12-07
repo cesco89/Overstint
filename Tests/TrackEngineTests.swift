@@ -870,6 +870,9 @@ struct TrackEngineTests {
 
         #expect(TrackEngine.formatLapDelta(-0.42) == "-0.42s")
         #expect(TrackEngine.formatLapDelta(1.15) == "+1.15s")
+        #expect(TrackEngine.formatLapDelta(-0.42, language: .it) == "-0.42s")
+        #expect(TrackEngine.formatLapDelta(1.15, language: .en) == "+1.15s")
+        #expect(TrackEngine.formatLapDelta(.nan, language: .it) == "0.00s")
 
         let shareText = TrackEngine.formatSetupShareText(
             vehicleName: "RCR",

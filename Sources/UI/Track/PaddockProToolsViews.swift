@@ -141,7 +141,7 @@ struct TrackDayComparisonSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text(TrackEngine.formatLapDelta(delta))
+                    Text(TrackEngine.formatLapDelta(delta, language: activeLanguage))
                         .font(.headline.monospacedDigit())
                         .foregroundStyle(isFaster ? .green : .orange)
                 }
@@ -377,11 +377,11 @@ struct SagCalculatorSheet: View {
                 if let activeResult = (selectedEnd == .front ? frontResult : rearResult) {
                     Section(L10n.string("track.sag.results_section", language: activeLanguage)) {
                         LabeledContent(L10n.string("track.sag.static_sag", language: activeLanguage)) {
-                            Text("\(activeResult.staticSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                            Text(sagText(activeResult.staticSagMm))
                                 .font(.headline.monospacedDigit())
                         }
                         LabeledContent(L10n.string("track.sag.dynamic_sag", language: activeLanguage)) {
-                            Text("\(activeResult.riderSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                            Text(sagText(activeResult.riderSagMm))
                                 .font(.headline.monospacedDigit())
                                 .foregroundStyle(.purple)
                         }
@@ -392,13 +392,13 @@ struct SagCalculatorSheet: View {
                     Section(L10n.string("track.sag.summary_both_section", language: activeLanguage)) {
                         if let f = frontResult {
                             LabeledContent(L10n.string("track.sag.end_front", language: activeLanguage)) {
-                                Text("S \(f.staticSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm · D \(f.riderSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                                Text(L10n.format("track.sag.summary_pair_format", language: activeLanguage, sagText(f.staticSagMm), sagText(f.riderSagMm)))
                                     .font(.caption.weight(.semibold).monospacedDigit())
                             }
                         }
                         if let r = rearResult {
                             LabeledContent(L10n.string("track.sag.end_rear", language: activeLanguage)) {
-                                Text("S \(r.staticSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm · D \(r.riderSagMm.formatted(.number.precision(.fractionLength(0...1)).locale(locale))) mm")
+                                Text(L10n.format("track.sag.summary_pair_format", language: activeLanguage, sagText(r.staticSagMm), sagText(r.riderSagMm)))
                                     .font(.caption.weight(.semibold).monospacedDigit())
                             }
                         }
@@ -423,6 +423,11 @@ struct SagCalculatorSheet: View {
         }
     }
 
+    private func sagText(_ millimeters: Double) -> String {
+        let number = millimeters.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+        return "\(number) \(L10n.string("unit.mm", language: activeLanguage))"
+    }
+
     private func sagInputRow(labelKey: String, value: Binding<Double?>) -> some View {
         HStack {
             Text(L10n.string(labelKey, language: activeLanguage))
@@ -432,7 +437,7 @@ struct SagCalculatorSheet: View {
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
                 .frame(maxWidth: 90)
-            Text("mm")
+            Text(L10n.string("unit.mm", language: activeLanguage))
                 .foregroundStyle(.secondary)
         }
     }
