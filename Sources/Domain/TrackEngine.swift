@@ -1369,14 +1369,16 @@ extension TrackEngine {
         )
     }
 
-    /// "Subtract" (user choice, never automatic): lowers the counter and the wear added by Apply (rules in DEBUG.md G1).
+    /// "Subtract" (user choice, never automatic): lowers the counter and the wear added by Apply (rules in 13-PLAN.md Design).
+    /// Components unchanged since Apply keep their last service counter and date, so deleting that service can still restore their wear.
     /// Returns the Apply odometer log, already removed from `vehicle.odometerLogs`, for the caller to delete from its context;
     /// nil when not found or when the day has no undo data (then nothing changes). Heat cycles are not touched.
     @discardableResult
     static func subtractAppliedUsage(of trackDay: TrackDay, from vehicle: Vehicle, referenceDate: Date = .now) -> OdometerLog? {
         guard let undo = appliedUsageUndo(for: trackDay, vehicle: vehicle) else { return nil }
         let oldCounter = vehicle.currentCounter
-        let newCounter = max(0, oldCounter - undo.counterReduction)
+        let reduction = undo.counterReduction
+        let newCounter = max(0, oldCounter - reduction)
         var bonusByID: [UUID: Double] = [:]
         for (id, bonus) in zip(trackDay.appliedComponentIDs, trackDay.appliedComponentBonuses) where bonusByID[id] == nil {
             bonusByID[id] = bonus.isFinite ? max(0, bonus) : 0
@@ -1385,22 +1387,32 @@ extension TrackEngine {
         let keptIDs = Set(undo.keptComponentIDs)
         var targets: [(component: MaintenanceComponent, used: Double, bonus: Double)] = []
         for component in vehicle.components {
-            let isSubtracted = subtractedIDs.contains(component.id)
-            guard isSubtracted || keptIDs.contains(component.id) else { continue }
-            let used = WearEngine.evaluate(
-                component: component,
-                currentCounter: oldCounter,
-                usageUnit: vehicle.usageUnit,
-                referenceDate: referenceDate
-            ).effectiveUsage
-            if isSubtracted {
+            if subtractedIDs.contains(component.id) {
                 let storedBonus = bonusByID[component.id] ?? 0
-                targets.append((
+                let newBonus = max(0, component.trackWearBonusUsage - storedBonus)
+                if component.isPaused {
+                    // Paused after Apply: the day's counter usage is in the pause accumulator; lastResetCounter is not read while paused.
+                    component.accumulatedUsageBeforePause = max(0, component.accumulatedUsageBeforePause - reduction)
+                    component.trackWearBonusUsage = newBonus
+                } else if component.accumulatedUsageBeforePause <= 0 {
+                    // Exact inverse of Apply: the counter part falls with the counter; last service counter and date stay (V12-L1).
+                    component.trackWearBonusUsage = newBonus
+                } else {
+                    let used = WearEngine.evaluate(
+                        component: component,
+                        currentCounter: oldCounter,
+                        usageUnit: vehicle.usageUnit,
+                        referenceDate: referenceDate
+                    ).effectiveUsage
+                    targets.append((component: component, used: max(0, used - reduction - storedBonus), bonus: newBonus))
+                }
+            } else if keptIDs.contains(component.id) {
+                let used = WearEngine.evaluate(
                     component: component,
-                    used: max(0, used - undo.counterReduction - storedBonus),
-                    bonus: max(0, component.trackWearBonusUsage - storedBonus)
-                ))
-            } else {
+                    currentCounter: oldCounter,
+                    usageUnit: vehicle.usageUnit,
+                    referenceDate: referenceDate
+                ).effectiveUsage
                 targets.append((component: component, used: used, bonus: component.trackWearBonusUsage))
             }
         }

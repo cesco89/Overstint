@@ -24,6 +24,23 @@ struct TrackEngineTests {
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 
+    private static let utcCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    private static func makeDate(year: Int, month: Int, day: Int) throws -> Date {
+        let components = DateComponents(
+            calendar: utcCalendar,
+            timeZone: .gmt,
+            year: year,
+            month: month,
+            day: day
+        )
+        return try #require(utcCalendar.date(from: components))
+    }
+
     @Test("Computes exact extra track wear bonus k_track * (m - 1)")
     func extraTrackWearFormula() {
         let extraMixed = TrackEngine.extraTrackWear(
@@ -1587,5 +1604,80 @@ struct TrackEngineTests {
         #expect(notAppliedLog == nil)
         #expect(notApplied.tyre.currentHeatCycles == 1)
         #expect(abs(notApplied.vehicle.currentCounter - 10_000) < 1e-9)
+    }
+
+    @MainActor
+    @Test("After subtract, deleting the service before the day still restores its wear (V12-L1)")
+    func subtractKeepsServiceRestorable() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let startDate = try Self.makeDate(year: 2026, month: 1, day: 1)
+        let vehicle = Vehicle(
+            name: "Panigale V2",
+            type: .motorcycle,
+            trackUsageMode: .mixedRoadAndTrack,
+            usageUnit: .kilometers,
+            currentCounter: 5_000
+        )
+        context.insert(vehicle)
+        let oil = MaintenanceComponent(
+            vehicle: vehicle, name: "Oil", category: .serviceTagliando, triggerMode: .usageOnly,
+            usageInterval: 10_000, lastResetCounter: 0, lastResetDate: startDate, trackWearMultiplier: 1.0
+        )
+        let tyre = MaintenanceComponent(
+            vehicle: vehicle, name: "Tyre", category: .tiresRear, triggerMode: .usageOnly,
+            usageInterval: 10_000, lastResetCounter: 0, lastResetDate: startDate, trackWearMultiplier: 3.0
+        )
+        context.insert(oil)
+        context.insert(tyre)
+        vehicle.components = [oil, tyre]
+        let draft = ServiceLogDraft(
+            category: .generalMaintenance,
+            title: "Service",
+            date: try Self.makeDate(year: 2026, month: 1, day: 10),
+            counterAtService: 5_000,
+            resetComponentIDs: [oil.id, tyre.id]
+        )
+        let service = ServiceLogEngine.createServiceLog(draft: draft, for: vehicle, in: context).serviceLog
+        try context.save()
+        let dayDate = try Self.makeDate(year: 2026, month: 3, day: 1)
+
+        for usage in [101.424, 33.8, 0.3, 29.582] {
+            let day = TrackDay(vehicle: vehicle, circuitName: "Misano", date: dayDate, trackUsageAmount: usage)
+            vehicle.trackDays.append(day)
+            TrackEngine.applyTrackDay(day, to: vehicle)
+            try context.save()
+            let log = try #require(TrackEngine.prepareTrackDayDeletion(day, vehicle: vehicle, subtractingUsage: true))
+            context.delete(log)
+            vehicle.trackDays.removeAll { $0.id == day.id }
+            context.delete(day)
+            try context.save()
+            #expect(oil.lastResetCounter == service.counterAtService)
+            #expect(tyre.lastResetCounter == service.counterAtService)
+            #expect(oil.lastResetDate == service.date)
+            #expect(abs(tyre.trackWearBonusUsage) < 1e-9)
+            #expect(abs(vehicle.currentCounter - 5_000) < 1e-6)
+        }
+
+        let outcome = ServiceLogWearRestore.outcome(for: service, vehicle: vehicle)
+        #expect(Set(outcome.restores.map(\.componentID)) == Set([oil.id, tyre.id]))
+        #expect(outcome.keptComponentIDs.isEmpty)
+
+        // Paused after Apply.
+        let pausedDay = TrackDay(vehicle: vehicle, circuitName: "Misano", date: dayDate, trackUsageAmount: 101.424)
+        vehicle.trackDays.append(pausedDay)
+        TrackEngine.applyTrackDay(pausedDay, to: vehicle)
+        try context.save()
+        WearEngine.pause(component: tyre, currentCounter: vehicle.currentCounter)
+        let pausedLog = try #require(TrackEngine.prepareTrackDayDeletion(pausedDay, vehicle: vehicle, subtractingUsage: true))
+        context.delete(pausedLog)
+        vehicle.trackDays.removeAll { $0.id == pausedDay.id }
+        context.delete(pausedDay)
+        try context.save()
+        #expect(tyre.isPaused)
+        #expect(tyre.lastResetCounter == service.counterAtService)
+        #expect(abs(tyre.accumulatedUsageBeforePause) < 1e-6)
+        #expect(abs(tyre.trackWearBonusUsage) < 1e-9)
+        #expect(ServiceLogWearRestore.outcome(for: service, vehicle: vehicle).restores.contains { $0.componentID == tyre.id })
     }
 }
