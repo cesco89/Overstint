@@ -81,12 +81,11 @@ enum DocumentReadText {
         locale: Locale,
         language: AppLanguage
     ) -> String {
-        let style = Date.FormatStyle.dateTime.month(.wide).year().locale(locale)
         return L10n.format(
             "documents.read.road_tax_settled_format",
             language: language,
-            outcome.settledDueDate.formatted(style),
-            outcome.nextDueDate.formatted(style)
+            OverstintFormatters.monthYear(outcome.settledDueDate, locale: locale),
+            OverstintFormatters.monthYear(outcome.nextDueDate, locale: locale)
         )
     }
 
@@ -97,12 +96,11 @@ enum DocumentReadText {
         locale: Locale,
         language: AppLanguage
     ) -> String {
-        let style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
         return L10n.format(
             "documents.read.older.message_format",
             language: language,
-            documentDate.formatted(style),
-            recordedDate.formatted(style)
+            OverstintFormatters.date(documentDate, locale: locale),
+            OverstintFormatters.date(recordedDate, locale: locale)
         )
     }
 }

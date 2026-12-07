@@ -337,7 +337,7 @@ struct QuickDocumentsWalletSheet: View {
                                                 L10n.format(
                                                     "vehicle.deadlines.expires_on",
                                                     language: activeLanguage,
-                                                    deadline.expiryDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+                                                    OverstintFormatters.date(deadline.expiryDate, locale: locale)
                                                 )
                                             )
                                             .font(.caption)
@@ -383,7 +383,7 @@ struct QuickDocumentsWalletSheet: View {
 
                                     if let cost = deadline.estimatedCost, cost > 0 {
                                         let code = (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
-                                        Text(cost.formatted(.currency(code: code).locale(locale)))
+                                        Text(OverstintFormatters.currency(cost, currencyCode: code, locale: locale))
                                             .font(.caption.weight(.semibold).monospacedDigit())
                                             .foregroundStyle(.secondary)
                                     }
@@ -401,14 +401,12 @@ struct QuickDocumentsWalletSheet: View {
                                             HStack {
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     Text(
-                                                        archived.expiryDate.formatted(
-                                                            Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
-                                                        )
+                                                        OverstintFormatters.date(archived.expiryDate, locale: locale)
                                                     )
                                                     .font(.caption.weight(.medium))
                                                     if let c = archived.cost, c > 0 {
                                                         let code = (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
-                                                        Text(c.formatted(.currency(code: code).locale(locale)))
+                                                        Text(OverstintFormatters.currency(c, currencyCode: code, locale: locale))
                                                             .font(.caption2)
                                                             .foregroundStyle(.secondary)
                                                     }
@@ -416,7 +414,7 @@ struct QuickDocumentsWalletSheet: View {
                                                 Spacer()
                                                 Button {
                                                     viewerItem = ViewerItem(
-                                                        title: "\(deadline.title) (\(archived.expiryDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))))",
+                                                        title: "\(deadline.title) (\(OverstintFormatters.date(archived.expiryDate, locale: locale)))",
                                                         path: archived.documentPath
                                                     )
                                                 } label: {

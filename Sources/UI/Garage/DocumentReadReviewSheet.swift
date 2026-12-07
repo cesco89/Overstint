@@ -133,7 +133,7 @@ struct DocumentReadReviewSheet: View {
     private func newValue(for field: DeadlineDocumentField) -> String {
         switch field {
         case .expiryDate:
-            return formattedDate(fill.values.expiryDate)
+            return OverstintFormatters.date(fill.values.expiryDate, locale: locale)
         case .cost:
             return formattedCost(fill.values.cost)
         case .provider:
@@ -148,7 +148,7 @@ struct DocumentReadReviewSheet: View {
     private func currentValue(for field: DeadlineDocumentField) -> String {
         switch field {
         case .expiryDate:
-            return formattedDate(deadline.expiryDate)
+            return OverstintFormatters.date(deadline.expiryDate, locale: locale)
         case .cost:
             return formattedCost(deadline.estimatedCost)
         case .provider:
@@ -160,16 +160,12 @@ struct DocumentReadReviewSheet: View {
         }
     }
 
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
-    }
-
     private func formattedCost(_ cost: Double?) -> String {
         guard let cost, cost > 0 else {
             return L10n.string("documents.review.empty_value", language: activeLanguage)
         }
         let code = (preferences ?? AppPreferences()).effectiveCurrencyCode(locale: locale)
-        return cost.formatted(.currency(code: code).locale(locale))
+        return OverstintFormatters.currency(cost, currencyCode: code, locale: locale)
     }
 
     private func displayText(_ text: String?) -> String {

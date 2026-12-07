@@ -52,7 +52,7 @@ struct MarkDeadlineDoneSheet: View {
 
                     LabeledContent(
                         L10n.string("policy.field.current_expiry", language: activeLanguage),
-                        value: formattedDate(deadline.expiryDate)
+                        value: OverstintFormatters.date(deadline.expiryDate, locale: locale)
                     )
 
                     if deadline.kind == .bollo {
@@ -73,7 +73,7 @@ struct MarkDeadlineDoneSheet: View {
 
                 Section(L10n.string("deadline.complete.next_due_section", language: activeLanguage)) {
                     if let proposed = proposedNextDueDate {
-                        Text(formattedDate(proposed))
+                        Text(OverstintFormatters.date(proposed, locale: locale))
                             .fontWeight(.semibold)
                             .foregroundStyle(.green)
 
@@ -173,13 +173,6 @@ struct MarkDeadlineDoneSheet: View {
             BureaucracyEngine.roadTaxPaymentDeadline(dueDate: dueDate, calendar: calendar),
             locale: locale,
             language: activeLanguage
-        )
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
         )
     }
 }

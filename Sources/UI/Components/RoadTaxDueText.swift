@@ -9,7 +9,7 @@ enum RoadTaxDueText {
         L10n.format(
             "vehicle.deadlines.road_tax_due_month",
             language: language,
-            dueDate.formatted(Date.FormatStyle.dateTime.month(.wide).year().locale(locale))
+            OverstintFormatters.monthYear(dueDate, locale: locale)
         )
     }
 
@@ -18,7 +18,7 @@ enum RoadTaxDueText {
         L10n.format(
             "vehicle.deadlines.payable_until",
             language: language,
-            paymentDeadline.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+            OverstintFormatters.date(paymentDeadline, locale: locale)
         )
     }
 }

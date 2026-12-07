@@ -22,7 +22,7 @@ struct PastDueQuestionView: View {
         L10n.format(
             kind == .bollo ? "deadline.past_due.question_road_tax" : "deadline.past_due.question_inspection",
             language: activeLanguage,
-            formattedDate(pastDueDate)
+            OverstintFormatters.date(pastDueDate, locale: locale)
         )
     }
 
@@ -70,7 +70,7 @@ struct PastDueQuestionView: View {
             Text(L10n.format(
                 "deadline.past_due.next_due_format",
                 language: activeLanguage,
-                formattedDate(resultingDate)
+                OverstintFormatters.date(resultingDate, locale: locale)
             ))
             .font(.caption.weight(.semibold))
 
@@ -96,9 +96,5 @@ struct PastDueQuestionView: View {
                 }
             }
         }
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
     }
 }

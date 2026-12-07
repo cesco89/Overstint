@@ -195,7 +195,7 @@ struct ServiceLogDetailView: View {
                 detailMetadataRow(
                     labelKey: "service.detail.field.date",
                     systemImage: "calendar",
-                    value: formattedDate(serviceLog.date)
+                    value: OverstintFormatters.date(serviceLog.date, locale: locale)
                 )
 
                 detailMetadataRow(
@@ -723,13 +723,6 @@ struct ServiceLogDetailView: View {
             deleteErrorMessage = L10n.string("service.detail.delete_error.message", language: activeLanguage)
             isShowingDeleteError = true
         }
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
-        )
     }
 
     private func normalizedNonEmpty(_ raw: String?) -> String? {

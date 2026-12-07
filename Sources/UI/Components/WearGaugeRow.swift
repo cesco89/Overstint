@@ -27,16 +27,7 @@ struct WearGaugeRow: View {
     }
 
     private var formattedMultiplier: String {
-        let formattedNumber = component.trackWearMultiplier.formatted(
-            .number
-                .precision(.fractionLength(0...1))
-                .locale(locale)
-        )
-        return L10n.format(
-            "badge.track_multiplier_format",
-            language: activeLanguage,
-            formattedNumber
-        )
+        OverstintFormatters.multiplier(component.trackWearMultiplier, locale: locale, language: activeLanguage)
     }
 
     private var dominantSummaryText: String {
@@ -55,18 +46,12 @@ struct WearGaugeRow: View {
         else {
             return nil
         }
-        let dateText = earliestDueDate.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
-        )
+        let dateText = OverstintFormatters.date(earliestDueDate, locale: locale)
         return L10n.format("wear.eta_prefix", language: activeLanguage, dateText)
     }
 
     private var formattedProgressPercent: String {
-        clampedProgress.formatted(
-            .percent
-                .precision(.fractionLength(0))
-                .locale(locale)
-        )
+        OverstintFormatters.percent(clampedProgress, locale: locale)
     }
 
     private var accessibilityProgressValue: String {
