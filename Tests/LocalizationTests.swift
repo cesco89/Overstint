@@ -1762,4 +1762,138 @@ struct LocalizationTests {
         }
         #expect(L10n.format("vehicle.logbook.checked_components_count", language: .it, bundle: .main, Int64(2)) == "2 componenti controllati")
     }
+
+    @Test("v1.0.2 Phase 3.1 circuit and lap keys resolve in en and it")
+    func phase31CircuitRuntimeStringResolution() {
+        let keys = [
+            "circuit.picker.title",
+            "circuit.picker.search_prompt",
+            "circuit.picker.layout_title",
+            "circuit.picker.no_results",
+            "circuit.picker.choose_button",
+            "circuit.picker.add_button",
+            "circuit.database.title",
+            "circuit.database.hub_subtitle",
+            "circuit.database.edited_badge",
+            "circuit.database.custom_badge",
+            "circuit.database.footer_note",
+            "circuit.detail.layouts_section",
+            "circuit.detail.place_section",
+            "circuit.detail.original_length_format",
+            "circuit.detail.open_website",
+            "circuit.detail.restore_button",
+            "circuit.detail.restore_confirm_title",
+            "circuit.detail.restore_confirm_message",
+            "circuit.detail.delete_button",
+            "circuit.detail.delete_confirm_title",
+            "circuit.detail.delete_confirm_message",
+            "circuit.editor.title_new",
+            "circuit.editor.title_edit",
+            "circuit.editor.step_format",
+            "circuit.editor.next",
+            "circuit.editor.section_identity",
+            "circuit.editor.name_label",
+            "circuit.editor.name_placeholder",
+            "circuit.editor.locality_label",
+            "circuit.editor.province_label",
+            "circuit.editor.region_label",
+            "circuit.editor.website_label",
+            "circuit.editor.website_placeholder",
+            "circuit.editor.website_invalid",
+            "circuit.editor.layout_name_label",
+            "circuit.editor.layout_name_placeholder",
+            "circuit.editor.length_label",
+            "circuit.editor.length_hint",
+            "circuit.editor.length_invalid",
+            "circuit.editor.add_layout",
+            "circuit.editor.remove_layout",
+            "circuit.editor.name_required",
+            "circuit.editor.layout_required",
+            "circuit.editor.preset_layout_note",
+            "circuit.editor.save_error",
+            "circuit.layout.full",
+            "circuit.layout.gp",
+            "circuit.layout.junior",
+            "circuit.layout.full_car",
+            "circuit.layout.full_moto",
+            "circuit.layout.club",
+            "circuit.layout.short",
+            "circuit.layout.standard",
+            "circuit.layout.extended",
+            "region.it.abruzzo",
+            "region.it.basilicata",
+            "region.it.calabria",
+            "region.it.campania",
+            "region.it.emilia_romagna",
+            "region.it.friuli_venezia_giulia",
+            "region.it.lazio",
+            "region.it.liguria",
+            "region.it.lombardia",
+            "region.it.marche",
+            "region.it.molise",
+            "region.it.piemonte",
+            "region.it.puglia",
+            "region.it.sardegna",
+            "region.it.sicilia",
+            "region.it.toscana",
+            "region.it.trentino_alto_adige",
+            "region.it.umbria",
+            "region.it.valle_d_aosta",
+            "region.it.veneto",
+            "region.other",
+            "track.day.form.circuit_layout_label",
+            "track.day.form.circuit_length_label",
+            "track.day.form.usage_manual_toggle",
+            "track.day.form.usage_from_laps_hint",
+            "track.day.form.usage_from_minutes_hint",
+            "track.day.form.usage_needs_length_hint",
+            "track.day.form.usage_manual_only_hint",
+            "track.day.form.circuit_locked_after_apply",
+            "track.session.section.laps_time",
+            "track.session.field.laps",
+            "track.session.field.laps_placeholder",
+            "track.session.field.minutes",
+            "track.session.field.minutes_placeholder",
+            "track.session.field.minutes_hint",
+            "track.session.laps_invalid",
+            "track.session.minutes_invalid",
+            "track.session.usage_locked_note",
+            "track.day.session.laps_format",
+            "track.day.session.minutes_format",
+            "track.day.distance_from_laps_format",
+            "track.day.time_from_minutes_format"
+        ]
+        let sameInBothLanguages: Set<String> = [
+            "region.it.abruzzo",
+            "region.it.basilicata",
+            "region.it.calabria",
+            "region.it.campania",
+            "region.it.emilia_romagna",
+            "region.it.friuli_venezia_giulia",
+            "region.it.lazio",
+            "region.it.liguria",
+            "region.it.marche",
+            "region.it.molise",
+            "region.it.umbria",
+            "region.it.veneto"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            if !sameInBothLanguages.contains(key) {
+                #expect(enValue != itValue)
+            }
+        }
+        #expect(L10n.string("region.it.lombardia", language: .en, bundle: .main) == "Lombardy")
+        #expect(L10n.string("region.it.lombardia", language: .it, bundle: .main) == "Lombardia")
+        #expect(L10n.format("track.day.session.laps_format", language: .it, bundle: .main, Int64(8)) == "Giri: 8")
+        #expect(L10n.string("circuit.detail.open_website", language: .en, bundle: .main) == "Open official website")
+        #expect(L10n.string("circuit.detail.open_website", language: .it, bundle: .main) == "Apri sito ufficiale")
+        #expect(L10n.string("circuit.editor.website_label", language: .en, bundle: .main) == "Website")
+        #expect(L10n.string("circuit.editor.website_label", language: .it, bundle: .main) == "Sito web")
+    }
 }
