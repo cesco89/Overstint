@@ -397,6 +397,19 @@ struct TrackHubView: View {
                 )
             }
             .buttonStyle(.plain)
+
+            NavigationLink {
+                CircuitDatabaseView()
+            } label: {
+                paddockToolCardContent(
+                    title: L10n.string("circuit.database.title", language: activeLanguage),
+                    subtitle: L10n.string("circuit.database.hub_subtitle", language: activeLanguage),
+                    systemImage: "point.topleft.down.to.point.bottomright.curvepath",
+                    tint: .teal,
+                    progress: nil
+                )
+            }
+            .buttonStyle(.plain)
         }
     }
 
