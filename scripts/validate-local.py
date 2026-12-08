@@ -680,6 +680,10 @@ def validate_jpeg_markers(rel: str, data: bytes, errors: list[str]) -> None:
             errors.append(f"{name}: APP1 (EXIF/XMP) metadata not allowed")
         elif marker == 0xE2:
             errors.append(f"{name}: ICC profile not allowed")
+        elif marker == 0xFE:
+            errors.append(f"{name}: COM comment metadata not allowed")
+        elif 0xE3 <= marker <= 0xEF:
+            errors.append(f"{name}: APP{marker - 0xE0} metadata not allowed")
         elif marker == 0xC2:
             errors.append(f"{name}: progressive JPEG not allowed")
         elif marker == 0xC0:
