@@ -46,6 +46,20 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Log app icon renditions (diagnostic)
+        continue-on-error: true
+        run: |
+          APP=build/Overstint.xcarchive/Products/Applications/Overstint.app
+          ls -l "$APP" | grep -E 'Assets.car|AppIcon' || true
+          xcrun --sdk iphoneos assetutil --info "$APP/Assets.car" > build/assetutil-info.json
+          python3 - <<'PY'
+          import json
+          data = json.load(open("build/assetutil-info.json"))
+          for e in data:
+              if isinstance(e, dict) and "AppIcon" in str(e.get("Name", "")):
+                  print({k: e.get(k) for k in ("Name", "RenditionName", "Appearance", "Idiom", "PixelWidth", "PixelHeight") if k in e})
+          PY
+
       - name: Package Overstint-unsigned.ipa
         run: |
           rm -rf build/Payload Overstint-unsigned.ipa
