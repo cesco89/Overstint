@@ -96,4 +96,50 @@ struct AboutInfoTests {
         #expect(UIImage(named: "AuthorPhoto") != nil)
         #expect(UIImage(named: "AuthorPhotoMissing") == nil)
     }
+
+    @Test("About keys resolve in English and Italian")
+    func aboutKeysResolveInBothLanguages() {
+        let keys = [
+            "about.title",
+            "about.author.role",
+            "about.section.author",
+            "about.section.project",
+            "about.section.coauthors",
+            "about.section.license",
+            "about.link.source_code",
+            "about.link.hint",
+            "about.version",
+            "about.version_value",
+            "about.license.notice",
+            "about.license.english_only",
+            "about.license.gnu_link",
+            "about.license.unavailable"
+        ]
+        for key in keys {
+            let en = L10n.string(key, language: .en, bundle: .main)
+            let it = L10n.string(key, language: .it, bundle: .main)
+            #expect(!en.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(key) en")
+            #expect(!it.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(key) it")
+            #expect(en != key, "\(key) en")
+            #expect(it != key, "\(key) it")
+            if key != "about.version_value" {
+                #expect(en != it, "\(key) en == it")
+            }
+        }
+        #expect(L10n.format("about.version_value", language: .it, bundle: .main, "1.2.3", "7") == "1.2.3 (7)")
+
+        let noticeEn = L10n.string("about.license.notice", language: .en, bundle: .main)
+        let noticeIt = L10n.string("about.license.notice", language: .it, bundle: .main)
+        for notice in [noticeEn, noticeIt] {
+            #expect(notice.contains("GNU General Public License"))
+            #expect(notice.contains("Francesco Rigamonti"))
+        }
+        #expect(noticeEn.contains("NO WARRANTY"))
+        #expect(noticeEn.contains("any later version"))
+        #expect(noticeIt.contains("SENZA ALCUNA GARANZIA"))
+        #expect(noticeIt.contains("qualsiasi versione successiva"))
+
+        #expect(L10n.string("about.title", language: .en, bundle: .main) == "About Overstint")
+        #expect(L10n.string("about.title", language: .it, bundle: .main) == "Informazioni su Overstint")
+    }
 }
