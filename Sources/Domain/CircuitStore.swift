@@ -160,22 +160,38 @@ enum CircuitStore {
         )
     }
 
-    static func updateUserCircuit(recordID: UUID, draft: CircuitDraft, in context: ModelContext) throws {
+    static func updateUserCircuit(
+        recordID: UUID,
+        draft: CircuitDraft,
+        catalog: CircuitCatalog = .bundled,
+        in context: ModelContext
+    ) throws {
         try validate(draft)
-        guard let record = try fetchRecords(in: context).first(where: { $0.id == recordID && $0.presetID == nil }) else {
+        guard let record = try userRecord(recordID, catalog: catalog, in: context) else {
             throw CircuitStoreError.notFound
         }
+        // An edit whose bundled circuit left the catalog is shown as a user circuit: it becomes one (3.1 AUDIT M3).
+        record.presetID = nil
         apply(draft, to: record, in: context)
     }
 
-    static func deleteUserCircuit(recordID: UUID, in context: ModelContext) throws {
-        guard let record = try fetchRecords(in: context).first(where: { $0.id == recordID && $0.presetID == nil }) else {
+    static func deleteUserCircuit(recordID: UUID, catalog: CircuitCatalog = .bundled, in context: ModelContext) throws {
+        guard let record = try userRecord(recordID, catalog: catalog, in: context) else {
             throw CircuitStoreError.notFound
         }
         delete(record, in: context)
     }
 
     // MARK: - Private helpers
+
+    /// A user circuit, or an edit record whose presetID is no longer in `catalog` (shown as a user circuit).
+    private static func userRecord(_ recordID: UUID, catalog: CircuitCatalog, in context: ModelContext) throws -> UserCircuit? {
+        try fetchRecords(in: context).first { record in
+            guard record.id == recordID else { return false }
+            guard let presetID = record.presetID else { return true }
+            return catalog.circuit(id: presetID) == nil
+        }
+    }
 
     private static func validate(_ draft: CircuitDraft) throws {
         let issues = CircuitDirectory.validate(draft)

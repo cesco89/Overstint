@@ -284,4 +284,36 @@ struct CircuitStoreTests {
         let all = CircuitStore.resolvedCircuits(records: try CircuitStore.fetchRecords(in: context))
         #expect(CircuitDirectory.containsCircuit(named: "autodromo del sele", in: all))
     }
+
+    @Test("An edit of a circuit removed from the catalog can be edited and deleted (3.1 AUDIT M3)")
+    func orphanOverrideEditableAndDeletable() throws {
+        let container = try Self.makeContainer()
+        let context = container.mainContext
+        let record = try CircuitStore.createUserCircuit(Self.userDraft(), in: context)
+        record.presetID = "test-removed-preset"
+        try context.save()
+        let id = CircuitDirectory.userIDPrefix + record.id.uuidString
+        #expect(try Self.resolved(id, in: context).isUserCreated)
+
+        try CircuitStore.updateUserCircuit(recordID: record.id, draft: Self.userDraft(name: "Pista Orfana", lengths: [1100]), in: context)
+        try context.save()
+        #expect(record.presetID == nil)
+        let edited = try Self.resolved(id, in: context)
+        #expect(edited.name == "Pista Orfana")
+        #expect(edited.layouts.count == 1)
+
+        try CircuitStore.deleteUserCircuit(recordID: record.id, in: context)
+        try context.save()
+        #expect(try CircuitStore.fetchRecords(in: context).isEmpty)
+        #expect(try Self.layoutCount(in: context) == 0)
+
+        var vallelunga = try Self.baseDraft("vallelunga", in: context)
+        vallelunga.website = "https://example.com"
+        try CircuitStore.saveEdits(presetID: "vallelunga", draft: vallelunga, in: context)
+        try context.save()
+        let presetEdit = try #require(try CircuitStore.fetchRecords(in: context).first)
+        #expect(throws: CircuitStoreError.notFound) {
+            try CircuitStore.deleteUserCircuit(recordID: presetEdit.id, in: context)
+        }
+    }
 }

@@ -313,8 +313,7 @@ struct CircuitEditorSheet: View {
                 .monospacedDigit()
             }
 
-            if !lengthIsValid || (!row.lengthText.isEmpty
-                && CircuitDirectory.lengthMeters(fromInput: row.lengthText, language: activeLanguage) == nil) {
+            if !lengthIsValid {
                 Text(L10n.string("circuit.editor.length_invalid", language: activeLanguage))
                     .font(.caption)
                     .foregroundStyle(.red)
@@ -401,7 +400,9 @@ struct CircuitEditorSheet: View {
             }
             try modelContext.save()
 
-            let resolved = CircuitStore.resolvedCircuits(records: try CircuitStore.fetchRecords(in: modelContext))
+            // The save succeeded: a fetch problem now must not show the save error (3.1 AUDIT L3).
+            let records = (try? CircuitStore.fetchRecords(in: modelContext)) ?? []
+            let resolved = CircuitStore.resolvedCircuits(records: records)
             if let circuit = CircuitDirectory.circuit(id: savedID, in: resolved) {
                 onSaved?(circuit)
             }

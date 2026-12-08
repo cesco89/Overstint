@@ -360,6 +360,7 @@ struct TrackDayFormSheet: View {
                     L10n.string("track.day.form.circuit_layout_label", language: activeLanguage),
                     selection: layoutSelection
                 ) {
+                    Text(L10n.string("common.none", language: activeLanguage)).tag(String?.none)
                     ForEach(circuit.layouts) { layout in
                         Text(circuitLayoutLabel(layout, language: activeLanguage))
                             .tag(Optional<String>.some(layout.id))
@@ -656,7 +657,11 @@ struct TrackDayFormSheet: View {
 
     private var layoutSelection: Binding<String?> {
         Binding(
-            get: { circuitLayoutID },
+            get: {
+                guard let id = circuitLayoutID,
+                      selectedCircuit?.layouts.contains(where: { $0.id == id }) == true else { return nil }
+                return id
+            },
             set: { newID in
                 circuitLayoutID = newID
                 if let layout = selectedCircuit?.layouts.first(where: { $0.id == newID }) {
@@ -853,15 +858,23 @@ struct TrackDayFormSheet: View {
         let cleanedNotes = sanitizedOptional(notes)
         var savedCircuitID = circuitID
         var savedLayoutID = circuitLayoutID
-        if canAddTypedCircuit, addTypedCircuitToDatabase, let lengthMeters,
-           let created = try? CircuitStore.createFromTypedCircuit(
-               name: cleanedCircuit,
-               lengthMeters: lengthMeters,
-               layoutName: L10n.string("circuit.layout.full", language: activeLanguage),
-               in: modelContext
-           ) {
-            savedCircuitID = created.circuitID
-            savedLayoutID = created.layoutID
+        if canAddTypedCircuit, addTypedCircuitToDatabase, let lengthMeters {
+            do {
+                let created = try CircuitStore.createFromTypedCircuit(
+                    name: cleanedCircuit,
+                    lengthMeters: lengthMeters,
+                    layoutName: L10n.string("circuit.layout.full", language: activeLanguage),
+                    in: modelContext
+                )
+                savedCircuitID = created.circuitID
+                savedLayoutID = created.layoutID
+            } catch {
+                modelContext.rollback()
+                isSaving = false
+                saveErrorMessage = L10n.string("track.day.form.error_save_message", language: activeLanguage)
+                isShowingSaveError = true
+                return
+            }
         }
 
         let savedTrackDay: TrackDay
