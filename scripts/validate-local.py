@@ -44,6 +44,15 @@ REQUIRED_PROJECT_YML_SNIPPETS = [
     "Tests",
 ]
 
+APPICON_DIR = "Resources/Assets.xcassets/AppIcon.appiconset"
+# key = luminosity appearance value (None = light); allowed PNG color types: 0 gray, 2 RGB, 6 RGBA
+APPICON_VARIANTS: dict[str | None, tuple[str, set[int]]] = {
+    None: ("AppIcon-Light.png", {2}),
+    "dark": ("AppIcon-Dark.png", {6}),
+    "tinted": ("AppIcon-Tinted.png", {0, 2}),
+}
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
 PLACEHOLDER_RE = re.compile(r"%(?:(\d+)\$)?(lld|ld|d|u|f|\.\d+f|@)")
 
 
@@ -522,6 +531,101 @@ def validate_l10n_keys(errors: list[str]) -> None:
                     )
 
 
+def validate_png_header(rel: str, path: Path, allowed: set[int], errors: list[str]) -> bool:
+    header = path.read_bytes()[:26]
+    if len(header) < 26 or header[0:8] != PNG_SIGNATURE or header[12:16] != b"IHDR":
+        errors.append(f"{rel}: not a valid PNG file")
+        return False
+    ok = True
+    width = int.from_bytes(header[16:20], "big")
+    height = int.from_bytes(header[20:24], "big")
+    if (width, height) != (1024, 1024):
+        errors.append(f"{rel}: PNG size {width}x{height} not allowed (expected 1024x1024)")
+        ok = False
+    if header[24] != 8:
+        errors.append(f"{rel}: PNG bit depth {header[24]} not allowed (expected 8)")
+        ok = False
+    if header[25] not in allowed:
+        errors.append(f"{rel}: PNG color type {header[25]} not allowed (expected one of {sorted(allowed)})")
+        ok = False
+    return ok
+
+
+def validate_app_icon(errors: list[str], root: Path = ROOT) -> int:
+    folder = root / APPICON_DIR
+    contents_rel = f"{APPICON_DIR}/Contents.json"
+    try:
+        data = json.loads((folder / "Contents.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        errors.append(f"Missing required file: {contents_rel}")
+        return 0
+    except json.JSONDecodeError as exc:
+        errors.append(f"{contents_rel}: invalid JSON ({exc})")
+        return 0
+
+    images = data.get("images") if isinstance(data, dict) else None
+    if not isinstance(images, list):
+        errors.append(f"{contents_rel}: missing 'images' list")
+        return 0
+    if len(images) != len(APPICON_VARIANTS):
+        errors.append(f"{contents_rel}: expected {len(APPICON_VARIANTS)} images, found {len(images)}")
+
+    seen: set[str | None] = set()
+    listed: set[str] = set()
+    valid = 0
+    for index, image in enumerate(images):
+        where = f"{contents_rel}: images[{index}]"
+        if not isinstance(image, dict):
+            errors.append(f"{where}: not an object")
+            continue
+        for key, expected in (("idiom", "universal"), ("platform", "ios"), ("size", "1024x1024")):
+            if image.get(key) != expected:
+                errors.append(f"{where}: {key} is {image.get(key)!r} (expected {expected!r})")
+        appearances = image.get("appearances")
+        if appearances is None:
+            variant = None
+        elif (
+            isinstance(appearances, list)
+            and len(appearances) == 1
+            and isinstance(appearances[0], dict)
+            and appearances[0].get("appearance") == "luminosity"
+            and appearances[0].get("value") in APPICON_VARIANTS
+            and appearances[0].get("value") is not None
+        ):
+            variant = appearances[0]["value"]
+        else:
+            errors.append(f"{where}: unknown appearances {appearances!r}")
+            continue
+        if variant in seen:
+            errors.append(f"{where}: variant {variant or 'light'} listed more than once")
+            continue
+        seen.add(variant)
+        expected_name, allowed = APPICON_VARIANTS[variant]
+        filename = image.get("filename")
+        if isinstance(filename, str):
+            listed.add(filename)
+        if filename != expected_name:
+            errors.append(f"{where}: filename is {filename!r} (expected {expected_name!r})")
+            continue
+        path = folder / expected_name
+        rel = f"{APPICON_DIR}/{expected_name}"
+        if not path.is_file():
+            errors.append(f"Missing required file: {rel}")
+            continue
+        if validate_png_header(rel, path, allowed, errors):
+            valid += 1
+
+    for variant, (name, _) in APPICON_VARIANTS.items():
+        if variant not in seen:
+            errors.append(f"{contents_rel}: no entry for {name}")
+
+    if folder.is_dir():
+        for png in sorted(folder.glob("*.png")):
+            if png.name not in listed:
+                errors.append(f"{APPICON_DIR}/{png.name}: not listed in Contents.json")
+    return valid
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -537,10 +641,12 @@ def main() -> int:
     )
     swift_count = validate_sources(errors)
     validate_l10n_keys(errors)
+    icon_count = validate_app_icon(errors)
 
     print(f"Localizable keys: {localizable_count}")
     print(f"InfoPlist keys: {infoplist_count}")
     print(f"Swift source files scanned: {swift_count}")
+    print(f"App icon variants: {icon_count}")
 
     if errors:
         print("Validation FAILED:")
