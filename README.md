@@ -80,7 +80,7 @@ Unlocked per vehicle for `Mixed Road + Track` and `Track Only` machines:
 
 ## Install
 
-Download **`Overstint-unsigned.ipa`** from the [latest release](https://github.com/cesco89/Overstint/releases/latest), then sideload it with one of the methods below. Overstint uses a single bundle ID (`com.local.overstint`) with zero app extensions, so it needs only 1 App ID.
+Download **`Overstint-v<version>.ipa`** (e.g. `Overstint-v1.0.2.ipa`) from the [latest release](https://github.com/cesco89/Overstint/releases/latest), then sideload it with one of the methods below. Overstint uses a single bundle ID (`com.local.overstint`) with zero app extensions, so it needs only 1 App ID.
 
 ### LiveContainer (recommended)
 
@@ -89,7 +89,7 @@ LiveContainer runs apps as guests inside itself, so Overstint does not count tow
 1. Install LiveContainer: either "LiveContainer + SideStore" (uses one free slot; with iloader or Impactor choose "LiveContainer+SideStore"; on Windows iTunes is needed) or standalone through SideStore/AltStore.
 2. Trust the developer profile: Settings > General > VPN & Device Management.
 3. Set up JIT-less signing: in SideStore sign in, connect LocalDevVPN, then My Apps > Refresh All; in LiveContainer Settings tap "Import Certificate from AltStore/SideStore", then "JIT-Less Mode Diagnose" > "Test JIT-Less Mode" (it must pass).
-4. In LiveContainer tap **+** (top right), pick `Overstint-unsigned.ipa`, then tap Overstint to run it.
+4. In LiveContainer tap **+** (top right), pick the downloaded `Overstint-v<version>.ipa`, then tap Overstint to run it.
 
 To update, install the newer IPA the same way. Note: guest app data is not sandboxed from other LiveContainer guest apps.
 See https://github.com/LiveContainer/LiveContainer and https://livecontainer.github.io/docs/installation .
@@ -155,11 +155,11 @@ python scripts/validate-local.py
 powershell -ExecutionPolicy Bypass -File scripts/validate-local.ps1
 
 # Verify a downloaded IPA locally
-python scripts/verify-ipa.py build/release/Overstint-unsigned.ipa --expect-version 1.0.1
+python scripts/verify-ipa.py build/release/Overstint-v1.0.2.ipa --expect-version 1.0.2 --expect-build 3
 ```
 
 - **`.github/workflows/ci-test.yml`**: validates catalogs, generates `Overstint.xcodeproj`, boots an iOS 26+ simulator on `macos-latest`, runs all Swift Testing suites and enforces a strict zero-warning gate.
-- **`.github/workflows/build-ipa.yml`**: builds the unsigned Release archive, packages `Overstint-unsigned.ipa`, verifies it via `scripts/verify-ipa.py`, uploads the workflow artifact and publishes it to GitHub Releases on every `v*` tag.
+- **`.github/workflows/build-ipa.yml`**: reads the version and build from `project.yml`, builds the unsigned Release archive, packages `Overstint-v<version>.ipa`, verifies it via `scripts/verify-ipa.py`, uploads the workflow artifact and publishes it to GitHub Releases on every `v*` tag (the tag must match `MARKETING_VERSION`).
 
 ## How it was built
 
