@@ -163,7 +163,7 @@ python scripts/verify-ipa.py build/release/Overstint-unsigned.ipa --expect-versi
 
 ## How it was built
 
-Overstint was built by Francesco Rigamonti with Google Antigravity and Claude (Anthropic), following the GSD (Get Shit Done) spec-driven workflow: https://github.com/toonight/get-shit-done-for-antigravity (MIT). The framework and planning files are kept local and are intentionally not in this repository; see [CONTRIBUTING.md](CONTRIBUTING.md) to set it up.
+Overstint was written with the help of Google Antigravity, Claude Code and the GSD (Get Shit Done) skill: https://github.com/toonight/get-shit-done-for-antigravity (MIT). The framework and planning files are kept local and are intentionally not in this repository; see [CONTRIBUTING.md](CONTRIBUTING.md) to set it up.
 
 ## Contributing
 
