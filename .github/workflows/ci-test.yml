@@ -81,11 +81,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES 2>&1 | tee build/xcodebuild.log
 
-      - name: Zero-warning gate (Sources and Tests)
+      - name: Zero-warning gate (Sources, Tests and asset catalog)
         if: always() && hashFiles('build/xcodebuild.log') != ''
         run: |
           if grep -E '^.*/(Sources|Tests)/.*: warning:' build/xcodebuild.log; then
             echo "::error::Project warnings detected in Sources/ or Tests/"
+            exit 1
+          fi
+          if grep -E '\.xcassets[^ ]*: warning:|com\.apple\.actool\.document\.warnings' build/xcodebuild.log; then
+            echo "::error::Asset catalog (actool) warnings detected in Resources/Assets.xcassets"
             exit 1
           fi
           echo "Zero project warnings."
