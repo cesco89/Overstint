@@ -1689,4 +1689,51 @@ struct BackupRoundtripTests {
         #expect(layouts.map(\.layoutID) == ["test-restored"])
         #expect(layouts.first?.lengthMeters == 1200)
     }
+
+    @Test("Vehicle backup from before v1.0.2 without purchaseDate decodes with nil")
+    func vehicleBackupWithoutPurchaseDateDecodes() throws {
+        let legacy = VehicleBackupDTO(
+            id: UUID(),
+            name: "Synthetic Car",
+            type: .car,
+            trackUsageMode: .roadOnly,
+            brand: "Brand",
+            model: "Model",
+            year: 2020,
+            licensePlate: nil,
+            vin: nil,
+            registrationDate: nil,
+            usageUnit: .kilometers,
+            currentCounter: 10_000,
+            accentHexColor: "#0A84FF",
+            visualStyle: .silhouette,
+            silhouetteCategory: .sedan,
+            heroImagePath: nil,
+            activeSetupID: nil,
+            technicalNotes: "",
+            isInSeasonalStorage: false,
+            seasonalStorageStartedAt: nil,
+            seasonalStorageIntervals: [],
+            createdAt: try Self.makeDate(year: 2024, month: 1, day: 1),
+            odometerLogs: [],
+            components: [],
+            deadlines: [],
+            serviceLogs: [],
+            trackDays: [],
+            setups: [],
+            checklists: [],
+            purchaseDate: nil
+        )
+        let data = try JSONEncoder().encode(legacy)
+        #expect(!String(decoding: data, as: UTF8.self).contains("purchaseDate"))
+        let decoded = try JSONDecoder().decode(VehicleBackupDTO.self, from: data)
+        #expect(decoded.purchaseDate == nil)
+        #expect(decoded == legacy)
+
+        var current = legacy
+        current.purchaseDate = try Self.makeDate(year: 2024, month: 5, day: 10)
+        let currentData = try JSONEncoder().encode(current)
+        let decoded2 = try JSONDecoder().decode(VehicleBackupDTO.self, from: currentData)
+        #expect(decoded2 == current)
+    }
 }
