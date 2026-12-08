@@ -2,7 +2,7 @@
 
 Local-first maintenance, paperwork and track-day companion for your motorcycles, scooters and cars.
 
-[![License: GPL v3](https://img.shields.io/github/license/cesco89/Overstint)](LICENSE)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/cesco89/Overstint)](https://github.com/cesco89/Overstint/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/cesco89/Overstint/ci-test.yml?branch=main&event=workflow_dispatch&label=CI)](https://github.com/cesco89/Overstint/actions/workflows/ci-test.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
