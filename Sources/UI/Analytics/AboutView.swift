@@ -36,13 +36,16 @@ struct AboutView: View {
                     .clipShape(Circle())
                     .overlay(Circle().stroke(.separator, lineWidth: 0.5))
                     .accessibilityHidden(true)
-                Text(verbatim: AboutInfo.authorName)
-                    .font(.title2.bold())
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                Text(L10n.string("about.author.role", language: activeLanguage))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                VStack(spacing: OverstintSpacing.xs) {
+                    Text(verbatim: AboutInfo.authorName)
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
+                    Text(L10n.string("about.author.role", language: activeLanguage))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, OverstintSpacing.sm)

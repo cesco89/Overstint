@@ -16,6 +16,8 @@ struct LicenseView: View {
                     .foregroundStyle(.secondary)
                 Link(L10n.string("about.license.gnu_link", language: activeLanguage), destination: AboutInfo.gnuLicenseURL)
                     .font(.subheadline)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
                 if didLoad && paragraphs.isEmpty {
                     Text(L10n.string("about.license.unavailable", language: activeLanguage))
                         .font(.body)
