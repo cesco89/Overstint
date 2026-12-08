@@ -8,6 +8,7 @@ and Swift 6 / iOS 27 guardrail rules using Python 3 stdlib only.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -23,6 +24,8 @@ REQUIRED_FILES = [
     "Resources/Localizable.xcstrings",
     "Resources/InfoPlist.xcstrings",
     "Resources/Assets.xcassets/Contents.json",
+    "LICENSE",
+    "Resources/Assets.xcassets/AuthorPhoto.imageset/Contents.json",
 ]
 
 REQUIRED_INFOPLIST_KEYS = [
@@ -42,9 +45,16 @@ REQUIRED_PROJECT_YML_SNIPPETS = [
     "Sources",
     "Resources",
     "Tests",
+    "path: LICENSE",
+    "buildPhase: resources",
 ]
 
 APPICON_DIR = "Resources/Assets.xcassets/AppIcon.appiconset"
+LICENSE_FILE = "LICENSE"
+GPL3_SHA256 = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+AUTHOR_PHOTO_DIR = "Resources/Assets.xcassets/AuthorPhoto.imageset"
+AUTHOR_PHOTO_NAME = "AuthorPhoto.jpg"
+AUTHOR_PHOTO_SIZE = (384, 384)
 # key = luminosity appearance value (None = light); allowed PNG color types: 0 gray, 2 RGB, 6 RGBA
 APPICON_VARIANTS: dict[str | None, tuple[str, set[int]]] = {
     None: ("AppIcon-Light.png", {2}),
@@ -627,6 +637,106 @@ def validate_app_icon(errors: list[str], root: Path = ROOT) -> int:
     return valid
 
 
+def validate_license(errors: list[str], root: Path = ROOT) -> bool:
+    path = root / LICENSE_FILE
+    if not path.is_file():
+        return False
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != GPL3_SHA256:
+        errors.append(f"LICENSE: not the verbatim GPLv3 text from gnu.org (sha256 {digest})")
+        return False
+    return True
+
+
+def validate_jpeg_markers(rel: str, data: bytes, errors: list[str]) -> None:
+    name = AUTHOR_PHOTO_NAME
+    if data[:2] != b"\xff\xd8":
+        errors.append(f"{rel}: not a JPEG (missing SOI marker)")
+        return
+    pos = 2
+    found_sof0 = False
+    while True:
+        if pos + 4 > len(data):
+            errors.append(f"{rel}: truncated JPEG (no SOS marker)")
+            return
+        if data[pos] != 0xFF:
+            errors.append(f"{rel}: invalid JPEG marker at offset {pos}")
+            return
+        marker = data[pos + 1]
+        if marker == 0xFF:
+            pos += 1
+            continue
+        if marker == 0xDA:
+            break
+        if marker == 0x01 or 0xD0 <= marker <= 0xD7:
+            pos += 2
+            continue
+        length = int.from_bytes(data[pos + 2:pos + 4], "big")
+        if length < 2 or pos + 2 + length > len(data):
+            errors.append(f"{rel}: truncated JPEG segment at offset {pos}")
+            return
+        if marker == 0xE1:
+            errors.append(f"{name}: APP1 (EXIF/XMP) metadata not allowed")
+        elif marker == 0xE2:
+            errors.append(f"{name}: ICC profile not allowed")
+        elif marker == 0xC2:
+            errors.append(f"{name}: progressive JPEG not allowed")
+        elif marker == 0xC0:
+            if length < 7:
+                errors.append(f"{rel}: truncated SOF0 segment")
+                return
+            found_sof0 = True
+            height = int.from_bytes(data[pos + 5:pos + 7], "big")
+            width = int.from_bytes(data[pos + 7:pos + 9], "big")
+            if (width, height) != AUTHOR_PHOTO_SIZE:
+                errors.append(
+                    f"{name}: size {width}x{height} (expected {AUTHOR_PHOTO_SIZE[0]}x{AUTHOR_PHOTO_SIZE[1]})"
+                )
+        pos += 2 + length
+    if not found_sof0:
+        errors.append(f"{name}: no baseline SOF0 frame")
+
+
+def validate_author_photo(errors: list[str], root: Path = ROOT) -> bool:
+    start = len(errors)
+    folder = root / AUTHOR_PHOTO_DIR
+    contents_rel = f"{AUTHOR_PHOTO_DIR}/Contents.json"
+    try:
+        data = json.loads((folder / "Contents.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        errors.append(f"Missing required file: {contents_rel}")
+        return False
+    except json.JSONDecodeError as exc:
+        errors.append(f"{contents_rel}: invalid JSON ({exc})")
+        return False
+
+    images = data.get("images") if isinstance(data, dict) else None
+    if (
+        not isinstance(images, list)
+        or len(images) != 1
+        or not isinstance(images[0], dict)
+        or images[0].get("filename") != AUTHOR_PHOTO_NAME
+        or images[0].get("idiom") != "universal"
+    ):
+        errors.append(
+            f"{contents_rel}: expected exactly one universal image with filename {AUTHOR_PHOTO_NAME!r}"
+        )
+
+    rel = f"{AUTHOR_PHOTO_DIR}/{AUTHOR_PHOTO_NAME}"
+    path = folder / AUTHOR_PHOTO_NAME
+    if not path.is_file():
+        errors.append(f"Missing required file: {rel}")
+    else:
+        validate_jpeg_markers(rel, path.read_bytes(), errors)
+
+    if folder.is_dir():
+        for item in sorted(folder.iterdir()):
+            if item.name not in ("Contents.json", AUTHOR_PHOTO_NAME):
+                errors.append(f"{AUTHOR_PHOTO_DIR}/{item.name}: not listed in Contents.json")
+    return len(errors) == start
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -643,11 +753,17 @@ def main() -> int:
     swift_count = validate_sources(errors)
     validate_l10n_keys(errors)
     icon_count = validate_app_icon(errors)
+    license_ok = validate_license(errors)
+    photo_ok = validate_author_photo(errors)
 
     print(f"Localizable keys: {localizable_count}")
     print(f"InfoPlist keys: {infoplist_count}")
     print(f"Swift source files scanned: {swift_count}")
     print(f"App icon variants: {icon_count}")
+    if license_ok:
+        print("License: GPL-3.0 verbatim")
+    if photo_ok:
+        print("Author photo: 384x384 JPEG, no metadata")
 
     if errors:
         print("Validation FAILED:")
