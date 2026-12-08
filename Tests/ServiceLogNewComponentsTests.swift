@@ -396,5 +396,8 @@ struct ServiceLogNewComponentsTests {
         ServiceLogNewComponents.attachCopies(of: [draft], to: vehicle, in: context)
 
         #expect(vehicle.components.count == 1)
+        try context.save()
+        let stored = try context.fetch(FetchDescriptor<MaintenanceComponent>()).filter { $0.id == draft.id }
+        #expect(stored.count == 1)
     }
 }

@@ -1309,6 +1309,8 @@ enum BackupManager: Sendable {
 
         // Backups from before Phase 3.1 carry no circuit list: keep the circuits already on the phone.
         if let userCircuits = database.userCircuits {
+            // Layouts without a circuit (left by an old bug) are not removed by the cascade: remove every layout first (3.1 AUDIT L4).
+            try deleteAllInstances(of: UserCircuitLayout.self, in: modelContext)
             try deleteAllInstances(of: UserCircuit.self, in: modelContext)
             for circuitDTO in userCircuits {
                 let circuit = UserCircuit(
