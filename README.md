@@ -128,7 +128,7 @@ Requires a Mac with Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGe
 ├── CONTRIBUTING.md                     # Contribution guide and workflow
 ├── project.yml                         # XcodeGen project definition (single source of truth)
 ├── Resources/
-│   ├── Assets.xcassets/                # AppIcon & AccentColor
+│   ├── Assets.xcassets/                # AppIcon, AccentColor & AuthorPhoto
 │   ├── Localizable.xcstrings           # Bilingual (en / it) UI & domain strings
 │   └── InfoPlist.xcstrings             # Bilingual (en / it) app & privacy strings
 ├── Sources/
