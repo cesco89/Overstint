@@ -80,7 +80,7 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
             elif isinstance(primary, str):
                 icon_name = primary
             if icon_name != "AppIcon":
-                errors.append(f"CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName expected 'AppIcon', got {icons!r}")
+                errors.append(f"CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName expected 'AppIcon', got {icon_name!r}")
 
         # 4. Zero App Extensions
         forbidden_ext = [

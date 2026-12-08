@@ -532,7 +532,8 @@ def validate_l10n_keys(errors: list[str]) -> None:
 
 
 def validate_png_header(rel: str, path: Path, allowed: set[int], errors: list[str]) -> bool:
-    header = path.read_bytes()[:26]
+    with path.open("rb") as handle:
+        header = handle.read(26)
     if len(header) < 26 or header[0:8] != PNG_SIGNATURE or header[12:16] != b"IHDR":
         errors.append(f"{rel}: not a valid PNG file")
         return False
