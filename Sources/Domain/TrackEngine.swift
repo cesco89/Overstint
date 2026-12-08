@@ -1394,7 +1394,8 @@ extension TrackEngine {
     /// Components unchanged since Apply keep their last service counter and date, so deleting that service can still restore their wear.
     /// Not when the counter was lowered by hand below their last service counter: then they are re-based to the new counter (V13-L1).
     /// Returns the Apply odometer log, already removed from `vehicle.odometerLogs`, for the caller to delete from its context;
-    /// nil when not found or when the day has no undo data (then nothing changes). Heat cycles are not touched.
+    /// nil when the day has no undo data (then nothing changes) or when the Apply odometer log is missing (counter and wear are
+    /// still lowered). Heat cycles are not touched.
     @discardableResult
     static func subtractAppliedUsage(
         of trackDay: TrackDay,
@@ -1490,7 +1491,8 @@ extension TrackEngine {
 
     /// Changes made when a track day is deleted, before the caller removes it: heat cycles of its counted sessions and,
     /// only when the user chose it, the applied usage (D2). Returns the odometer log the caller must delete from its context.
-    /// Heat cycles are not reverted on components serviced or corrected after Apply (their count was reset or rewritten).
+    /// Heat cycles are not reverted on components serviced or corrected after Apply, nor on time-only components serviced on or
+    /// after the day (their count was reset or rewritten).
     @discardableResult
     static func prepareTrackDayDeletion(
         _ trackDay: TrackDay,
@@ -1509,6 +1511,13 @@ extension TrackEngine {
         let undo = appliedUsageUndo(for: trackDay, vehicle: vehicle, calendar: calendar)
         var excludedIDs = Set(undo?.keptComponentIDs ?? [])
         excludedIDs.formUnion(undo?.servicedBeforeDayComponentIDs ?? [])
+        // Time-only components are not in the undo lists: one serviced or replaced on or after the day has a fresh
+        // heat cycle count, so it keeps it (V12-L3, same "on or after the day" rule as appliedUsageUndo).
+        let dayStart = calendar.startOfDay(for: trackDay.date)
+        for component in vehicle.components where component.triggerMode == .timeOnly
+            && calendar.startOfDay(for: component.lastResetDate) >= dayStart {
+            excludedIDs.insert(component.id)
+        }
         let heatCycleComponents = vehicle.components.filter { !excludedIDs.contains($0.id) }
         for _ in 0..<countedSessions {
             revertHeatCycleIfNeeded(countedAsHeatCycle: true, from: heatCycleComponents)
