@@ -60,6 +60,15 @@ public enum UsageUnit: String, Codable, CaseIterable, Sendable, Hashable {
         case .cycles: "unit.cycles"
         }
     }
+
+    /// Unit key for an amount shown next to it: an amount that displays as 1 hour (one decimal) uses the singular
+    /// `unit.hour` ("1 ora", "1 hr"); everything else keeps `shortUnitLocalizationKey` (Phase 5.1).
+    public func shortUnitLocalizationKey(forAmount amount: Double) -> String {
+        if self == .hours, amount.isFinite, (max(0, amount) * 10).rounded() == 10 {
+            return "unit.hour"
+        }
+        return shortUnitLocalizationKey
+    }
 }
 
 /// Visual representation style chosen for a vehicle hero card.

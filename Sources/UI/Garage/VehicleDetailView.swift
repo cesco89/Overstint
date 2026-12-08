@@ -1046,11 +1046,13 @@ struct VehicleDetailView: View {
                                 verbatim: "\(resetCount)",
                                 systemImage: "arrow.counterclockwise",
                                 tint: .blue,
-                                accessibilityLabel: L10n.format(
-                                    "vehicle.logbook.reset_components_count",
-                                    language: activeLanguage,
-                                    Int64(resetCount)
-                                )
+                                accessibilityLabel: resetCount == 1
+                                    ? L10n.string("vehicle.logbook.reset_components_count_one", language: activeLanguage)
+                                    : L10n.format(
+                                        "vehicle.logbook.reset_components_count",
+                                        language: activeLanguage,
+                                        Int64(resetCount)
+                                    )
                             )
                         }
 
@@ -1059,11 +1061,13 @@ struct VehicleDetailView: View {
                                 verbatim: "\(checkedCount)",
                                 systemImage: "checkmark.circle",
                                 tint: .secondary,
-                                accessibilityLabel: L10n.format(
-                                    "vehicle.logbook.checked_components_count",
-                                    language: activeLanguage,
-                                    Int64(checkedCount)
-                                )
+                                accessibilityLabel: checkedCount == 1
+                                    ? L10n.string("vehicle.logbook.checked_components_count_one", language: activeLanguage)
+                                    : L10n.format(
+                                        "vehicle.logbook.checked_components_count",
+                                        language: activeLanguage,
+                                        Int64(checkedCount)
+                                    )
                             )
                         }
 

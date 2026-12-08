@@ -581,7 +581,7 @@ enum OverstintFormatters: Sendable {
                 .locale(locale)
         )
         let unitSymbol = L10n.string(
-            unit.shortUnitLocalizationKey,
+            unit.shortUnitLocalizationKey(forAmount: value),
             language: language,
             bundle: bundle
         )

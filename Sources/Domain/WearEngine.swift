@@ -99,6 +99,11 @@ struct WearEvaluation: Sendable, Hashable {
         self.maxHeatCycles = maxHeatCycles
     }
 
+    /// Unit symbol for a usage amount shown beside it (singular `unit.hour` for 1 hour, Phase 5.1).
+    private func usageUnitSymbol(for amount: Double, language: AppLanguage?, bundle: Bundle) -> String {
+        L10n.string(usageUnit.shortUnitLocalizationKey(forAmount: amount), language: language, bundle: bundle)
+    }
+
     /// Returns a localized summary describing the dominant wear constraint (`wear.trigger.*`).
     func dominantTriggerSummary(
         language: AppLanguage? = nil,
@@ -110,11 +115,6 @@ struct WearEvaluation: Sendable, Hashable {
         case .usage:
             guard let remainingUsage else { return nil }
             let locale = L10n.displayLocale(for: language)
-            let unitSymbol = L10n.string(
-                usageUnit.shortUnitLocalizationKey,
-                language: language,
-                bundle: bundle
-            )
             if let usageInterval, effectiveUsage > usageInterval {
                 let overdue = Self.formattedUsageAmount(effectiveUsage - usageInterval, locale: locale)
                 return L10n.format(
@@ -122,7 +122,7 @@ struct WearEvaluation: Sendable, Hashable {
                     language: language,
                     bundle: bundle,
                     overdue,
-                    unitSymbol
+                    usageUnitSymbol(for: effectiveUsage - usageInterval, language: language, bundle: bundle)
                 )
             }
             if (usageProgress ?? 0) >= 1.0 {
@@ -132,7 +132,7 @@ struct WearEvaluation: Sendable, Hashable {
                     language: language,
                     bundle: bundle,
                     overdue,
-                    unitSymbol
+                    usageUnitSymbol(for: 0, language: language, bundle: bundle)
                 )
             }
             let remaining = Self.formattedUsageAmount(remainingUsage, locale: locale)
@@ -141,7 +141,7 @@ struct WearEvaluation: Sendable, Hashable {
                 language: language,
                 bundle: bundle,
                 remaining,
-                unitSymbol
+                usageUnitSymbol(for: remainingUsage, language: language, bundle: bundle)
             )
 
         case .time:
