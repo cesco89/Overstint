@@ -19171,24 +19171,6 @@
         }
       }
     },
-    "vehicle.logbook.filter_label": {
-      "comment": "Accessibility label for service logbook category filter",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter Service Logs"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtra Interventi"
-          }
-        }
-      }
-    },
     "vehicle.logbook.filtered_empty": {
       "comment": "Empty state message when no service logs match the active category filter",
       "extractionState": "manual",
@@ -21709,24 +21691,6 @@
         }
       }
     },
-    "wizard.maintenance.optional_specs": {
-      "comment": "Disclosure label for optional OEM part number and spec",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Part Number & Spec (Optional)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Codice Ricambio e Specifiche (Opzionale)"
-          }
-        }
-      }
-    },
     "wizard.maintenance.pause_component": {
       "comment": "Toggle to pause component wear tracking",
       "extractionState": "manual",
@@ -22729,23 +22693,6 @@
         }
       }
     },
-    "documents.status.missing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No file attached"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun file allegato"
-          }
-        }
-      }
-    },
     "documents.action.open": {
       "extractionState": "manual",
       "localizations": {
@@ -23052,23 +22999,6 @@
         }
       }
     },
-    "track.sag.measurements_section": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Measurements (mm)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Misure (mm)"
-          }
-        }
-      }
-    },
     "track.sag.l1_unloaded": {
       "extractionState": "manual",
       "localizations": {
@@ -23150,23 +23080,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sag Statico (L1 − L2)"
-          }
-        }
-      }
-    },
-    "track.sag.rider_sag": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rider Sag (L1 − L3)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sag Pilota (L1 − L3)"
           }
         }
       }

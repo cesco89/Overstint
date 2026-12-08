@@ -18,6 +18,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Read app version from project.yml
+        run: |
+          count_version=$(grep -cE '^[[:space:]]*MARKETING_VERSION:' project.yml || true)
+          count_build=$(grep -cE '^[[:space:]]*CURRENT_PROJECT_VERSION:' project.yml || true)
+          if [ "$count_version" != "1" ] || [ "$count_build" != "1" ]; then
+            echo "::error::project.yml must define MARKETING_VERSION and CURRENT_PROJECT_VERSION exactly once"
+            exit 1
+          fi
+          VERSION=$(sed -nE 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*"?([^"[:space:]]+)"?[[:space:]]*$/\1/p' project.yml)
+          BUILD=$(sed -nE 's/^[[:space:]]*CURRENT_PROJECT_VERSION:[[:space:]]*"?([^"[:space:]]+)"?[[:space:]]*$/\1/p' project.yml)
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! [[ "$BUILD" =~ ^[0-9]+$ ]]; then
+            echo "::error::Unexpected MARKETING_VERSION '$VERSION' or CURRENT_PROJECT_VERSION '$BUILD' in project.yml"
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" == refs/tags/* ]] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match MARKETING_VERSION $VERSION (expected v$VERSION)"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "IPA=Overstint-v$VERSION.ipa" >> "$GITHUB_ENV"
+          echo "Overstint $VERSION ($BUILD) -> Overstint-v$VERSION.ipa"
+
       - name: Log Xcode and SDK info
         run: |
           xcode-select -p
@@ -60,22 +83,22 @@ jobs:
                   print({k: e.get(k) for k in ("Name", "RenditionName", "Appearance", "Idiom", "PixelWidth", "PixelHeight") if k in e})
           PY
 
-      - name: Package Overstint-unsigned.ipa
+      - name: Package versioned IPA
         run: |
-          rm -rf build/Payload Overstint-unsigned.ipa
+          rm -rf build/Payload Overstint-*.ipa
           mkdir -p build/Payload
           cp -R build/Overstint.xcarchive/Products/Applications/Overstint.app build/Payload/
-          (cd build && zip -qr ../Overstint-unsigned.ipa Payload)
-          unzip -l Overstint-unsigned.ipa | grep "Payload/Overstint.app/Info.plist"
+          (cd build && zip -qr "../$IPA" Payload)
+          unzip -l "$IPA" | grep "Payload/Overstint.app/Info.plist"
 
       - name: Verify IPA structure
-        run: python3 scripts/verify-ipa.py Overstint-unsigned.ipa --expect-version 1.0.1
+        run: python3 scripts/verify-ipa.py "$IPA" --expect-version "$VERSION" --expect-build "$BUILD"
 
-      - name: Upload Overstint-unsigned.ipa artifact
+      - name: Upload versioned IPA artifact
         uses: actions/upload-artifact@v6
         with:
-          name: Overstint-unsigned
-          path: Overstint-unsigned.ipa
+          name: Overstint-v${{ env.VERSION }}
+          path: ${{ env.IPA }}
           if-no-files-found: error
           retention-days: 30
 
@@ -86,9 +109,9 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" Overstint-unsigned.ipa --clobber
+            gh release upload "$TAG" "$IPA" --clobber
           else
-            gh release create "$TAG" Overstint-unsigned.ipa \
+            gh release create "$TAG" "$IPA" \
               --title "Overstint $TAG" \
               --generate-notes
           fi

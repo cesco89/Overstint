@@ -4,11 +4,25 @@
 import argparse
 import pathlib
 import plistlib
+import re
 import sys
 import zipfile
+from typing import Optional
+
+PROJECT_YML = pathlib.Path(__file__).resolve().parent.parent / "project.yml"
 
 
-def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
+def read_project_setting(name: str, path: pathlib.Path = PROJECT_YML) -> Optional[str]:
+    """Return the single `name: "value"` setting from project.yml, or None if missing/ambiguous."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    values = re.findall(rf'^[ \t]*{re.escape(name)}:[ \t]*"?([^"\s]+)"?[ \t]*\r?$', text, re.MULTILINE)
+    return values[0] if len(values) == 1 else None
+
+
+def verify_ipa(ipa_path: pathlib.Path, expect_version: str, expect_build: Optional[str] = None) -> int:
     if not ipa_path.is_file():
         print(f"ERROR: IPA file not found: {ipa_path}", file=sys.stderr)
         return 1
@@ -68,6 +82,8 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
                 errors.append(f"CFBundleShortVersionString expected '{expect_version}', got '{short_version}'")
             if not build_version:
                 errors.append("CFBundleVersion is empty")
+            elif expect_build is not None and build_version != expect_build:
+                errors.append(f"CFBundleVersion expected '{expect_build}', got '{build_version}'")
             if display_name != "Overstint":
                 errors.append(f"CFBundleDisplayName expected 'Overstint', got '{display_name}'")
             if not min_os.startswith("26"):
@@ -150,10 +166,24 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify Overstint unsigned .ipa structure.")
-    parser.add_argument("ipa", type=pathlib.Path, help="Path to Overstint-unsigned.ipa")
-    parser.add_argument("--expect-version", default="1.0.0", help="Expected CFBundleShortVersionString (default: 1.0.0)")
+    parser.add_argument("ipa", type=pathlib.Path, help="Path to Overstint-v<version>.ipa")
+    parser.add_argument(
+        "--expect-version",
+        default=None,
+        help="Expected CFBundleShortVersionString (default: MARKETING_VERSION from project.yml)",
+    )
+    parser.add_argument(
+        "--expect-build",
+        default=None,
+        help="Expected CFBundleVersion (default: only checked to be non-empty)",
+    )
     args = parser.parse_args()
-    return verify_ipa(args.ipa, args.expect_version)
+    if args.expect_version is None:
+        args.expect_version = read_project_setting("MARKETING_VERSION")
+        if args.expect_version is None:
+            print(f"ERROR: --expect-version not given and MARKETING_VERSION not found in {PROJECT_YML}", file=sys.stderr)
+            return 2
+    return verify_ipa(args.ipa, args.expect_version, args.expect_build)
 
 
 if __name__ == "__main__":
