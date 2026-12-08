@@ -4,6 +4,7 @@ import Synchronization
 /// Lets one on-device AI request of a feature run at a time. A request abandoned after its timeout keeps the
 /// gate until it really ends, or until it is older than `staleAfter`: then a new request takes the gate over,
 /// so a generation that never ends blocks its feature for about 30 seconds at most (user decision).
+/// A request whose caller is cancelled frees the gate at once.
 final class OnDeviceAIGate: Sendable {
     /// Request timeout plus a short margin (user decision: about 30 seconds in total).
     static let defaultStaleAfter: Duration = .seconds(30)
@@ -124,8 +125,9 @@ enum OnDeviceAIRequest: Sendable {
 
     /// The value of `operation`, or its error unchanged. Throws `AIServiceError.timedOut` when `timeout` passes
     /// first (even if `operation` ignores cancellation) and at once when `gate` is busy; throws
-    /// `CancellationError` as soon as the calling task is cancelled. The request runs in its own task, which
-    /// is never awaited: it is cancelled and keeps `gate` until it really ends or the gate becomes stale.
+    /// `CancellationError` as soon as the calling task is cancelled and frees `gate` at once. On timeout the
+    /// request runs on in its own task, which is never awaited: it is cancelled and keeps `gate` until it
+    /// really ends or the gate becomes stale.
     static func perform<T: Sendable>(
         timeout: Duration = OnDeviceAIRequest.defaultTimeout,
         gate: OnDeviceAIGate,
@@ -162,6 +164,9 @@ enum OnDeviceAIRequest: Sendable {
         return try await withTaskCancellationHandler {
             try await outcome.wait()
         } onCancel: {
+            // The caller gave up: free the feature at once (Phase 5.1). Token-checked, so the request task's
+            // late leave never frees a newer holder.
+            gate.leave(token)
             outcome.deliver(.failure(CancellationError()))
         }
     }

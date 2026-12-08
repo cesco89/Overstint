@@ -766,7 +766,7 @@ struct PaddockAssistantAI: Sendable {
         language: AppLanguage,
         bundle: Bundle
     ) -> String? {
-        let formatLocale = L10n.locale(for: language)
+        let formatLocale = L10n.displayLocale(for: language)
         var segments: [String] = []
 
         if let coldPair = formattedPressurePair(

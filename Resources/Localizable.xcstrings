@@ -15896,19 +15896,19 @@
       }
     },
     "track.hub.delete_day.kept_note": {
-      "comment": "Delete dialog note: components serviced or added after the track day keep their wear",
+      "comment": "Delete dialog note: components serviced after the track day, added later or paused at Apply keep their wear",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Components serviced or replaced after this track day, or added later, keep their current wear."
+            "value": "Components serviced or replaced after this track day, added later, or paused when it was applied keep their current wear."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I componenti revisionati o sostituiti dopo questa giornata, o aggiunti in seguito, mantengono l'usura attuale."
+            "value": "I componenti revisionati o sostituiti dopo questa giornata, aggiunti in seguito o in pausa quando è stata applicata mantengono l'usura attuale."
           }
         }
       }
@@ -17965,6 +17965,24 @@
         }
       }
     },
+    "unit.hour": {
+      "comment": "Usage unit: one engine hour (singular, Phase 5.1)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hr"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ora"
+          }
+        }
+      }
+    },
     "unit.hours": {
       "comment": "Usage unit: engine hours",
       "extractionState": "manual",
@@ -18973,6 +18991,24 @@
         }
       }
     },
+    "vehicle.logbook.reset_components_count_one": {
+      "comment": "Accessibility label when exactly one component was reset in a service log",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 component reset"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 componente azzerato"
+          }
+        }
+      }
+    },
     "vehicle.logbook.checked_components_count": {
       "comment": "Accessibility label for the number of components checked (not replaced) in a service log",
       "extractionState": "manual",
@@ -18987,6 +19023,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld componenti controllati"
+          }
+        }
+      }
+    },
+    "vehicle.logbook.checked_components_count_one": {
+      "comment": "Accessibility label when exactly one component was checked (not replaced) in a service log",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 component checked"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 componente controllato"
           }
         }
       }
@@ -19527,24 +19581,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Promemoria di usura e contachilometri disattivati e stime della prossima manutenzione in pausa. I promemoria di assicurazione, bollo e revisione restano attivi."
-          }
-        }
-      }
-    },
-    "vehicle.storage.status_active": {
-      "comment": "Status badge when vehicle is active and not in seasonal storage",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Active"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Attivo"
           }
         }
       }
@@ -21295,24 +21331,6 @@
         }
       }
     },
-    "wizard.maintenance.component_name_placeholder": {
-      "comment": "Placeholder for maintenance component name field",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Component name"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome componente"
-          }
-        }
-      }
-    },
     "wizard.maintenance.custom.category": {
       "comment": "Custom component sheet category picker label",
       "extractionState": "manual",
@@ -21457,24 +21475,6 @@
         }
       }
     },
-    "wizard.maintenance.part_number": {
-      "comment": "Optional part number text field placeholder",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OEM / Part Number"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Codice Ricambio / OEM"
-          }
-        }
-      }
-    },
     "wizard.maintenance.pause_component": {
       "comment": "Toggle to pause component wear tracking",
       "extractionState": "manual",
@@ -21543,24 +21543,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ripristina Preset"
-          }
-        }
-      }
-    },
-    "wizard.maintenance.technical_spec": {
-      "comment": "Optional technical spec text field placeholder",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spec (e.g., 10W-50, 2.5 bar)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Specifica (es. 10W-50, 2.5 bar)"
           }
         }
       }

@@ -69,7 +69,7 @@ struct QuickOdometerSheet: View {
     }
 
     private var parsedCounter: Double? {
-        DashboardEngine.parseCounterInput(counterInputText, locale: locale)
+        NumberFieldText.parse(counterInputText, language: activeLanguage)
     }
 
     private func validationState(for vehicle: Vehicle) -> InputValidationState {

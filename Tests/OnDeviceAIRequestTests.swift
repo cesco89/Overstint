@@ -78,6 +78,7 @@ struct OnDeviceAIRequestTests {
         case .failure(let error):
             #expect(error is CancellationError)
         }
+        #expect(!gate.isBusy)
     }
 
     @Test("A caller already cancelled never enters the gate")
@@ -121,5 +122,23 @@ struct OnDeviceAIRequestTests {
         try await Task.sleep(for: .milliseconds(1_200))
         let value = try await OnDeviceAIRequest.perform(timeout: .seconds(5), gate: gate) { 9 }
         #expect(value == 9)
+    }
+
+    @Test("A cancelled request frees its gate at once; a retry right after returns its value")
+    func cancelThenRetry() async throws {
+        let gate = OnDeviceAIGate()
+        let task = Task {
+            try await OnDeviceAIRequest.perform(timeout: .seconds(30), gate: gate) {
+                await Self.neverAnswers()
+            }
+        }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(gate.isBusy)
+        task.cancel()
+        _ = await task.result
+        #expect(!gate.isBusy)
+        let value = try await OnDeviceAIRequest.perform(timeout: .seconds(5), gate: gate) { 5 }
+        #expect(value == 5)
+        #expect(!gate.isBusy)
     }
 }

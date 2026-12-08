@@ -200,6 +200,11 @@ struct AddVehicleWizardView: View {
         )
     }
 
+    /// A document read (registration, insurance, road tax) still running: Save waits for it (Phase 5.1).
+    private var isReadingDocument: Bool {
+        isParsingRegistrationDocument || bureaucracyDraft.isReadingDocument
+    }
+
     private var canAdvanceFromCurrentStep: Bool {
         switch currentStep {
         case .identityVisuals:
@@ -207,7 +212,7 @@ struct AddVehicleWizardView: View {
         case .maintenancePlan, .bureaucracyWarranty:
             true
         case .summary:
-            !trimmedName.isEmpty && !isSaving
+            !trimmedName.isEmpty && !isSaving && !isReadingDocument
         }
     }
 
@@ -257,6 +262,7 @@ struct AddVehicleWizardView: View {
         }
     }
 
+    // P3-L1 by design: the untouched default registration date (today) gives the same wear as nil (age starts today); nil keeps the age note visible.
     private var componentAgeStart: Date? {
         ComponentWearBaseline.ageStart(
             trackUsageMode: trackUsageMode,
@@ -427,7 +433,7 @@ struct AddVehicleWizardView: View {
                     }
                 } label: {
                     HStack(spacing: OverstintSpacing.xs) {
-                        if isSaving {
+                        if isSaving || isReadingDocument {
                             ProgressView()
                                 .controlSize(.small)
                         } else {

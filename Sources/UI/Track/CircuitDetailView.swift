@@ -192,7 +192,6 @@ struct CircuitDetailView: View {
         do {
             try CircuitStore.deleteUserCircuit(recordID: recordID, in: modelContext)
             try modelContext.save()
-            dismiss()
         } catch {
             modelContext.rollback()
             isShowingError = true
