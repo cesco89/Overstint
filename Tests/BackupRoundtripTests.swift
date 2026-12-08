@@ -1621,4 +1621,72 @@ struct BackupRoundtripTests {
         #expect(try context.fetch(FetchDescriptor<UserCircuit>()).isEmpty)
         #expect(try context.fetch(FetchDescriptor<UserCircuitLayout>()).isEmpty)
     }
+
+    @MainActor
+    @Test("Restoring a circuit list removes orphan layouts and keeps the restored ones (3.1 AUDIT L4)")
+    func restoreSweepsOrphanCircuitLayouts() async throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let (mediaStore, tempMediaDir) = Self.makeIsolatedMediaStore()
+        let suiteName = "com.local.overstint.tests.backup.orphanlayouts.\(UUID().uuidString)"
+        defer {
+            try? FileManager.default.removeItem(at: tempMediaDir)
+            UserDefaults.standard.removePersistentDomain(forName: suiteName)
+        }
+        let orphan = UserCircuitLayout(layoutID: "test-orphan", lengthMeters: 800)
+        context.insert(orphan)
+        let existing = UserCircuit(name: "Existing")
+        context.insert(existing)
+        let linked = UserCircuitLayout(circuit: existing, layoutID: "x", lengthMeters: 1000)
+        context.insert(linked)
+        existing.layouts = [linked]
+        try context.save()
+
+        let exportedAt = try Self.makeDate(year: 2026, month: 3, day: 1)
+        let database = BackupDatabaseDTO(
+            schemaVersion: 1,
+            appVersion: "1.0.2",
+            exportedAt: exportedAt,
+            preferences: nil,
+            vehicles: [],
+            mediaAttachments: [],
+            userCircuits: [
+                UserCircuitBackupDTO(
+                    id: UUID(),
+                    presetID: nil,
+                    name: "Pista Test",
+                    locality: nil,
+                    province: nil,
+                    regionKey: nil,
+                    website: nil,
+                    createdAt: exportedAt,
+                    updatedAt: exportedAt,
+                    layouts: [
+                        UserCircuitLayoutBackupDTO(
+                            id: UUID(),
+                            layoutID: "test-restored",
+                            name: "Full",
+                            lengthMeters: 1200,
+                            sortOrder: 0
+                        )
+                    ]
+                )
+            ]
+        )
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let archive = try ZipArchive.encode(
+            entries: [ZipEntry(path: "database.json", data: try encoder.encode(database), preferCompression: true)]
+        )
+        _ = try await BackupManager.restoreBackup(
+            data: archive,
+            into: context,
+            mediaStore: mediaStore,
+            defaultsSuiteName: suiteName
+        )
+        #expect(try context.fetch(FetchDescriptor<UserCircuit>()).map(\.name) == ["Pista Test"])
+        let layouts = try context.fetch(FetchDescriptor<UserCircuitLayout>())
+        #expect(layouts.map(\.layoutID) == ["test-restored"])
+        #expect(layouts.first?.lengthMeters == 1200)
+    }
 }
