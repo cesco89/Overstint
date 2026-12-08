@@ -229,13 +229,6 @@ struct ComponentDetailView: View {
         }
         .navigationTitle(resolvedNavigationTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(L10n.string("component.wear.edit_button", language: activeLanguage)) {
-                    isShowingWearEditor = true
-                }
-            }
-        }
         .onAppear {
             guard !didLoadIntervalText else { return }
             intervalText = component.usageInterval.map {
@@ -342,9 +335,10 @@ struct ComponentDetailView: View {
                         unit: vehicle.usageUnit,
                         language: activeLanguage
                     )
-                    let lastResetCaption = component.triggerMode == .timeOnly
-                        ? "\(lastResetLabel): \(lastResetDateText)"
-                        : "\(lastResetLabel): \(lastResetDateText) · \(lastResetCounterText)"
+                    // The date row is hidden only for usage-only components: show the date here only for them (Phase 5.1).
+                    let lastResetCaption = component.triggerMode == .usageOnly
+                        ? "\(lastResetLabel): \(lastResetDateText) · \(lastResetCounterText)"
+                        : "\(lastResetLabel): \(lastResetCounterText)"
                     Text(lastResetCaption)
                         .font(.caption)
                         .foregroundStyle(.secondary)
