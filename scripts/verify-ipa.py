@@ -116,6 +116,13 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
         if not loose_icons:
             errors.append("Missing loose Payload/Overstint.app/AppIcon*.png (SideStore list icon)")
 
+        # 8. Bundled license (GPLv3 §5(d)/§6: the license text ships with the app)
+        license_entry = "Payload/Overstint.app/LICENSE"
+        if license_entry not in names:
+            errors.append("Missing Payload/Overstint.app/LICENSE (bundled GPLv3 text)")
+        elif not zf.read(license_entry).lstrip().startswith(b"GNU GENERAL PUBLIC LICENSE"):
+            errors.append("Payload/Overstint.app/LICENSE is not the GPLv3 text")
+
         size_mb = ipa_path.stat().st_size / (1024 * 1024)
         lprojs = sorted({
             n.split("/")[2]
@@ -137,6 +144,7 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
         print(f"  Size        : {size_mb:.2f} MB")
         print(f"  Locales     : {', '.join(lprojs)}")
         print(f"  App Icon    : {icon_name} (Assets.car, {', '.join(loose_icons)})")
+        print("  License     : LICENSE (GPL-3.0)")
         return 0
 
 

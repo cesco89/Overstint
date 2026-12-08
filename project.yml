@@ -27,6 +27,8 @@ targets:
     sources:
       - path: Sources
       - path: Resources
+      - path: LICENSE
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.local.overstint
