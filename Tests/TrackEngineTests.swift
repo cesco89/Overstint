@@ -1916,4 +1916,31 @@ struct TrackEngineTests {
         #expect(abs(Self.usage(of: chain, in: vehicle) - 5) < 1e-9)
         #expect(abs(Self.usage(of: oil, in: vehicle) - 5) < 1e-9)
     }
+
+    @MainActor
+    @Test("Subtract keeps heat cycles of a time-only tyre serviced after the day; one serviced before loses them (V12-L3)")
+    func timeOnlyServicedAfterDayKeepsHeatCycles() throws {
+        let container = try Self.makeInMemoryContainer()
+        let context = container.mainContext
+        let scenario = Self.makeDeletionScenario(in: context, multiplierApplied: false, usage: 100)
+        let after = MaintenanceComponent(
+            vehicle: scenario.vehicle, name: "Front Slick", category: .tiresFront, triggerMode: .timeOnly,
+            timeIntervalMonths: 24, lastResetDate: Date(timeIntervalSince1970: 1_780_000_000 + 2 * 86_400),
+            maxHeatCycles: 10, currentHeatCycles: 3
+        )
+        let before = MaintenanceComponent(
+            vehicle: scenario.vehicle, name: "Spare Slick", category: .tiresFront, triggerMode: .timeOnly,
+            timeIntervalMonths: 24, lastResetDate: Date(timeIntervalSince1970: 1_770_000_000),
+            maxHeatCycles: 10, currentHeatCycles: 3
+        )
+        scenario.vehicle.components = [scenario.tyre, after, before]
+        TrackEngine.applyTrackDay(scenario.day, to: scenario.vehicle)
+        try context.save()
+        let log = try #require(TrackEngine.prepareTrackDayDeletion(scenario.day, vehicle: scenario.vehicle, subtractingUsage: true))
+        context.delete(log)
+        try context.save()
+        #expect(after.currentHeatCycles == 3)
+        #expect(before.currentHeatCycles == 1)
+        #expect(scenario.tyre.currentHeatCycles == 1)
+    }
 }
