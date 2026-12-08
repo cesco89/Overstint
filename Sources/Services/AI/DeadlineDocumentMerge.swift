@@ -122,14 +122,14 @@ enum DeadlineDocumentMerge: Sendable {
         return (magnitude * 100).rounded() / 100
     }
 
-    /// The AI provider, unless it is an agency, or a leasing, rental, finance or bank company (G4).
+    /// The AI provider, unless it is an agency, or a leasing, rental, finance or bank company that is not also an insurer (G4).
     private static func acceptedInsurer(_ value: String?) -> String? {
         guard let name = nonEmpty(value) else { return nil }
         let lowered = name.lowercased()
         if intermediaryWords.contains(where: { lowered.contains($0) }) {
             return nil
         }
-        if ItalianDocumentFormats.contains(InsuranceTextParser.nonInsurerCompanyWords, in: name) {
+        if InsuranceTextParser.isNonInsurerCompany(name) {
             return nil
         }
         return name

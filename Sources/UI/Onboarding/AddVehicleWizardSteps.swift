@@ -119,6 +119,14 @@ struct WizardBureaucracyDraft: Sendable, Hashable {
     var roadTaxReceiptPaymentDate: Date? = nil
     /// True while the road tax date is the one proposed from that receipt (not picked by the user).
     var isRoadTaxDateFromReceipt: Bool = false
+    /// True while the insurance / road tax document is being read (file saved, then parsed). The wizard does not
+    /// save meanwhile, so the file is referenced and the parsed fields are not lost (Phase 5.1).
+    var isReadingInsuranceDocument: Bool = false
+    var isReadingRoadTaxDocument: Bool = false
+
+    var isReadingDocument: Bool {
+        isReadingInsuranceDocument || isReadingRoadTaxDocument
+    }
 
     /// Registration date used to place a road tax receipt: nil while it is off or still the untouched default.
     var registrationDateForReceipts: Date? {
@@ -963,8 +971,6 @@ struct WizardBureaucracyStepView: View {
     let onSkipToSummary: @MainActor () -> Void
 
     @Environment(\.locale) private var locale
-    @State private var isParsingInsuranceDoc = false
-    @State private var isParsingRoadTaxDoc = false
     /// Fields filled by the last document read (highlighted until edited).
     @State private var insuranceFilledFields: Set<DeadlineDocumentField> = []
     @State private var roadTaxFilledFields: Set<DeadlineDocumentField> = []
@@ -1316,7 +1322,7 @@ struct WizardBureaucracyStepView: View {
                         labelKey: draft.insuranceDocumentPath == nil
                             ? "documents.upload.add_certificate"
                             : "documents.upload.replace",
-                        isProcessing: isParsingInsuranceDoc
+                        isProcessing: draft.isReadingInsuranceDocument
                     ) { data, isPDF, ext in
                         handleWizardDeadlineDoc(data: data, isPDF: isPDF, ext: ext, kind: .assicurazione)
                     }
@@ -1452,7 +1458,7 @@ struct WizardBureaucracyStepView: View {
                         labelKey: draft.roadTaxDocumentPath == nil
                             ? "documents.upload.add_certificate"
                             : "documents.upload.replace",
-                        isProcessing: isParsingRoadTaxDoc
+                        isProcessing: draft.isReadingRoadTaxDocument
                     ) { data, isPDF, ext in
                         handleWizardDeadlineDoc(data: data, isPDF: isPDF, ext: ext, kind: .bollo)
                     }
@@ -1512,10 +1518,10 @@ struct WizardBureaucracyStepView: View {
     }
 
     private func handleWizardDeadlineDoc(data: Data, isPDF: Bool, ext: String, kind: DeadlineKind) {
-        if kind == .assicurazione { isParsingInsuranceDoc = true } else { isParsingRoadTaxDoc = true }
+        if kind == .assicurazione { draft.isReadingInsuranceDocument = true } else { draft.isReadingRoadTaxDocument = true }
         Task { @MainActor in
             defer {
-                if kind == .assicurazione { isParsingInsuranceDoc = false } else { isParsingRoadTaxDoc = false }
+                if kind == .assicurazione { draft.isReadingInsuranceDocument = false } else { draft.isReadingRoadTaxDocument = false }
             }
             if let savedPath = try? await LocalMediaStore.shared.saveDocumentData(data, fileExtension: ext) {
                 // The replaced file was saved by this wizard; nothing references it (the vehicle is not saved yet).

@@ -227,4 +227,23 @@ struct InsuranceTextParserTests {
         let third = DeadlineDocumentMerge.merge(deterministic: deterministic, ai: insurer, kind: .assicurazione)
         #expect(third?.providerName == "TESTASSICURAZIONI S.p.A.")
     }
+
+    @Test("Phase 5.1: a bank or finance name that is also an insurer is kept; leasing alone stays rejected")
+    func bankNamedInsurerKept() throws {
+        #expect(try Self.parse("TEST BANCA ASSICURAZIONI S.p.A.\nPolizza N. 1234567890").insurerName == "TEST BANCA ASSICURAZIONI S.p.A.")
+        #expect(try Self.parse("TESTFINANZ ASSICURAZIONI S.p.A.").insurerName == "TESTFINANZ ASSICURAZIONI S.p.A.")
+        #expect(try Self.parse("TEST LEASING S.p.A.").insurerName == nil)
+        #expect(try Self.parse("Assicurato: TEST LEASING S.p.A.").insurerName == nil)
+        #expect(InsuranceTextParser.isNonInsurerCompany("TEST BANK S.p.A."))
+        #expect(!InsuranceTextParser.isNonInsurerCompany("TEST BANK INSURANCE S.p.A."))
+    }
+
+    @Test("Phase 5.1: the merge keeps an AI provider with a bank word and an insurer word")
+    func mergeKeepsBankNamedInsurer() throws {
+        let deterministic = DeadlineDocumentMerge.document(from: try Self.parse("TEST LEASING S.p.A."))
+        let bankInsurer = ParsedDeadlineDocument(providerName: "Banca TEST Assicurazioni S.p.A.")
+        let leasing = ParsedDeadlineDocument(providerName: "TESTFIN LEASING S.p.A.")
+        #expect(DeadlineDocumentMerge.merge(deterministic: deterministic, ai: bankInsurer, kind: .assicurazione)?.providerName == "Banca TEST Assicurazioni S.p.A.")
+        #expect(DeadlineDocumentMerge.merge(deterministic: deterministic, ai: leasing, kind: .assicurazione)?.providerName == nil)
+    }
 }

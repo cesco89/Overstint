@@ -422,4 +422,15 @@ struct WizardBureaucracyDraftTests {
         draft.enableRoadTax = false
         #expect(draft.unusedDocumentPaths(isRoadLegal: true) == [roadTax])
     }
+
+    @Test("Document read flags start off and either one marks a read in progress (Phase 5.1)")
+    func documentReadFlags() throws {
+        var draft = try Self.makeDraft()
+        #expect(!draft.isReadingDocument)
+        draft.isReadingInsuranceDocument = true
+        #expect(draft.isReadingDocument)
+        draft.isReadingInsuranceDocument = false
+        draft.isReadingRoadTaxDocument = true
+        #expect(draft.isReadingDocument)
+    }
 }
