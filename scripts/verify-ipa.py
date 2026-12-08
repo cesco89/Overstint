@@ -48,6 +48,7 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
         build_version = ""
         display_name = ""
         min_os = ""
+        icon_name = ""
         if info_plist_entry in names:
             try:
                 plist = plistlib.loads(zf.read(info_plist_entry))
@@ -72,6 +73,15 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
             if not min_os.startswith("26"):
                 errors.append(f"MinimumOSVersion expected to start with '26', got '{min_os}'")
 
+            icons = plist.get("CFBundleIcons")
+            primary = icons.get("CFBundlePrimaryIcon") if isinstance(icons, dict) else None
+            if isinstance(primary, dict):
+                icon_name = str(primary.get("CFBundleIconName", ""))
+            elif isinstance(primary, str):
+                icon_name = primary
+            if icon_name != "AppIcon":
+                errors.append(f"CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName expected 'AppIcon', got {icons!r}")
+
         # 4. Zero App Extensions
         forbidden_ext = [
             n for n in names
@@ -95,6 +105,17 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
         if any(n.startswith("Payload/Overstint.app/_CodeSignature/") for n in names):
             errors.append("Found _CodeSignature/ (IPA must be unsigned)")
 
+        # 7. App icon (compiled asset catalog + loose PNG read by SideStore)
+        if "Payload/Overstint.app/Assets.car" not in names:
+            errors.append("Missing Payload/Overstint.app/Assets.car (compiled asset catalog)")
+        loose_icons = sorted(
+            n.rsplit("/", 1)[1]
+            for n in names
+            if n.startswith("Payload/Overstint.app/AppIcon") and n.endswith(".png") and n.count("/") == 2
+        )
+        if not loose_icons:
+            errors.append("Missing loose Payload/Overstint.app/AppIcon*.png (SideStore list icon)")
+
         size_mb = ipa_path.stat().st_size / (1024 * 1024)
         lprojs = sorted({
             n.split("/")[2]
@@ -115,6 +136,7 @@ def verify_ipa(ipa_path: pathlib.Path, expect_version: str) -> int:
         print(f"  Min OS      : {min_os}")
         print(f"  Size        : {size_mb:.2f} MB")
         print(f"  Locales     : {', '.join(lprojs)}")
+        print(f"  App Icon    : {icon_name} (Assets.car, {', '.join(loose_icons)})")
         return 0
 
 
