@@ -1329,7 +1329,7 @@ struct LocalAIService: LocalAIServiceProviding {
         @Guide(description: "Grand total paid on the invoice, or nil")
         var totalCost: Double?
 
-        @Guide(description: "Names of serviced components or maintenance items listed on the invoice")
+        @Guide(description: "Up to 12 names of serviced components or maintenance items listed on the invoice", .maximumCount(12))
         var matchedComponentNames: [String]
 
         @Guide(description: "Symptom or failure description for repairs or warranty claims, or nil")
@@ -1371,7 +1371,7 @@ struct LocalAIService: LocalAIServiceProviding {
         @Guide(description: "Total cost paid if mentioned, or nil")
         var totalCost: Double?
 
-        @Guide(description: "Names of serviced components mentioned in the note")
+        @Guide(description: "Up to 12 names of serviced components mentioned in the note", .maximumCount(12))
         var matchedComponentNames: [String]
 
         @Guide(description: "Symptom or failure description if mentioned, or nil")
