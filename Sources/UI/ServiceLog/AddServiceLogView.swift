@@ -133,7 +133,7 @@ struct AddServiceLogView: View {
     }
 
     private var parsedCounterAtService: Double? {
-        parseNonNegativeDecimal(counterAtServiceText)
+        NumberFieldText.parse(counterAtServiceText, language: activeLanguage)
     }
 
     private var isCounterValid: Bool {
