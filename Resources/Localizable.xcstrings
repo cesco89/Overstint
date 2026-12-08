@@ -12691,6 +12691,258 @@
         }
       }
     },
+    "about.title": {
+      "comment": "Settings row and navigation title of the About screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Overstint"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informazioni su Overstint"
+          }
+        }
+      }
+    },
+    "about.author.role": {
+      "comment": "About screen: role under the author's name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sviluppatore"
+          }
+        }
+      }
+    },
+    "about.section.author": {
+      "comment": "About screen section header: author links",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Author"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autore"
+          }
+        }
+      }
+    },
+    "about.section.project": {
+      "comment": "About screen section header: source code and version",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progetto"
+          }
+        }
+      }
+    },
+    "about.section.coauthors": {
+      "comment": "About screen section header: repository co-authors",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co-authors"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co-autori"
+          }
+        }
+      }
+    },
+    "about.section.license": {
+      "comment": "About screen section header and license screen title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "License"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenza"
+          }
+        }
+      }
+    },
+    "about.link.source_code": {
+      "comment": "About screen row: link to the source repository",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice sorgente"
+          }
+        }
+      }
+    },
+    "about.link.hint": {
+      "comment": "VoiceOver hint of About screen links",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the link outside the app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre il link fuori dall'app"
+          }
+        }
+      }
+    },
+    "about.version": {
+      "comment": "About screen row label: app version",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione"
+          }
+        }
+      }
+    },
+    "about.version_value": {
+      "comment": "App version and build number, e.g. 1.0.1 (2)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "about.license.notice": {
+      "comment": "About screen license footer (GPLv3 section 5(d) legal notice)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copyright (C) 2026 Francesco Rigamonti and contributors. This program comes with ABSOLUTELY NO WARRANTY. It is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copyright (C) 2026 Francesco Rigamonti e collaboratori. Questo programma è fornito SENZA ALCUNA GARANZIA. È software libero: puoi ridistribuirlo e/o modificarlo secondo i termini della GNU General Public License, versione 3 o (a tua scelta) qualsiasi versione successiva."
+          }
+        }
+      }
+    },
+    "about.license.english_only": {
+      "comment": "License screen note above the English text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The license text is provided in English, the only legally valid version."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il testo della licenza è in inglese, l'unica versione legalmente valida."
+          }
+        }
+      }
+    },
+    "about.license.gnu_link": {
+      "comment": "License screen link to the license page on gnu.org",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read on gnu.org"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi su gnu.org"
+          }
+        }
+      }
+    },
+    "about.license.unavailable": {
+      "comment": "License screen fallback when the bundled text cannot be read",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The license text could not be loaded. Read it on gnu.org."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare il testo della licenza. Leggilo su gnu.org."
+          }
+        }
+      }
+    },
     "tab.settings": {
       "comment": "Tab bar item: Settings",
       "extractionState": "manual",

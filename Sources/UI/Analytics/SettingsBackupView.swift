@@ -202,6 +202,7 @@ struct SettingsBackupView: View {
                 notificationsSection
                 intelligenceAndVisionSection
                 backupAndRestoreSection
+                aboutSection
             }
             .navigationTitle(L10n.string("tab.settings", language: activeLanguage))
             .task {
@@ -624,6 +625,22 @@ struct SettingsBackupView: View {
             Text(L10n.string("settings.backup.section_title", language: activeLanguage))
         } footer: {
             Text(L10n.string("settings.backup.section_footer", language: activeLanguage))
+        }
+    }
+
+    // MARK: - Section 6: About
+
+    private var aboutSection: some View {
+        Section {
+            NavigationLink {
+                AboutView()
+            } label: {
+                LabeledContent {
+                    Text(verbatim: AboutInfo.version().shortVersion)
+                } label: {
+                    Label(L10n.string("about.title", language: activeLanguage), systemImage: "info.circle")
+                }
+            }
         }
     }
 
