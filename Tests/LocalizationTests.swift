@@ -1982,4 +1982,29 @@ struct LocalizationTests {
         #expect(!L10n.string("accessibility.hint.toggle_seasonal_storage", language: .en, bundle: .main).contains("calendar"))
         #expect(!L10n.string("accessibility.hint.toggle_seasonal_storage", language: .it, bundle: .main).contains("calendario"))
     }
+
+    @Test("v1.0.2 Phase 5.1 singular keys resolve in en and it")
+    func phase51SingularKeysRuntimeStringResolution() {
+        let keys = [
+            "unit.hour",
+            "vehicle.logbook.reset_components_count_one",
+            "vehicle.logbook.checked_components_count_one",
+            "track.hub.delete_day.kept_note"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            #expect(enValue != itValue)
+        }
+        #expect(L10n.string("unit.hour", language: .it, bundle: .main) == "ora")
+        #expect(L10n.string("unit.hour", language: .en, bundle: .main) == "hr")
+        #expect(L10n.string("vehicle.logbook.reset_components_count_one", language: .it, bundle: .main) == "1 componente azzerato")
+        #expect(L10n.string("vehicle.logbook.checked_components_count_one", language: .en, bundle: .main) == "1 component checked")
+        #expect(L10n.string("track.hub.delete_day.kept_note", language: .it, bundle: .main).contains("in pausa"))
+        #expect(L10n.string("track.hub.delete_day.kept_note", language: .en, bundle: .main).contains("paused"))
+    }
 }

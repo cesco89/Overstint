@@ -64,4 +64,16 @@ struct FormattingTests {
         #expect(OverstintFormatters.multiplier(2.5, locale: Self.enUS, language: .en) == "2.5x")
         #expect(OverstintFormatters.multiplier(2, locale: Self.itIT, language: .it) == "2x")
     }
+
+    @Test("An amount shown as 1 hour uses the singular unit (Phase 5.1)")
+    func singularHour() {
+        #expect(OverstintFormatters.counter(1, unit: .hours, locale: Self.itIT, language: .it) == "1 ora")
+        #expect(OverstintFormatters.counter(1, unit: .hours, locale: Self.enUS, language: .en) == "1 hr")
+        #expect(OverstintFormatters.counter(2, unit: .hours, locale: Self.itIT, language: .it) == "2 ore")
+        #expect(OverstintFormatters.counter(0, unit: .hours, locale: Self.enUS, language: .en) == "0 hrs")
+        #expect(OverstintFormatters.counter(1, unit: .kilometers, locale: Self.itIT, language: .it) == "1 km")
+        #expect(UsageUnit.hours.shortUnitLocalizationKey(forAmount: 0.96) == "unit.hour")
+        #expect(UsageUnit.hours.shortUnitLocalizationKey(forAmount: 1.5) == "unit.hours")
+        #expect(UsageUnit.kilometers.shortUnitLocalizationKey(forAmount: 1) == "unit.km")
+    }
 }
