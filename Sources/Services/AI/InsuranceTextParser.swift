@@ -45,6 +45,15 @@ enum InsuranceTextParser: Sendable {
     private static let notInsurerLineWords = #"\b(?:certificato|contraente)\b"#
     /// Words of a company that is not an insurer: leasing, rental, finance company or bank (G4).
     static let nonInsurerCompanyWords = #"\b(?:leasing|noleggio|locazione|rent(?:al)?|finanz\w*|banca|bank)\b"#
+    /// Words that make a company an insurer even with a bank or finance word ("TEST BANCA ASSICURAZIONI S.p.A.").
+    /// "Assicurato" (the insured person) is not one of them.
+    static let insurerCompanyWords = #"\b(?:assicurazion[ei]|insurance|assurances?|versicherung\w*)\b"#
+
+    /// A leasing, rental, finance or bank company that is not also named as an insurer (G4, Phase 5.1).
+    static func isNonInsurerCompany(_ text: String) -> Bool {
+        ItalianDocumentFormats.contains(nonInsurerCompanyWords, in: text)
+            && !ItalianDocumentFormats.contains(insurerCompanyWords, in: text)
+    }
     /// A company name ends with its legal-entity suffix ("... S.p.A.", "... Assicurazioni"). A row that goes on
     /// with codes or other cells (an agency value row under a header) is not the insurer.
     private static let legalEntityAtEnd = #"(?:\bs\.?\s?p\.?\s?a\.?|\bassicurazioni)$"#
@@ -227,7 +236,7 @@ enum InsuranceTextParser: Sendable {
             guard ItalianDocumentFormats.contains(legalEntityPattern, in: line),
                   !ItalianDocumentFormats.contains(intermediaryWords, in: line),
                   !ItalianDocumentFormats.contains(notInsurerLineWords, in: line),
-                  !ItalianDocumentFormats.contains(nonInsurerCompanyWords, in: line)
+                  !isNonInsurerCompany(line)
             else {
                 continue
             }
