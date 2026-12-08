@@ -1,66 +1,135 @@
 # Overstint
 
-**Overstint** is a 100% local, privacy-first, Apple-native iOS 26–27 application built with **Swift 6**, **SwiftUI (Liquid Glass)**, and **SwiftData** for multi-vehicle maintenance tracking, bureaucracy & document management, and opt-in track-day / paddock engineering (motorcycles, scooters, cars, and track machines).
+Local-first maintenance, paperwork and track-day companion for your motorcycles, scooters and cars.
 
-> **Download**: Grab the latest ready-to-sideload **`Overstint-unsigned.ipa`** directly from the [GitHub Releases](../../releases/latest) page and install it via **SideStore** or **LiveContainer** (single Bundle ID `com.local.overstint`, zero App Extensions).
+[![License: GPL v3](https://img.shields.io/github/license/cesco89/Overstint)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/cesco89/Overstint)](https://github.com/cesco89/Overstint/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/cesco89/Overstint/ci-test.yml?branch=main&event=workflow_dispatch&label=CI)](https://github.com/cesco89/Overstint/actions/workflows/ci-test.yml)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+![iOS 26+](https://img.shields.io/badge/iOS-26%2B-000000?logo=apple&logoColor=white)
+![Top language](https://img.shields.io/github/languages/top/cesco89/Overstint)
+
+**Overstint** is a 100% local, privacy-first, Apple-native app built with **Swift 6**, **SwiftUI (Liquid Glass)** and **SwiftData**. It tracks multi-vehicle maintenance, bureaucracy and documents, and offers an opt-in track-day / paddock module for motorcycles, scooters, cars and track machines. Fully localized in English and Italian.
 
 ---
 
-## Key Features
+## Features
 
-### 1. Zero-Friction Multi-Vehicle Wear & Garage
-- **Motorcycles, Scooters, Cars & Track Machines**: Guided 4-step onboarding wizard proposing motorcycles first, with automatic component presets and road baseline setup.
-- **Studio Vehicle Visuals**: On-device `Vision` subject cutout (`VNGenerateForegroundInstanceMaskRequest`), optional `.imagePlaygroundSheet` artwork, or crisp dynamic-color vector silhouettes.
-- **Real-Time Dual-Trigger Wear Engine**: Tracks every component by usage (`km`, `mi`, `hours`, `cycles`), calendar time, or tire heat cycles — whichever comes first — with editable current wear, component deletion (active & paused), seasonal tire-set swap/pause, vehicle seasonal storage (winter layup), and 180-day moving-average due-date projections.
-- **Traffic-Light Dashboard & Quick Odometer**: At-a-glance Overdue / Upcoming / Healthy overview with 1-tap anti-typo odometer updates.
+- **Garage and wear tracking**: multi-vehicle garage with a dual-trigger wear engine and a traffic-light dashboard.
+- **Logbook, bureaucracy and document vault**: service history, inspection/insurance/road tax/warranties and offline documents.
+- **Track and paddock**: opt-in session logger, setup editor with diff vs. road baseline, comparisons and checklists.
+- **Analytics, PDF and backup**: Swift Charts analytics, resale dossier PDF, full `.zip` backup and local notifications.
+- **On-device Apple Intelligence (optional)**: OCR auto-fill and assistants, with manual fallbacks everywhere.
 
-### 2. Complete Service Logbook, Bureaucracy & Offline Document Vault
-- **4-Category Service Logbook**: Record *Ordinary Service*, *General Maintenance*, *Unexpected Repair*, and *Warranty* interventions with batch component resets, active-warranty warnings, photo attachments, automatic **Last Cost Paid** history per component, and scrollable filter chips.
-- **Bureaucracy & Cost Tracking**: Manage *Inspection (Revisione 4+2y rule)*, *Insurance (with policy pause/resume extension)*, *Road Tax (Bollo)*, and *Warranties* — all with editable costs automatically aggregated into Analytics.
-- **Offline Document Vault & 1-Tap Quick Wallet**: Upload and store **PDF or Photo** copies of your **Registration Certificate (Libretto di Circolazione)**, **Insurance Certificate**, **Road Tax Receipt**, and **Inspection** directly inside the app. Renewing a document automatically archives previous certificates and cost/expiry history so nothing is ever lost. Open any document offline in 1 tap from the vehicle's **Quick Documents** toolbar button.
-- **Optional On-Device Apple Intelligence (`FoundationModels` + `Vision` OCR)**:
-  - Auto-fills editable fields from Italian/EU registration certificates (`(A)` plate, `(B)` date, `(D.1)` brand, `(D.3)` model, `(E)` 17-char VIN) and insurance/road-tax PDFs or photos.
-  - Invoice OCR, natural-language Quick Entry, Setup Advisor, Pre-Circuit Briefing, and Garage Insights — 100% on-device with seamless manual fallbacks when Apple Intelligence is unavailable.
+<details>
+<summary>Garage and wear tracking</summary>
 
-### 3. Opt-In Track & Paddock Pro Module
+- **Motorcycles, scooters, cars and track machines**: guided 4-step onboarding wizard (motorcycles first) with automatic component presets and road baseline setup.
+- **Studio vehicle visuals**: on-device `Vision` subject cutout, optional `.imagePlaygroundSheet` artwork, or dynamic-color vector silhouettes.
+- **Dual-trigger wear engine**: tracks every component by usage (`km`, `mi`, `hours`, `cycles`), calendar time or tire heat cycles, whichever comes first; editable current wear, component deletion, seasonal tire-set swap/pause, vehicle seasonal storage and 180-day moving-average due-date projections.
+- **Traffic-light dashboard and quick odometer**: Overdue / Upcoming / Healthy overview with 1-tap anti-typo odometer updates.
+
+</details>
+
+<details>
+<summary>Logbook, bureaucracy and document vault</summary>
+
+- **4-category service logbook**: Ordinary Service, General Maintenance, Unexpected Repair and Warranty, with batch component resets, active-warranty warnings, photo attachments, per-component last cost paid and filter chips.
+- **Bureaucracy and cost tracking**: Inspection (Revisione 4+2y rule), Insurance (with policy pause/resume extension), Road Tax (Bollo) and Warranties, with costs aggregated into Analytics.
+- **Offline document vault and quick wallet**: store PDF or photo copies of the registration certificate, insurance certificate, road tax receipt and inspection. Renewals archive previous certificates and history; open any document offline in 1 tap from the vehicle's Quick Documents button.
+
+</details>
+
+<details>
+<summary>Track and paddock</summary>
+
 Unlocked per vehicle for `Mixed Road + Track` and `Track Only` machines:
-- **Track Hub & Pit Mode Session Logger**: High-contrast, large touch-target session logging with unit-aware hot/return tire pressures (`bar`/`psi`), temperatures (`°C`/`°F`), manual best lap, tire photos, and heat-cycle tracking.
-- **Accelerated Wear Multipliers**: Applies idempotent track wear multipliers to components without altering the vehicle's real odometer.
-- **16-Parameter Setup Editor & Live Diff vs. Road Baseline**: Suspension clicks/preload/fork height, `0.1`-step tire pressures, electronics, **Share Setup**, **Clone Setup**, live **Gearing % Delta vs. Road Baseline**, and an interactive **Front & Rear Sag Calculator (Static + Dynamic)**.
-- **Track Day Comparison & Repeat Day**: Compare any two track days side-by-side (best lap delta, weather/asphalt temp, hot pressures, setup diff) or duplicate a track day in 1 tap.
-- **Paddock Checklists**: `Track Ready` and `Back to Road` checklists with Nm torque specifications.
 
-### 4. Analytics, PDF Resale Dossier & Full `.zip` Backup
-- **Native Swift Charts Analytics**: Category breakdown (Ordinary, Unexpected Repair, Bureaucracy, toggleable Track Season), monthly spend trends, cost/unit KPIs, and DIY/warranty savings estimates.
-- **Localized Resale Dossier PDF**: Export a bilingual (`en`/`it`) Vehicle Logbook PDF with a Resale Dossier cover page (vehicle cutout, odometer chronology, on-time maintenance rate, and full service history).
-- **Full `.zip` Backup & Restore**: Exports the complete SwiftData database, user preferences, vehicle hero images, cutouts, attachments, and archived PDF/photo documents into a single portable `.zip` archive with preview validation and full restore.
-- **Deterministic Local Notifications**: Offline `UNUserNotificationCenter` scheduling capped at 60 pending alerts (seasonal-storage and policy-suspension aware) plus an optional periodic odometer reminder.
+- **Track hub and pit mode session logger**: high-contrast, large-target logging with unit-aware hot/return tire pressures (`bar`/`psi`), temperatures (`°C`/`°F`), manual best lap, tire photos and heat-cycle tracking.
+- **Accelerated wear multipliers**: idempotent track wear multipliers that never alter the real odometer.
+- **16-parameter setup editor**: suspension, `0.1`-step tire pressures, electronics, share/clone setup, live gearing delta vs. road baseline and a front and rear sag calculator (static + dynamic).
+- **Track day comparison and repeat day**: compare two track days side by side or duplicate one in 1 tap.
+- **Paddock checklists**: `Track Ready` and `Back to Road` with Nm torque specifications.
+
+</details>
+
+<details>
+<summary>Analytics, PDF and backup</summary>
+
+- **Swift Charts analytics**: category breakdown, monthly spend trends, cost/unit KPIs and DIY/warranty savings estimates.
+- **Resale dossier PDF**: bilingual (`en`/`it`) vehicle logbook PDF with a cover page, odometer chronology, on-time maintenance rate and full service history.
+- **Full `.zip` backup and restore**: database, preferences, images, attachments and archived documents in one portable archive, with preview validation.
+- **Local notifications**: offline scheduling capped at 60 pending alerts (seasonal-storage and policy-suspension aware) plus an optional odometer reminder.
+
+</details>
+
+<details>
+<summary>On-device Apple Intelligence (optional)</summary>
+
+- `FoundationModels` + `Vision` OCR auto-fill editable fields from Italian/EU registration certificates (`(A)` plate, `(B)` date, `(D.1)` brand, `(D.3)` model, `(E)` VIN) and insurance/road-tax PDFs or photos.
+- Invoice OCR, natural-language Quick Entry, Setup Advisor, Pre-Circuit Briefing and Garage Insights, all on device, with manual fallbacks when Apple Intelligence is unavailable.
+
+</details>
 
 ---
 
-## Installation (SideStore / LiveContainer)
+## Requirements
 
-1. Download **`Overstint-unsigned.ipa`** from the latest [GitHub Release](../../releases/latest).
-2. Open **SideStore** (or **LiveContainer**) on your iPhone → tap **`+`** → select `Overstint-unsigned.ipa`.
-3. Overstint uses a single Bundle ID (`com.local.overstint`) with **zero App Extensions**, consuming only **1 App ID** on a free Apple ID.
+- iPhone or iPad on iOS / iPadOS 26 or later.
+- Apple Intelligence is optional: without it, every feature falls back to manual entry.
 
----
+## Install
 
-## Architecture & Development
+Download **`Overstint-unsigned.ipa`** from the [latest release](https://github.com/cesco89/Overstint/releases/latest), then sideload it with one of the methods below. Overstint uses a single bundle ID (`com.local.overstint`) with zero app extensions, so it needs only 1 App ID.
 
-- **Platform**: iOS 26.0–27 (`arm64`), Swift 6 (`SWIFT_STRICT_CONCURRENCY: complete`, `SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated`, `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES`).
-- **Localization**: 100% bilingual **English (`en`, base)** + **Italian (`it`)** via Apple String Catalogs (`Resources/Localizable.xcstrings`, `Resources/InfoPlist.xcstrings`).
-- **Project Generation**: Defined exclusively via **XcodeGen** (`project.yml`); `.xcodeproj` is generated cleanly in CI and gitignored.
-- **Privacy**: Zero servers, zero accounts, zero analytics SDKs, zero iCloud/CloudKit dependencies.
+### LiveContainer (recommended)
 
-### Repository Layout
+LiveContainer runs apps as guests inside itself, so Overstint does not count toward the free account's 3-app limit or the 10 App IDs per week limit.
+
+1. Install LiveContainer: either "LiveContainer + SideStore" (uses one free slot; with iloader or Impactor choose "LiveContainer+SideStore"; on Windows iTunes is needed) or standalone through SideStore/AltStore.
+2. Trust the developer profile: Settings > General > VPN & Device Management.
+3. Set up JIT-less signing: in SideStore sign in, connect LocalDevVPN, then My Apps > Refresh All; in LiveContainer Settings tap "Import Certificate from AltStore/SideStore", then "JIT-Less Mode Diagnose" > "Test JIT-Less Mode" (it must pass).
+4. In LiveContainer tap **+** (top right), pick `Overstint-unsigned.ipa`, then tap Overstint to run it.
+
+To update, install the newer IPA the same way. Note: guest app data is not sandboxed from other LiveContainer guest apps.
+See https://github.com/LiveContainer/LiveContainer and https://livecontainer.github.io/docs/installation .
+
+### SideStore (alternative)
+
+1. Install SideStore with iloader (USB, Apple Account, "Install SideStore (Stable)").
+2. Trust the profile, and enable Developer Mode if asked.
+3. Connect LocalDevVPN, sign in and refresh.
+4. In My Apps tap **+** and pick the IPA.
+
+Free account limits: 3 active apps including SideStore, 10 App IDs per 7 days, refresh within 7 days.
+See https://docs.sidestore.io/docs/installation/install and https://docs.sidestore.io/docs/faq .
+
+Sideloading steps change often: when in doubt, the linked official documentation wins.
+
+## Privacy
+
+No servers, no accounts, no analytics, no iCloud/CloudKit. AI and OCR run on device. Your data leaves the device only when you export it yourself (PDF, shared setup or `.zip` backup).
+
+## Building from source
+
+Requires a Mac with Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen): run `xcodegen generate`, open `Overstint.xcodeproj` and build the `Overstint` scheme. The source of each release is the matching `v*` tag.
+
+### Architecture
+
+- **Platform**: iOS 26.0+ (`arm64`), Swift 6 (`SWIFT_STRICT_CONCURRENCY: complete`, `SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated`, `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES`).
+- **Localization**: English (`en`, base) + Italian (`it`) via String Catalogs (`Resources/Localizable.xcstrings`, `Resources/InfoPlist.xcstrings`).
+- **Project generation**: defined exclusively via XcodeGen (`project.yml`); `.xcodeproj` is generated in CI and gitignored.
+
+### Repository layout
 
 ```text
 .
+├── LICENSE                             # GNU GPL v3
+├── CONTRIBUTING.md                     # Contribution guide and workflow
 ├── project.yml                         # XcodeGen project definition (single source of truth)
 ├── Resources/
 │   ├── Assets.xcassets/                # AppIcon & AccentColor
-│   ├── Localizable.xcstrings           # 100% bilingual (en / it) UI & domain strings
+│   ├── Localizable.xcstrings           # Bilingual (en / it) UI & domain strings
 │   └── InfoPlist.xcstrings             # Bilingual (en / it) app & privacy strings
 ├── Sources/
 │   ├── App/                            # App entry, root Liquid Glass TabView, router, preferences
@@ -78,7 +147,7 @@ Unlocked per vehicle for `Mixed Road + Track` and `Track Only` machines:
     └── build-ipa.yml                   # Unsigned Release IPA build, self-check & GitHub Release publisher
 ```
 
-### Local Validation & CI
+### Local validation and CI
 
 ```powershell
 # Run pre-flight localization, YAML, and Swift 6 guardrail checks locally
@@ -89,5 +158,29 @@ powershell -ExecutionPolicy Bypass -File scripts/validate-local.ps1
 python scripts/verify-ipa.py build/release/Overstint-unsigned.ipa --expect-version 1.0.1
 ```
 
-- **`.github/workflows/ci-test.yml`**: Validates catalogs, generates `Overstint.xcodeproj`, boots an iOS 26+ simulator on `macos-latest`, runs all Swift Testing suites, and enforces a strict zero-warning gate.
-- **`.github/workflows/build-ipa.yml`**: Builds the unsigned Release archive, packages `Overstint-unsigned.ipa`, verifies structure via `scripts/verify-ipa.py`, uploads the workflow artifact, and automatically publishes `Overstint-unsigned.ipa` to **GitHub Releases** on every `v*` tag.
+- **`.github/workflows/ci-test.yml`**: validates catalogs, generates `Overstint.xcodeproj`, boots an iOS 26+ simulator on `macos-latest`, runs all Swift Testing suites and enforces a strict zero-warning gate.
+- **`.github/workflows/build-ipa.yml`**: builds the unsigned Release archive, packages `Overstint-unsigned.ipa`, verifies it via `scripts/verify-ipa.py`, uploads the workflow artifact and publishes it to GitHub Releases on every `v*` tag.
+
+## How it was built
+
+Overstint was built by Francesco Rigamonti with Google Antigravity and Claude (Anthropic), following the GSD (Get Shit Done) spec-driven workflow: https://github.com/toonight/get-shit-done-for-antigravity (MIT). The framework and planning files are kept local and are intentionally not in this repository; see [CONTRIBUTING.md](CONTRIBUTING.md) to set it up.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, the project rules and how to validate your changes.
+
+## Authors
+
+- Francesco Rigamonti - [GitHub @cesco89](https://github.com/cesco89) · [Instagram @term0_](https://instagram.com/term0_)
+- Co-author: SGA - [@sga95](https://github.com/sga95)
+
+Credits are also shown in the app: Settings > About Overstint.
+
+## License
+
+Copyright (C) 2026 Francesco Rigamonti and contributors
+
+Overstint is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the [LICENSE](LICENSE) file for details.
+
+Full text: https://www.gnu.org/licenses/gpl-3.0.html
