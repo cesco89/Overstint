@@ -320,20 +320,33 @@ struct WizardComponentEditSheet: View {
                 }
             }
 
-            TextField(
-                L10n.string("wizard.maintenance.component_name_placeholder", language: activeLanguage),
-                text: $working.name
-            )
+            LabeledContent(L10n.string("component.config.name", language: activeLanguage)) {
+                TextField(
+                    L10n.string("component.config.name_placeholder", language: activeLanguage),
+                    text: $working.name
+                )
+                .multilineTextAlignment(.trailing)
+            }
 
-            TextField(
-                L10n.string("wizard.maintenance.part_number", language: activeLanguage),
-                text: $working.partNumber
-            )
+            LabeledContent(L10n.string("component.specs.part_number", language: activeLanguage)) {
+                TextField(
+                    L10n.string("component.specs.part_number_placeholder", language: activeLanguage),
+                    text: $working.partNumber
+                )
+                .multilineTextAlignment(.trailing)
+            }
 
-            TextField(
-                L10n.string("wizard.maintenance.technical_spec", language: activeLanguage),
-                text: $working.technicalSpec
-            )
+            VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                Text(L10n.string("component.specs.technical_spec", language: activeLanguage))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField(
+                    L10n.string("component.specs.technical_spec_placeholder", language: activeLanguage),
+                    text: $working.technicalSpec
+                )
+                .accessibilityLabel(L10n.string("component.specs.technical_spec", language: activeLanguage))
+            }
         }
     }
 
@@ -399,10 +412,10 @@ struct WizardComponentEditSheet: View {
                         Text(L10n.string("wizard.maintenance.track_multiplier", language: activeLanguage))
                         Spacer()
                         Text(
-                            L10n.format(
-                                "badge.track_multiplier_format",
-                                language: activeLanguage,
-                                format(working.trackWearMultiplier)
+                            OverstintFormatters.multiplier(
+                                working.trackWearMultiplier,
+                                locale: locale,
+                                language: activeLanguage
                             )
                         )
                         .foregroundStyle(.purple)
@@ -497,9 +510,7 @@ struct WizardComponentEditSheet: View {
             trackUsageMode: trackUsageMode,
             usageUnit: usageUnit
         )
-        let percent = evaluation.criticalIndex.formatted(
-            .percent.precision(.fractionLength(0)).locale(locale)
-        )
+        let percent = OverstintFormatters.percent(evaluation.criticalIndex, locale: locale)
         return HStack {
             Text(L10n.format("component.wear.preview_format", language: activeLanguage, percent))
             Spacer()

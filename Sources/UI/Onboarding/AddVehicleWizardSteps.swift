@@ -655,9 +655,7 @@ struct WizardMaintenanceStepView<StepHeader: View>: View {
             trackUsageMode: trackUsageMode,
             usageUnit: usageUnit
         )
-        let percent = evaluation.criticalIndex.formatted(
-            .percent.precision(.fractionLength(0)).locale(L10n.locale(for: activeLanguage))
-        )
+        let percent = OverstintFormatters.percent(evaluation.criticalIndex, locale: locale)
         parts.append(L10n.format("wizard.maintenance.row_wear_format", language: activeLanguage, percent))
         if draft.isPaused {
             parts.append(L10n.string("wizard.maintenance.row_paused", language: activeLanguage))
@@ -1252,19 +1250,33 @@ struct WizardBureaucracyStepView: View {
                 .font(.subheadline)
                 .documentReadHighlight(insuranceFilledFields.contains(.expiryDate), language: activeLanguage)
 
-                TextField(
-                    L10n.string("wizard.bureaucracy.insurance_provider", language: activeLanguage),
-                    text: tracked(\.insuranceProvider, .provider, kind: .assicurazione)
-                )
-                .textFieldStyle(.roundedBorder)
-                .documentReadHighlight(insuranceFilledFields.contains(.provider), language: activeLanguage)
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("wizard.bureaucracy.insurance_provider", language: activeLanguage))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    TextField(
+                        L10n.string("wizard.bureaucracy.insurance_provider_placeholder", language: activeLanguage),
+                        text: tracked(\.insuranceProvider, .provider, kind: .assicurazione)
+                    )
+                    .textFieldStyle(.roundedBorder)
+                    .documentReadHighlight(insuranceFilledFields.contains(.provider), language: activeLanguage)
+                    .accessibilityLabel(L10n.string("wizard.bureaucracy.insurance_provider", language: activeLanguage))
+                }
 
-                TextField(
-                    L10n.string("wizard.bureaucracy.insurance_policy_number", language: activeLanguage),
-                    text: tracked(\.insurancePolicyNumber, .policyNumber, kind: .assicurazione)
-                )
-                .textFieldStyle(.roundedBorder)
-                .documentReadHighlight(insuranceFilledFields.contains(.policyNumber), language: activeLanguage)
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("wizard.bureaucracy.insurance_policy_number", language: activeLanguage))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    TextField(
+                        L10n.string("wizard.bureaucracy.insurance_policy_number_placeholder", language: activeLanguage),
+                        text: tracked(\.insurancePolicyNumber, .policyNumber, kind: .assicurazione)
+                    )
+                    .textFieldStyle(.roundedBorder)
+                    .documentReadHighlight(insuranceFilledFields.contains(.policyNumber), language: activeLanguage)
+                    .accessibilityLabel(L10n.string("wizard.bureaucracy.insurance_policy_number", language: activeLanguage))
+                }
 
                 HStack {
                     Text(L10n.string("vehicle.deadline_add.cost", language: activeLanguage))
@@ -1283,14 +1295,21 @@ struct WizardBureaucracyStepView: View {
                 }
                 .documentReadHighlight(insuranceFilledFields.contains(.cost), language: activeLanguage)
 
-                TextField(
-                    L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
-                    text: tracked(\.insuranceNotes, .notes, kind: .assicurazione),
-                    axis: .vertical
-                )
-                .lineLimit(2...4)
-                .textFieldStyle(.roundedBorder)
-                .documentReadHighlight(insuranceFilledFields.contains(.notes), language: activeLanguage)
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("vehicle.deadline_add.notes", language: activeLanguage))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    TextField(
+                        L10n.string("common.optional", language: activeLanguage),
+                        text: tracked(\.insuranceNotes, .notes, kind: .assicurazione),
+                        axis: .vertical
+                    )
+                    .lineLimit(2...4)
+                    .textFieldStyle(.roundedBorder)
+                    .documentReadHighlight(insuranceFilledFields.contains(.notes), language: activeLanguage)
+                    .accessibilityLabel(L10n.string("vehicle.deadline_add.notes", language: activeLanguage))
+                }
 
                 HStack {
                     DocumentUploadMenu(
@@ -1412,14 +1431,21 @@ struct WizardBureaucracyStepView: View {
                 }
                 .documentReadHighlight(roadTaxFilledFields.contains(.cost), language: activeLanguage)
 
-                TextField(
-                    L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
-                    text: tracked(\.roadTaxNotes, .notes, kind: .bollo),
-                    axis: .vertical
-                )
-                .lineLimit(2...4)
-                .textFieldStyle(.roundedBorder)
-                .documentReadHighlight(roadTaxFilledFields.contains(.notes), language: activeLanguage)
+                VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                    Text(L10n.string("vehicle.deadline_add.notes", language: activeLanguage))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    TextField(
+                        L10n.string("common.optional", language: activeLanguage),
+                        text: tracked(\.roadTaxNotes, .notes, kind: .bollo),
+                        axis: .vertical
+                    )
+                    .lineLimit(2...4)
+                    .textFieldStyle(.roundedBorder)
+                    .documentReadHighlight(roadTaxFilledFields.contains(.notes), language: activeLanguage)
+                    .accessibilityLabel(L10n.string("vehicle.deadline_add.notes", language: activeLanguage))
+                }
 
                 HStack {
                     DocumentUploadMenu(
@@ -1456,9 +1482,7 @@ struct WizardBureaucracyStepView: View {
                                 L10n.format(
                                     "wizard.bureaucracy.road_tax_confirm_registration_format",
                                     language: activeLanguage,
-                                    draft.registrationDate.formatted(
-                                        Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
-                                    )
+                                    OverstintFormatters.date(draft.registrationDate, locale: locale)
                                 ),
                                 systemImage: "checkmark.circle"
                             )

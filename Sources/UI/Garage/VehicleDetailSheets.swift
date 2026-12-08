@@ -232,11 +232,7 @@ struct AddComponentSheet: View {
                         HStack {
                             Text(L10n.string("component.config.warning_threshold", language: activeLanguage))
                             Spacer()
-                            Text(
-                                warningThresholdPct.formatted(
-                                    .percent.precision(.fractionLength(0)).locale(locale)
-                                )
-                            )
+                            Text(OverstintFormatters.percent(warningThresholdPct, locale: locale))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                         }
@@ -318,10 +314,7 @@ struct AddComponentSheet: View {
                             HStack {
                                 Text(L10n.string("component.track.wear_multiplier", language: activeLanguage))
                                 Spacer()
-                                let formatted = trackWearMultiplier.formatted(
-                                    .number.precision(.fractionLength(0...1)).locale(locale)
-                                )
-                                Text(L10n.format("badge.track_multiplier_format", language: activeLanguage, formatted))
+                                Text(OverstintFormatters.multiplier(trackWearMultiplier, locale: locale, language: activeLanguage))
                                     .foregroundStyle(.purple)
                                     .fontWeight(.semibold)
                                     .monospacedDigit()
@@ -361,26 +354,43 @@ struct AddComponentSheet: View {
                 }
 
                 Section(L10n.string("vehicle.component_add.specs_section", language: activeLanguage)) {
-                    TextField(
-                        L10n.string("component.specs.part_number", language: activeLanguage),
-                        text: $partNumber
-                    )
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
+                    LabeledContent(L10n.string("component.specs.part_number", language: activeLanguage)) {
+                        TextField(
+                            L10n.string("component.specs.part_number_placeholder", language: activeLanguage),
+                            text: $partNumber
+                        )
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                    }
 
-                    TextField(
-                        L10n.string("component.specs.technical_spec", language: activeLanguage),
-                        text: $technicalSpec
-                    )
-                    .autocorrectionDisabled()
+                    VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                        Text(L10n.string("component.specs.technical_spec", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        TextField(
+                            L10n.string("component.specs.technical_spec_placeholder", language: activeLanguage),
+                            text: $technicalSpec
+                        )
+                        .autocorrectionDisabled()
+                        .accessibilityLabel(L10n.string("component.specs.technical_spec", language: activeLanguage))
+                    }
 
-                    TextField(
-                        L10n.string("component.specs.purchase_url", language: activeLanguage),
-                        text: $purchaseURL
-                    )
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+                    VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                        Text(L10n.string("component.specs.purchase_url", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        TextField(
+                            L10n.string("component.specs.purchase_url_placeholder", language: activeLanguage),
+                            text: $purchaseURL
+                        )
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityLabel(L10n.string("component.specs.purchase_url", language: activeLanguage))
+                    }
                 }
             }
             .navigationTitle(L10n.string("vehicle.component_add.nav_title", language: activeLanguage))
@@ -795,27 +805,40 @@ struct AddDeadlineSheet: View {
                 }
 
                 Section(L10n.string("vehicle.deadline_add.provider_section", language: activeLanguage)) {
-                    TextField(
-                        L10n.string("vehicle.deadline_add.provider", language: activeLanguage),
-                        text: providerBinding
-                    )
-                    .documentReadHighlight(filledFields.contains(.provider), language: activeLanguage)
+                    LabeledContent(L10n.string("vehicle.deadline_add.provider", language: activeLanguage)) {
+                        TextField(
+                            L10n.string("common.optional", language: activeLanguage),
+                            text: providerBinding
+                        )
+                        .multilineTextAlignment(.trailing)
+                        .documentReadHighlight(filledFields.contains(.provider), language: activeLanguage)
+                    }
 
-                    TextField(
-                        L10n.string("vehicle.deadline_add.policy_number", language: activeLanguage),
-                        text: policyBinding
-                    )
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.characters)
-                    .documentReadHighlight(filledFields.contains(.policyNumber), language: activeLanguage)
+                    LabeledContent(L10n.string("vehicle.deadline_add.policy_number", language: activeLanguage)) {
+                        TextField(
+                            L10n.string("common.optional", language: activeLanguage),
+                            text: policyBinding
+                        )
+                        .multilineTextAlignment(.trailing)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.characters)
+                        .documentReadHighlight(filledFields.contains(.policyNumber), language: activeLanguage)
+                    }
 
-                    TextField(
-                        L10n.string("vehicle.deadline_add.notes", language: activeLanguage),
-                        text: notesBinding,
-                        axis: .vertical
-                    )
-                    .lineLimit(2...4)
-                    .documentReadHighlight(filledFields.contains(.notes), language: activeLanguage)
+                    VStack(alignment: .leading, spacing: OverstintSpacing.xs) {
+                        Text(L10n.string("vehicle.deadline_add.notes", language: activeLanguage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        TextField(
+                            L10n.string("common.optional", language: activeLanguage),
+                            text: notesBinding,
+                            axis: .vertical
+                        )
+                        .lineLimit(2...4)
+                        .documentReadHighlight(filledFields.contains(.notes), language: activeLanguage)
+                        .accessibilityLabel(L10n.string("vehicle.deadline_add.notes", language: activeLanguage))
+                    }
                 }
 
                 Section(L10n.string("documents.deadline.section_title", language: activeLanguage)) {

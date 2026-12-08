@@ -14,7 +14,7 @@ enum DeadlineMergeRunner {
         preferences: AppPreferences,
         language: AppLanguage
     ) async -> Int {
-        let locale = L10n.locale(for: language)
+        let locale = L10n.displayLocale(for: language)
         let currencyCode = preferences.effectiveCurrencyCode()
         do {
             return try DeadlineUniqueness.mergeAllDuplicates(in: context) { duplicate in
@@ -36,8 +36,8 @@ enum DeadlineMergeRunner {
             "deadline.merge.note_format",
             language: language,
             duplicate.title,
-            duplicate.expiryDate.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)),
-            (duplicate.estimatedCost ?? 0).formatted(.currency(code: currencyCode).locale(locale))
+            OverstintFormatters.date(duplicate.expiryDate, locale: locale),
+            OverstintFormatters.currency(duplicate.estimatedCost ?? 0, currencyCode: currencyCode, locale: locale)
         )
     }
 }

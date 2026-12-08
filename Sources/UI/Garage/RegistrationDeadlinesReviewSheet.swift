@@ -171,14 +171,14 @@ struct RegistrationDeadlinesReviewSheet: View {
     private func dateRows(kind: DeadlineKind, existing: DocumentDeadline?, proposed: Date?) -> some View {
         LabeledContent(
             L10n.string("vehicle.registration_review.current_date", language: activeLanguage),
-            value: existing.map { formattedDate($0.expiryDate) }
+            value: existing.map { OverstintFormatters.date($0.expiryDate, locale: locale) }
                 ?? L10n.string("vehicle.registration_review.none", language: activeLanguage)
         )
 
         if let proposed {
             LabeledContent(
                 L10n.string("vehicle.registration_review.proposed_date", language: activeLanguage),
-                value: formattedDate(proposed)
+                value: OverstintFormatters.date(proposed, locale: locale)
             )
 
             if kind == .bollo {
@@ -269,12 +269,5 @@ struct RegistrationDeadlinesReviewSheet: View {
             saveErrorMessage = L10n.string("vehicle.save_error.message", language: activeLanguage)
             isShowingSaveError = true
         }
-    }
-
-    private func formattedDate(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(locale)
-        )
     }
 }

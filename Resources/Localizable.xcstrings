@@ -332,13 +332,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enters or exits seasonal storage and pauses calendar timers."
+            "value": "Puts the vehicle in seasonal storage or ends it. In storage, wear and odometer reminders are paused; deadline reminders stay on."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva o disattiva la sosta stagionale sospendendo le scadenze a calendario."
+            "value": "Mette il veicolo in rimessaggio o lo termina. In rimessaggio i promemoria di usura e contachilometri sono sospesi; quelli delle scadenze restano attivi."
           }
         }
       }
@@ -1688,7 +1688,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sosta Stagionale"
+            "value": "In rimessaggio"
           }
         }
       }
@@ -6620,7 +6620,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monitora usura, sosta stagionale, scadenze burocratiche e schede studio per auto e moto."
+            "value": "Monitora usura, rimessaggio, scadenze burocratiche e schede studio per auto e moto."
           }
         }
       }
@@ -7100,13 +7100,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional note (e.g. weekend ride, fuel stop)"
+            "value": "Optional (e.g. weekend ride, fuel stop)"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nota opzionale (es. giro domenicale, rifornimento)"
+            "value": "Opzionale (es. giro domenicale, rifornimento)"
           }
         }
       }
@@ -12428,13 +12428,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All reminders run locally on your iPhone (up to 60 soonest alerts) and automatically skip vehicles in seasonal storage or paused components."
+            "value": "All reminders run locally on your iPhone (up to the 60 soonest alerts). Wear and odometer reminders skip vehicles in seasonal storage and paused components; deadline reminders stay on."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti i promemoria sono locali sul tuo iPhone (fino a 60 avvisi più imminenti) ed escludono automaticamente veicoli in sosta stagionale o componenti in pausa."
+            "value": "Tutti i promemoria sono locali sul tuo iPhone (fino ai 60 avvisi più imminenti). I promemoria di usura e contachilometri escludono i veicoli in rimessaggio e i componenti in pausa; quelli delle scadenze restano attivi."
           }
         }
       }
@@ -19448,13 +19448,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usage projections stay active using your recent odometer history."
+            "value": "Not using this vehicle for a while? Storage pauses wear and odometer reminders and next-service estimates."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le proiezioni di usura restano attive in base allo storico recente."
+            "value": "Non usi il veicolo per un po'? Il rimessaggio sospende i promemoria di usura e contachilometri e le stime della prossima manutenzione."
           }
         }
       }
@@ -19466,13 +19466,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In storage for %lld days"
+            "value": "Days in storage: %lld"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In sosta da %lld giorni"
+            "value": "Giorni in rimessaggio: %lld"
           }
         }
       }
@@ -19484,13 +19484,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Put in Seasonal Storage"
+            "value": "Put in Storage"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metti in Sosta Stagionale"
+            "value": "Metti in rimessaggio"
           }
         }
       }
@@ -19502,13 +19502,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Return from Storage"
+            "value": "Resume Use"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riprendi dalla Sosta"
+            "value": "Riprendi l'uso"
           }
         }
       }
@@ -19520,13 +19520,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wear due-date projections are paused and excluded from moving-average velocity."
+            "value": "Wear and odometer reminders are off and next-service estimates are paused. Insurance, road tax and inspection reminders stay on."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le proiezioni delle scadenze sono in pausa ed escluse dalla media mobile di utilizzo."
+            "value": "Promemoria di usura e contachilometri disattivati e stime della prossima manutenzione in pausa. I promemoria di assicurazione, bollo e revisione restano attivi."
           }
         }
       }
@@ -19562,7 +19562,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sosta Stagionale"
+            "value": "Rimessaggio"
           }
         }
       }
@@ -21878,13 +21878,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup notes (suspension clicks, preload, etc.)"
+            "value": "Suspension clicks, preload, etc."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note setup (click sospensioni, precarico, ecc.)"
+            "value": "Click sospensioni, precarico, ecc."
           }
         }
       }
@@ -24266,6 +24266,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile salvare il documento sul dispositivo. Riprova."
+          }
+        }
+      }
+    },
+    "common.optional": {
+      "comment": "Placeholder for an optional field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzionale"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.insurance_provider_placeholder": {
+      "comment": "Placeholder for the insurance company field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Company name"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome della compagnia"
+          }
+        }
+      }
+    },
+    "wizard.bureaucracy.insurance_policy_number_placeholder": {
+      "comment": "Placeholder for the insurance policy number field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As written on the policy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come riportato sulla polizza"
+          }
+        }
+      }
+    },
+    "odometer.field.note_label": {
+      "comment": "Label for the odometer note field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota"
+          }
+        }
+      }
+    },
+    "wizard.summary.baseline_notes_label": {
+      "comment": "Label for the baseline setup notes field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup Notes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note Setup"
+          }
+        }
+      }
+    },
+    "vehicle.storage.banner_title": {
+      "comment": "Title of the seasonal storage banner",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Seasonal Storage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In rimessaggio"
+          }
+        }
+      }
+    },
+    "vehicle.storage.since_format": {
+      "comment": "Seasonal storage start date; %@ is the date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dal %@"
+          }
+        }
+      }
+    },
+    "track.day.actions_accessibility": {
+      "comment": "Accessibility label for the track day actions menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track day actions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azioni giornata in pista"
+          }
+        }
+      }
+    },
+    "track.sag.summary_pair_format": {
+      "comment": "Sag summary; %1$@ static sag, %2$@ dynamic sag",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Static %1$@ · Dynamic %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statico %1$@ · Dinamico %2$@"
+          }
+        }
+      }
+    },
+    "unit.seconds_short": {
+      "comment": "Short unit symbol for seconds",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "s"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "s"
           }
         }
       }

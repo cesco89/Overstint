@@ -174,16 +174,22 @@ struct CircuitEditorSheet: View {
                         Text(L10n.string(regionKey, language: activeLanguage))
                     }
                 } else {
-                    TextField(
-                        L10n.string("circuit.editor.locality_label", language: activeLanguage),
-                        text: $locality
-                    )
-                    .textInputAutocapitalization(.words)
-                    TextField(
-                        L10n.string("circuit.editor.province_label", language: activeLanguage),
-                        text: $province
-                    )
-                    .textInputAutocapitalization(.characters)
+                    LabeledContent(L10n.string("circuit.editor.locality_label", language: activeLanguage)) {
+                        TextField(
+                            L10n.string("common.optional", language: activeLanguage),
+                            text: $locality
+                        )
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.words)
+                    }
+                    LabeledContent(L10n.string("circuit.editor.province_label", language: activeLanguage)) {
+                        TextField(
+                            L10n.string("common.optional", language: activeLanguage),
+                            text: $province
+                        )
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.characters)
+                    }
                     Picker(
                         L10n.string("circuit.editor.region_label", language: activeLanguage),
                         selection: $regionKey

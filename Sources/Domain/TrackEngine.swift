@@ -696,7 +696,7 @@ public enum TrackEngine: Sendable {
         let label = L10n.string(labelKey, language: language, bundle: bundle)
         let unit = L10n.string(unitKey, language: language, bundle: bundle)
         let noneText = L10n.string("common.none", language: language, bundle: bundle)
-        let locale = L10n.locale(for: language)
+        let locale = L10n.displayLocale(for: language)
 
         if let b = baseline, let t = target {
             let delta = t - b
@@ -1098,10 +1098,16 @@ extension TrackEngine {
     }
 
     /// Formats a lap-time delta in seconds with explicit leading sign (e.g., `"-0.42s"` or `"+1.15s"`).
-    public static func formatLapDelta(_ deltaSeconds: Double) -> String {
-        guard deltaSeconds.isFinite else { return "0.00s" }
+    /// The number keeps the timing dot in every language (Phase 4, Q12); the unit comes from `unit.seconds_short`.
+    public static func formatLapDelta(
+        _ deltaSeconds: Double,
+        language: AppLanguage? = nil,
+        bundle: Bundle = .main
+    ) -> String {
+        let unit = L10n.string("unit.seconds_short", language: language, bundle: bundle)
+        guard deltaSeconds.isFinite else { return "0.00" + unit }
         let sign = deltaSeconds < 0 ? "-" : "+"
-        return String(format: "%@%.2fs", sign, abs(deltaSeconds))
+        return String(format: "%@%.2f", sign, abs(deltaSeconds)) + unit
     }
 
     /// Formats a compact, shareable text card for a `VehicleSetup` (with optional Diff vs. Road Baseline).

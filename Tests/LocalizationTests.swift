@@ -1930,4 +1930,56 @@ struct LocalizationTests {
         #expect(clamped.contains("se ne possono sottrarre solo 1 h"))
         #expect(!clamped.contains("sottratte"))
     }
+
+    @Test("v1.0.2 Phase 4 HIG polish keys resolve in en and it")
+    func phase4KeysRuntimeStringResolution() {
+        let keys = [
+            "common.optional",
+            "wizard.bureaucracy.insurance_provider_placeholder",
+            "wizard.bureaucracy.insurance_policy_number_placeholder",
+            "odometer.field.note_label",
+            "wizard.summary.baseline_notes_label",
+            "vehicle.storage.banner_title",
+            "vehicle.storage.since_format",
+            "track.day.actions_accessibility",
+            "track.sag.summary_pair_format",
+            "unit.seconds_short"
+        ]
+        for key in keys {
+            let enValue = L10n.string(key, language: .en, bundle: .main)
+            let itValue = L10n.string(key, language: .it, bundle: .main)
+            #expect(!enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!itValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(enValue != key)
+            #expect(itValue != key)
+            if key != "unit.seconds_short" {
+                #expect(enValue != itValue)
+            }
+        }
+        #expect(L10n.format("vehicle.storage.duration_format", language: .it, bundle: .main, Int64(25)) == "Giorni in rimessaggio: 25")
+        #expect(L10n.format("vehicle.storage.since_format", language: .it, bundle: .main, "12 nov 2026") == "Dal 12 nov 2026")
+        #expect(
+            L10n.format("track.sag.summary_pair_format", language: .it, bundle: .main, "25 mm", "30 mm")
+                == "Statico 25 mm \u{00B7} Dinamico 30 mm"
+        )
+        #expect(L10n.string("vehicle.storage.title", language: .it, bundle: .main) == "Rimessaggio")
+        let storageKeys = [
+            "badge.seasonal_storage",
+            "vehicle.storage.title",
+            "vehicle.storage.duration_format",
+            "vehicle.storage.enter_action",
+            "vehicle.storage.exit_action",
+            "vehicle.storage.active_description",
+            "vehicle.storage.paused_description",
+            "vehicle.storage.banner_title",
+            "accessibility.hint.toggle_seasonal_storage",
+            "garage.empty.subtitle",
+            "settings.notifications.section_footer"
+        ]
+        for key in storageKeys {
+            #expect(!L10n.string(key, language: .it, bundle: .main).lowercased().contains("sosta"))
+        }
+        #expect(!L10n.string("accessibility.hint.toggle_seasonal_storage", language: .en, bundle: .main).contains("calendar"))
+        #expect(!L10n.string("accessibility.hint.toggle_seasonal_storage", language: .it, bundle: .main).contains("calendario"))
+    }
 }

@@ -377,6 +377,8 @@ struct VehicleVisualEditorSection: View {
                                 Circle()
                                     .strokeBorder(isSelected ? swatch.color : Color.clear, lineWidth: 2)
                             )
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(L10n.string(swatch.labelKey, language: activeLanguage))

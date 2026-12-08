@@ -109,7 +109,7 @@ struct WearEvaluation: Sendable, Hashable {
         switch dominantTrigger {
         case .usage:
             guard let remainingUsage else { return nil }
-            let locale = L10n.locale(for: language)
+            let locale = L10n.displayLocale(for: language)
             let unitSymbol = L10n.string(
                 usageUnit.shortUnitLocalizationKey,
                 language: language,
